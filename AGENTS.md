@@ -48,7 +48,7 @@
   "id": "hero-warrior-portrait",
   "path": "assets/images/heroes/warrior-portrait.png",
   "kind": "character",
-  "style": "p1",
+  "style": "B",
   "size": "1024x1024",
   "transparent": true,
   "status": "requested",
