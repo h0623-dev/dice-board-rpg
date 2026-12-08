@@ -4,7 +4,8 @@
 
 - 웹 기반 2~8인 주사위 보드게임. 레퍼런스는 2001년 소프트맥스 「주사위의 잔영」. 기획서는 [docs/game-design.md](docs/game-design.md).
 - **규칙과 수치는 원작을 그대로 따릅니다** (사용자 요청). 단, 게임 제목, 캐릭터, 세계관 고유명사, 아이템 이름, 아트, 음악, UI 모양, 맵 배치를 그대로 옮기지 않습니다 (화면의 정보 배치 순서는 참고 가능). 기준은 [docs/reference-analysis.md](docs/reference-analysis.md).
-- 현재 단계: 시안 5종([docs/proposals.md](docs/proposals.md)) 중 사용자 선택 대기. 1차 기획안(하늘섬·픽셀 로그라이트 등)은 원작과 너무 달라 폐기됨. **선택 전에는 게임 코드를 쓰지 않습니다.**
+- 현재 단계: **시안 B「HD 리마스터」 확정 (2026-12-09).** 진행 상황은 [docs/game-design.md](docs/game-design.md) 20절 개발 단계(M0~M7) 기준. 1차 기획안(하늘섬·픽셀 로그라이트 등)은 원작과 너무 달라 폐기됨.
+- 원작 규칙에서 임의로 벗어나지 않습니다. 자료가 없어 새로 정한 규칙은 기획서에 [제안]으로 표시돼 있고, 바꿀 때는 사용자 확인을 받습니다.
 - 사용자와는 한국어로 소통합니다.
 
 ## 역할 분담
@@ -24,11 +25,12 @@
 4. `codex-art` 라벨이 붙으면 GitHub Actions가 Codex를 실행합니다 (`OPENAI_API_KEY` 시크릿이 있을 때). 없으면 사용자가 Codex 앱/클라우드에서 처리합니다.
 5. Codex PR이 올라오면 이미지 경로와 manifest 상태를 확인하고 코드에 연결합니다.
 
-## 기술 스택 (기획안 선택 후 확정)
+## 기술 스택 (확정)
 
-- TypeScript + Vite + Phaser 3 (브라우저, 데스크톱·모바일 공용)
-- 게임 규칙은 렌더링과 분리된 순수 TS 모듈 (시드 고정 난수, Vitest 테스트)
-- 배포: GitHub Pages (Actions)
+- TypeScript + Vite + Phaser 3 (브라우저, 데스크톱·모바일 공용). Node 22.
+- 게임 규칙은 렌더링과 분리된 순수 TS 모듈 `src/rules/` (시드 고정 난수, Vitest 테스트). 이 폴더에서는 Phaser·DOM을 import하지 않습니다.
+- 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node가 없어 로컬 실행이 안 되므로 클라우드 세션이나 CI에서 확인합니다.
+- 배포: 미정. 저장소가 private이라 GitHub Pages를 쓰려면 유료 플랜이나 공개 전환이 필요합니다 (사용자 결정 대기).
 - 온라인 멀티플레이는 2단계 (WebSocket 서버)
 
 ## 작업 규칙

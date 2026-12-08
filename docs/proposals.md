@@ -1,5 +1,7 @@
 # 시안 5종 — 규칙은 하나, 화면과 그림만 다르게
 
+> **결정 (2026-12-09): B「HD 리마스터」로 확정.** 아트 규칙은 [art/STYLE_GUIDE.md](../art/STYLE_GUIDE.md).
+>
 > 1차 기획안 5종(하늘섬, 픽셀 로그라이트, 이야기책 등)은 원작에서 너무 멀어 폐기했습니다.
 > 이번에는 **게임 규칙을 원작 「주사위의 잔영」과 같게 고정**하고([game-design.md](game-design.md)), 시안 5종은 **그림·화면·연출·소리 방향만** 다르게 냈습니다.
 > 화면 시안: [proposals.html](proposals.html) / 원작 조사: [reference-analysis.md](reference-analysis.md)

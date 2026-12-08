@@ -32,16 +32,20 @@ jobs:
           persist-credentials: false
 
       - name: Check OPENAI_API_KEY
+        id: key
         env:
           HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
         run: |
           if [ "$HAS_KEY" != "true" ]; then
-            echo "::error::OPENAI_API_KEY 시크릿이 없습니다. docs/workflow.md 의 'C. GitHub Actions 자동화'를 확인하세요."
-            exit 1
+            echo "::warning::OPENAI_API_KEY 시크릿이 없어 자동 생성을 건너뜁니다. Codex 앱이나 클라우드(chatgpt.com/codex)에서 이 이슈를 처리하세요. 설정 방법은 docs/workflow.md 의 'C. GitHub Actions 자동화'."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Run Codex
         id: codex
+        if: steps.key.outputs.ok == 'true'
         uses: openai/codex-action@v1
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
@@ -63,6 +67,7 @@ jobs:
 
       - name: Collect changes
         id: diff
+        if: steps.key.outputs.ok == 'true'
         run: |
           git add -A
           if git diff --cached --quiet; then

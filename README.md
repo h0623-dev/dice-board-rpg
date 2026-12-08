@@ -4,7 +4,7 @@
 
 - 레퍼런스: 2001년 소프트맥스 「주사위의 잔영」 — **규칙과 수치는 원작 그대로** 옮기고, 제목·캐릭터·아이템과 맵 이름·그림·음악·UI 모양은 모두 새로 만듭니다. ([docs/reference-analysis.md](docs/reference-analysis.md))
 - 기획서: [docs/game-design.md](docs/game-design.md)
-- 현재 단계: **시안 5종(그림·화면 방향) 중 선택 대기** → [docs/proposals.md](docs/proposals.md) (화면 시안: [docs/proposals.html](docs/proposals.html))
+- 현재 단계: **시안 B「HD 리마스터」 확정**, 규칙 엔진 개발 중 → 시안 비교: [docs/proposals.md](docs/proposals.md) ([화면 목업](docs/proposals.html))
 
 ## 역할 분담
 

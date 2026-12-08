@@ -3,18 +3,6 @@
   "styleGuide": "art/STYLE_GUIDE.md",
   "assets": [
     {
-      "id": "concept-a",
-      "path": "assets/images/concepts/a-classic-pixel.png",
-      "kind": "key-art",
-      "style": "A",
-      "size": "1536x1024",
-      "transparent": false,
-      "status": "requested",
-      "prompt": "Key art for an original fantasy dice board game, in 16-bit pixel art seen from a three-quarter isometric view. A winding path of hexagonal stone tiles crosses a hand-painted landscape of meadows, a river and a ruined tower. On one tile stands a party of three original summoned heroes: a swordsman with a broad blade, a knight with a tall shield, and a robed mage holding a staff. Two other small parties wait further along the path. One tile glows as a treasure chest, another is a dark jail tile with iron bars. A large white six-sided die with round pips tumbles above the party.",
-      "avoid": ["text", "numbers", "logo", "watermark", "anti-aliasing", "blurry pixels", "existing game characters"],
-      "notes": "시안 A(정통 도트) 비교용 키 아트. 다섯 시안 모두 같은 장면."
-    },
-    {
       "id": "concept-b",
       "path": "assets/images/concepts/b-hd-remaster.png",
       "kind": "key-art",
@@ -23,44 +11,301 @@
       "transparent": false,
       "status": "requested",
       "prompt": "Key art for an original fantasy dice board game, high-resolution 2D fantasy illustration seen from a three-quarter isometric view. A winding path of hexagonal stone tiles crosses a painted landscape of meadows, a river and a ruined tower in warm sunlight. On one tile stands a party of three original summoned heroes on round display bases: a swordsman with a broad blade, a knight with a tall shield, and a robed mage holding a staff. Two other small parties wait further along the path. One tile holds a treasure chest, another is a dark jail tile with iron bars. A large white six-sided die with round pips tumbles above the party.",
-      "avoid": ["text", "numbers", "logo", "watermark", "chibi proportions", "existing game characters"],
-      "notes": "시안 B(HD 리마스터) 비교용 키 아트. 다섯 시안 모두 같은 장면."
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "B 확정 키 아트 (파일럿 1차)"
     },
     {
-      "id": "concept-c",
-      "path": "assets/images/concepts/c-card-collection.png",
-      "kind": "key-art",
-      "style": "C",
+      "id": "chessman-card-ragen",
+      "path": "assets/images/chessmen/cards/ragen.png",
+      "kind": "chessman-card",
+      "style": "B",
+      "size": "768x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Card illustration, waist-up portrait of Ragen, an original duelist in his thirties: lean build, short dark-red hair, a thin scar through his left eyebrow, crimson and steel light armor with a high collar, a long single-edged sword. He holds the sword ready across his body with a confident half smile. Background: simple crimson gradient with soft light behind the head.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "결투가 라겐 — 검 속성, 일반 B, 공격형 (1/3/2/1)"
+    },
+    {
+      "id": "chessman-piece-ragen",
+      "path": "assets/images/chessmen/pieces/ragen.png",
+      "kind": "chessman-piece",
+      "style": "B",
+      "size": "512x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Full-body figure of Ragen, an original duelist in his thirties: lean build, short dark-red hair, a thin scar through his left eyebrow, crimson and steel light armor with a high collar, a long single-edged sword, standing in a ready stance turned three-quarters to the left, sword lowered at his side. Same face, outfit and sword as the card illustration. Transparent background, feet 8% above the bottom edge, centered, no base or pedestal.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "pedestal",
+        "ground shadow"
+      ],
+      "notes": "결투가 라겐 필드 말 (chessman-card-ragen과 같은 인물)"
+    },
+    {
+      "id": "chessman-card-belk",
+      "path": "assets/images/chessmen/cards/belk.png",
+      "kind": "chessman-card",
+      "style": "B",
+      "size": "768x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Card illustration, waist-up portrait of Belk, an original oath knight: broad shoulders, short brown beard, calm eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an original oak-leaf emblem, a short flanged mace. The shield is raised in front of his body, the mace resting on his shoulder. Background: simple green gradient with soft light behind the head.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "서약 기사 벨크 — 지팡이 속성, 일반 B, 방어형 (1/2/3/1)"
+    },
+    {
+      "id": "chessman-piece-belk",
+      "path": "assets/images/chessmen/pieces/belk.png",
+      "kind": "chessman-piece",
+      "style": "B",
+      "size": "512x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Full-body figure of Belk, an original oath knight: broad shoulders, short brown beard, calm eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an original oak-leaf emblem, a short flanged mace, standing firm behind his shield, turned three-quarters to the left. Same face, armor, shield and mace as the card illustration. Transparent background, feet 8% above the bottom edge, centered, no base or pedestal.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "pedestal",
+        "ground shadow"
+      ],
+      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물)"
+    },
+    {
+      "id": "chessman-card-toan",
+      "path": "assets/images/chessmen/cards/toan.png",
+      "kind": "chessman-card",
+      "style": "B",
+      "size": "768x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Card illustration, waist-up portrait of Toan, an original wandering poet in his early twenties: soft features, wavy black hair, a deep blue travel cloak, a lute slung on his back, holding a small chalice-shaped lantern that glows blue. He lifts the glowing lantern near his face with a gentle smile. Background: simple blue gradient with soft light behind the head.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "방랑 시인 토안 — 성배 속성, 일반 C, 지력형 (1/1/1/3)"
+    },
+    {
+      "id": "chessman-card-kay",
+      "path": "assets/images/chessmen/cards/kay.png",
+      "kind": "chessman-card",
+      "style": "B",
+      "size": "768x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Card illustration, waist-up portrait of Kay, an original wind messenger girl: nimble, short silver hair, a gold-trimmed short cape, a leather satchel of sealed letters, feathered ankle boots, a palm-sized golden disc badge on her chest. She leans forward mid-run with a bright grin, one hand on the satchel strap. Background: simple golden gradient with soft light behind the head.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "바람 전령 케이 — 원반 속성, 일반 C, 이동형 (2/1/1/1)"
+    },
+    {
+      "id": "keeper-rock-giant",
+      "path": "assets/images/keepers/rock-giant.png",
+      "kind": "keeper",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Full-body original keeper monster: a hulking giant made of mossy grey boulders, with faint amber light glowing from the cracks between the stones and two deep-set glowing eyes. Standing guard, turned three-quarters to the left, heavy fists near the ground. Menacing but not gory. Transparent background, feet 8% above the bottom edge.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "수문장 B급 바위 거인 (방어 3)"
+    },
+    {
+      "id": "item-card-swap",
+      "path": "assets/images/items/swap.png",
+      "kind": "item-card",
+      "style": "B",
+      "size": "512x768",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Item card art with no people: two small ornate golden cups floating side by side, each tipping a glowing orb of light into the other so the orbs cross mid-air in a swirl. Deep violet plain background with faint magical sparkles.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "people",
+        "hands"
+      ],
+      "notes": "아이템 카드 뒤바꿈 (양측 최종값 교환)"
+    },
+    {
+      "id": "item-card-deny",
+      "path": "assets/images/items/deny.png",
+      "kind": "item-card",
+      "style": "B",
+      "size": "512x768",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Item card art with no people: a smiling white jester mask turned slightly away, half dissolving into a puff of grey smoke. Deep teal plain background with faint magical sparkles.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "people",
+        "hands"
+      ],
+      "notes": "아이템 카드 시치미 (상대가 높으면 전투 무효)"
+    },
+    {
+      "id": "tile-icon-jail",
+      "path": "assets/images/tiles/jail.png",
+      "kind": "tile-icon",
+      "style": "B",
+      "size": "256x256",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Simple bold game icon: a square of thick iron bars with a heavy padlock, dark iron grey with a small highlight. Transparent background, 10% margin, readable at small sizes.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "발판 아이콘 감옥"
+    },
+    {
+      "id": "tile-icon-chest",
+      "path": "assets/images/tiles/chest.png",
+      "kind": "tile-icon",
+      "style": "B",
+      "size": "256x256",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Simple bold game icon: a small wooden treasure chest with gold bands, lid slightly open with warm light inside. Transparent background, 10% margin, readable at small sizes.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "발판 아이콘 보물상자"
+    },
+    {
+      "id": "tile-icon-warp",
+      "path": "assets/images/tiles/warp-green.png",
+      "kind": "tile-icon",
+      "style": "B",
+      "size": "256x256",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Simple bold game icon: a swirling green magic portal ring seen slightly from above, with a bright center. Transparent background, 10% margin, readable at small sizes.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters"
+      ],
+      "notes": "발판 아이콘 관문(초록). 황색·파랑은 코드에서 색조 변경 예정"
+    },
+    {
+      "id": "map-bg-gate-corridor",
+      "path": "assets/images/maps/gate-corridor.png",
+      "kind": "map-bg",
+      "style": "B",
       "size": "1536x1024",
       "transparent": false,
       "status": "requested",
-      "prompt": "Key art for an original fantasy dice board game in a trading-card illustration style. Three upright portrait cards stand side by side on a hexagonal tile path, each card filled with one original hero shown from the waist up: a swordsman with a broad blade, a knight with a tall shield, and a robed mage holding a staff. Behind them the tile path winds across a simplified fantasy landscape. A large white six-sided die with round pips tumbles in front of the cards.",
-      "avoid": ["text", "numbers", "logo", "watermark", "card frame ornaments", "existing game characters"],
-      "notes": "시안 C(카드 컬렉션) 비교용 키 아트. 카드 테두리는 코드로 그리므로 그림에 넣지 않음."
-    },
-    {
-      "id": "concept-d",
-      "path": "assets/images/concepts/d-tabletop.png",
-      "kind": "key-art",
-      "style": "D",
-      "size": "1536x1024",
-      "transparent": false,
-      "status": "requested",
-      "prompt": "Photo-like 3D render of an original fantasy board game on a wooden table. A board of wooden hexagonal tiles forms a winding path with small painted icons (a chest, iron bars, a swirl portal). Three painted miniature figures on round bases stand together on one tile: a swordsman, a shield knight and a robed mage. Other miniature figures in different team colors wait further along the path. Several resin six-sided dice and a four-sided die lie on the table, with a fanned hand of blank fantasy cards at the edge. Shallow depth of field, warm lamp light.",
-      "avoid": ["text", "numbers", "logo", "watermark", "brand names", "existing game characters"],
-      "notes": "시안 D(탁상 보드게임) 비교용 키 아트."
-    },
-    {
-      "id": "concept-e",
-      "path": "assets/images/concepts/e-war-chronicle.png",
-      "kind": "key-art",
-      "style": "E",
-      "size": "1536x1024",
-      "transparent": false,
-      "status": "requested",
-      "prompt": "Key art for an original fantasy dice board game as a dark oil-painting style digital painting. An old war map spread across the scene shows a path of hexagonal tiles linking a fortress, a forest and a mountain pass. Standing on the map like towering figures are three original heroes: a swordsman with a broad blade, a knight with a tall shield, and a robed mage with a staff, lit by golden light against brown and blue-grey shadows. Banners with original heraldry, a large metal six-sided die with round pips.",
-      "avoid": ["text", "numbers", "logo", "watermark", "real-world flags", "existing game characters"],
-      "notes": "시안 E(전쟁 연대기) 비교용 키 아트."
+      "prompt": "Map background seen from a high three-quarter angle: a wide sunny meadow valley with a slow river along the bottom edge, scattered ancient stone gate arches overgrown with ivy, small groves of trees and low rocky hills around the edges. The large central area is open grass with no roads, no paths and no tiles, so game tiles can be placed on top later.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "roads",
+        "paths",
+        "tiles",
+        "buildings in the center"
+      ],
+      "notes": "맵 배경 관문 회랑. 길·발판을 그리지 말 것"
     }
   ]
 }
