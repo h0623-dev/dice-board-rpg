@@ -1,0 +1,127 @@
+# Codex가 art/manifest.json 의 요청 이미지를 생성하고 브랜치/PR을 올립니다.
+# 필요: 저장소 시크릿 OPENAI_API_KEY (docs/workflow.md 참고)
+name: Codex Art
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "생성할 manifest id (쉼표 구분, 비우면 requested/revise 전체)"
+        required: false
+        default: ""
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: codex-art
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'codex-art'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      final_message: ${{ steps.codex.outputs.final-message }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Check OPENAI_API_KEY
+        env:
+          HAS_KEY: ${{ secrets.OPENAI_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::OPENAI_API_KEY 시크릿이 없습니다. docs/workflow.md 의 'C. GitHub Actions 자동화'를 확인하세요."
+            exit 1
+          fi
+
+      - name: Run Codex
+        id: codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          permission-profile: ":workspace"
+          prompt: |
+            당신은 이 저장소의 아트 담당입니다. AGENTS.md 와 art/STYLE_GUIDE.md 를 먼저 읽고 그대로 따르세요.
+            지금은 GitHub Actions 안에서 실행 중입니다. 커밋이나 푸시는 하지 말고 파일만 변경하세요.
+
+            작업: art/manifest.json 의 처리 대상 항목을 $imagegen 스킬의 built-in image_gen 도구로 생성하세요.
+            지정 id: "${{ github.event.inputs.ids }}" (비어 있으면 status 가 requested 또는 revise 인 모든 항목)
+
+            관련 이슈 (있을 때만):
+            제목: ${{ github.event.issue.title }}
+            본문:
+            ${{ github.event.issue.body }}
+
+            built-in image_gen 을 쓸 수 없으면 아무 파일도 바꾸지 말고 그 사실만 보고하세요.
+            마지막 메시지에는 생성한 파일 경로, 사용한 프롬프트, 사용 도구를 한국어 목록으로 정리하세요.
+
+      - name: Collect changes
+        id: diff
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --cached --binary > "$RUNNER_TEMP/codex-art.patch"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload patch
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-art-patch
+          path: ${{ runner.temp }}/codex-art.patch
+          retention-days: 7
+
+  publish:
+    needs: generate
+    if: needs.generate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: codex-art-patch
+          path: ${{ runner.temp }}/patch
+
+      - name: Push branch and open PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          FINAL_MESSAGE: ${{ needs.generate.outputs.final_message }}
+        run: |
+          BRANCH="codex/art-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git apply --binary "$RUNNER_TEMP/patch/codex-art.patch"
+          git add -A
+          git commit -m "art: Codex 이미지 생성 (run ${GITHUB_RUN_ID})"
+          git push origin "$BRANCH"
+
+          BODY="Codex가 art/manifest.json 요청을 처리했습니다."$'\n\n'"${FINAL_MESSAGE}"
+          if [ -n "$ISSUE_NUMBER" ]; then
+            BODY="${BODY}"$'\n\n'"Closes #${ISSUE_NUMBER}"
+          fi
+
+          if gh pr create --head "$BRANCH" --title "art: Codex 이미지 생성 (run ${GITHUB_RUN_ID})" --body "$BODY"; then
+            echo "PR 생성 완료"
+          else
+            URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${BRANCH}?expand=1"
+            echo "::warning::PR 자동 생성 실패. 저장소 설정에서 Actions의 PR 생성 허용을 켜거나 직접 여세요: $URL"
+            if [ -n "$ISSUE_NUMBER" ]; then
+              gh issue comment "$ISSUE_NUMBER" --body "Codex 아트 브랜치가 올라갔습니다. PR 열기: $URL"
+            fi
+          fi
