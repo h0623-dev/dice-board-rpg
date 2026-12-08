@@ -29,7 +29,8 @@
 
 - TypeScript + Vite + Phaser 3 (브라우저, 데스크톱·모바일 공용). Node 22.
 - 게임 규칙은 렌더링과 분리된 순수 TS 모듈 `src/rules/` (시드 고정 난수, Vitest 테스트). 이 폴더에서는 Phaser·DOM을 import하지 않습니다.
-- 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node가 없어 로컬 실행이 안 되므로 클라우드 세션이나 CI에서 확인합니다.
+- 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node.js LTS(26.x, C:Program Files
+odejs)가 설치돼 있어 로컬에서도 실행할 수 있습니다. 새로 연 셸에 PATH가 없으면 그 경로를 앞에 붙입니다.
 - 배포: 미정. 저장소가 private이라 GitHub Pages를 쓰려면 유료 플랜이나 공개 전환이 필요합니다 (사용자 결정 대기).
 - 온라인 멀티플레이는 2단계 (WebSocket 서버)
 
