@@ -1,0 +1,62 @@
+# AGENTS.md — Codex 작업 지침
+
+이 저장소는 웹 기반 주사위 보드 RPG 프로젝트입니다.
+
+- **Claude (Claude Code)**: 기획, 게임 코드, 테스트, 아트 요청서 작성. 이미지를 직접 그리지 않습니다.
+- **Codex (당신)**: 게임에 들어가는 **모든 이미지(래스터 아트)** 를 그립니다.
+
+사용자가 "아트 요청 처리해줘", "manifest 처리", "codex-art 이슈 처리" 등으로 지시하면 아래 절차를 따릅니다.
+
+## 아트 작업 절차
+
+1. `art/manifest.json`에서 처리 대상을 고릅니다.
+   - id가 지정되면 그 항목만, 아니면 `status`가 `requested` 또는 `revise`인 모든 항목.
+2. 프롬프트 = `art/STYLE_GUIDE.md`의 공통 규칙 + 항목의 `style` 그룹 규칙 + 항목의 `prompt` + `avoid`.
+3. `$imagegen` 스킬의 **built-in `image_gen` 도구**로 생성합니다.
+   - 서로 다른 에셋은 항목마다 따로 호출합니다 (`n`으로 묶지 않기).
+   - `transparent: true` → 투명 배경을 요청하고 알파 채널을 유지합니다.
+   - `size`는 가능한 한 맞추고, 다르면 manifest의 `notes`에 실제 크기를 적습니다.
+4. 결과를 검수합니다: 주제, 스타일, 구도, 금지 사항, 글자 유무.
+5. 최종본을 항목의 `path`로 복사합니다. `$CODEX_HOME/generated_images/`에만 남겨두지 않습니다.
+   - 같은 경로에 파일이 이미 있으면 덮어쓰지 말고 `-v2`, `-v3` 파일명으로 저장하고 `path`를 갱신합니다.
+   - 예외: `replace: true`인 항목은 덮어씁니다.
+6. manifest 항목을 갱신합니다.
+   - `status`: `generated`
+   - `generatedAt`: 오늘 날짜 (YYYY-MM-DD)
+   - `finalPrompt`: 실제로 사용한 프롬프트
+   - `tool`: `image_gen` 또는 `cli`
+7. 마무리 보고: 생성한 파일 경로, 사용한 프롬프트, 사용 도구를 한국어로 요약합니다.
+
+## 커밋 규칙
+
+- GitHub Actions(`codex-art.yml`) 안에서 실행 중이면 **커밋·푸시하지 말고 파일만 변경**합니다. 워크플로가 브랜치와 PR을 만듭니다.
+- 로컬 Codex 앱/CLI 또는 Codex 클라우드에서는 `codex/art-YYYYMMDD` 브랜치에 커밋하고 PR을 엽니다. 사용자가 main에 바로 올리라고 하면 그렇게 합니다.
+- 커밋 메시지: `art: <id 목록> 생성 (Codex)`
+
+## 금지 사항
+
+- 레퍼런스 게임(2001년 「주사위의 잔영」)과 「창세기전」 등 기존 IP의 캐릭터·로고·UI·아트를 모사하지 않습니다.
+- 실존 브랜드, 로고, 워터마크, 서명을 넣지 않습니다.
+- 이미지 안에 글자를 넣지 않습니다. 게임 텍스트는 코드에서 렌더링합니다. (항목에 `text`가 지정된 경우만 예외)
+- `src/` 등 게임 코드는 아트 연결에 꼭 필요한 경우가 아니면 수정하지 않습니다.
+- built-in `image_gen`을 쓸 수 없으면 파일을 바꾸지 말고 그 사실을 보고합니다. CLI 폴백(`gpt-image-2`, `OPENAI_API_KEY` 필요)은 사용자가 명시적으로 허락했을 때만 씁니다.
+
+## manifest 항목 형식
+
+```json
+{
+  "id": "hero-warrior-portrait",
+  "path": "assets/images/heroes/warrior-portrait.png",
+  "kind": "character",
+  "style": "p1",
+  "size": "1024x1024",
+  "transparent": true,
+  "status": "requested",
+  "prompt": "영문 또는 한글 프롬프트",
+  "avoid": ["text", "logo"],
+  "notes": "선택 사항",
+  "issue": 12
+}
+```
+
+`status` 흐름: `requested` → `generated` → (`approved` | `revise`) → `generated` …

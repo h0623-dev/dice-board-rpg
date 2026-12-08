@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "styleGuide": "art/STYLE_GUIDE.md",
+  "assets": [
+    {
+      "id": "concept-p1",
+      "path": "assets/images/concepts/p1-sealed-labyrinth.png",
+      "kind": "key-art",
+      "style": "p1",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original dark-fantasy dice board RPG. A three-hero party (a heavily armored shield bearer, a twin-blade striker, a robed scholar holding a glowing tome) stands on a ledge overlooking a vast underground labyrinth carved in rings that descend into darkness. At the bottom, a sealed circular gate glows with golden runes. Several large translucent six-sided dice float above the labyrinth, catching torchlight. Wide cinematic composition, heroes small in the lower third, labyrinth dominant.",
+      "avoid": ["text", "logo", "watermark", "existing game characters"],
+      "notes": "기획안 1안 시안용 키 아트"
+    },
+    {
+      "id": "concept-p2",
+      "path": "assets/images/concepts/p2-dokkaebi-road.png",
+      "kind": "key-art",
+      "style": "p2",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original Korean-folklore dice board game. Three original heroes inspired by Korean folklore: a friendly dokkaebi brawler with a studded wooden club, a tall carved-wood guardian with a stern painted face, and a young shaman with brass bells and a folding fan. They walk a winding path of stepping stones through a misty underworld toward a towering gate with traditional Korean tiled roofs. Paper lanterns float in the air, and large wooden six-sided dice with obangsaek color accents tumble beside the path.",
+      "avoid": ["text", "logo", "watermark", "gore", "horror"],
+      "notes": "기획안 2안 시안용 키 아트"
+    },
+    {
+      "id": "concept-p3",
+      "path": "assets/images/concepts/p3-skyisle-dice.png",
+      "kind": "key-art",
+      "style": "p3",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original casual sky-island dice adventure. A ring of colorful floating islands, each with a small town or landmark, circles a swirling storm eye in the center. A small wooden airship carries a cheerful three-hero party (a young knight, a goggled engineer, a cape-wearing mage) between the islands. Giant pastel six-sided dice tumble through the clouds. Sunny, playful, high-altitude view.",
+      "avoid": ["text", "logo", "watermark"],
+      "notes": "기획안 3안 시안용 키 아트"
+    },
+    {
+      "id": "concept-p4",
+      "path": "assets/images/concepts/p4-pixel-dice-crawl.png",
+      "kind": "key-art",
+      "style": "p4",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original roguelite dice dungeon game in 16-bit pixel art. A cross-section of a dungeon with branching rooms connected by corridors: treasure chests, slimes, torches, and a large boss door at the far right. Three tiny pixel heroes (knight, archer, wizard) stand next to a big pixel six-sided die in the foreground room. Crisp pixel grid, limited palette.",
+      "avoid": ["text", "logo", "watermark", "anti-aliasing", "blurry pixels"],
+      "notes": "기획안 4안 시안용 키 아트"
+    },
+    {
+      "id": "concept-p5",
+      "path": "assets/images/concepts/p5-storybook-dice.png",
+      "kind": "key-art",
+      "style": "p5",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original storybook dice board game. A giant open antique book lies on a library desk; from its pages a pop-up board path rises and winds through layered scenes of different tales: an enchanted forest, a desert of sand clocks, and a floating sky library. Three original heroes who stepped out of the pages (a paper-armored knight, an ink witch, a clockwork scholar) stand on the path. Carved ivory six-sided dice with teal ink pips rest beside the book.",
+      "avoid": ["text", "logo", "watermark", "existing fairy-tale character designs"],
+      "notes": "기획안 5안 시안용 키 아트"
+    }
+  ]
+}

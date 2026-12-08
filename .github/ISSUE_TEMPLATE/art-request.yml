@@ -1,0 +1,48 @@
+name: 아트 요청 (Codex)
+description: Codex에게 게임 이미지 제작을 요청합니다. 제출하면 codex-art 라벨이 붙습니다.
+title: "[art] "
+labels: ["codex-art"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        가능하면 먼저 `art/manifest.json`에 항목을 추가하고, 아래에 그 id를 적어 주세요.
+        manifest에 없는 요청이면 Codex가 내용을 보고 항목을 새로 만듭니다.
+  - type: input
+    id: ids
+    attributes:
+      label: manifest id
+      description: 쉼표로 구분 (예. hero-warrior, hero-mage)
+      placeholder: hero-warrior, hero-mage
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 종류
+      options:
+        - 컨셉·키 아트
+        - 캐릭터
+        - 몬스터·수호자
+        - 아이템 아이콘
+        - 보드 타일
+        - 배경
+        - UI 요소
+    validations:
+      required: true
+  - type: textarea
+    id: brief
+    attributes:
+      label: 설명
+      description: 무엇을, 어떤 분위기로, 어디에 쓰는지
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: 크기
+      placeholder: 1024x1024
+  - type: checkboxes
+    id: options
+    attributes:
+      label: 옵션
+      options:
+        - label: 투명 배경
