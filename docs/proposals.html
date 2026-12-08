@@ -2,313 +2,408 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>주사위 RPG 기획안</title>
-<meta name="claude:search" content="웹 기반 2~4인 주사위 보드 RPG의 기획안 5종을 비교하는 페이지입니다. 각 안마다 게임 화면 배치 시안(보드, 파티, 아이템, 주사위)과 세계관, 보드 구조, 특수 규칙, 리스크가 정리되어 있습니다. 보드게임 상자 뚜껑 같은 빨간 띠 아래 다섯 개의 미니 보드가 놓여 있고, 공통 전투 규칙 예시가 주사위 그림으로 설명됩니다.">
+<meta name="claude:search" content="2001년 주사위 보드 RPG의 규칙을 그대로 옮긴 웹 게임 기획서와 화면 시안 5종입니다. 시안을 골라 필드·전투·대기방 화면을 비교하고, 원작 전투 규칙(주사위 합, 지력 보조, 속성 보정, 결과 후 카드, 차이만큼 후퇴)을 직접 굴려 볼 수 있습니다. 아이템 21종, 발판 25종 규칙표와 시안 비교표가 함께 있습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&family=Nanum+Gothic+Coding:wght@700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE a game pitch book: playful subject, orderly decision layout
-   IDEA a board-game box lid (red band) over a rulebook spread for each proposal
-   PICTURE five mini boards on the lid; each spread carries a full board-screen wireframe in that proposal's palette
-   COLOUR white or near-black page, dice red lid, each proposal screen keeps its own world palette
-   TYPE Black Han Sans display + Noto Sans KR text
-   LAYOUT lid: title, ask, five boards in a row (snap strip on phone); then table, core rules + dice example, five spreads mockup|details, next steps */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#17140f,#f1ede6);--mute:light-dark(#5b554c,#b3ab9f);--line:light-dark(#e6e0d6,#2e2a25);--soft:light-dark(#f6f3ee,#1b1916);--red:#c42f25}
+/* VOICE 결정용 기획 문서: 결론 먼저, 규칙은 표로 정확하게
+   IDEA 게임 화면 그 자체: 시안을 바꾸면 같은 화면이 다른 옷을 입는다
+   PICTURE 필드·전투·대기방 목업 + 직접 굴리는 전투 판정기
+   COLOUR 흰 바탕, 주사위 진홍 띠, 상아색 주사위, 금색은 추천 표시에만
+   TYPE Black Han Sans 제목 + IBM Plex Sans KR 본문
+   LAYOUT 진홍 띠에 제목과 핵심 수치, 그 아래 시안 선택과 목업이 화면 대부분, 휴대폰에서는 한 줄씩 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141114);--ink:light-dark(#1a1416,#f1eaea);--soft:light-dark(#5c5257,#b9adb1);--line:light-dark(#e6dfe1,#34292d);--panel:light-dark(#faf7f7,#1d181b);--red:light-dark(#a4182b,#ff6b7c);--band:#7a1222;--gold:#e8b33c;--ivory:#f6f1e7}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.in{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
-h2{font-size:clamp(28px,3.6vw,40px)}
-h3{font-size:21px}
-.lid{background:var(--red);color:#fff}
-.lid h1{font-size:clamp(34px,5vw,52px);margin-bottom:14px}
-.lid p{max-width:64ch;margin:0 0 6px;font-size:17px}
-.lid .rec{font-weight:700}
-.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:26px}
-.th{position:relative;display:block;color:#fff;text-decoration:none;background:rgba(0,0,0,.2);border-radius:12px;overflow:hidden}
-.th:hover{background:rgba(0,0,0,.3)}
-.th:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.th svg{display:block;width:100%;height:auto;aspect-ratio:3/2}
-.th div{padding:10px 12px 13px}
-.th b{display:block;font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:20px;line-height:1.15}
-.th span{display:block;font-size:13px;opacity:.92;line-height:1.4;margin-top:3px}
-.badge{position:absolute;top:8px;left:8px;background:#fff;color:var(--red);font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px}
-.note{font-size:13px;color:var(--mute);margin-top:14px}
-.lid .note{color:#fff;opacity:.85}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:10px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--red)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top p{color:#f6dfe2;font-size:17px;margin-top:14px}
+.top a{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:18px}
+.figs div{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}
+.figs b{display:block;font:400 24px/1.1 "Black Han Sans",sans-serif}
+.figs span{font-size:14px;color:#f6dfe2}
+.nav{scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;padding:10px 12px;font-size:15px;color:var(--ink);text-decoration:none;border-radius:8px}
+.nav a:hover{background:var(--panel)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.pick button,.scr button,.btn{font:600 15px/1 "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true],.scr button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick .rec::after{content:"추천";margin-left:6px;background:var(--gold);color:#2a1d00;font-size:12px;padding:3px 6px;border-radius:5px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.info{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.info dl{margin:0;display:grid;gap:10px}
+.info dt{font-size:13px;color:var(--soft)}
+.info dd{margin:0;font-size:15px}
+.info .one{font-size:16px;margin-bottom:12px}
+/* 목업 공통 */
+.m{--mbg:#333;--pn:#222;--pe:#555;--mi:#fff;--ms:#ccc;--ac:#e8b33c;--tile:#ddd;--ti:#222;--gr:#4a7;--mf:"IBM Plex Sans KR",sans-serif;--rad:8px;font:13px/1.4 var(--mf);color:var(--mi);background:var(--mbg);border-radius:14px;padding:12px;display:grid;gap:10px;overflow:hidden}
+.m .pn{background:var(--pn);border:1px solid var(--pe);border-radius:var(--rad);padding:10px}
+.m .ban{background:var(--ac);color:#1d1606;font-weight:700;padding:8px 12px;border-radius:var(--rad);font-size:14px}
+.m .lab{color:var(--ms);font-size:13px}
+.fld{display:grid;grid-template-columns:27% minmax(0,1fr) 21%;gap:10px}
+.board{position:relative;height:270px;border-radius:var(--rad);background:var(--gr);overflow:hidden}
+.bin{position:absolute;inset:6% 2% 2% 2%}
+.hex{position:absolute;width:12.5%;height:15%;transform:translate(-50%,-50%);clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:var(--tile);color:var(--ti);display:grid;place-items:center;font-weight:700;font-size:13px}
+.hex.k-start,.hex.k-goal{background:#f4d35e}
+.hex.k-move{background:#9fd3ff}.hex.k-jail{background:#7b7f86;color:#fff}.hex.k-item{background:#ffc46b}.hex.k-curse{background:#7a2c3c;color:#fff}.hex.k-gauge{background:#b8a6ff}.hex.k-warp{background:#63d0a0}.hex.k-arena{background:#ff8a5c}.hex.k-luck{background:#e2f0a8}.hex.k-attr{background:#e05252;color:#fff}.hex.k-keeper{background:#3b3b3b;color:#fff}.hex.k-q{background:#ffffff}
+.tok{position:absolute;transform:translate(-50%,-95%);width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tok i{position:absolute;right:-12px;top:-8px;font-style:normal;background:#111;color:#fff;border-radius:6px;padding:0 4px;font-size:13px}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:6px 0;border-top:1px solid var(--pe)}
+.slot:first-of-type{border-top:0}
+.slot .r{grid-row:span 2;font-weight:700;color:var(--ac);min-width:2.4em}
+.gauge{height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;grid-column:2}
+.gauge b{display:block;height:100%;background:var(--ac)}
+.hand{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.hand span{border:1px solid var(--pe);border-radius:5px;padding:2px 6px;font-size:13px}
+.hand span.e{opacity:.4}
+.opp{display:grid;gap:8px}
+.opp div{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center}
+.opp em{width:12px;height:12px;border-radius:50%;font-style:normal}
+.bar{grid-column:2;height:6px;border-radius:3px;background:rgba(255,255,255,.15)}
+.bar b{display:block;height:100%;border-radius:3px}
+.bot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.bot ol{margin:0;padding-left:18px}
+.mbtn{background:var(--ac);color:#1d1606;font-weight:700;border-radius:var(--rad);padding:10px 14px;white-space:nowrap}
+.bat{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.side{text-align:center}
+.port{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font:700 22px/1 var(--mf);color:#fff;border:3px solid var(--ac)}
+.big{font:400 clamp(44px,8vw,72px)/1 "Black Han Sans",sans-serif;color:var(--ac)}
+.dice{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.die{width:32px;height:32px;border-radius:7px;background:var(--ivory);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.die i{width:6px;height:6px;border-radius:50%;place-self:center;background:transparent}
+.die i.on{background:#1a1416}
+.die.gone{opacity:.25;outline:2px solid #e05252}
+.room{display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:10px}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seat{border:1px dashed var(--pe);border-radius:var(--rad);padding:8px 6px;text-align:center;min-height:62px}
+.seat.f{border-style:solid;background:rgba(255,255,255,.06)}
+.seat b{display:block}
+.m table{width:100%;border-collapse:collapse;font-size:13px}
+.m th,.m td{padding:5px 4px;border-bottom:1px solid var(--pe);text-align:left;white-space:nowrap}
+.m td.n,.m th.n{text-align:right}
+.m tr.over td{color:#ff7a7a}
+/* 시안별 옷 */
+.tA{--mbg:#1c2418;--pn:#3a3226;--pe:#6b5a3e;--mi:#f3ead2;--ms:#cbbf9e;--ac:#f0c84a;--tile:#c8b892;--ti:#2a2116;--gr:repeating-conic-gradient(#5b8a3c 0 25%,#548236 0 50%) 0 0/16px 16px;--mf:"Nanum Gothic Coding",monospace;--rad:0}
+.tA .pn,.tA .ban{border:2px solid #120e08;box-shadow:inset 2px 2px 0 #8c7b5a,inset -2px -2px 0 #1b160f}
+.tA .tok{border-radius:0}.tA .port{border-radius:0}.tA .die{border-radius:2px}
+.tB{--mbg:linear-gradient(160deg,#20324a,#16202e);--pn:rgba(10,14,22,.72);--pe:rgba(216,178,90,.55);--mi:#f4f1ea;--ms:#b9c2cf;--ac:#e9c46a;--tile:#efe3c6;--ti:#2a2116;--gr:linear-gradient(180deg,#9fd0ff 0,#bfe3a5 22%,#6fa552 23%,#4c7d3a 100%);--rad:10px}
+.tB .hex{filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.tC{--mbg:#262a33;--pn:#ffffff;--pe:#c9ccd3;--mi:#1c1f26;--ms:#5d6370;--ac:#c9922b;--tile:#f6f1e6;--ti:#1c1f26;--gr:#2f6070;--rad:12px}
+.tC .ban{color:#fff;background:#c9922b}.tC .mbtn{color:#fff}
+.tC .tok{border-radius:4px;width:20px;height:28px}
+.tC .gauge,.tC .bar{background:#e4e6ea}
+.tC .slot{border:2px solid #c0c4cc;border-radius:8px;padding:6px;margin-top:6px}
+.tC .slot.hero{border-color:#d9a737}
+.tC .side{background:#fff;border:3px solid #c0c4cc;border-radius:12px;padding:10px;color:#1c1f26}
+.tC .seat.f{background:#f3f4f6}
+.tD{--mbg:repeating-linear-gradient(90deg,#7a4e2a 0 38px,#6e4524 38px 40px,#83552f 40px 90px,#6e4524 90px 92px);--pn:#f3e7c9;--pe:#cbb68a;--mi:#3a2a17;--ms:#7a6446;--ac:#b5452b;--tile:#d9a866;--ti:#3a2a17;--gr:#5d3a1e;--mf:"Jua",sans-serif;--rad:6px}
+.tD .pn{box-shadow:0 3px 0 rgba(0,0,0,.3);transform:rotate(-.4deg)}
+.tD .ban,.tD .mbtn{color:#fff}
+.tD .hex{box-shadow:none;filter:drop-shadow(0 3px 0 #3a2410)}
+.tD .tok{box-shadow:0 4px 0 #2b1a0c,0 0 0 3px #e8d6a8}
+.tD .gauge,.tD .bar{background:#e0cfa6}
+.tE{--mbg:#17130e;--pn:#2a231b;--pe:#8a6a2e;--mi:#efe2c4;--ms:#bda97f;--ac:#d6ad52;--tile:#4a3d2c;--ti:#efe2c4;--gr:radial-gradient(circle at 40% 40%,#8b7a58,#5c4c33 70%,#3c3122);--mf:"Nanum Myeongjo",serif;--rad:2px}
+.tE .pn{border:3px double #b8913f}
+.tE .hex{outline:0;filter:drop-shadow(0 0 1px #d6ad52)}
+.tE .tok{clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);border-radius:0}
+.tE .hex.k-start,.tE .hex.k-goal{background:#d6ad52;color:#2a1d00}
+/* 전투 체험 */
+.sim{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.ctl{display:grid;gap:12px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select{font:16px "IBM Plex Sans KR",sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.go{background:var(--red);color:#fff;border-color:var(--red)}
+.arena{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.duel>div{text-align:center}
+.duel .big{color:var(--ink);font-size:clamp(48px,7vw,68px)}
+.duel .who{font-weight:700}
+.duel .sum{font-size:14px;color:var(--soft)}
+.duel .lose .big{color:var(--soft)}
+.duel .win .big{color:var(--red)}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.cards .btn{font-size:15px}
+.msg{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:16px}
+.log{margin:10px 0 0;padding-left:20px;color:var(--soft);font-size:14px}
+/* 표와 비교 */
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-thead th{font-weight:700;border-bottom:2px solid var(--ink)}
-td.k{color:var(--mute)}
-.c1{background:color-mix(in srgb,var(--red) 9%,transparent)}
-.star{color:var(--red);letter-spacing:1px}
-.star i{font-style:normal;color:var(--line)}
-.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:22px;align-items:start}
-.rules{display:grid;grid-template-columns:max-content minmax(0,1fr);border-top:2px solid var(--ink)}
-.rules dt,.rules dd{margin:0;padding:9px 0;border-bottom:1px solid var(--line)}
-.rules dt{font-weight:700;padding-right:18px;white-space:nowrap}
-.fight{background:var(--soft);border-radius:14px;padding:20px}
-.fight h3{margin-bottom:12px}
-.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
-.row .who{width:4.5em;font-weight:700}
-.row .res{margin-left:auto;font-weight:700;white-space:nowrap}
-.die{display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:38px;height:38px;padding:6px;gap:1px;border-radius:8px;background:#fffdf7;border:2px solid #1d1a16;flex:none}
-.die i{border-radius:50%}
-.die i.on{background:#1d1a16}
-.die.hit{background:#c8382e;border-color:#c8382e}
-.die.blk{background:#2f6db3;border-color:#2f6db3}
-.die.hit i.on,.die.blk i.on{background:#fff}
-.die.dim{opacity:.4}
-.dmg{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:17px}
-.dmg b{font-family:'Black Han Sans',sans-serif;font-weight:400;font-size:30px;color:var(--red);margin-left:6px}
-.alt{background:var(--soft)}
-.spread{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
-.scr{display:grid;grid-template-columns:minmax(0,1fr) 196px;background:var(--sb);color:var(--si);border-radius:14px;overflow:hidden}
-.bar{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding:9px 14px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--sb) 75%,#000)}
-.bar em{font-style:normal;color:var(--sa)}
-.board svg{display:block;width:100%;height:100%;min-height:100%;aspect-ratio:3/2}
-.side{padding:12px;display:grid;gap:9px;align-content:start;font-size:13px}
-.lbl{opacity:.75}
-.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;align-items:center;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--si) 10%,transparent)}
-.role{grid-row:span 2;font-size:13px;font-weight:700;padding:2px 7px;border-radius:5px;color:#fff}
-.r-atk{background:#c8382e}.r-def{background:#2f6db3}.r-int{background:#7b4fc9}
-.hn{font-weight:700;font-size:14px}
-.st{white-space:nowrap;opacity:.85}
-.items{display:flex;flex-wrap:wrap;gap:4px}
-.it{padding:3px 7px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--si) 45%,transparent);white-space:nowrap}
-.it.e{border-style:dashed;opacity:.55}
-.tray{display:flex;align-items:center;gap:6px;font-weight:700}
-.tray .die{width:32px;height:32px;padding:5px}
-.tray span{margin-left:auto;color:var(--sa);white-space:nowrap}
-.det .tag{color:var(--mute);margin:6px 0 2px}
-.det .one{font-size:18px;font-weight:500;margin:10px 0 14px}
-.det dl{display:grid;grid-template-columns:5.6em minmax(0,1fr);margin:0;border-top:1px solid var(--line)}
-.det dt,.det dd{margin:0;padding:8px 0;border-bottom:1px solid var(--line)}
-.det dt{font-weight:700;color:var(--acc)}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}
-button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-button:hover{opacity:.88}
-button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.act small{font-size:13px;color:var(--mute)}
-code{font-size:14px;overflow-wrap:anywhere}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
-.steps div{border-top:3px solid var(--red);padding-top:12px}
-.steps p{margin:6px 0 0}
-a{color:inherit}
-@media(max-width:980px){.spread,.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.strip .th{flex:0 0 min(64vw,250px);scroll-snap-align:start}}
-@media(max-width:600px){.scr{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.det dl{grid-template-columns:minmax(0,1fr)}.det dt{border-bottom:0;padding-bottom:0}th,td{padding:8px 6px;font-size:13px}}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+table.t th{font-size:14px;color:var(--soft);font-weight:600}
+table.t td:first-child{font-weight:600;white-space:nowrap}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.meter i.on{background:var(--red)}
+.cmp td{white-space:nowrap}
+.cmp tr.rec td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+ul.tight{margin:0;padding-left:20px}
+ul.tight li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.stage,.sim{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.fld,.room{grid-template-columns:minmax(0,1fr)}.fld .board{order:-1}.board{height:230px}.bot{grid-template-columns:minmax(0,1fr)}.seats{grid-template-columns:repeat(2,minmax(0,1fr))}.hex{font-size:13px}}
+@media(max-width:600px){table.t{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:2px 0;white-space:normal}.stack td::before{content:attr(data-l);flex:none;width:4.5em;color:var(--soft);font-weight:400}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band lid">
-  <div class="in">
-    <h1>주사위 보드 RPG 기획안 5종</h1>
-    <p>다섯 안 모두 같은 공통 규칙(3인 파티, 공격·방어 주사위 전투, 수호 몬스터, 아이템 3~5개) 위에서 세계관, 아트, 보드 구조, 특수 규칙만 다릅니다. 하나를 고르면 그 안으로 개발을 시작합니다.</p>
-    <p class="rec">추천: 1안 「봉인의 미궁」. 원작의 던전 돌파 + 파티 전투 감성에 가장 가깝고 규칙 검증이 가장 빠릅니다. 개성을 더 원하면 2안.</p>
-    <nav class="strip" id="strip" aria-label="기획안 바로가기"></nav>
-    <p class="note">화면 시안은 배치 와이어프레임입니다. 실제 그림은 Codex가 그립니다. 영웅·아이템 이름은 예시입니다.</p>
-  </div>
-</header>
+<header class="top band"><div class="wrap">
+<h1>원작 규칙은 그대로, 화면만 다섯 가지</h1>
+<p>「주사위의 잔영」(2001)의 이동·전투·아이템·발판·속성·어빌리티 규칙을 수치까지 옮긴 기획서입니다. 다섯 시안은 규칙이 모두 같고 그림·화면·연출만 다릅니다. 하나를 골라 주세요. 추천은 B(HD 리마스터)입니다.</p>
+<div class="figs">
+<div><b>2~8인</b><span>개인전·팀전</span></div>
+<div><b>4장 · 3인</b><span>출전 체스맨 · 한 팀 최대</span></div>
+<div><b>21종</b><span>결과 보고 쓰는 아이템 카드</span></div>
+<div><b>25종</b><span>발판</span></div>
+<div><b>차이 7↑</b><span>진 쪽 출발점으로</span></div>
+</div>
+</div></header>
+<nav class="nav" aria-label="섹션"><a href="#look">시안 화면</a><a href="#sim">전투 체험</a><a href="#rules">규칙표</a><a href="#compare">시안 비교</a><a href="#changes">바꾸는 것</a><a href="#decide">결정할 것</a><a href="#src">출처</a></nav>
 
-<section class="band">
-  <div class="in">
-    <h2>한눈에 비교</h2>
-    <div class="scroll" style="margin-top:18px"><table id="cmp"></table></div>
-  </div>
-</section>
+<section class="band" id="look"><div class="wrap">
+<h2>시안을 바꿔 같은 화면을 비교하세요</h2>
+<div class="pick" id="pick" role="group" aria-label="시안"></div>
+<div class="scr" id="scr" role="group" aria-label="화면">
+<button data-s="field" aria-pressed="true">필드</button><button data-s="battle" aria-pressed="false">전투</button><button data-s="room" aria-pressed="false">대기방</button>
+</div>
+<div class="stage">
+<div id="mock" aria-live="polite"></div>
+<aside class="info" id="info"></aside>
+</div>
+<p class="note" style="margin-top:12px">캐릭터 자리는 색 도형과 글자로만 표시했습니다. 실제 그림은 시안이 정해지면 Codex가 그립니다. 이름과 숫자는 예시입니다.</p>
+</div></section>
 
-<section class="band alt">
-  <div class="in">
-    <h2>공통 코어 규칙</h2>
-    <div class="two">
-      <dl class="rules">
-        <dt>인원·시간</dt><dd>2~4인 (AI 봇 포함), 한 판 15~25분</dd>
-        <dt>파티</dt><dd>영웅 3명: 공격형, 방어형, 지능형</dd>
-        <dt>영웅 능력치</dt><dd>공격 주사위 1~5개, 방어 주사위 1~5개, 지능 1~5, 체력 3~6</dd>
-        <dt>턴 순서</dt><dd>이동 주사위 → 칸 효과 → 조우하면 전투 → 아이템 1개 사용 가능</dd>
-        <dt>수호 몬스터</dt><dd>방어 주사위 수로 등급: C 1~2개, B 3개, A 4개, S 5개 이상(보스)</dd>
-        <dt>아이템</dt><dd>시작 3개, 최대 5개, 자기 턴이나 전투마다 1개</dd>
-        <dt>전멸</dt><dd>마지막 체크포인트로 귀환, 아이템 1개 잃음</dd>
-        <dt>수집 메타</dt><dd>영웅 카드를 모아 파티 편성 (2단계)</dd>
-      </dl>
-      <div class="fight">
-        <h3>전투 판정 예시</h3>
-        <div class="row"><span class="who">공격</span><span id="atk" style="display:contents"></span><span class="res">타격 3</span></div>
-        <div class="row"><span class="who">방어</span><span id="def" style="display:contents"></span><span class="res">막기 1</span></div>
-        <p class="note" style="margin:6px 0 0">공격 주사위와 방어 주사위 모두 4 이상 눈만 성공으로 셉니다.</p>
-        <div class="dmg">남은 타격만큼 피해<b>2</b></div>
-      </div>
-    </div>
-  </div>
-</section>
+<section class="band" id="sim" style="background:var(--panel)"><div class="wrap">
+<h2>원작 전투 규칙을 직접 굴려 보세요</h2>
+<p>공격 측은 공격 수만큼, 방어 측은 방어 수만큼 6면체를 굴립니다. 3인 팀은 지력 자리 체스맨의 지력을 더하고, 맵 속성 보정을 적용합니다. 결과가 나온 뒤 지고 있는 쪽부터 카드를 한 장씩 쓸 수 있습니다.</p>
+<div class="sim">
+<div class="ctl">
+<label>공격 측 (이동해 온 팀)<select id="selA"></select></label>
+<label>방어 측 (칸에 있던 팀)<select id="selD"></select></label>
+<label>맵 속성<select id="selM"><option>무</option><option selected>검</option><option>성배</option><option>지팡이</option><option>원반</option></select></label>
+<button class="btn go" id="roll">전투 주사위 굴리기</button>
+</div>
+<div class="arena">
+<div class="duel" id="duel"></div>
+<div class="cards" id="cards"></div>
+<div class="msg" id="msg">공격 측과 방어 측을 고르고 굴려 보세요.</div>
+<ol class="log" id="log"></ol>
+</div>
+</div>
+</div></section>
 
-<main id="spreads"></main>
+<section class="band" id="rules"><div class="wrap">
+<h2>규칙표: 원작 효과를 그대로, 이름만 새로</h2>
+<p>전체 규칙과 [원작]·[제안]·[개선] 표시는 저장소의 docs/game-design.md에 있습니다.</p>
+<div class="cols">
+<div><h3>아이템 카드 21종 (최대 5장, 시작 3장 랜덤. 충전·교란·소환장은 한 줄에 묶음)</h3><div class="scroll"><table class="t stack"><thead><tr><th>이름</th><th>효과</th></tr></thead><tbody id="items"></tbody></table></div></div>
+<div><h3>발판 25종</h3><div class="scroll"><table class="t stack"><thead><tr><th>이름</th><th>효과</th></tr></thead><tbody id="tiles"></tbody></table></div></div>
+</div>
+<div class="cols" style="margin-top:28px">
+<div><h3>속성 (검↔성배, 지팡이↔원반 대립)</h3><div class="scroll"><table class="t"><thead><tr><th>맵 속성</th><th>유리</th><th>불리</th></tr></thead><tbody>
+<tr><td>검</td><td>검 체스맨 공격 +2</td><td>성배 체스맨 지력 보조 −2</td></tr>
+<tr><td>성배</td><td>성배 체스맨 지력 보조 +2</td><td>검 체스맨 공격 −2</td></tr>
+<tr><td>지팡이</td><td>지팡이 체스맨 방어 +2</td><td>원반 공격수 이동 −2</td></tr>
+<tr><td>원반</td><td>원반 공격수 이동 +2</td><td>지팡이 체스맨 방어 −2</td></tr>
+</tbody></table></div></div>
+<div><h3>일반 어빌리티 (게이지 100%에서 사용)</h3><div class="scroll"><table class="t"><thead><tr><th>종류</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>
+<tr><td>공격</td><td>주사위 +2, 1턴</td><td>+1, 2턴</td><td>최종값 +4, 3턴</td></tr>
+<tr><td>방어</td><td>주사위 +2, 1턴</td><td>+1, 2턴</td><td>최종값 +4, 3턴</td></tr>
+<tr><td>이동</td><td>주사위 +2, 1턴</td><td>+1, 2턴</td><td>+4, 3턴 (D: +4, 1턴)</td></tr>
+<tr><td>지력</td><td>+4, 1턴</td><td>+3, 2턴</td><td>+2, 3턴</td></tr>
+</tbody></table></div></div>
+</div>
+</div></section>
 
-<section class="band">
-  <div class="in">
-    <h2>다음 단계</h2>
-    <div class="steps">
-      <div><h3>안 선택</h3><p>채팅에 "N안으로 시작"이라고 답해 주세요. 섞고 싶은 요소가 있으면 함께 적어 주세요.</p></div>
-      <div><h3>Codex 키 아트</h3><p><code>art/manifest.json</code>에 5개 안의 키 아트가 이미 요청되어 있습니다. Codex에서 처리하면 <code>assets/images/concepts/</code>에 저장됩니다.</p></div>
-      <div><h3>클라우드 개발</h3><p>저장소 <a href="https://github.com/h0623-dev/dice-board-rpg">h0623-dev/dice-board-rpg</a>를 Claude 클라우드 세션에서 열고 M0(프로젝트 세팅)부터 진행합니다.</p></div>
-    </div>
-  </div>
-</section>
+<section class="band" id="compare" style="background:var(--panel)"><div class="wrap">
+<h2>B가 원작 배치와 Codex 그림 생성 사이의 균형이 가장 좋습니다</h2>
+<div class="scroll"><table class="t cmp"><thead><tr><th>시안</th><th>원작 느낌</th><th>Codex 그림 생성</th><th>휴대폰 가독성</th><th>그림 작업량 적음</th><th>신규 유저 진입</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<p class="note" style="margin-top:10px">원작 감성이 최우선이면 A. 다만 A는 Codex가 픽셀 격자와 걷기 프레임을 일정하게 뽑기 어려워 후처리가 많이 듭니다.</p>
+</div></section>
+
+<section class="band" id="changes"><div class="wrap cols">
+<div><h2>원작에서 고치는 것</h2><ul class="tight">
+<li>카드 가격이 오르기만 하던 상점 → 수요에 따라 오르내리고 매주 재입고</li>
+<li>스피드핵 작업방 → 서버가 주사위와 이동을 직접 처리</li>
+<li>비공식 '매너전' 강요 → 방 설정에 정식전·매너전·막템전 프리셋</li>
+<li>지혜의 반지·발키리 버그 → 규칙 엔진 명세와 자동 테스트</li>
+<li>교환·선물 불가 → 친구 선물 주 3회</li>
+<li>수익 없음 → 아바타 의상·주사위 스킨만 판매</li>
+</ul></div>
+<div><h2>2018 모바일판에서 가져오지 않는 것</h2><ul class="tight">
+<li>HP·공격력·캐릭터 성장 (강한 캐릭터가 이기면 운칠기삼이 사라짐)</li>
+<li>캐릭터별 고정 아이템 (테스트에서 가장 많이 비판받음)</li>
+<li>전투 전 카드 공개 (결과 본 뒤 쓰는 심리전이 사라짐)</li>
+<li>주사위 5~7개로 늘리기, 주사위가 한꺼번에 바뀌는 연출</li>
+<li>뽑기(가챠)로 캐릭터 얻기</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="decide" style="background:var(--panel)"><div class="wrap">
+<h2>고르실 것 네 가지</h2>
+<ul class="tight">
+<li><b>시안</b>: A 정통 도트 / B HD 리마스터 / C 카드 컬렉션 / D 탁상 보드게임 / E 전쟁 연대기</li>
+<li><b>제목</b>: 다이스 소환사 / 주사위 소환록 / 체스맨 다이스 / 직접 제안</li>
+<li><b>[제안] 규칙 승인</b>: 원작 자료가 없어 새로 정한 부분 (턴 순서는 첫 굴림 높은 순, 한 턴에 내 유닛 하나만 이동, 결과 후 카드는 지는 쪽 먼저, 칸당 게이지 충전량 등)</li>
+<li><b>서버 호스팅</b>: 온라인 대전 단계(M4)부터 월 비용 발생</li>
+</ul>
+</div></section>
+
+<section class="band" id="src"><div class="wrap">
+<h2>조사 출처</h2>
+<ul class="tight">
+<li>나무위키 「주사위의 잔영」 및 노멀 체스맨·어빌리티·속성 문서 (미러 <a href="https://namu.moe/w/%EC%A3%BC%EC%82%AC%EC%9C%84%EC%9D%98%20%EC%9E%94%EC%98%81">namu.moe</a>로 열람)</li>
+<li><a href="https://www.gamemeca.com/view.php?gid=1624758">게임메카, 포립과 주사위의 잔영 (2020)</a></li>
+<li><a href="https://www.inven.co.kr/webzine/news/?news=196232">인벤, 모바일판 개발자 인터뷰 (2018)</a> · <a href="https://www.inven.co.kr/webzine/news/?news=194881">인벤, 프리미어 테스트 (2018)</a></li>
+<li><a href="https://v.daum.net/v/o2p1YcnVqP">포모스 리뷰</a> · <a href="http://www.topdaily.kr/news/articleView.html?idxno=41886">톱데일리 리뷰</a> · <a href="https://bbs.ruliweb.com/news/board/11/read/1654">루리웹 리뷰</a> (모바일판, 2018)</li>
+<li><a href="https://m.ruliweb.com/ps/board/179140/read/1183416">루리웹 원작 스크린샷 글 (2004)</a> · <a href="https://www.clien.net/service/board/park/11253355">클리앙 개발 소식 (2017)</a></li>
+<li>유튜브: 원작 구동 영상, OST 모음(화면별 음악 목록), 팬 복원 프로젝트, 4LEAF 역사 영상, 모바일판 방송</li>
+</ul>
+<p class="note" style="margin-top:12px">원작 고유명사(캐릭터·아이템·맵 이름), 그림, 음악, UI 모양은 쓰지 않습니다. 규칙과 수치만 참고합니다.</p>
+</div></section>
 
 <script>
 {
-const PC=['#e5484d','#3e8ef7','#f5c542','#a26bf5'];
-const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
-const f1=v=>Math.round(v*10)/10;
-const tok=(x,y,c)=>`<ellipse cx="${f1(x)}" cy="${f1(y+9)}" rx="8" ry="3" fill="#000" opacity=".3"/><circle cx="${f1(x)}" cy="${f1(y)}" r="8.5" fill="${PC[c]}" stroke="#fff" stroke-width="2.5"/>`;
-const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const die=(n,c='')=>`<span class="die ${c}" role="img" aria-label="주사위 ${n}">${Array.from({length:9},(_,i)=>`<i${PIPS[n].includes(i)?' class="on"':''}></i>`).join('')}</span>`;
-
-function b1(id){
-  let s=`<defs><radialGradient id="${id}a" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#26335e"/><stop offset="1" stop-color="#060914"/></radialGradient><radialGradient id="${id}b"><stop offset="0" stop-color="#ffe39a"/><stop offset=".5" stop-color="#e8b04a" stop-opacity=".55"/><stop offset="1" stop-color="#e8b04a" stop-opacity="0"/></radialGradient></defs><rect width="600" height="400" fill="url(#${id}a)"/>`;
-  const cx=300,cy=205,R=[[262,160,20],[182,110,14],[104,64,9]],T=[];
-  R.forEach(([rx,ry,n],k)=>{
-    s+=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#c9973f" stroke-opacity=".22" stroke-width="26"/>`;
-    T[k]=[];
-    for(let i=0;i<n;i++){
-      const a=i/n*6.2832+k*.35,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a),t=(i*5+k*3)%8;
-      const f=t==0?'#e8b04a':t==3?'#b8443a':t==6?'#4f8fcf':'#39436a';
-      T[k].push([x,y]);
-      s+=`<rect x="${f1(x-10)}" y="${f1(y-10)}" width="20" height="20" rx="4" fill="${f}" stroke="#05070f" stroke-width="2"/>`;
-    }
-  });
-  [cy-136,cy-87].forEach(y=>{s+=`<path d="M${cx-15} ${y+11}V${y-3}a15 15 0 0 1 30 0V${y+11}z" fill="#6e241d" stroke="#e8b04a" stroke-width="2.5"/>`});
-  s+=`<circle cx="${cx}" cy="${cy}" r="54" fill="url(#${id}b)"/><circle cx="${cx}" cy="${cy}" r="25" fill="#171106" stroke="#ffd97a" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#ffd97a" stroke-width="2" stroke-dasharray="3 4"/>`;
-  [[T[0][4],0],[T[0][11],1],[T[1][6],2],[T[2][3],3]].forEach(([[x,y],c])=>{s+=tok(x,y-4,c)});
-  return s;
-}
-function b2(){
-  let s=`<rect width="600" height="400" fill="#efe3c8"/>`;
-  const r=rng(7);
-  for(let i=0;i<5;i++)s+=`<ellipse cx="${f1(r()*600)}" cy="${50+i*78}" rx="${f1(160+r()*120)}" ry="18" fill="#fffaf0" opacity=".6"/>`;
-  const p=[];for(let i=0;i<10;i++){const t=i/9;p.push([f1(70+t*470),f1(345-t*280+Math.sin(t*9.42)*46)])}
-  s+=`<polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#d3bf96" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s+=`<path d="M${p[2].join(' ')}Q300 340 ${p[6].join(' ')}" fill="none" stroke="#1f4e9a" stroke-width="4" stroke-dasharray="9 7"/>`;
-  const S=[];
-  for(let i=0;i<9;i++)for(const j of [1/3,2/3]){const x=p[i][0]+(p[i+1][0]-p[i][0])*j,y=p[i][1]+(p[i+1][1]-p[i][1])*j;S.push([x,y]);s+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="7" fill="#8a7a60" stroke="#4b4033" stroke-width="2"/>`}
-  p.forEach(([x,y],i)=>{const big=i==9;s+=`<g transform="translate(${x} ${y}) scale(${big?1.5:1})"><rect x="-13" y="-24" width="4" height="26" fill="#1d1a16"/><rect x="9" y="-24" width="4" height="26" fill="#1d1a16"/><path d="M-21 -23Q0 -35 21 -23L18 -18Q0 -28 -18 -18z" fill="${big?'#e9b22d':'#c8322a'}"/><rect x="-10" y="-16" width="20" height="3" fill="#1f4e9a"/></g>`});
-  for(let i=0;i<8;i++){const x=f1(30+r()*540),y=f1(110+r()*250);s+=`<line x1="${x}" y1="${y-11}" x2="${x}" y2="${y-5}" stroke="#1d1a16" stroke-width="1.5"/><rect x="${x-5}" y="${y-5}" width="10" height="13" rx="4" fill="${i%2?'#e9b22d':'#c8322a'}"/>`}
-  s+=`<circle cx="64" cy="62" r="30" fill="#fffaf0" stroke="#1d1a16" stroke-width="3"/><path d="M64 62L64 36A26 26 0 0 1 88.4 70.9Z" fill="#c8322a" opacity=".85"/>`;
-  [[S[3],0],[S[7],1],[S[10],2],[S[13],3]].forEach(([[x,y],c])=>{s+=tok(x,y-4,c)});
-  return s;
-}
-function b3(id){
-  let s=`<defs><linearGradient id="${id}a" x2="0" y2="1"><stop offset="0" stop-color="#6fbef0"/><stop offset="1" stop-color="#e4f5ff"/></linearGradient><radialGradient id="${id}b"><stop offset="0" stop-color="#55607e"/><stop offset=".7" stop-color="#8a96b5" stop-opacity=".5"/><stop offset="1" stop-color="#8a96b5" stop-opacity="0"/></radialGradient></defs><rect width="600" height="400" fill="url(#${id}a)"/>`;
-  const r=rng(11);
-  for(let i=0;i<7;i++){const x=f1(r()*600),y=f1(r()*400);s+=`<g fill="#fff" opacity=".8"><ellipse cx="${x}" cy="${y}" rx="34" ry="12"/><ellipse cx="${x+18}" cy="${y-8}" rx="20" ry="12"/></g>`}
-  const cx=300,cy=205;
-  s+=`<circle cx="${cx}" cy="${cy}" r="80" fill="url(#${id}b)"/>`;
-  for(let i=0;i<4;i++)s+=`<path d="M${cx-14-i*12} ${cy}a${14+i*12} ${10+i*9} 0 1 1 ${28+i*24} 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3" transform="rotate(${i*40} ${cx} ${cy})"/>`;
-  s+=`<ellipse cx="${cx}" cy="${cy}" rx="236" ry="142" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="10 8"/>`;
-  const own=[0,1,-1,2,-1,-1,3,0,-1,1,-1,2],I=[];
-  for(let i=0;i<12;i++){
-    const a=i/12*6.2832-1.5708,x=f1(cx+236*Math.cos(a)),y=f1(cy+142*Math.sin(a));I.push([x,y]);
-    s+=`<path d="M${x-24} ${y}Q${x} ${y+34} ${x+24} ${y}z" fill="#9a6a45"/><ellipse cx="${x}" cy="${y}" rx="26" ry="10" fill="#7fcf7c" stroke="#4f9a55" stroke-width="2"/>`;
-    if(own[i]>=0)s+=`<rect x="${x+6}" y="${y-26}" width="2.5" height="22" fill="#333"/><path d="M${x+8.5} ${y-26}h15l-4 5 4 5h-15z" fill="${PC[own[i]]}"/>`;
-  }
-  s+=`<line x1="452" y1="98" x2="458" y2="108" stroke="#7a3b2a" stroke-width="2"/><line x1="488" y1="98" x2="482" y2="108" stroke="#7a3b2a" stroke-width="2"/><ellipse cx="470" cy="86" rx="30" ry="13" fill="#f28c6b" stroke="#7a3b2a" stroke-width="2"/><rect x="456" y="106" width="28" height="9" rx="3" fill="#7a5234"/>`;
-  [[I[1],0],[I[4],1],[I[8],2],[I[10],3]].forEach(([[x,y],c])=>{s+=tok(x-8,y-8,c)});
-  return s;
-}
-function b4(){
-  let s=`<rect width="600" height="400" fill="#191322"/><g shape-rendering="crispEdges">`;
-  const W=84,H=72,X=c=>24+c*116,Y=r=>28+r*124;
-  for(let r=0;r<3;r++)for(let c=0;c<4;c++)if(!(r==0&&c==2)&&!(r==2&&c==1))s+=`<rect x="${X(c)+W}" y="${Y(r)+H/2-8}" width="${116-W}" height="16" fill="#463a5c"/>`;
-  [[1,0],[3,0],[0,1],[2,1]].forEach(([c,r])=>{s+=`<rect x="${X(c)+W/2-8}" y="${Y(r)+H}" width="16" height="${124-H}" fill="#463a5c"/>`});
-  for(let r=0;r<3;r++)for(let c=0;c<5;c++){const boss=c==4&&r==1,start=c==0&&r==1;s+=`<rect x="${X(c)}" y="${Y(r)}" width="${W}" height="${H}" fill="${boss?'#4a1b27':'#352a47'}" stroke="${boss?'#e0473f':start?'#f5c542':'#7c69a6'}" stroke-width="4"/>`}
-  const r=rng(5);
-  for(let i=0;i<15;i++){
-    const c=i%5,w=Math.floor(i/5);if((c==4&&w==1)||(c==0&&w==1))continue;
-    const x=X(c)+12+Math.floor(r()*48),y=Y(w)+14+Math.floor(r()*36),k=r();
-    if(k<.35)s+=`<rect x="${x}" y="${y}" width="14" height="10" fill="#e9b22d"/><rect x="${x}" y="${y+4}" width="14" height="2" fill="#8a5a12"/>`;
-    else if(k<.7)s+=`<rect x="${x}" y="${y+4}" width="14" height="9" fill="#5cc977"/><rect x="${x+3}" y="${y+7}" width="2" height="2" fill="#191322"/><rect x="${x+9}" y="${y+7}" width="2" height="2" fill="#191322"/>`;
-    s+=`<rect x="${X(c)+W-12}" y="${Y(w)+6}" width="4" height="6" fill="#ff9d3b"/>`;
-  }
-  s+=`<rect x="${X(4)+24}" y="${Y(1)+18}" width="36" height="34" fill="#e0473f"/><rect x="${X(4)+30}" y="${Y(1)+26}" width="7" height="7" fill="#191322"/><rect x="${X(4)+47}" y="${Y(1)+26}" width="7" height="7" fill="#191322"/><rect x="${X(4)+32}" y="${Y(1)+42}" width="20" height="4" fill="#191322"/>`;
-  [0,1,2].forEach(i=>{s+=`<rect x="${X(0)+12+i*22}" y="${Y(1)+30}" width="14" height="14" fill="${PC[i]}" stroke="#fff" stroke-width="2"/>`});
-  s+=`<rect x="${X(2)+36}" y="${Y(1)+30}" width="14" height="14" fill="${PC[3]}" stroke="#fff" stroke-width="2"/></g>`;
-  return s;
-}
-function b5(id){
-  let s=`<defs><linearGradient id="${id}a" x2="0" y2="1"><stop offset="0" stop-color="#6e4529"/><stop offset="1" stop-color="#3b2416"/></linearGradient></defs><rect width="600" height="400" fill="url(#${id}a)"/>`;
-  s+=`<path d="M42 60Q174 42 306 64Q438 42 570 60V380Q438 362 306 384Q174 362 42 380Z" fill="#1c0f07" opacity=".5"/>`;
-  s+=`<path d="M36 52Q168 34 300 56V376Q168 354 36 372Z" fill="#f4e8cd"/><path d="M300 56Q432 34 564 52V372Q432 354 300 376Z" fill="#efe1c2"/><line x1="300" y1="56" x2="300" y2="376" stroke="#c4ad7f" stroke-width="3"/>`;
-  s+=`<ellipse cx="150" cy="250" rx="110" ry="90" fill="#2f7d73" opacity=".16"/><ellipse cx="440" cy="280" rx="110" ry="66" fill="#d9a441" opacity=".24"/><ellipse cx="420" cy="128" rx="120" ry="62" fill="#4f7cc0" opacity=".2"/>`;
-  const q=[[80,330],[110,290],[90,250],[120,212],[165,195],[200,230],[240,262],[270,225],[255,180],[230,140],[262,100],[318,94],[352,124],[340,170],[372,212],[412,240],[456,262],[500,236],[490,190],[450,160],[470,116],[515,88]];
-  s+=`<polyline points="${q.map(v=>v.join(',')).join(' ')}" fill="none" stroke="#146b6b" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>`;
-  q.forEach(([x,y],i)=>{const f=i==q.length-1?'#b8322a':i%5==2?'#146b6b':'#fffaf0';s+=`<circle cx="${x}" cy="${y}" r="9" fill="${f}" stroke="#146b6b" stroke-width="2.5"/>`});
-  s+=`<path d="M540 40h16v62l-8-7-8 7z" fill="#b8322a"/>`;
-  [[q[2],0],[q[7],1],[q[12],2],[q[16],3]].forEach(([[x,y],c])=>{s+=tok(x,y-4,c)});
-  return s;
-}
-const B=[b1,b2,b3,b4,b5];
-const svg=(i,id,label)=>`<svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">${B[i](id)}</svg>`;
-
-const P=[
- {name:'봉인의 미궁',tag:'정통 다크 판타지 던전 레이스',one:'고대 미궁 최심부의 마지막 봉인을 먼저 깨는 파티가 승리합니다.',sb:'#0d1226',si:'#efe6cf',sa:'#e8b04a',acc:'#b0741c',
-  heroes:[['리엔','atk',4,1,1],['바르텐','def',1,4,2],['오웬','int',2,1,4]],items:['봉인 열쇠','회복 물약','연막탄'],dice:[3,5],bar:['중층 · 라운드 6','내 차례'],board:'3겹 고리 미궁 보드: 바깥 상층, 가운데 중층, 안쪽 최심부와 빛나는 봉인',
-  d:[['세계관','봉인 기사단 입단 시험. 탐험대장이 되어 계약한 영웅 3명과 3층 미궁을 내려갑니다.'],['아트','핸드페인팅 다크 판타지. 횃불의 금색과 짙은 남색 그림자.'],['보드','상층 → 중층 → 최심부의 3겹 고리. 갈림길, 함정, 보물상자, 회복의 샘 칸.'],['특수 규칙','층 관문을 지나려면 봉인 열쇠 1개. 수호자 처치나 보물상자로 얻습니다.'],['승리','최심부 봉인 수호자(S급) 격파.'],['강점','원작 감성에 가장 가깝고 규칙이 단순해 첫 판부터 이해하기 쉽습니다.'],['리스크','차별성이 약해 영웅과 세계관 디테일로 개성을 만들어야 합니다.'],['아트 물량','영웅 18, 수호자 12, 아이템 30, 타일 10, 배경 3']],file:'p1-sealed-labyrinth.png'},
- {name:'도깨비 저승길',tag:'한국 설화 레이스',one:'저승 문이 닫히기 전에 이승으로 돌아가는 길을 찾는 설화 주사위 레이스입니다.',sb:'#2a2118',si:'#f6ecd8',sa:'#e9b22d',acc:'#b8322a',
-  heroes:[['두억','atk',4,2,1],['벅수','def',1,5,1],['설아','int',2,1,4]],items:['도깨비 감투','엽전 꾸러미','부적'],dice:[6,2],bar:['제4관문 · 저승 시계 7/12','내 차례'],board:'열 개의 관문이 이어진 저승길 보드와 파란 점선 샛길, 왼쪽 위 저승 시계',
-  d:[['세계관','저승에 잘못 끌려온 혼들이 도깨비·장승·무녀 같은 설화 속 존재와 파티를 맺고 열 개의 관문을 지납니다. 원형만 빌리고 인물은 창작합니다.'],['아트','민화·채색화 + 현대 셀 셰이딩, 오방색 포인트, 한지 질감 UI.'],['보드','10관문 대로와 위험하지만 빠른 샛길. 관문마다 저승 수문장.'],['특수 규칙','도깨비 주사위의 한 면은 뚝딱 면: 나오면 원하는 눈으로 바꿉니다. 저승 시계가 다 되면 남은 거리로 순위를 정합니다.'],['승리','이승 문 통과, 또는 시계 종료 때 가장 앞선 파티.'],['강점','K-설화 정체성으로 눈에 띄고, 원작과 거리 두기가 가장 확실합니다.'],['리스크','설화 고증과 톤 관리. 무섭지 않고 귀엽게 균형 잡기.'],['아트 물량','영웅 18, 수문장 12, 아이템 30, 타일 12, 배경 4']],file:'p2-dokkaebi-road.png'},
- {name:'하늘섬 다이스',tag:'캐주얼 영토 + 파티 전투',one:'떠 있는 섬을 비행선으로 돌며 점령하고, 통행료와 결투로 상대를 견제합니다.',sb:'#1d4f7a',si:'#f2f9ff',sa:'#ffb199',acc:'#d2563c',
-  heroes:[['카이','atk',3,2,1],['모모','def',1,4,2],['루나','int',2,1,4]],items:['순풍 돛','수리 키트','구름 폭탄'],dice:[4,4],bar:['라운드 9 · 내 섬 3개','내 차례'],board:'폭풍의 눈을 둘러싼 열두 개의 떠 있는 섬과 점선 항로, 점령 깃발',
-  d:[['세계관','구름 바다 위 섬 연합의 항로 개척 대회.'],['아트','밝은 애니메이션 셀 셰이딩, 하늘색과 코랄.'],['보드','순환형 링 보드와 중앙 폭풍의 눈 보스 지역. 섬 점령과 업그레이드.'],['특수 규칙','남의 섬에 멈추면 통행료 또는 결투를 고릅니다. 결투는 공통 전투 판정.'],['승리','폭풍의 눈 보스 격파, 또는 섬 가치 합계 1위.'],['강점','익숙한 영토형 보드게임 + RPG 전투로 대중성이 높습니다.'],['리스크','경쟁작이 많고 경제 밸런스 설계 부담이 큽니다.'],['아트 물량','영웅 18, 보스·몬스터 10, 섬 24, 아이템 30, 배경 3']],file:'p3-skyisle-dice.png'},
- {name:'픽셀 다이스 크롤',tag:'10분 로그라이트',one:'판마다 새로 생기는 던전과 영웅 드래프트로 10분 안에 끝나는 픽셀 대전입니다.',sb:'#191322',si:'#eae3ff',sa:'#f5c542',acc:'#7b4fc9',
-  heroes:[['핀','def',1,4,1],['아토','atk',4,1,1],['미르','int',1,2,4]],items:['폭탄','두루마리','거울'],dice:[1,6],bar:['오늘의 던전 #1208 · 턴 5/20','내 차례'],board:'방과 통로로 이어진 픽셀 던전 지도, 오른쪽 가운데 빨간 보스 방',
-  d:[['세계관','매일 모양이 바뀌는 변덕 던전.'],['아트','16비트 픽셀 아트, 32색 제한 팔레트, 32×32 캐릭터.'],['보드','절차 생성 그래프형 던전. 오늘의 시드로 모두 같은 맵에 도전할 수 있습니다.'],['특수 규칙','시작할 때 영웅 카드 9장 중 3장을 번갈아 고르는 드래프트.'],['승리','보스 방 클리어, 또는 제한 턴 후 보물 점수.'],['강점','반복 플레이 동기, 짧은 세션, 모바일에 잘 맞습니다.'],['리스크','AI가 그린 픽셀 아트는 격자가 흐트러지기 쉬워 축소·팔레트 정리 후처리가 필요합니다.'],['아트 물량','영웅 18(스프라이트), 몬스터 20, 아이템 40, 타일셋 3종']],file:'p4-pixel-dice-crawl.png'},
- {name:'이야기책 다이스',tag:'동화책 팝업 보드',one:'펼쳐진 고서 속 이야기의 장을 넘나들며 결말 페이지에 먼저 도착하는 레이스입니다.',sb:'#2b1d12',si:'#f7eedc',sa:'#5fc4bd',acc:'#146b6b',
-  heroes:[['결','def',1,4,2],['먹빛','int',1,1,5],['톡','atk',4,2,1]],items:['잉크병','책갈피','모래시계'],dice:[2,5],bar:['2장 사막 · 잉크 3','내 차례'],board:'펼친 책 두 페이지 위로 숲, 사막, 하늘 도서관 장을 지나는 길과 빨간 책갈피',
-  d:[['세계관','이야기가 지워져 가는 고서관. 책에서 나온 주인공들이 결말을 되찾습니다. 모든 캐릭터는 창작.'],['아트','수채 일러스트 + 가는 잉크 선, 양피지 톤과 청록 잉크.'],['보드','장마다 테마가 바뀌는 팝업북 보드: 숲 → 사막 → 하늘 도서관.'],['특수 규칙','잉크 자원으로 주사위 1개를 다시 굴리거나 고정합니다.'],['승리','마지막 장의 결말 수호자 격파.'],['강점','장마다 다른 보드로 볼거리가 많고 캐릭터 수집 동기가 강합니다.'],['리스크','장 테마별 아트와 콘텐츠 제작량이 많습니다.'],['아트 물량','영웅 18, 수호자 12, 아이템 30, 장별 타일 15, 배경 4']],file:'p5-storybook-dice.png'}
-];
-const ROLE={atk:'공격',def:'방어',int:'지능'};
-
-document.getElementById('strip').innerHTML=P.map((p,i)=>`<a class="th" href="#p${i+1}">${i==0?'<em class="badge">추천</em>':''}${svg(i,'t'+i,p.board)}<div><b>${i+1}안 ${p.name}</b><span>${p.tag}</span></div></a>`).join('');
-
-const ST=n=>`<span class="star" aria-label="5점 중 ${n}점">${'★'.repeat(n)}<i>${'★'.repeat(5-n)}</i></span>`;
-const ROWS=[['레퍼런스 감성',[5,4,3,3,4].map(ST)],['차별성',[2,5,3,4,4].map(ST)],['개발 난이도',['보통','보통','높음','높음','보통']],['아트 물량',['약 75장','약 80장','약 90장','약 120장','약 95장']],['추천 플랫폼',['PC·모바일 웹','PC·모바일 웹','모바일 웹','모바일 웹','PC·모바일 웹']]];
-document.getElementById('cmp').innerHTML=`<thead><tr><th></th>${P.map((p,i)=>`<th class="${i==0?'c1':''}">${i+1}안 ${p.name}</th>`).join('')}</tr></thead><tbody>${ROWS.map(([k,v])=>`<tr><td class="k">${k}</td>${v.map((x,i)=>`<td class="${i==0?'c1':''}">${x}</td>`).join('')}</tr>`).join('')}</tbody>`;
-
-document.getElementById('atk').innerHTML=[6,4,2,5].map(n=>die(n,n>=4?'hit':'dim')).join('');
-document.getElementById('def').innerHTML=[4,1,3].map(n=>die(n,n>=4?'blk':'dim')).join('');
-
-document.getElementById('spreads').innerHTML=P.map((p,i)=>`<section class="band${i%2?' alt':''}" id="p${i+1}"><div class="in spread">
-  <div class="scr" style="--sb:${p.sb};--si:${p.si};--sa:${p.sa}">
-    <div class="bar"><span>${p.bar[0]}</span><em>${p.bar[1]}</em></div>
-    <div class="board">${svg(i,'m'+i,p.board)}</div>
-    <aside class="side">
-      <div class="lbl">파티</div>
-      ${p.heroes.map(h=>`<div class="hero"><span class="role r-${h[1]}">${ROLE[h[1]]}</span><span class="hn">${h[0]}</span><span class="st">공 ${h[2]} · 방 ${h[3]} · 지 ${h[4]}</span></div>`).join('')}
-      <div class="lbl">아이템 3/5</div>
-      <div class="items">${p.items.map(t=>`<span class="it">${t}</span>`).join('')}<span class="it e">빈 칸</span><span class="it e">빈 칸</span></div>
-      <div class="tray">${die(p.dice[0])}${die(p.dice[1])}<span>이동 ${p.dice[0]+p.dice[1]}</span></div>
-    </aside>
-  </div>
-  <div class="det" style="--acc:${p.acc}">
-    <h2>${i+1}안 「${p.name}」</h2>
-    <p class="tag">${p.tag}${i==0?' · 추천':''}</p>
-    <p class="one">${p.one}</p>
-    <dl>${p.d.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
-    <div class="act"><button type="button" data-copy="${i+1}안 「${p.name}」으로 개발 시작해줘">선택 문구 복사</button><small>키 아트: <code>assets/images/concepts/${p.file}</code> (Codex)</small></div>
-  </div>
-</div></section>`).join('');
-
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-copy]');if(!b)return;
-  const done=m=>{b.textContent=m;setTimeout(()=>{b.textContent='선택 문구 복사'},1800)};
-  try{navigator.clipboard.writeText(b.dataset.copy).then(()=>done('복사됨'),()=>done('직접 입력해 주세요'))}catch(_){done('직접 입력해 주세요')}
-});
+const T={
+A:{name:'A 정통 도트',one:'원작을 기억하는 사람이 보자마자 그 게임이라고 느끼는 방향.',art:'64×64 도트 말(4방향 걷기), 128×128 도트 초상, 손그림 지형 위 쿼터뷰 육각 발판',ui:'돌·금속 테두리 패널, 800×600 화면을 정수배로 확대, 도트풍 글꼴',bat:'도트 캐릭터가 마주 서고 도트 주사위가 한 눈씩 멈춤',snd:'미디 오케스트라풍, 짧고 딱딱한 주사위 소리',plus:'원작 팬에게 가장 반가움',minus:'Codex로 픽셀 격자와 걷기 프레임을 일정하게 뽑기 어려움. 휴대폰에서 작게 보임',sc:[5,2,2,2,3]},
+B:{name:'B HD 리마스터',rec:1,one:'원작 화면 배치를 지키면서 그림만 오늘날 수준으로 올린 방향.',art:'고해상도 2D 일러스트. 카드는 상반신, 필드 말은 전신을 오려 둥근 받침대 위에',ui:'원작과 같은 정보 배치, 반투명 어두운 패널과 금색 얇은 테두리',bat:'양쪽 카드 일러스트가 크게 등장, 주사위가 굴러와 한 눈씩 멈춤',snd:'현악·금관 판타지 음악, 묵직한 나무 주사위 소리',plus:'Codex와 가장 잘 맞음(일러스트 한 장이 에셋 하나). 휴대폰에서도 잘 보임',minus:'도트 특유의 옛날 감성은 약함',sc:[4,5,4,3,4]},
+C:{name:'C 카드 컬렉션',one:'체스맨 수집과 편성 재미를 앞세운 방향.',art:'등급 테두리 카드(기본형 회색, 일반 은색, 영웅 금색). 필드 말은 받침대에 꽂힌 카드',ui:'대기방 편성이 덱 짜기 화면, 카드 공방은 골라서 사는 진열장(뽑기 없음)',bat:'카드 두 장이 맞붙고 아래에서 주사위가 굴러감',snd:'가벼운 판타지 음악, 카드 넘기는 소리',plus:'능력치가 카드에 그대로 보여 읽기 쉬움. 수집욕',minus:'보드 RPG보다 카드 게임처럼 보일 수 있음',sc:[3,4,4,4,4]},
+D:{name:'D 탁상 보드게임',one:'친구들과 탁자에 둘러앉아 하는 느낌. 원작 팬이 오프라인 보드게임으로 만들어 놀았던 데서 착안.',art:'나무 탁자 위 실물 보드판, 받침대 위 미니어처 인형, 레진 주사위',ui:'손에 든 카드, 탁자 위 점수판, 종이 메모 같은 기록창',bat:'탁자 위로 주사위를 던져 굴림, 결과는 나무 패에',snd:'잔잔한 악기 음악, 나무 위를 구르는 주사위 소리',plus:'규칙이 한눈에 보임. 휴대폰 세로 화면에 잘 맞음',minus:'판타지 세계에 빠져드는 느낌이 약함',sc:[2,4,5,4,5]},
+E:{name:'E 전쟁 연대기',one:'진지한 판타지 전쟁 서사 분위기.',art:'어두운 유화풍 일러스트, 초상화 액자 카드, 낡은 지도 위의 발판',ui:'짙은 바탕에 금장 장식, 깃발과 문장',bat:'양쪽 초상이 화면을 가르며 등장, 금속 주사위',snd:'웅장한 합창·관현악, 금속 주사위 소리',plus:'진지한 판타지 팬층과 맞음',minus:'가볍게 하려는 사람에게 무거움. 어두운 화면이 휴대폰에서 덜 보임',sc:[3,4,3,3,2]}};
+const TILES=[['출발','start'],['','plain'],['+3','move'],['?','q'],['','plain'],['상자','item'],['검','attr'],['','plain'],['감옥','jail'],['25%','gauge'],['','plain'],['관문','warp'],['결투','arena'],['','plain'],['행운','luck'],['B','keeper'],['','plain'],['불운','luck'],['100%','gauge'],['저주','curse'],['','plain'],['관문','warp'],['축복','item'],['생사','curse'],['','plain'],['+4','move'],['','plain'],['도착','goal']];
+const PL=[{n:'하늘',c:'#d23a3a',p:9,k:3},{n:'바다',c:'#2f6fd6',p:12,k:2},{n:'숲',c:'#2e9d57',p:5,k:1},{n:'노을',c:'#c98a12',p:14,k:3}];
+const pos=i=>{const r=Math.floor(i/7),c0=i%7,c=r%2?6-c0:c0;return [7+c*14.3,12+r*25+(c%2?6:0)]};
+const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=(v,g)=>'<span class="die'+(g?' gone':'')+'" aria-label="'+v+'">'+[0,1,2,3,4,5,6,7,8].map(k=>'<i class="'+(pips[v].includes(k)?'on':'')+'"></i>').join('')+'</span>';
+function field(){
+const hx=TILES.map((t,i)=>{const [x,y]=pos(i);return '<div class="hex k-'+t[1]+'" style="left:'+x+'%;top:'+y+'%">'+t[0]+'</div>'}).join('');
+const tk=PL.map(p=>{const [x,y]=pos(p.p);return '<div class="tok" style="left:'+x+'%;top:'+y+'%;background:'+p.c+'">'+p.n[0]+(p.k>1?'<i>×'+p.k+'</i>':'')+'</div>'}).join('');
+const slot=(r,n,a,s,g)=>'<div class="slot"><span class="r">'+r+'</span><span>'+n+' · '+a+' '+s+'</span><span class="gauge"><b style="width:'+g+'%"></b></span></div>';
+return '<div class="ban">하늘의 차례 · 이동 주사위 6면체 1개 · 맵 속성 검</div><div class="fld">'+
+'<div class="pn"><div class="lab">하늘 · 3인 팀</div>'+slot('공격','결투가 라겐','검','1/3/2/1',70)+slot('방어','서약 기사 벨크','지팡이','1/2/3/1',45)+slot('지력','방랑 시인 토안','성배','1/1/1/3',100)+
+'<div class="lab" style="margin-top:6px">대기: 견습 창병 (출발점)</div><div class="hand"><span>뒤바꿈</span><span>시치미</span><span>도약의 깃털</span><span class="e">빈칸</span><span class="e">빈칸</span></div></div>'+
+'<div class="board"><div class="bin">'+hx+tk+'</div></div>'+
+'<div class="pn opp"><div class="lab">진행 (28칸)</div>'+PL.slice().sort((a,b)=>b.p-a.p).map(p=>'<div><em style="background:'+p.c+'"></em><span>'+p.n+' · '+p.k+'명 · '+p.p+'칸</span><span class="bar"><b style="width:'+Math.round(p.p/27*100)+'%;background:'+p.c+'"></b></span></div>').join('')+'</div></div>'+
+'<div class="pn bot"><ol><li>바다 팀이 결투장에 멈춤 — 들어오는 팀과 무조건 전투</li><li>노을: 행운 칸, 다음 이동은 높은 눈</li><li>하늘: 지력 자리 토안 게이지 100%, 지력 C 사용 가능</li></ol><span class="mbtn">이동 주사위 굴리기</span></div>';}
+function battle(){
+return '<div class="ban">전투 · 맵 속성 검 · 결과 후 카드 단계: 지고 있는 바다 팀 먼저 (8초)</div><div class="pn bat">'+
+'<div class="side"><div class="port" style="background:#d23a3a">라</div><b>하늘 팀 공격</b><div class="lab">라겐 공격 3 + 토안 지력 3</div><div class="dice">'+die(5)+die(2)+die(6)+'</div><div class="big">16</div><div class="lab">주사위 13 + 지력 3 − 성배 2 + 검 2</div></div>'+
+'<div class="big" style="font-size:28px;color:var(--ms)">대</div>'+
+'<div class="side"><div class="port" style="background:#2f6fd6">그</div><b>바다 팀 방어</b><div class="lab">그라움 방어 4</div><div class="dice">'+die(4)+die(3)+die(5)+die(1)+'</div><div class="big">13</div><div class="lab">주사위 13</div></div></div>'+
+'<div class="pn"><div class="lab">바다 팀 손패</div><div class="hand"><span>뒤바꿈</span><span>짝수 낙인</span><span class="e">휴전 깃발</span></div><div style="margin-top:6px">짝수 낙인을 쓰면 공격 측 16이 짝수라 마지막 주사위(6)가 사라져 10 : 13으로 뒤집힙니다. 하늘 팀은 시치미로 응수할 수 있습니다.</div></div>';}
+function room(){
+const seats=[['하늘','방장 · 준비'],['바다','준비'],['숲','편성 중'],['노을','준비'],['',''],['',''],['',''],['','']];
+const rows=[['결투가 라겐','검','공격 B','1/3/2/1',129,'팀1 공격'],['서약 기사 벨크','지팡이','방어 B','1/2/3/1',129,'팀1 방어'],['방랑 시인 토안','성배','지력 C','1/1/1/3',111,'팀1 지력'],['견습 창병','무','이동 D','1/2/1/1',64,'솔로'],['사막 기수 하란','원반','이동 B','2/2/3/1',151,'상한 초과']];
+return '<div class="ban">방 12 · 관문 회랑 · 소환수치 상한 150 · 정식전 · 4/8명</div><div class="room"><div class="pn"><div class="seats">'+seats.map(s=>'<div class="seat'+(s[0]?' f':'')+'"><b>'+(s[0]||'빈자리')+'</b><span class="lab">'+s[1]+'</span></div>').join('')+'</div></div>'+
+'<div class="pn"><div class="lab">방 정보</div><div>맵: 관문 회랑 (40칸)</div><div>턴 제한: 20초</div><div>룰: 정식전 (카드 21종)</div><div>상한: 체스맨 1장당 150</div><div style="margin-top:8px" class="mbtn">준비 완료</div></div></div>'+
+'<div class="pn" style="overflow-x:auto"><table><thead><tr><th>체스맨</th><th>속성</th><th>어빌리티</th><th>이/공/방/지</th><th class="n">소환수치</th><th>자리</th></tr></thead><tbody>'+rows.map(r=>'<tr'+(r[4]>150?' class="over"':'')+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="n">'+r[4]+'</td><td>'+r[5]+'</td></tr>').join('')+'</tbody></table><div class="lab" style="margin-top:6px">출전 4장 합계 433 · 하란은 상한 150을 넘어 출전 불가</div></div>';}
+const V={field,battle,room};
+let cur='B',scr='field';
+try{const s=localStorage.getItem('dice-rpg-look');if(s&&T[s])cur=s}catch(e){}
+const pick=document.getElementById('pick');
+pick.innerHTML=Object.keys(T).map(k=>'<button data-k="'+k+'" class="'+(T[k].rec?'rec':'')+'" aria-pressed="false">'+T[k].name+'</button>').join('');
+function draw(){
+const t=T[cur];
+document.getElementById('mock').innerHTML='<div class="m t'+cur+'">'+V[scr]()+'</div>';
+document.getElementById('info').innerHTML='<h3>'+t.name+(t.rec?' (추천)':'')+'</h3><p class="one">'+t.one+'</p><dl><dt>그림</dt><dd>'+t.art+'</dd><dt>화면</dt><dd>'+t.ui+'</dd><dt>전투 연출</dt><dd>'+t.bat+'</dd><dt>소리</dt><dd>'+t.snd+'</dd><dt>장점</dt><dd>'+t.plus+'</dd><dt>위험</dt><dd>'+t.minus+'</dd></dl>';
+pick.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===cur));
+document.querySelectorAll('#scr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===scr));}
+pick.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;try{localStorage.setItem('dice-rpg-look',cur)}catch(x){}draw()});
+document.getElementById('scr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;scr=b.dataset.s;draw()});
+draw();
+const meter=n=>'<span class="meter" aria-label="5점 중 '+n+'">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')+'</span>';
+document.getElementById('cmp').innerHTML=Object.keys(T).map(k=>'<tr class="'+(T[k].rec?'rec':'')+'"><td>'+T[k].name+'</td>'+T[k].sc.map(n=>'<td>'+meter(n)+'</td>').join('')+'</tr>').join('');
+const ITEMS=[['도약의 깃털','1~12칸 원하는 만큼 전진'],['발걸음 조율','1~4칸 전진 또는 후진'],['질풍 장화','3턴 동안 이동 주사위 +1'],['홀수 낙인','상대 최종값이 홀수면 상대 마지막 주사위 제거'],['짝수 낙인','상대 최종값이 짝수면 상대 마지막 주사위 제거'],['시치미','상대 최종값이 더 높으면 전투 무효'],['뒤바꿈','양측 최종값 교환'],['동귀어진','상대와 함께 둘 다 출발점으로'],['마력 충전 +25 / +50','내 팀 게이지 충전'],['마력 교란 −25 / −50','나를 뺀 모두의 게이지 감소'],['거울 창','이번 전투에 상대 주사위 수의 절반(내림)을 추가'],['현자의 반지','게임 끝까지 솔로 공격·2인 방어·3인 지력 +1'],['대붕괴','2턴 동안 모두의 지력 외 스탯 반감, 사용자만 3턴'],['휴전 깃발','5턴 동안 플레이어 팀과 전투 안 함'],['저주 인장','서 있는 칸을 저주의 칸으로'],['함정 폭탄','폭탄 설치, 멈춘 팀은 출발점으로'],['상급 / 중급 / 하급 소환장','A급 / B급(방어 3) / C급(방어 2) 수문장 소환']];
+document.getElementById('items').innerHTML=ITEMS.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+const TL=[['출발 / 도착','출발점(맵당 1) / 도착 즉시 승리'],['빈 칸 / 장식 칸','효과 없음'],['질주 +3 / +4','더 전진, 게이지도 참'],['감옥','3턴 갇힘, 주사위 2개 같은 눈이면 탈출 후 바로 이동'],['수수께끼','처음 밟을 때 효과가 정해지고 고정'],['변덕','밟을 때마다 효과가 바뀜'],['보물상자','아이템 1장 (5장이면 없음)'],['속성 칸 ×4','맵 전체 속성 변경, 무속성으로 못 돌아감'],['결투장','이 칸의 팀은 들어오는 팀과 무조건 전투'],['마력샘','게이지 25%'],['마력 시험','지정 눈이 나오면 게이지 100% (솔로 공격·2인 방어·3인 지력 수만큼 지정)'],['관문 ×3','초록·황색 양방향, 파랑 한 방향'],['저주의 칸','아이템 전부 잃음'],['축복의 칸','아이템 5장으로'],['행운 / 불운','다음 이동이 높은 눈 / 낮은 눈'],['생사의 갈림길','주사위 2개 차이 1→3칸, 2→6칸 후진, 3 이상→출발점']];
+document.getElementById('tiles').innerHTML=TL.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+/* 전투 체험 */
+const ATT=[{l:'3인 · 라겐(검, 공격 3) + 벨크 + 토안(성배, 지력 3)',n:'하늘 팀',d:3,at:'검',it:3,ia:'성배'},{l:'솔로 · 결투가 라겐 (검, 공격 3)',n:'하늘 팀',d:3,at:'검',it:0},{l:'영웅 솔로 · 흑철 군주 바르도스 (검, 공격 5)',n:'하늘 팀',d:5,at:'검',it:0},{l:'기본형 솔로 · 견습 창병 (무, 공격 2)',n:'하늘 팀',d:2,at:'무',it:0},{l:'2인 · 사막 기수 하란(원반, 공격 2) + 오르시',n:'하늘 팀',d:2,at:'원반',it:0}];
+const DEF=[{l:'2인 · 에스카 + 성채 영주 그라움 (지팡이, 방어 4)',n:'바다 팀',d:4,at:'지팡이',it:0},{l:'솔로 · 수호 마녀 오르시 (지팡이, 방어 3)',n:'바다 팀',d:3,at:'지팡이',it:0},{l:'3인 · 하란 + 오르시(방어 3) + 별읽는 자 세린(성배, 지력 5)',n:'바다 팀',d:3,at:'지팡이',it:5,ia:'성배'},{l:'수문장 B · 바위 거인 (방어 3)',n:'바위 거인',d:3,at:'무',it:0,kp:1},{l:'수문장 A · 고대 기계 거인 (원반, 방어 6)',n:'고대 기계 거인',d:6,at:'원반',it:0,kp:1}];
+const sA=document.getElementById('selA'),sD=document.getElementById('selD'),sM=document.getElementById('selM');
+sA.innerHTML=ATT.map((a,i)=>'<option value="'+i+'">'+a.l+'</option>').join('');
+sD.innerHTML=DEF.map((a,i)=>'<option value="'+i+'">'+a.l+'</option>').join('');
+const CARDS=['뒤바꿈','시치미','홀수 낙인','짝수 낙인'];
+const r6=()=>1+Math.floor(Math.random()*6);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S=null,ac=null;
+function tick(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=180+Math.random()*80;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.06);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07)}catch(e){}}
+function mods(side,m){const u=side==='a'?S.A:S.D;let at=0,iv=0;
+if(side==='a'){if(u.at==='검'&&m==='검')at=2;if(u.at==='검'&&m==='성배')at=-2}
+else{if(u.at==='지팡이'&&m==='지팡이')at=2;if(u.at==='지팡이'&&m==='원반')at=-2}
+if(u.it){iv=u.it;if(u.ia==='성배'&&m==='성배')iv+=2;if(u.ia==='성배'&&m==='검')iv-=2}
+return {at,iv}}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const hand=()=>CARDS.slice().sort(()=>Math.random()-.5).slice(0,2);
+function log(t){const li=document.createElement('li');li.textContent=t;document.getElementById('log').appendChild(li)}
+function roll(inst){const rb=document.getElementById('roll');if(inst!==true){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.resume)ac.resume()}catch(e){}}
+S={A:ATT[sA.value],D:DEF[sD.value],m:sM.value,ad:[],dd:[],ga:-1,gd:-1,ph:'roll',used:{a:0,d:0},vd:0};
+S.ha=hand();S.hd=S.D.kp?[]:hand();
+S.ad=Array.from({length:S.A.d},r6);S.dd=Array.from({length:S.D.d},r6);
+const ma=mods('a',S.m),md=mods('d',S.m);
+S.va=sum(S.ad)+ma.at+ma.iv;S.vd=sum(S.dd)+md.at+md.iv;S.ma=ma;S.md=md;
+document.getElementById('log').innerHTML='';
+document.getElementById('cards').innerHTML='';
+if(reduce||inst===true){settle();return}rb.disabled=true;
+let left=S.ad.length+S.dd.length,k=0;
+const show=()=>{render(true)};
+show();
+[...S.ad.map((v,i)=>['a',i]),...S.dd.map((v,i)=>['d',i])].forEach((p,j)=>{setTimeout(()=>{S['f'+p[0]+p[1]]=1;tick();render(true);if(--left===0)settle()},250+j*160)});}
+function brk(side){const u=side==='a'?S.A:S.D,mm=side==='a'?S.ma:S.md,ds=side==='a'?S.ad:S.dd,g=side==='a'?S.ga:S.gd;
+let s='주사위 '+sum(ds.filter((v,i)=>i!==g));if(mm.iv)s+=' + 지력 '+mm.iv;if(mm.at)s+=(mm.at>0?' + ':' − ')+'속성 '+Math.abs(mm.at);if(S.sw)s+=' (뒤바꿈으로 교환됨)';return s}
+function render(rolling){
+const face=(side,v,i)=>{const done=!rolling||S['f'+side+i];return die(done?v:r6(),(side==='a'?S.ga:S.gd)===i)};
+const lead=S.va===S.vd?'':(S.va>S.vd?'a':'d');
+const box=(side,u,v,ds)=>'<div class="'+(rolling?'':(lead===side?'win':lead?'lose':''))+'"><div class="who">'+u.n+(side==='a'?' 공격':' 방어')+'</div><div class="dice">'+ds.map((x,i)=>face(side,x,i)).join('')+'</div><div class="big">'+(rolling?'?':v)+'</div><div class="sum">'+(rolling?'굴리는 중':brk(side))+'</div></div>';
+document.getElementById('duel').innerHTML=box('a',S.A,S.va,S.ad)+box('d',S.D,S.vd,S.dd);}
+function settle(){S.ph='c1';document.getElementById('roll').disabled=false;render(false);
+if(S.va===S.vd){msg('동점입니다. 원작 규칙대로 다시 굴립니다.');cardsUI(null);document.getElementById('cards').innerHTML='<button class="btn go" id="again">다시 굴리기</button>';document.getElementById('again').onclick=roll;return}
+S.actor=S.va<S.vd?'a':'d';ask()}
+function nm(s){return s==='a'?S.A.n:S.D.n}
+function ask(){const s=S.actor,h=s==='a'?S.ha:S.hd;
+if(!h.length||S.used[s]){next();return}
+msg(nm(s)+' 차례: 카드를 한 장 쓰거나 넘기세요. '+(S.ph==='c1'?'(지고 있는 쪽 먼저)':'(응수)'));cardsUI(s)}
+function cardsUI(s){const el=document.getElementById('cards');if(!s){el.innerHTML='';return}
+const h=s==='a'?S.ha:S.hd;
+el.innerHTML=h.map(c=>'<button class="btn" data-c="'+c+'">'+c+'</button>').join('')+'<button class="btn" data-c="">넘기기</button>';
+el.querySelectorAll('button').forEach(b=>b.onclick=()=>use(s,b.dataset.c))}
+function use(s,c){const o=s==='a'?'d':'a';const mine=s==='a'?'va':'vd',theirs=s==='a'?'vd':'va';
+if(c){S.used[s]=1;const h=s==='a'?S.ha:S.hd;h.splice(h.indexOf(c),1);
+if(c==='뒤바꿈'){const t=S.va;S.va=S.vd;S.vd=t;S.sw=!S.sw;log(nm(s)+': 뒤바꿈 → '+S.va+' : '+S.vd)}
+else if(c==='시치미'){if(S[theirs]>S[mine]){S.vd0=1;log(nm(s)+': 시치미 → 상대가 높아 전투 무효')}else log(nm(s)+': 시치미 → 상대가 높지 않아 효과 없음')}
+else{const odd=c==='홀수 낙인',v=S[theirs];
+if((v%2===1)===odd){const ds=o==='a'?S.ad:S.dd;let i=ds.length-1;const g=o==='a'?'ga':'gd';if(S[g]===i)i--;
+if(i>=0){S[g]=i;S[theirs]-=ds[i];log(nm(s)+': '+c+' → 상대 '+v+'은 '+(odd?'홀수':'짝수')+', 마지막 주사위 '+ds[i]+' 제거 → '+S[theirs])}}
+else log(nm(s)+': '+c+' → 상대 '+v+'은 '+(odd?'짝수':'홀수')+'라 효과 없음')}
+render(false)}else log(nm(s)+': 넘김');
+if(S.vd0){finish();return}next()}
+function next(){if(S.ph==='c1'){S.ph='c2';S.actor=S.actor==='a'?'d':'a';ask()}else finish()}
+function finish(){cardsUI(null);
+if(S.vd0){msg('전투 무효. 아무도 후퇴하지 않습니다.');return}
+if(S.va===S.vd){msg('카드 사용 후 동점. 다시 굴립니다.');document.getElementById('cards').innerHTML='<button class="btn go" id="again">다시 굴리기</button>';document.getElementById('again').onclick=roll;return}
+const lose=S.va<S.vd?'a':'d',diff=Math.abs(S.va-S.vd);
+let t=nm(lose===('a')?'a':'d');
+if(lose==='d'&&S.D.kp)msg(S.va+' : '+S.vd+' → '+S.A.n+' 승리. 수문장 '+S.D.n+' 제거.');
+else msg(S.va+' : '+S.vd+' → '+t+' 패배. 차이 '+diff+(diff>=7?' (7 이상) → 출발점으로 돌아갑니다.':' → '+diff+'칸 후퇴합니다.'))}
+function msg(t){document.getElementById('msg').textContent=t}
+document.getElementById('roll').addEventListener('click',()=>roll());
+roll(true);
 }
 </script>
 </body>

@@ -1,9 +1,10 @@
 # Dice Board RPG (가제)
 
-2~4인이 영웅 파티를 이끌고 주사위로 던전을 돌파하는 **웹 기반 주사위 보드 RPG**.
+2~8인이 체스맨(소환한 캐릭터)을 최대 3명씩 한 팀으로 묶어 주사위로 전투하며 도착점을 먼저 밟는 **웹 기반 주사위 보드게임**.
 
-- 장르 레퍼런스: 2001년 소프트맥스 「주사위의 잔영」 — **장르와 메커니즘만 참고**하고, 이름·캐릭터·세계관·아트·UI는 모두 새로 만듭니다. ([docs/reference-analysis.md](docs/reference-analysis.md))
-- 현재 단계: **기획안 5종 중 선택 대기** → [docs/proposals.md](docs/proposals.md) (화면 시안: [docs/proposals.html](docs/proposals.html))
+- 레퍼런스: 2001년 소프트맥스 「주사위의 잔영」 — **규칙과 수치는 원작 그대로** 옮기고, 제목·캐릭터·아이템과 맵 이름·그림·음악·UI 모양은 모두 새로 만듭니다. ([docs/reference-analysis.md](docs/reference-analysis.md))
+- 기획서: [docs/game-design.md](docs/game-design.md)
+- 현재 단계: **시안 5종(그림·화면 방향) 중 선택 대기** → [docs/proposals.md](docs/proposals.md) (화면 시안: [docs/proposals.html](docs/proposals.html))
 
 ## 역할 분담
 
@@ -38,8 +39,10 @@ art/
   STYLE_GUIDE.md       공통 아트 규칙
 assets/images/         Codex가 생성한 이미지
 docs/
-  proposals.md         기획안 5종
-  reference-analysis.md 레퍼런스 분석과 IP 가이드
+  game-design.md       기획서 (원작 규칙 + 개선점)
+  proposals.md         시안 5종 (그림·화면 방향)
+  proposals.html       시안 화면 목업과 전투 규칙 체험
+  reference-analysis.md 원작 조사 (규칙·수치·출처)
   workflow.md          Claude ↔ Codex ↔ GitHub 협업 흐름
 .github/
   ISSUE_TEMPLATE/art-request.yml   아트 요청 이슈 양식
