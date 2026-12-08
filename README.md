@@ -44,7 +44,31 @@ docs/
   proposals.html       시안 화면 목업과 전투 규칙 체험
   reference-analysis.md 원작 조사 (규칙·수치·출처)
   workflow.md          Claude ↔ Codex ↔ GitHub 협업 흐름
+src/
+  rules/               규칙 엔진 (렌더링과 분리된 순수 TS)
+  game/                Phaser 화면
+  main.ts              게임 시작점
+tests/                 규칙 엔진 테스트 (Vitest)
 .github/
   ISSUE_TEMPLATE/art-request.yml   아트 요청 이슈 양식
+  workflows/ci.yml                 타입 검사·테스트·빌드
   workflows/codex-art.yml          Codex 자동 이미지 생성 워크플로
 ```
+
+## 개발 명령 (Node 22)
+
+```
+npm install
+npm run dev        # 개발 서버
+npm test           # 규칙 엔진 테스트
+npm run typecheck  # 타입 검사
+npm run build      # dist/ 빌드
+```
+
+## 진행 상황
+
+| 단계 | 내용 | 상태 |
+| --- | --- | --- |
+| M0 | 프로젝트 세팅, CI | 코드 작성 완료, 아직 실행 확인 안 됨 (GitHub Actions 결제 문제로 CI 미실행) |
+| M1 | 규칙 엔진 | 핵심 판정(주사위·이동·전투·결과 후 카드·판정 칸·어빌리티 수치) 작성. 남은 것: 턴 진행, 맵 이동, 턴 카드 효과, 어빌리티 지속 처리, 텍스트 시뮬레이션 |
+| 아트 | Codex 파일럿 14종 | [이슈 #1](https://github.com/h0623-dev/dice-board-rpg/issues/1) 요청됨 |
