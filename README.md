@@ -3,7 +3,7 @@
 2~4인이 영웅 파티를 이끌고 주사위로 던전을 돌파하는 **웹 기반 주사위 보드 RPG**.
 
 - 장르 레퍼런스: 2001년 소프트맥스 「주사위의 잔영」 — **장르와 메커니즘만 참고**하고, 이름·캐릭터·세계관·아트·UI는 모두 새로 만듭니다. ([docs/reference-analysis.md](docs/reference-analysis.md))
-- 현재 단계: **기획안 5종 중 선택 대기** → [docs/proposals.md](docs/proposals.md)
+- 현재 단계: **기획안 5종 중 선택 대기** → [docs/proposals.md](docs/proposals.md) (화면 시안: [docs/proposals.html](docs/proposals.html))
 
 ## 역할 분담
 
