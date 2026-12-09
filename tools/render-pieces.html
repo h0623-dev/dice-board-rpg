@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>체스맨 말 그림 렌더 (개발 도구)</title>
+    <style>
+      body { margin: 0; font: 14px/1.5 system-ui, 'Malgun Gothic', sans-serif; background: #16202e; color: #e8edf3; }
+      main { display: flex; gap: 24px; padding: 20px; flex-wrap: wrap; }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      .stage { width: 512px; height: 512px; border: 1px solid #3a4a60;
+        background: repeating-conic-gradient(#2a3546 0% 25%, #222c3a 0% 50%) 0 0 / 32px 32px; }
+      .stage canvas { display: block; }
+      .small { display: flex; gap: 12px; align-items: end; margin-top: 10px; color: #9fb0c4; font-size: 12px; }
+      .small canvas { border: 1px solid #3a4a60; background: #5b6b45; }
+      .panel { min-width: 360px; max-width: 520px; }
+      fieldset { border: 1px solid #3a4a60; border-radius: 6px; margin: 0 0 14px; padding: 10px 14px; }
+      legend { color: #9fb0c4; }
+      label { display: grid; grid-template-columns: 150px 1fr 56px; align-items: center; gap: 8px; margin: 4px 0; }
+      output { text-align: right; color: #c8d3df; }
+      button { background: #2f6fd6; color: #fff; border: 0; border-radius: 4px; padding: 5px 10px; cursor: pointer; font: inherit; }
+      button.secondary { background: #3a4a60; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      table { width: 100%; border-collapse: collapse; }
+      td { padding: 4px 6px; border-bottom: 1px solid #2a3546; }
+      .muted { color: #8a97a8; }
+      #log { white-space: pre-wrap; color: #9fb0c4; font-size: 12px; min-height: 40px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <h1>체스맨 말 그림 렌더</h1>
+        <div class="muted">Tripo 3D 모델 → 512×512 투명 PNG (art/STYLE_GUIDE.md 6절)</div>
+        <div class="stage" id="stage"></div>
+        <div class="small">
+          <canvas id="small" width="96" height="96"></canvas>
+          <span>보드 위 크기(96px) 미리보기</span>
+        </div>
+      </section>
+      <section class="panel">
+        <fieldset id="settings">
+          <legend>렌더 설정</legend>
+        </fieldset>
+        <fieldset>
+          <legend>말 그림 (manifest)</legend>
+          <table id="list"></table>
+          <p>
+            <button id="test" class="secondary">테스트 모형 보기 (저장 안 됨)</button>
+            <button id="all">준비된 것 모두 렌더·저장</button>
+          </p>
+        </fieldset>
+        <div id="log"></div>
+      </section>
+    </main>
+    <script type="module" src="./render-pieces.ts"></script>
+  </body>
+</html>

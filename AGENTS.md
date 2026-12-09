@@ -3,7 +3,7 @@
 이 저장소는 웹 기반 주사위 보드 RPG 프로젝트입니다.
 
 - **Claude (Claude Code)**: 기획, 게임 코드, 테스트, 아트 요청서 작성. 이미지를 직접 그리지 않습니다.
-- **Codex (당신)**: 게임에 들어가는 **모든 이미지(래스터 아트)** 를 그립니다.
+- **Codex (당신)**: 게임에 들어가는 이미지(래스터 아트)를 그립니다. 단, 체스맨 필드 말 그림(`chessman-piece`)은 Tripo 3D 모델을 렌더해서 만들므로 Codex는 그 기준 그림(`chessman-ref`)을 그립니다.
 
 사용자가 "아트 요청 처리해줘", "manifest 처리", "codex-art 이슈 처리" 등으로 지시하면 아래 절차를 따릅니다.
 
@@ -11,6 +11,8 @@
 
 1. `art/manifest.json`에서 처리 대상을 고릅니다.
    - id가 지정되면 그 항목만, 아니면 `status`가 `requested` 또는 `revise`인 모든 항목.
+   - **`producer`가 `codex`이거나 없는 항목만** 그립니다. `tripo`(3D 모델)와 `render`(3D 모델을 렌더한 말 그림)는 건드리지 않습니다.
+   - `chessman-ref`는 Tripo가 3D 모델로 바꿀 기준 그림입니다. 전신 정면, A자 자세, 단색 배경을 꼭 지킵니다 (STYLE_GUIDE 4·6절).
 2. 프롬프트 = `art/STYLE_GUIDE.md`의 공통 규칙 + 항목의 `style` 그룹 규칙 + 항목의 `prompt` + `avoid`.
 3. `$imagegen` 스킬의 **built-in `image_gen` 도구**로 생성합니다.
    - 서로 다른 에셋은 항목마다 따로 호출합니다 (`n`으로 묶지 않기).
@@ -55,6 +57,8 @@
   "prompt": "영문 또는 한글 프롬프트",
   "avoid": ["text", "logo"],
   "notes": "선택 사항",
+  "producer": "codex | tripo | render (생략하면 codex)",
+  "source": "이 항목을 만들 때 쓰는 다른 항목 id (tripo·render)",
   "issue": 12
 }
 ```

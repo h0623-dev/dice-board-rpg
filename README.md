@@ -63,7 +63,12 @@ npm run dev        # 개발 서버
 npm test           # 규칙 엔진 테스트
 npm run typecheck  # 타입 검사
 npm run build      # dist/ 빌드
+npm run sim -- --seed 7 --players 4   # 텍스트로 한 판 시뮬레이션
+npm run tripo -- balance             # Tripo 크레딧 잔액 (체스맨 3D 모델)
+npm run tripo -- model <id> --dry-run # 3D 모델 만들기 (--dry-run 빼면 실제 요금)
 ```
+
+체스맨 말 그림은 Tripo 3D 모델을 렌더해서 만듭니다: `npm run dev` 후 http://localhost:5173/tools/render-pieces.html (절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절).
 
 ## 진행 상황
 

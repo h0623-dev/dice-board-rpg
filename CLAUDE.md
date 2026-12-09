@@ -11,8 +11,11 @@
 ## 역할 분담
 
 - Claude: 기획 문서, 게임 코드, 테스트, 아트 요청서.
-- Codex: **모든 이미지.** Claude는 PNG/JPG/WebP 아트나 일러스트 SVG를 만들지 않습니다.
-  - 개발 중 임시 표시는 코드로 그린 단색 도형과 텍스트 플레이스홀더만 허용합니다.
+- Codex: **이미지** (카드 일러스트, 수문장, 아이템, 발판, 맵 배경, 체스맨 3D 변환용 기준 그림). Claude는 PNG/JPG/WebP 아트나 일러스트 SVG를 직접 그리지 않습니다.
+- Tripo: **체스맨 3D 모델** (사용자 결정 2026-12-09). Codex 기준 그림 → `npm run tripo` → GLB → `tools/render-pieces.html`로 렌더해 필드 말 그림(`chessman-piece`)을 만듭니다. 절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절.
+  - API 키는 사용자가 `.env.local`에 `TRIPO_API_KEY=...`로 넣습니다 (git 제외). Claude는 키를 입력하거나 문서에 쓰지 않습니다.
+  - 유료(모델 1개 약 0.30달러)이므로 여러 개를 한꺼번에 만들기 전에 사용자에게 개수와 예상 비용을 알립니다.
+- 개발 중 임시 표시는 코드로 그린 단색 도형과 텍스트 플레이스홀더만 허용합니다.
 
 ## 이미지가 필요할 때
 

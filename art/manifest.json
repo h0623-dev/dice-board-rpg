@@ -43,14 +43,15 @@
       "notes": "결투가 라겐 — 검 속성, 일반 B, 공격형 (1/3/2/1)"
     },
     {
-      "id": "chessman-piece-ragen",
-      "path": "assets/images/chessmen/pieces/ragen.png",
-      "kind": "chessman-piece",
+      "id": "chessman-ref-ragen",
+      "path": "art/refs/chessmen/ragen.png",
+      "kind": "chessman-ref",
       "style": "B",
-      "size": "512x512",
-      "transparent": true,
+      "size": "1024x1024",
+      "transparent": false,
       "status": "requested",
-      "prompt": "Full-body figure of Ragen, an original duelist in his thirties: lean build, short dark-red hair, a thin scar through his left eyebrow, crimson and steel light armor with a high collar, a long single-edged sword, standing in a ready stance turned three-quarters to the left, sword lowered at his side. Same face, outfit and sword as the card illustration. Transparent background, feet 8% above the bottom edge, centered, no base or pedestal.",
+      "producer": "codex",
+      "prompt": "Full-body character reference for 3D model generation of Ragen, an original duelist in his thirties: lean build, short dark-red hair, a thin scar through his left eyebrow, crimson and steel light armor with a high collar, a long single-edged sword. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the sword held lowered in his right hand, pointing down and slightly away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, outfit and equipment as the card illustration chessman-card-ragen.",
       "avoid": [
         "text",
         "numbers",
@@ -58,12 +59,37 @@
         "watermark",
         "frame",
         "border",
+        "cropped feet",
+        "dramatic perspective",
+        "motion blur",
+        "background scenery",
         "chibi proportions",
-        "existing game characters",
-        "pedestal",
-        "ground shadow"
+        "existing game characters"
       ],
-      "notes": "결투가 라겐 필드 말 (chessman-card-ragen과 같은 인물)"
+      "notes": "결투가 라겐 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+    },
+    {
+      "id": "chessman-model-ragen",
+      "path": "art/models/chessmen/ragen.glb",
+      "kind": "chessman-model",
+      "status": "requested",
+      "producer": "tripo",
+      "source": "chessman-ref-ragen",
+      "notes": "결투가 라겐 3D 모델. npm run tripo -- model chessman-model-ragen"
+    },
+    {
+      "id": "chessman-piece-ragen",
+      "path": "assets/images/chessmen/pieces/ragen.png",
+      "kind": "chessman-piece",
+      "style": "B",
+      "size": "512x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
+      "avoid": [],
+      "notes": "결투가 라겐 필드 말 (chessman-card-ragen과 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
+      "producer": "render",
+      "source": "chessman-model-ragen"
     },
     {
       "id": "chessman-card-belk",
@@ -87,14 +113,15 @@
       "notes": "서약 기사 벨크 — 지팡이 속성, 일반 B, 방어형 (1/2/3/1)"
     },
     {
-      "id": "chessman-piece-belk",
-      "path": "assets/images/chessmen/pieces/belk.png",
-      "kind": "chessman-piece",
+      "id": "chessman-ref-belk",
+      "path": "art/refs/chessmen/belk.png",
+      "kind": "chessman-ref",
       "style": "B",
-      "size": "512x512",
-      "transparent": true,
+      "size": "1024x1024",
+      "transparent": false,
       "status": "requested",
-      "prompt": "Full-body figure of Belk, an original oath knight: broad shoulders, short brown beard, calm eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an original oak-leaf emblem, a short flanged mace, standing firm behind his shield, turned three-quarters to the left. Same face, armor, shield and mace as the card illustration. Transparent background, feet 8% above the bottom edge, centered, no base or pedestal.",
+      "producer": "codex",
+      "prompt": "Full-body character reference for 3D model generation of the same character as the card illustration (서약 기사 벨크 — 지팡이 속성, 일반 B, 방어형 (1/2/3/1)). Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, weapon and shield held clearly away from the body. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, outfit and equipment as the card illustration chessman-card-belk.",
       "avoid": [
         "text",
         "numbers",
@@ -102,12 +129,37 @@
         "watermark",
         "frame",
         "border",
+        "cropped feet",
+        "dramatic perspective",
+        "motion blur",
+        "background scenery",
         "chibi proportions",
-        "existing game characters",
-        "pedestal",
-        "ground shadow"
+        "existing game characters"
       ],
-      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물)"
+      "notes": "서약 기사 벨크 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+    },
+    {
+      "id": "chessman-model-belk",
+      "path": "art/models/chessmen/belk.glb",
+      "kind": "chessman-model",
+      "status": "requested",
+      "producer": "tripo",
+      "source": "chessman-ref-belk",
+      "notes": "서약 기사 벨크 3D 모델. npm run tripo -- model chessman-model-belk"
+    },
+    {
+      "id": "chessman-piece-belk",
+      "path": "assets/images/chessmen/pieces/belk.png",
+      "kind": "chessman-piece",
+      "style": "B",
+      "size": "512x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
+      "avoid": [],
+      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
+      "producer": "render",
+      "source": "chessman-model-belk"
     },
     {
       "id": "chessman-card-toan",
