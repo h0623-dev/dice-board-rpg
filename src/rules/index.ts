@@ -11,3 +11,6 @@ export * from './cost';
 export * from './data/chessmen';
 export * from './data/keepers';
 export * from './data/items';
+export * from './map';
+export * from './data/maps';
+export * from './game';
