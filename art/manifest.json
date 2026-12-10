@@ -251,12 +251,12 @@
     },
     {
       "id": "chessman-card-kay",
-      "path": "assets/images/chessmen/cards/kay.png",
+      "path": "assets/images/chessmen/cards/kay.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, cute energetic face. Waist-up portrait of an original wind messenger girl around 15: short fluffy silver hair blowing in the wind, bright sky-blue eyes, a gold-trimmed short white cape, a leather satchel full of sealed letters, a palm-sized golden disc badge on her chest, leaning forward mid-run with a bright open-mouthed grin, one hand on the satchel strap, wind streaks and a few feathers flying. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -269,8 +269,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "바람 전령 케이 — 원반 속성, 일반 C, 이동형 (2/1/1/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "바람 전령 케이 — 원반 속성, 일반 C, 이동형 (2/1/1/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 (실제 크기 1086x1448) / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one original, opaque fantasy board RPG character-card illustration of Kay, the wind messenger, portrait 3:4 with a target resolution of 864×1152. The two provided card illustrations, Ragen (red) and Mirel (blue), are references only for the game's house art style, figure scale and framing. Match their clean, crisp anime and manhwa line art, line weight, polished cel shading with soft highlights, large expressive eyes, clear material rendering, and vivid yet controlled colors. Follow the same warm upper-left lighting with cool blue-tinted shadows. Use realistic anime character proportions (6–7 heads tall when imagined full-body).\n\nDepict a cheerful original wind messenger girl around 15 with short, fluffy silver hair swept by the wind, bright sky-blue eyes and a bright open-mouthed grin. Her short white cape has gold trim, and a palm-sized round golden disc badge is pinned to her chest. She wears a leather messenger satchel with clearly visible sealed, unmarked envelopes. She leans forward mid-run, one hand gripping the satchel strap. Add only a few light wind streaks and small airborne feathers to convey movement. Make her outfit practical and youthful.\n\nCenter the waist-up portrait, keeping her entire head and hairstyle visible with a modest top margin. Match the reference figure scale at about 85% of the canvas height and bring the waist and satchel toward the bottom edge. Use a simple, full-bleed golden-yellow gradient background keyed to disc gold #D8A531, with a soft glow behind her head and a few tiny luminous sparkles. Keep the background as simple as the two reference cards.\n\nAvoid any wording, lettering, numbers, logos, watermark, signature, frame, border, UI overlays, nameplate, rank ornaments, pedestal, chibi or oversized-head proportions, photorealism, or existing game or anime characters. Use the original character design described here and keep the references' faces, outfits and props out of the artwork.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-kay",
@@ -780,12 +783,12 @@
     },
     {
       "id": "chessman-card-orsi",
-      "path": "assets/images/chessmen/cards/orsi.png",
+      "path": "assets/images/chessmen/cards/orsi.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, pretty confident face. Waist-up portrait of an original guardian witch, a young woman around 20: wild wavy auburn hair, golden eyes, a wide-brimmed green witch hat decorated with a few fresh leaves, layered green robes over light chain mail, thrusting forward a gnarled wooden staff topped with a living green sprout, a glowing translucent green hexagonal barrier shimmering in front of her, calm protective expression. Background: simple forest green gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -798,8 +801,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "수호 마녀 오르시 — 지팡이 속성, 일반 B, 방어형 (1/2/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "수호 마녀 오르시 — 지팡이 속성, 일반 B, 방어형 (1/2/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 — 실제 크기 1086x1448 / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one original finished chessman card illustration, Orsi, for the same game as the two attached cards. Use both attached references only for the in-house art direction: match their Japanese anime and Korean manhwa look, clean crisp contours of the same weight, angular cel shading with soft selective highlights, clear saturated colors, large expressive eyes, proportions, character scale, simple monochromatic gradient, and sparse small sparkles. Invent Orsi's own distinct face, hair, clothes and pose. Aim for 864 × 1152 pixels, portrait 3:4, full-bleed and opaque. Center a waist-up upper-body portrait, with the figure occupying about 85% of the image height, the entire hat and face comfortably within the top and side margins, and the waist reaching the lower edge. Use natural mature anime anatomy (6–7 heads in implied full-body proportions), warm light from upper left, cool blue-tinted shadows, and clear skin and metal separation.\n\nAnime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, pretty confident face. Waist-up portrait of an original guardian witch, a young woman around 20: wild wavy auburn hair, golden eyes, a wide-brimmed green witch hat decorated with a few fresh leaves, layered green robes over light chain mail, thrusting forward a gnarled wooden staff topped with a living green sprout, a glowing translucent green hexagonal barrier shimmering in front of her, calm protective expression. Background: simple forest green gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.\n\nUse the staff affinity green (#3C9A4A) for the single-hue forest green backdrop and accents. Make the sprout recognizable and the translucent hexagonal magic readable in front of the lower body without obscuring her face or forming an edge frame. Keep sparkle density as sparse as the references. Avoid text, letters, numbers, logos, watermarks, signatures, frames, borders, nameplates, rank ornaments, pedestals, chibi proportions, realistic photography, and any existing game or anime characters or identifiable branded designs.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-orsi",
@@ -853,12 +859,12 @@
     },
     {
       "id": "chessman-card-haran",
-      "path": "assets/images/chessmen/cards/haran.png",
+      "path": "assets/images/chessmen/cards/haran.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of an original desert rider young man around 22: tanned skin, messy black hair, sharp amber eyes, a sand-colored head wrap with the veil pulled down around his neck and its long tail blowing in the wind, layered light armor with golden disc-shaped shoulder guards, riding gloves, holding a curved lance with a small pennant upright beside him, steady confident look. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -871,8 +877,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "사막 기수 하란 — 원반 속성, 일반 B, 이동형 (2/2/3/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "사막 기수 하란 — 원반 속성, 일반 B, 이동형 (2/2/3/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / 원본 864x1152 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Generate one original fantasy board RPG character card illustration for Haran, an original desert rider. Use the two supplied cards (Image 1, ragen.webp, and Image 2, mirel.webp) strictly as visual style and layout references. Match their crisp controlled anime line work, clean decisive cel-shadow shapes and soft highlights, vibrant controlled color, expressive eyes, clear polished face, large waist-up character scale and simple glowing monochromatic backdrop with sparse tiny star sparkles. Give Haran a distinct face, silhouette, costume and weapon of his own.\n\nVertical 3:4 canvas, target 864×1152, opaque and full bleed. One centered waist-up figure with the top of the head fully visible, occupying about 85% of the frame. Use natural 6–7-head anime proportions. Keep face and shoulder equipment easy to read at card size. Warm light from upper left with subtly cool shadows. Background is a simple golden yellow gradient (disc attribute, #D8A531), with a soft halo behind the head and a few small sparkles. No scenery.\n\nHaran is a handsome young man around 22 with tanned skin, messy black hair, sharp amber eyes and a steady, confident expression. He wears a sand-colored head wrap with its veil pulled down around his neck and a long fabric tail blowing in the wind. He wears layered light armor with golden disc-shaped shoulder guards and riding gloves. He holds a curved lance upright beside him, with a small pennant. Keep the lance separate from the face. Render him with polished anime and manhwa fantasy game character art, in the exact visual family of the supplied card references.\n\nNo text, letters, numbers, labels, logo, watermark, signature, card frame, border, rank ornaments, pedestal, chibi proportions, photorealism, or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-haran",
@@ -926,12 +935,12 @@
     },
     {
       "id": "chessman-card-astel",
-      "path": "assets/images/chessmen/cards/astel.png",
+      "path": "assets/images/chessmen/cards/astel.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, beautiful face. Waist-up portrait of Astel, an original silver pilgrim heroine around 18: long straight silver hair, clear blue eyes, ornate silver armor engraved with golden disc motifs, a flowing white cloak with gold embroidery, holding a slender silver sword lowered and a round golden buckler raised, small motes of golden light drifting around her, calm resolute gaze. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -944,8 +953,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "은빛 순례자 아스텔 — 원반 속성, 영웅, 섬광 도약 (1/4/4/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "은빛 순례자 아스텔 — 원반 속성, 영웅, 섬광 도약 (1/4/4/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / 실제 이미지 크기 1086x1448 / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one original production-ready fantasy RPG chessman card illustration of Astel, the Silver Pilgrim. Use the two attached game cards (Ragen, then Mirel) as visual references for the shared art direction only: closely match their clean crisp anime line art and line weights, sharply defined cel shading with soft glossy highlights, clear saturated accent color, large expressive eyes, face rendering, framing, character scale, and simple luminous background with sparse small sparkles. Draw Astel as a distinct character using the following design.\n\nAstel is a heroine around 18 with long straight silver hair and clear blue eyes, a beautiful face and a calm, resolute gaze. She wears ornate silver plate armor engraved with golden disc motifs and a flowing white cloak with gold embroidery. Her right hand holds a slender silver sword lowered beside her, with its hilt and blade visibly reading as a sword, and her left arm raises a round golden buckler beside her body. Keep her face and central breastplate visible. Elegant hero-rank costume details, golden rim light, and small drifting motes of golden light. Natural anime character proportions (about six to seven heads tall overall), confident posture. Warm key light from upper left, subtle cool shadows, clear skin and polished silver metal.\n\nCentered waist-up composition, head fully in frame with modest headroom, character fills about 85% of the image height at the same apparent scale as the references. Portrait canvas, target 864 × 1152 pixels (3:4), opaque and full bleed. Background is a simple single-hue golden yellow gradient based on #D8A531, with a soft glow behind her head and a few faint sparkles. No scenery. Match the visual polish of the attached cards.\n\nAvoid any text, characters of writing, numbers, logos, watermarks, signatures, frames, borders, rarity decorations, nameplates, pedestals, chibi proportions, photographic realism, existing game or anime characters, and the depicted identities of Ragen and Mirel.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-astel",
@@ -999,12 +1011,12 @@
     },
     {
       "id": "chessman-card-serin",
-      "path": "assets/images/chessmen/cards/serin.png",
+      "path": "assets/images/chessmen/cards/serin.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Serin, an original star reader hero young man around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, raising a tall astrolabe staff topped with a glowing blue orb, faint lines of light connecting stars above his hand, thoughtful expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -1017,8 +1029,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "별읽는 자 세린 — 성배 속성, 영웅, 성좌의 지혜 (2/1/2/5) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "별읽는 자 세린 — 성배 속성, 영웅, 성좌의 지혜 (2/1/2/5) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / 원본 864x1152 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one original fantasy board RPG chessman card illustration of Serin, the Star Reader, in an opaque edge-to-edge 3:4 portrait canvas, ideally 864 × 1152 pixels. The two attached completed game cards, Ragen (image 1) and Mirel (image 2), are references for the shared house style, visual scale, composition, line quality, lighting, and background treatment only. Match their crisp, clean anime and manhwa linework, cel shading with a few soft highlights, clear saturated accents, expressive large eyes, and polished fantasy game rendering. Use natural 6–7-head human proportions. Use warm upper-left light, a controlled golden rim light, cool blue shadows, and clear separation of the skin and metal tones. Depict only Serin with his own face, hair, clothing, and equipment.\n\nSerin is a handsome young adult man, around 20, with a thoughtful expression, silver eyes, and long straight dark-blue hair visibly gathered in a low tie. He wears a deep navy robe embroidered with silver constellations and an ornate, hero-rank cape with a star motif. He raises a tall astrolabe staff at one side, crowned by a glowing blue orb within delicate metal rings. Above his other hand, a small constellation of stars is joined by faint lines of light. Keep the facial features clear and the ornaments legible. Frame him centrally from the waist up, with the same apparent scale and top breathing room as the reference cards, the figure filling about 85% of the canvas height. Keep his entire head and the staff head inside the canvas. Use a simple royal-blue gradient background in the chalice palette (#2F6FD6), a gentle halo behind his head, and sparse small glints and magical particles like those in the references.\n\nNo text, letters, numbers, logos, brands, watermarks, signatures, frames, borders, rank badges, nameplates, pedestals, chibi proportions, oversized heads, photorealism, or recognizable existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-serin",
@@ -1072,12 +1087,12 @@
     },
     {
       "id": "chessman-card-graum",
-      "path": "assets/images/chessmen/cards/graum.png",
+      "path": "assets/images/chessmen/cards/graum.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, dignified face. Waist-up portrait of Graum, an original fortress lord hero, a towering man around 45: thick grey beard and swept-back grey hair, stern but kind brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, one hand resting on the rim of a tall tower shield bearing an oak-and-tower emblem, unshakable regal presence. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -1090,8 +1105,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "성채 영주 그라움 — 지팡이 속성, 영웅, 불괴의 성벽 (2/2/4/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "성채 영주 그라움 — 지팡이 속성, 영웅, 불괴의 성벽 (2/2/4/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / 실제 PNG 크기 1086x1448. / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create an original fantasy board RPG chessman card illustration of Graum, an original fortress lord hero. Use both attached images, Ragen (image 1) and Mirel (image 2), as style and framing references. Match their crisp anime/manhwa line quality and outline weight, decisive cel-shadow shapes with soft highlights, clear saturated colors, reflective armor, large expressive eyes, portrait scale, comfortable headroom, and simple single-hue gradient with sparse glints. Use Graum’s own face, silhouette, costume and equipment.\n\nGraum is a towering man around 45 with thick grey beard, swept-back grey hair, and stern but kind brown eyes, with a dignified face and unshakable regal presence. He wears massive green-and-steel plate armor with battlement-shaped shoulder guards and a fur-lined green cloak. One hand rests naturally on the rim of a tall tower shield bearing a purely pictorial oak-and-tower emblem. Let the shield run out of the lower edge. Give the armor ornate hero-rank detailing, keeping it clear and readable. Warm upper-left key light, cool blue-tinged shadows, dramatic golden rim light and a few subtle magical sparkles. Simple deep forest-green gradient (attribute green #3C9A4A), with a soft green glow behind his head. Center the figure in a waist-up composition comparable to the attached cards, approximately 85% of the frame height, with natural adult fantasy proportions. Target 864 by 1152 pixels, 3:4 portrait, opaque full bleed. No text, letters, numbers, logos, signatures, watermarks, frames, borders, nameplates, badges, pedestals, chibi proportions, photorealism, or existing game/anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-graum",
@@ -1145,12 +1163,12 @@
     },
     {
       "id": "chessman-card-rokan",
-      "path": "assets/images/chessmen/cards/rokan.png",
+      "path": "assets/images/chessmen/cards/rokan.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, fierce handsome face. Waist-up portrait of Rokan, an original shatter knight hero, a muscular young man around 25: short-cropped white hair, one red war-paint stripe across his face, fierce red eyes, heavy crimson plate armor with cracked-stone patterned plates, hefting a massive jagged two-handed greatsword over his shoulder, stone fragments cracking in the air around the blade, fierce grin. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -1163,8 +1181,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "파쇄 기사 로칸 — 검 속성, 영웅, 파쇄 일격 (1/4/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "파쇄 기사 로칸 — 검 속성, 영웅, 파쇄 일격 (1/4/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 | image_gen output 1086x1448, resized to 864x1152. / 원본 864x1152 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one original waist-up fantasy RPG chessman card illustration of Rokan in a 3:4 portrait canvas, ideally 864 × 1152, opaque and full bleed. The two attached images (Ragen and Mirel) are visual references for the exact house style, framing, and scale only. Match their crisp, controlled anime linework, flat cel-shaded forms with soft selective highlights, rich clean color, large expressive eyes, readable facial features, and clean clothing and metal rendering. Match their tight waist-up crop (character around 85% of the frame height), small headroom, centered face, broad silhouette, simple single-hue background gradient, and sparse tiny four-point sparkles. Use natural youthful adult proportions (6–7 heads tall if seen full length), warm light from upper left with subtly cool shadows and distinct skin and metal colors. Use Japanese anime and Korean manhwa aesthetics with the polish of a fantasy game hero illustration.\n\nRokan is an original muscular, handsome shatter knight about 25, with short-cropped white hair, one clearly painted red war-paint stripe across his face, fierce red eyes, and a fierce confident grin. He wears heavy ornate crimson plate armor with cracked-stone patterns in the actual plates. Give the heroic armor rich but restrained gold detailing and add a warm golden rim highlight. He hefts a massive, jagged, two-handed greatsword over his shoulder in a confident pose; make its profile and grip clearly readable and keep it away from his facial features. A few small broken stone fragments float around the blade alongside sparse magical motes. Use a smooth, simple sword-element crimson (#C8373A) to dark red gradient with a soft red glow behind the head and a few small sparkles. Keep the face, hair, equipment and identity distinct from both reference characters. Avoid text, letters, numbers, logos, watermarks, signatures, frames, borders, card UI, ornate rank overlays, nameplates, pedestals, chibi proportions, photorealism, and existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-rokan",
@@ -1218,12 +1239,12 @@
     },
     {
       "id": "chessman-card-nia",
-      "path": "assets/images/chessmen/cards/nia.png",
+      "path": "assets/images/chessmen/cards/nia.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, pretty mischievous face. Waist-up portrait of Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into small floating fragments, a short dagger held reversed in each hand, stepping half through a glowing golden ring-shaped portal beside her, playful smirk. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -1236,8 +1257,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "차원 방랑자 니아 — 원반 속성, 영웅, 차원 보행 (2/4/2/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "차원 방랑자 니아 — 원반 속성, 영웅, 차원 보행 (2/4/2/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / 실제 크기 1086x1448 / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Generate one original fantasy board RPG card illustration, a borderless opaque 3:4 portrait, ideally 864 × 1152 pixels. The two attached game cards (image 1: Ragen, image 2: Mirel) are style references only. Match their crisp controlled anime contours, clean cel-shadow shapes with soft highlights, expressive eyes, color saturation, rendering finish, face scale, waist-up crop and subject size. Create Nia's own face, silhouette, clothes, props and pose independently of the references.\n\nStyle B: original anime and manhwa-inspired fantasy game art, medium-to-vivid clean colors, youthful natural 6–7-head proportions, warm upper-left light and subtle cool-toned shadows. Center the character with similar headroom to the references and have her occupy approximately 85% of the image height, cropping at the waist. Keep the simple opaque single-hue gold background (#D8A531 as the primary hue), softly graded with a muted glow and a few small distinct star-like sparkles. Place the golden portal beside her and partly behind her silhouette so it reads apart from her face and from the outer edge.\n\nAnime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, pretty mischievous face. Waist-up portrait of Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into small floating fragments, a short dagger held reversed in each hand, stepping half through a glowing golden ring-shaped portal beside her, playful smirk. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.\n\nAvoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signature, real-world brand, nameplate or rank badges, UI ornament, black bars. Keep Nia fully clothed in the specified coat. The two short daggers are visible fantasy character props.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-nia",
@@ -1291,12 +1315,12 @@
     },
     {
       "id": "chessman-card-bardos",
-      "path": "assets/images/chessmen/cards/bardos.png",
+      "path": "assets/images/chessmen/cards/bardos.webp",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, stern handsome face. Waist-up portrait of Bardos, an original black-iron lord hero, an imposing man around 50: swept-back grey hair, a scar across his cheek, stern crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, both hands resting on the pommel of a long dark greatsword planted point-down before him, cold authority. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -1309,8 +1333,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "흑철 군주 바르도스 — 검 속성, 영웅, 흑철의 위엄 (2/5/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
-      "producer": "codex"
+      "notes": "흑철 군주 바르도스 — 검 속성, 영웅, 흑철의 위엄 (2/5/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 (실제 크기 1086×1448 px) / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one new original chessman-card illustration for a fantasy board RPG. The two attached originals, Image 1 (Ragen) and Image 2 (Mirel), are style and layout references only. Match their crisp, clean anime/manhwa line weight, sharp cel shading with soft highlights, rich clear color, expressive eyes, centered hero scale and waist-up crop, and simple single-hue gradient with sparse tiny sparkles. Use the references' visual language without reusing either character, clothing, props or pose.\n\nSubject: Bardos, the original black-iron lord, a imposing, stern and handsome man around 50 with swept-back grey hair, a scar across one cheek, and stern crimson eyes. He wears black iron full plate armor with crimson trim, refined ornate detailing appropriate to hero rank, and a heavy crimson cloak. Convey cold authority. Both armored hands rest naturally on the pommel of a long dark greatsword held vertically point-down in front of him, with its blade continuing out of the bottom of the waist-up crop.\n\nOpaque portrait canvas, 864×1152 if supported, 3:4 aspect ratio. Center the waist-up upper body, with the character occupying about 85% of the image height and a similar amount of headroom to the references. Use normal 6–7-head adult proportions. Warm upper-left lighting, subtly cool shadows, and a controlled dramatic golden rim light. Keep skin and metal readable. The backdrop is a simple crimson (#C8373A) to dark red gradient, with a soft glow behind his head and a few small magical sparkles matching the visual restraint of the reference cards.\n\nAvoid all text, letters, numbers, logos, watermarks, signatures, frames, borders, rank decorations, nameplates, pedestals, chibi proportions, photorealism, and any existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-bardos",
