@@ -60,6 +60,7 @@ tests/                 규칙 엔진 테스트 (Vitest)
 ```
 npm install
 npm run dev        # 개발 서버
+npm run codex-art -- list   # Codex가 그릴 그림 목록 (그리기: -- <id> 또는 -- --all)
 npm test           # 규칙 엔진 테스트
 npm run typecheck  # 타입 검사
 npm run build      # dist/ 빌드

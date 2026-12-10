@@ -1,0 +1,73 @@
+/// <reference types="node" />
+// Codex로 그림 그리기 도우미 (scripts/codex-art.ts에서 씀). 규칙만 모아 두어 테스트할 수 있게 함.
+import { fileExists, type Manifest, type ManifestEntry } from './manifest';
+
+/** Codex가 그리는 항목인가 (AGENTS.md: producer가 codex이거나 없음) */
+export function isCodexItem(e: ManifestEntry): boolean {
+  return (e.producer ?? 'codex') === 'codex';
+}
+
+/** 체스맨 id (chessman-card-ragen → ragen) */
+export function chessmanOf(e: ManifestEntry): string | null {
+  const m = e.id.match(/^chessman-(?:card|ref)-(.+)$/);
+  return m ? m[1] : null;
+}
+
+/** 이미 그림 파일이 있는 체스맨 카드 일러스트 (화풍 참고용) */
+export function finishedCards(root: string, m: Manifest): ManifestEntry[] {
+  return m.assets.filter((a) => a.kind === 'chessman-card' && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
+}
+
+/** 화풍을 맞추려고 함께 보낼 참고 그림 (저장소 기준 경로) */
+export function referencesFor(root: string, m: Manifest, e: ManifestEntry): string[] {
+  const cards = finishedCards(root, m);
+  if (e.kind === 'chessman-card') {
+    // 남자·여자 한 장씩 있으면 좋음: 라겐·미렐을 먼저, 없으면 앞에서 두 장
+    const preferred = ['chessman-card-ragen', 'chessman-card-mirel'];
+    const picked = [...cards.filter((c) => preferred.includes(c.id)), ...cards.filter((c) => !preferred.includes(c.id))];
+    return picked.filter((c) => c.id !== e.id).slice(0, 2).map((c) => c.path);
+  }
+  if (e.kind === 'chessman-ref') {
+    const card = cards.find((c) => c.id === `chessman-card-${chessmanOf(e)}`);
+    return card ? [card.path] : [];
+  }
+  return [];
+}
+
+export interface Pending {
+  ready: ManifestEntry[];
+  /** 아직 못 그리는 것과 이유 */
+  waiting: { entry: ManifestEntry; reason: string }[];
+}
+
+/** Codex가 그릴 차례인 항목. 3D 기준 그림은 같은 체스맨의 카드 일러스트가 먼저 있어야 함 */
+export function pendingCodexArt(root: string, m: Manifest, kinds?: readonly string[]): Pending {
+  const todo = m.assets.filter((a) => isCodexItem(a) && (a.status === 'requested' || a.status === 'revise') && (!kinds || kinds.includes(a.kind)));
+  const out: Pending = { ready: [], waiting: [] };
+  for (const e of todo) {
+    if (e.kind === 'chessman-ref' && referencesFor(root, m, e).length === 0) {
+      out.waiting.push({ entry: e, reason: `카드 일러스트 chessman-card-${chessmanOf(e)}가 먼저 필요` });
+    } else out.ready.push(e);
+  }
+  return out;
+}
+
+/** codex exec에 줄 지시문 */
+export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
+  const lines = [`art/manifest.json의 ${e.id} 항목 하나만 AGENTS.md의 아트 작업 절차대로 처리해 줘.`, ''];
+  if (e.kind === 'chessman-card' && refs.length) {
+    lines.push(
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임에서 이미 완성된 체스맨 카드 일러스트야. 화풍(애니메이션풍 깔끔한 선, 셀 채색, 색감, 허리 위 구도, 인물 크기, 단색 그라데이션 배경과 반짝임)을 똑같이 맞춰 줘. 첨부 그림의 인물을 따라 그리지 말고 manifest 항목 prompt에 적힌 인물을 그려.`,
+    );
+  } else if (e.kind === 'chessman-ref' && refs.length) {
+    lines.push(`- 첨부한 그림(${refs[0].split('/').pop()})은 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 전신 정면 A자 자세 기준 그림을 그려.`);
+  }
+  lines.push(
+    `- 크기는 ${e.size ?? 'manifest의 size'}에 가깝게, 글자·테두리 없이.${e.transparent ? ' 투명 배경을 유지해.' : ''}`,
+    `- built-in image_gen 도구로 만들고, 결과를 항목의 path(${e.path})에 저장해. 확장자에 맞는 형식으로 저장하기 어려우면 PNG로 저장하고 path의 확장자를 .png로 바꿔.`,
+    `- manifest 항목을 갱신해: status generated, generatedAt 오늘 날짜, finalPrompt, tool image_gen, 실제 크기가 다르면 notes에 적기. producer는 바꾸지 마.`,
+    '- git 커밋·푸시는 하지 마. 이 항목의 그림 파일과 manifest 말고 다른 파일은 건드리지 마.',
+    '- 끝나면 저장한 파일 경로와 실제 크기를 한 줄로 알려 줘.',
+  );
+  return lines.join('\n');
+}

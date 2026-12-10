@@ -1,0 +1,110 @@
+/// <reference types="node" />
+// Codex로 manifest 그림 그리기 (PC에 설치된 Codex 앱의 codex.exe를 불러 씀, ChatGPT 로그인 그대로 사용)
+//   npm run codex-art -- list                           그릴 차례인 항목과 기다리는 항목
+//   npm run codex-art -- chessman-card-belk ...         지정한 항목만
+//   npm run codex-art -- --all [--kind chessman-card]   그릴 차례인 것 모두 (한 장씩 차례로)
+//   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
+//   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
+// 카드 일러스트(chessman-card)는 끝나면 자동으로 864×1152 webp로 줄여 휴대폰에서 가볍게 함
+// Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { join } from 'node:path';
+import { codexPrompt, pendingCodexArt, referencesFor } from './lib/codex-art';
+import { entry, fileExists, readManifest, writeManifest } from './lib/manifest';
+import sharp from 'sharp';
+
+const root = process.cwd();
+const args = process.argv.slice(2);
+const flag = (name: string) => args.includes(`--${name}`);
+const option = (name: string) => {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+};
+
+function findCodex(): string {
+  if (process.env.CODEX_BIN && existsSync(process.env.CODEX_BIN)) return process.env.CODEX_BIN;
+  if (spawnSync('codex', ['--version'], { encoding: 'utf8' }).status === 0) return 'codex';
+  if (process.platform === 'win32') {
+    const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', '(Get-AppxPackage -Name OpenAI.Codex).InstallLocation'], { encoding: 'utf8' });
+    const dir = r.stdout?.trim().split(/\r?\n/).pop();
+    const exe = dir ? join(dir, 'app', 'resources', 'codex.exe') : '';
+    if (exe && existsSync(exe)) return exe;
+  }
+  throw new Error('Codex를 찾지 못했습니다. Codex 앱을 설치하고 로그인하거나, 환경 변수 CODEX_BIN에 codex 실행 파일 경로를 넣어 주세요.');
+}
+
+/** 카드 일러스트 PNG → 864×1152 webp (같은 이름, manifest 경로 갱신) */
+async function toWebp(id: string): Promise<string> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'chessman-card' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return e.path;
+  const [w, h] = String(e.size ?? '864x1152').split('x').map(Number);
+  const next = e.path.replace(/\.png$/, '.webp');
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  await sharp(src).resize(w, h, { fit: 'cover', position: 'top' }).webp({ quality: 88 }).toFile(join(root, next));
+  unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} PNG → ${w}x${h} webp`;
+  writeManifest(root, m);
+  return next;
+}
+
+async function main(): Promise<void> {
+  const m = readManifest(root);
+  const kinds = option('kind')?.split(',');
+  const pending = pendingCodexArt(root, m, kinds);
+
+  if (args[0] === 'webp') {
+    for (const id of args.slice(1)) console.log(`${id} → ${await toWebp(id)}`);
+    return;
+  }
+  if (args[0] === 'list' || args.length === 0) {
+    console.log(`그릴 차례 ${pending.ready.length}개:`);
+    for (const e of pending.ready) console.log(`  ${e.id}  →  ${e.path}`);
+    if (pending.waiting.length) {
+      console.log(`기다리는 것 ${pending.waiting.length}개:`);
+      for (const w of pending.waiting) console.log(`  ${w.entry.id}  (${w.reason})`);
+    }
+    return;
+  }
+
+  const ids = flag('all') ? pending.ready.map((e) => e.id) : args.filter((a) => !a.startsWith('--') && a !== option('kind'));
+  if (ids.length === 0) {
+    console.log('그릴 항목이 없습니다.');
+    return;
+  }
+  const bin = flag('dry-run') ? 'codex' : findCodex();
+  const logDir = join(root, 'art', '.codex-logs');
+  mkdirSync(logDir, { recursive: true });
+  const results: string[] = [];
+  for (const [n, id] of ids.entries()) {
+    const e = entry(readManifest(root), id);
+    const refs = referencesFor(root, readManifest(root), e);
+    const prompt = codexPrompt(e, refs);
+    console.log(`\n[${n + 1}/${ids.length}] ${id}  (참고 그림: ${refs.join(', ') || '없음'})`);
+    if (flag('dry-run')) {
+      console.log(prompt);
+      continue;
+    }
+    const out = join(logDir, `${id}.txt`);
+    const r = spawnSync(
+      bin,
+      ['exec', '-C', root, '-s', 'workspace-write', '-c', 'model_reasoning_effort="medium"', ...refs.flatMap((p) => ['-i', p]), '-o', out, prompt],
+      { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], timeout: 20 * 60 * 1000 },
+    );
+    const after = entry(readManifest(root), id);
+    const ok = r.status === 0 && after.status === 'generated' && fileExists(root, after.path);
+    if (ok) await toWebp(id);
+    const said = existsSync(out) ? readFileSync(out, 'utf8').trim().split(/\r?\n/).pop() : '';
+    results.push(`${ok ? '완료' : '실패'}  ${id}  ${ok ? entry(readManifest(root), id).path : `(종료 코드 ${r.status ?? r.error?.message})`}  ${said ?? ''}`);
+    if (!ok) break;
+  }
+  if (results.length) console.log(`\n결과\n${results.join('\n')}`);
+}
+
+main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

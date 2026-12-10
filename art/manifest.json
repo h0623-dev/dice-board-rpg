@@ -104,7 +104,7 @@
       "style": "B",
       "size": "864x1152",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of an original oath knight, a tall broad-shouldered young man around 25: short neat brown hair, calm emerald green eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an oak-leaf emblem raised in front of his body, a short flanged mace resting on his shoulder, calm protective expression. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -117,8 +117,11 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "서약 기사 벨크 — 지팡이 속성, 일반 B, 방어형 (1/2/3/1)",
-      "producer": "z-image"
+      "notes": "서약 기사 벨크 — 지팡이 속성, 일반 B, 방어형 (1/2/3/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로 / image_gen 1086x1448 PNG / 원본 1086x1448 PNG → 864x1152 webp",
+      "producer": "codex",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single original full-bleed chessman card illustration of Belk, an oath knight, for the same anime fantasy game card set as the two attached images. Image 1 (ragen.webp) and Image 2 (mirel.webp) are visual references for rendering style, framing, character scale, light, and simple color backdrop. Design a distinct character from the description below.\n\nBelk is a handsome, tall, broad-shouldered young man around 25 with short neat brown hair, calm emerald-green eyes and a quietly protective expression. He wears heavy steel plate armor with sparse forest-green enamel trim. Pose him in a slight three-quarter turn facing the viewer, raising a tall kite shield with an unmistakable oak-leaf emblem in front of his body. Position the shield predominantly in the lower foreground, leaving his face and enough of the breastplate visible. In the other hand he holds a short flanged mace resting on his shoulder. Both props read clearly. His heavy armor and shield establish a defensive silhouette. Use modest, practical armor ornamentation.\n\nMatch the two reference cards closely in Japanese anime and Korean manhwa fantasy illustration finish: clean, crisp, controlled linework, comparable contour weights, cel shading with softly blended highlights, defined steel reflections, clear and saturated color accents, and expressive large eyes with natural 6–7-head character proportions. Warm upper-left light with cool bluish shadows. Match their centered waist-up crop and large character scale, with the hair just below the top margin and the silhouette filling about 85% of the image height. Use an opaque, simple forest-green gradient anchored in staff-element green #3C9A4A, with a soft glow behind the head and only a few small points of light, as in the examples. Vertical 3:4 canvas, ideally 864×1152 pixels, with the illustration extending to all edges.\n\nAvoid all text, letters, numbers, logos, watermarks, signatures, frames, card borders, rarity decorations, nameplates, pedestals, chibi or oversized heads, realistic photography, and existing game or anime characters. Use no additional characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-ref-belk",
@@ -248,7 +251,7 @@
     },
     {
       "id": "chessman-card-kay",
-      "path": "assets/images/chessmen/cards/kay.webp",
+      "path": "assets/images/chessmen/cards/kay.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -266,8 +269,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "바람 전령 케이 — 원반 속성, 일반 C, 이동형 (2/1/1/1)",
-      "producer": "z-image"
+      "notes": "바람 전령 케이 — 원반 속성, 일반 C, 이동형 (2/1/1/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-kay",
@@ -777,7 +780,7 @@
     },
     {
       "id": "chessman-card-orsi",
-      "path": "assets/images/chessmen/cards/orsi.webp",
+      "path": "assets/images/chessmen/cards/orsi.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -795,8 +798,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "수호 마녀 오르시 — 지팡이 속성, 일반 B, 방어형 (1/2/3/2)",
-      "producer": "z-image"
+      "notes": "수호 마녀 오르시 — 지팡이 속성, 일반 B, 방어형 (1/2/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-orsi",
@@ -850,7 +853,7 @@
     },
     {
       "id": "chessman-card-haran",
-      "path": "assets/images/chessmen/cards/haran.webp",
+      "path": "assets/images/chessmen/cards/haran.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -868,8 +871,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "사막 기수 하란 — 원반 속성, 일반 B, 이동형 (2/2/3/1)",
-      "producer": "z-image"
+      "notes": "사막 기수 하란 — 원반 속성, 일반 B, 이동형 (2/2/3/1) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-haran",
@@ -923,7 +926,7 @@
     },
     {
       "id": "chessman-card-astel",
-      "path": "assets/images/chessmen/cards/astel.webp",
+      "path": "assets/images/chessmen/cards/astel.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -941,8 +944,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "은빛 순례자 아스텔 — 원반 속성, 영웅, 섬광 도약 (1/4/4/2)",
-      "producer": "z-image"
+      "notes": "은빛 순례자 아스텔 — 원반 속성, 영웅, 섬광 도약 (1/4/4/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-astel",
@@ -996,7 +999,7 @@
     },
     {
       "id": "chessman-card-serin",
-      "path": "assets/images/chessmen/cards/serin.webp",
+      "path": "assets/images/chessmen/cards/serin.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -1014,8 +1017,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "별읽는 자 세린 — 성배 속성, 영웅, 성좌의 지혜 (2/1/2/5)",
-      "producer": "z-image"
+      "notes": "별읽는 자 세린 — 성배 속성, 영웅, 성좌의 지혜 (2/1/2/5) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-serin",
@@ -1069,7 +1072,7 @@
     },
     {
       "id": "chessman-card-graum",
-      "path": "assets/images/chessmen/cards/graum.webp",
+      "path": "assets/images/chessmen/cards/graum.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -1087,8 +1090,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "성채 영주 그라움 — 지팡이 속성, 영웅, 불괴의 성벽 (2/2/4/3)",
-      "producer": "z-image"
+      "notes": "성채 영주 그라움 — 지팡이 속성, 영웅, 불괴의 성벽 (2/2/4/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-graum",
@@ -1142,7 +1145,7 @@
     },
     {
       "id": "chessman-card-rokan",
-      "path": "assets/images/chessmen/cards/rokan.webp",
+      "path": "assets/images/chessmen/cards/rokan.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -1160,8 +1163,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "파쇄 기사 로칸 — 검 속성, 영웅, 파쇄 일격 (1/4/3/2)",
-      "producer": "z-image"
+      "notes": "파쇄 기사 로칸 — 검 속성, 영웅, 파쇄 일격 (1/4/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-rokan",
@@ -1215,7 +1218,7 @@
     },
     {
       "id": "chessman-card-nia",
-      "path": "assets/images/chessmen/cards/nia.webp",
+      "path": "assets/images/chessmen/cards/nia.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -1233,8 +1236,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "차원 방랑자 니아 — 원반 속성, 영웅, 차원 보행 (2/4/2/3)",
-      "producer": "z-image"
+      "notes": "차원 방랑자 니아 — 원반 속성, 영웅, 차원 보행 (2/4/2/3) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-nia",
@@ -1288,7 +1291,7 @@
     },
     {
       "id": "chessman-card-bardos",
-      "path": "assets/images/chessmen/cards/bardos.webp",
+      "path": "assets/images/chessmen/cards/bardos.png",
       "kind": "chessman-card",
       "style": "B",
       "size": "864x1152",
@@ -1306,8 +1309,8 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "흑철 군주 바르도스 — 검 속성, 영웅, 흑철의 위엄 (2/5/3/2)",
-      "producer": "z-image"
+      "notes": "흑철 군주 바르도스 — 검 속성, 영웅, 흑철의 위엄 (2/5/3/2) — 화풍: 이미 만든 카드(ragen, mirel 등 .webp)와 같은 애니메이션풍으로",
+      "producer": "codex"
     },
     {
       "id": "chessman-ref-bardos",

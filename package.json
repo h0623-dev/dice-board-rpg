@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "sim": "vite-node scripts/simulate.ts",
-    "tripo": "vite-node scripts/tripo.ts"
+    "tripo": "vite-node scripts/tripo.ts",
+    "codex-art": "vite-node scripts/codex-art.ts"
   },
   "dependencies": {
     "phaser": "^3.80.1"
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/node": "^22.20.7",
     "@types/three": "^0.187.0",
+    "sharp": "^0.35.6",
     "three": "^0.187.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
