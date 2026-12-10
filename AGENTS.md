@@ -11,7 +11,8 @@
 
 1. `art/manifest.json`에서 처리 대상을 고릅니다.
    - id가 지정되면 그 항목만, 아니면 `status`가 `requested` 또는 `revise`인 모든 항목.
-   - **`producer`가 `codex`이거나 없는 항목만** 그립니다. `tripo`(3D 모델)와 `render`(3D 모델을 렌더한 말 그림)는 건드리지 않습니다.
+   - **`producer`가 `codex`이거나 없는 항목만** 그립니다. `tripo`(3D 모델), `render`(3D 모델을 렌더한 말 그림), `z-image`(Claude가 만드는 캐릭터 카드 일러스트)는 건드리지 않습니다.
+   - `chessman-ref`는 같은 체스맨의 카드 일러스트(`assets/images/chessmen/cards/<id>.webp`)를 참고 그림으로 넣어 얼굴·머리·옷·무기를 똑같이 맞춥니다.
    - `chessman-ref`는 Tripo가 3D 모델로 바꿀 기준 그림입니다. 전신 정면, A자 자세, 단색 배경을 꼭 지킵니다 (STYLE_GUIDE 4·6절).
 2. 프롬프트 = `art/STYLE_GUIDE.md`의 공통 규칙 + 항목의 `style` 그룹 규칙 + 항목의 `prompt` + `avoid`.
 3. `$imagegen` 스킬의 **built-in `image_gen` 도구**로 생성합니다.
@@ -57,7 +58,7 @@
   "prompt": "영문 또는 한글 프롬프트",
   "avoid": ["text", "logo"],
   "notes": "선택 사항",
-  "producer": "codex | tripo | render (생략하면 codex)",
+  "producer": "codex | tripo | render | z-image (생략하면 codex)",
   "source": "이 항목을 만들 때 쓰는 다른 항목 id (tripo·render)",
   "issue": 12
 }

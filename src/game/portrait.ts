@@ -59,3 +59,30 @@ export function chessmanFace(scene: Scene, id: string, x: number, y: number, siz
   }
   return out;
 }
+
+/**
+ * 판 위 말에 쓰는 둥근 얼굴: 카드 일러스트의 얼굴 부분을 원으로 잘라 텍스처로 한 번만 만든다.
+ * 카드 일러스트가 없으면 null (말 그림 또는 플레이스홀더를 씀)
+ */
+export function faceTexture(scene: Scene, id: string): string | null {
+  const key = `face-${id}`;
+  if (scene.textures.exists(key)) return key;
+  const card = assetId.card(id);
+  if (!scene.textures.exists(card)) return null;
+  const src = scene.textures.get(card).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+  const size = 160;
+  const tex = scene.textures.createCanvas(key, size, size);
+  if (!tex) return null;
+  const ctx = tex.getContext();
+  // 카드 구도(허리 위 상반신)에서 얼굴은 가로 가운데, 세로 25% 근처
+  const side = src.width * 0.5;
+  const [sx, sy] = [src.width * 0.5 - side / 2, src.height * 0.26 - side / 2];
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(src, sx, sy, side, side, 0, 0, size, size);
+  ctx.restore();
+  tex.refresh();
+  return key;
+}

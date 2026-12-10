@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { bestLayout, type BoardLayout, type Rect } from '../layout';
+import { faceTexture } from '../portrait';
 import { COLOR, PLAYER_COLORS, TILE_STYLE, hex, personalName, text } from '../theme';
 
 const GATE_LINE: Record<string, number> = { 'gate-green': 0x52b788, 'gate-yellow': 0xf9c74f, 'gate-blue': 0x4361ee };
@@ -184,12 +185,17 @@ export class BoardView {
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
     const parts: GameObjects.GameObject[] = [];
     const key = assetId.piece(lead.chessman);
-    const r = size * 0.4;
+    const face = this.scene.textures.exists(key) ? null : faceTexture(this.scene, lead.chessman);
+    const r = size * (face ? 0.46 : 0.4);
     if (this.scene.textures.exists(key)) {
       parts.push(this.scene.add.ellipse(0, size * 0.12, size * 0.8, size * 0.3, color).setStrokeStyle(2, COLOR.outline));
       const img = this.scene.add.image(0, size * 0.14, key).setOrigin(0.5, 0.92);
       img.setScale((size * 1.75) / img.height);
       parts.push(img);
+    } else if (face) {
+      // 말 그림(3D 렌더)이 아직 없으면 카드 일러스트 얼굴을 둥글게
+      parts.push(this.scene.add.circle(0, 0, r + 3, color).setStrokeStyle(2, COLOR.outline));
+      parts.push(this.scene.add.image(0, 0, face).setDisplaySize(r * 2, r * 2));
     } else {
       parts.push(this.scene.add.circle(0, 0, r, color).setStrokeStyle(2, COLOR.outline));
       parts.push(text(this.scene, 0, 0, personalName(chessman(lead.chessman).name).slice(0, 1), Math.round(size * 0.38), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
