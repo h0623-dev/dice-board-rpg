@@ -49,12 +49,12 @@
     },
     {
       "id": "chessman-ref-ragen",
-      "path": "art/refs/chessmen/ragen.png",
+      "path": "art/refs/chessmen/ragen.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Ragen, an original young swordsman duelist around 20: spiky crimson-red hair, sharp golden eyes, a red scarf, silver plate armor over a crimson coat, a long single-edged katana-like sword with a gold guard. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the sword held lowered in his right hand, pointing down and slightly away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-ragen (assets/images/chessmen/cards/ragen.webp) — use it as the visual reference.",
       "avoid": [
@@ -72,7 +72,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "결투가 라겐 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "결투가 라겐 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (실제 크기 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a square 1024 × 1024 opaque production character reference for Tripo 3D conversion. Use the attached ragen.webp as the exact visual identity reference for Ragen, the original young swordsman duelist around 20. Match his face and confident subtle half-smile, sharp large golden eyes, layered spiky crimson-red hair including the fringe and cowlick, red scarf, dark high collar, golden chest fasteners, silver plate pauldrons and breastplate, crimson coat, silver elbow and wrist plates, dark gloves and brown belts. Match the reference sword exactly: a long single-edged katana-like sword with a dark steel face, bright silver edge, oval gold guard, wrapped dark grip with light diamonds and gold pommel. Extend the cropped costume coherently with the visible red coat panels and silver hip plates, simple dark trousers and matching silver armored boots. Retain the reference palette and clean anime and manhwa fantasy game line art, flat cel shading with soft controlled highlights, clear metal and skin tones, and natural lean six-to-seven-head proportions. Use soft, even reference-sheet lighting with restrained warm upper-left highlights and cool shading within the subject.\n\nShow only one figure, centered, head to toe, facing straight toward the viewer in a true orthographic front view. Both shoulders and hips squared to the viewer, feet comfortably apart and flat, both arms relaxed and angled slightly out from the torso in an A-pose. The sword is in his anatomical right hand (viewer left), lowered, pointing downward and slightly out to the side, clearly separated from the leg and torso with a visible gap. The other hand is empty and relaxed. Keep the crown of the hair, both boots, hands, and the entire sword including tip visible inside the square with comfortable margins on every side. Clean readable silhouette on a completely flat, uniform light gray background with no ground plane, horizon, gradient, texture, cast shadow, or scenery. No text, letters, numbers, logos, watermark, signature, frame, border, base, motion blur, dynamic perspective, cropped feet, chibi proportions, photorealism, or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-ragen",
@@ -125,12 +128,12 @@
     },
     {
       "id": "chessman-ref-belk",
-      "path": "art/refs/chessmen/belk.png",
+      "path": "art/refs/chessmen/belk.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Belk, an original oath knight around 25: short neat brown hair, calm emerald green eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an oak-leaf emblem, a short flanged mace. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the kite shield on his left arm held slightly out to the side, the mace in his right hand pointing down. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-belk (assets/images/chessmen/cards/belk.webp) — use it as the visual reference.",
       "avoid": [
@@ -148,7 +151,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "서약 기사 벨크 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "서약 기사 벨크 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 / image_gen 1254x1254 PNG / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one new square 1024 × 1024 opaque production character reference for Tripo 3D reconstruction in the project's style B. Input image 1 (belk.webp) is the visual reference for the same original character's identity, equipment, color, and rendering style. Match his exact angular, youthful face, small calm smile, emerald eyes, and swept layered chestnut-brown fringe. Match the card's polished silver-steel plate shapes, forest-green enamel and fabric, dark undersuit, gold-edged green cape, brown leather strap and belt, silver gauntlets, and matching articulated leg armor and boots. Preserve the tall silver kite shield with forest-green rim, round rivets and raised gold motif of three oak leaves and two acorns, and the short dark steel flanged mace with silver edges, gold fittings and brown wrapped handle.\nAnime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Belk, an original oath knight around 25: short neat brown hair, calm emerald green eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an oak-leaf emblem, a short flanged mace. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the kite shield on his left arm held slightly out to the side, the mace in his right hand pointing down. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-belk (assets/images/chessmen/cards/belk.webp) — use it as the visual reference.\nRender clean anime-fantasy line work, flat cel shading and soft controlled highlights, crisp medium-saturation colors, and adult six-to-seven-head proportions. Show just one Belk with shoulders, torso, hips, legs and gaze square to the camera, symmetric feet and an orthographic straight-on camera. Keep both upper arms slightly angled out and elbows relaxed. His own left arm is on the viewer's right, holding the shield off to that side with minimal body overlap. His own right hand is on the viewer's left, gripping the downward-pointing mace clear of the legs. Keep the full head, both boots, entire shield and mace visible with clear margins. Let the cape hang close behind so the limbs read clearly. Use a single uniform pale neutral gray background, with diffuse even light, subtle warm upper-left highlights and cool local shading only. No floor, horizon, cast shadow, pedestal, or scenery. Omit signatures, branding, effects, and card decorations. Avoid: text, numbers, logo, watermark, frame, border, cropped feet, dramatic perspective, motion blur, background scenery, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-belk",
@@ -201,12 +207,12 @@
     },
     {
       "id": "chessman-ref-toan",
-      "path": "art/refs/chessmen/toan.png",
+      "path": "art/refs/chessmen/toan.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Toan, an original wandering bard young man around 19: shoulder-length messy black hair with a teal streak, violet eyes, a black high-collared tunic under a deep blue cloak with a silver clasp, a small lantern glowing blue, a wooden lute. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the glowing lantern held in his right hand slightly away from the body, the lute on his back. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-toan (assets/images/chessmen/cards/toan.webp) — use it as the visual reference.",
       "avoid": [
@@ -224,7 +230,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "방랑 시인 토안 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "방랑 시인 토안 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (?? ?? 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single square 1024×1024 full-body character reference for Tripo 3D reconstruction of Toan, an original wandering bard aged about 19. Use the attached chessman-card-toan illustration as the identity, outfit, equipment and color reference. Match his youthful face and slight smile, large violet eyes, unruly layered shoulder-length black hair with the same teal streak on the viewer's left, small silver earring, black high-collared tunic with the same seams and blue-gray trim, deep royal-blue cloak and distinctive silver clasp, brown waist straps, small blue-glowing dark metal lantern and the same warm brown wooden lute with its pear-shaped body and peghead. Extend the visible outfit into simple charcoal trousers and dark boots consistent with the card. Use clean anime fantasy game line art, flat cel shading with subtle soft highlights, clear colors and natural 6–7-head proportions, with no chibi exaggeration.\n\nStrict orthographic-style front view at body level. Head, shoulders, torso, hips and feet all face directly forward. Toan stands centered in a relaxed neutral A-pose, both arms angled slightly downward and away from the torso, legs modestly spaced, with clearly visible negative space between forearms and body. His right hand (viewer’s left) holds the blue lantern down and slightly away from his silhouette. The wooden lute is strapped on his back, with its distinctive neck visible beside the shoulder and a glimpse of the body where it naturally extends beyond his silhouette. Keep the cloak behind the arms so the limbs and costume remain legible. Show the entire figure, all hair, both boots, and all protruding equipment with generous margin on every side. Flat opaque solid light-gray background, even soft lighting with no cast shadow, ground line, floor, scenery, or pedestal. Keep lantern glow local to the glass. No lettering, text, numbers, logos, signatures, watermarks, frames, borders, cropping, dramatic perspective, motion blur, photorealism or recognizable existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-toan",
@@ -277,12 +286,12 @@
     },
     {
       "id": "chessman-ref-kay",
-      "path": "art/refs/chessmen/kay.png",
+      "path": "art/refs/chessmen/kay.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Kay, an original wind messenger girl around 15: short fluffy silver hair, sky-blue eyes, a gold-trimmed short white cape, a leather satchel of sealed letters, feathered ankle boots, a palm-sized golden disc badge on her chest. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, arms slightly away from the body, the satchel strap across her chest. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-kay (assets/images/chessmen/cards/kay.webp) — use it as the visual reference.",
       "avoid": [
@@ -300,7 +309,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "바람 전령 케이 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "바람 전령 케이 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기: 1254x1254 / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one square 1024×1024 game asset, a full-body, directly front-facing character reference for converting Kay to a Tripo 3D model. Use the attached kay.webp card as the identity and costume reference. Faithfully match the same original wind messenger girl, around 15, with the same face, large sky-blue eyes, short fluffy silver-lavender hair with the distinctive upturned forelock, and youthful expression with a relaxed smile. Keep the original colors and costume construction: a short white hooded cape with gold trim and blue lining, deep blue scarf bow, palm-sized round golden star-patterned disc badge on her chest, deep blue fitted vest and gold-trimmed tunic tails, cream lace-up shirt with rolled sleeves, brown fingerless gloves and leather waist belt with brass buckle, and dark shorts. Preserve the card's diagonal brown strap and leather messenger satchel with ivory envelopes and red wax seals on the same sides as shown. Keep the satchel at the hip with its silhouette clearly readable and both arms and hands unobstructed, without hands gripping the strap. Complete the cropped lower body with feathered ankle boots as specified. Keep exactly the depicted messenger gear. Add no weapons.\n\nOne character centered, orthographic straight-on front view, head and torso upright and facing straight ahead, hips and shoulders level, stance balanced with both feet forward and slightly apart. Relaxed symmetric A-pose, both arms straight and angled slightly down and out from the torso with a clear gap on both sides and both hands relaxed and visible. Let the short cape hang naturally over the shoulders, keeping the arms readable. Show the entire character from forelock to both boot soles with comfortable empty margins on all four sides.\n\nUse the reference card's anime/manga fantasy game style: clean crisp line art, flat cel shading with softly finished highlights, clear colors, readable skin and metal, and youthful non-chibi proportions of about six to seven heads tall. Use a uniform flat solid light-gray opaque backdrop with even soft lighting, gently warm upper-left highlights and subtly cool form shading. No cast shadow, visible floor, horizon, scenery, gradient, decorative effects, floating feathers, motion blur, dramatic perspective, cropped feet, photorealism, other existing game or anime characters, real brands, letters, numbers, labels, logo, signature, watermark, frame, border, rarity ornament, nameplate, pedestal or other UI.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-kay",
@@ -353,12 +365,12 @@
     },
     {
       "id": "chessman-ref-trainee-spear",
-      "path": "art/refs/chessmen/trainee-spear.png",
+      "path": "art/refs/chessmen/trainee-spear.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee spearman boy around 16: messy chestnut-brown hair, a few freckles, bright green eyes, light beige steel plate armor with rounded shoulder guards over a dark grey shirt, a plain wooden spear with a short iron head and brass binding. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the spear held upright in his right hand beside the body, butt on the ground line. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-spear (assets/images/chessmen/cards/trainee-spear.webp) — use it as the visual reference.",
       "avoid": [
@@ -376,7 +388,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "견습 창병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "견습 창병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 생성 크기 1254x1254. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept.\nAsset type: a single production-ready character reference for Tripo image-to-3D, square 1024 × 1024 PNG.\nInput image: the attached trainee-spear.webp is the definitive identity, outfit, color, weapon and rendering reference for the same original character. Preserve the exact chestnut hair silhouette and bangs, gray-blue headband, bright green eyes, freckles, youthful face and small smile, warm light-beige steel with rounded riveted pauldrons, shaped breastplate and bracers, charcoal gray-blue underlayer, brown belt, and the warm wooden spear shaft with a short iron head and aged brass binding. Continue the visible costume below the card crop with plain matching equipment, keeping the trainee's gear simple.\nStyle B / common style: original anime and manga fantasy game art, clean consistent outlines, flat cel shading with soft controlled highlights, clear medium-saturation colors, expressive eyes, youthful natural 6–7-head proportions. Keep the material and color treatment of the card. Use diffuse even lighting with a subtle warm upper-left highlight and cool internal shading; no cast shadows.\nManifest request: Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee spearman boy around 16: messy chestnut-brown hair, a few freckles, bright green eyes, light beige steel plate armor with rounded shoulder guards over a dark grey shirt, a plain wooden spear with a short iron head and brass binding. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the spear held upright in his right hand beside the body, butt on the ground line. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-spear (assets/images/chessmen/cards/trainee-spear.webp) — use it as the visual reference.\nComposition: straight-on orthographic character turnaround front view at eye level. Head, hips, both feet and shoulders face the viewer directly. Relaxed A-pose with both upper arms angled slightly away from his sides, clear gaps between arms and torso and between the legs. His anatomical right hand (viewer’s left) grips the vertical spear low by his side, clear of the body silhouette except at the grip. Show the entire spear tip and butt, with the butt level with the soles. Show all of the hair and both boots, with clear margin around the complete silhouette. Use a uniform opaque light-gray background with no floor, horizon, gradients, scenery, glints or particles. No pedestal or card decorations.\nAvoid: text, numbers, logo, watermark, frame, border, cropped feet, dramatic perspective, motion blur, background scenery, chibi proportions, realistic photo, existing game or anime characters, signatures, real brands.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-trainee-spear",
@@ -429,12 +444,12 @@
     },
     {
       "id": "chessman-ref-trainee-shield",
-      "path": "art/refs/chessmen/trainee-shield.png",
+      "path": "art/refs/chessmen/trainee-shield.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee shield-bearer girl around 16: auburn-brown hair in a high ponytail with a metal hair ring, blue eyes, a brown leather armored jerkin and skirt over a chain mail collar, fingerless gloves, a round wooden shield with an iron rim and boss, a short sword with a gold crossguard. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the round shield on her left forearm held slightly out to the side, the sword sheathed at her hip. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-shield (assets/images/chessmen/cards/trainee-shield.webp) — use it as the visual reference.",
       "avoid": [
@@ -452,7 +467,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "견습 방패병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "견습 방패병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기 1254×1254 px. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single square 1024×1024 full-body front-view character reference for Tripo 3D conversion. The supplied card illustration is the identity, costume, equipment, palette and drawing-style reference. Depict the exact same original youthful trainee shield-bearer, around 16, with her same face, large bright blue eyes, determined neutral expression, auburn-brown swept bangs, long face-framing locks and high, full ponytail with its silver metal ring. Match the diffuse chestnut brown leather armored jerkin, metal studs and shoulder plates, silver chain-mail collar and sleeve edges, brown paneled leather skirt, dark belt with rectangular silver buckle, brown bracers and fingerless gloves. Continue the visible simple dark-brown tall boots to the toes. Match her round vertical-plank warm-brown wooden shield with a broad riveted iron rim and round domed iron boss. Match the short sword's gold crossguard and pommel and black wrapped grip, with its blade fully inside a plain scabbard at her hip.\n\nOrthographic-like eye-level view. Face, torso, hips, knees and feet face the viewer directly. Neutral relaxed A-pose, feet slightly apart, both arms slightly angled outward from the torso. The shield is strapped to her own left forearm (image right) and held out beside her, front face visible with little to no overlap with the torso or legs. Set the sheathed sword slightly away from the leg so its silhouette remains readable. Center the entire figure and all equipment on one canvas, with clear margin around the ponytail, boots, shield and scabbard tip. Flat, opaque, uniform light-gray background extending edge to edge, even soft lighting with a subtle warm upper-left highlight and cool internal shading, no ground plane, no cast shadow. Original anime fantasy game art, clean lines, flat cel shading with soft restrained highlights, clear colors and material readability, youthful six-to-seven-head proportions and modest trainee gear. No text, numbers, logos, watermark, signature, frame, border, badges, nameplate, pedestal, cropped feet, dramatic perspective, motion blur, background scenery, glow or particles, chibi proportions, photorealism or existing franchise characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-trainee-shield",
@@ -505,12 +523,12 @@
     },
     {
       "id": "chessman-ref-trainee-mage",
-      "path": "art/refs/chessmen/trainee-mage.png",
+      "path": "art/refs/chessmen/trainee-mage.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee mage boy around 14: fluffy messy blond hair, big round dark-rimmed glasses, brown eyes, an oversized plain grey hooded robe, a thin forked wooden practice staff holding a clear crystal, a brown leather-bound textbook. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the practice staff held upright in his right hand away from the body, the textbook hanging at his left hip. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-mage (assets/images/chessmen/cards/trainee-mage.webp) — use it as the visual reference.",
       "avoid": [
@@ -528,7 +546,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "견습 술사 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "견습 술사 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기 1254×1254 px / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single square 1024×1024 opaque anime fantasy game character reference for 3D conversion. Use the attached trainee-mage.webp as the same-character identity and equipment reference. Match the exact face and youthful features, spiky fluffy golden blond hair and fringe silhouette, large brown eyes, round dark navy frames, skin tone, plain oversized mid-gray hooded robe with wide sleeves and dark lining, muted teal inner neckline, brown forked practice staff with gold wraps and a faceted clear pale-blue crystal, and the brown leather textbook with simple gilt corner hardware and cream pages. Keep the book closed at his left hip without hiding the torso or left hand. Keep the staff's entire length visible, vertical in his right hand on the viewer's left, with a distinct air gap between the staff and his body. Extend the unseen lower outfit simply in the same muted palette, with plain dark trousers and simple brown boots.\n\nAnime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee mage boy around 14: fluffy messy blond hair, big round dark-rimmed glasses, brown eyes, an oversized plain grey hooded robe, a thin forked wooden practice staff holding a clear crystal, a brown leather-bound textbook. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the practice staff held upright in his right hand away from the body, the textbook hanging at his left hip. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-mage (assets/images/chessmen/cards/trainee-mage.webp) — use it as the visual reference.\n\nStyle B HD remaster rules: original anime/manga fantasy game art, crisp consistent line art, clean flat cel shading with soft highlights, medium saturation, large expressive eyes, youthful but natural six-to-seven-head proportions. Use a straight-on orthographic-like front view of the face, shoulders, torso and boots. Lower both arms diagonally out in a relaxed A-pose, with clear negative space below both sleeves, feet slightly apart and forward. Fit head, boots and equipment entirely within generous margins on all four sides. Use a single flat light-gray backdrop with no gradient, horizon, floor, or cast shadow, and soft even lighting with a subtle warm upper-left highlight and cool form shading. Keep the crystal edges clear and omit floating particles. No pedestal, rank ornament, nameplate, signature, Brands or recognizable third-party IP. Avoid: text, numbers, logo, watermark, frame, border, cropped feet, dramatic perspective, motion blur, background scenery, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-trainee-mage",
@@ -581,12 +602,12 @@
     },
     {
       "id": "chessman-ref-trainee-scout",
-      "path": "art/refs/chessmen/trainee-scout.png",
+      "path": "art/refs/chessmen/trainee-scout.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of an original trainee scout girl around 15: short black bob hair, amber eyes, a brown newsboy cap, a brown leather tunic with shoulder straps and puffed sleeves, brown leather bracers, a dark red ribbon bow on her back, rolled maps in her belt. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, arms slightly away from the body, the short bow kept on her back. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-trainee-scout (assets/images/chessmen/cards/trainee-scout.webp) — use it as the visual reference.",
       "avoid": [
@@ -604,7 +625,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "견습 척후병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "견습 척후병 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 / 실제 크기 1254x1254 px / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create a square 1024×1024, opaque, single-character game asset for Tripo image-to-3D, an orthographic front-view full-body reference. Image #1 is the same character's card illustration and the authoritative identity, color, linework and costume reference. Faithfully match the original trainee scout girl's face and youthful proportions (around 15, approximately 6–7 heads tall), short black bob and bangs, large amber eyes, tan-brown newsboy cap, tan-brown leather tunic with puffed short sleeves and dark cuffs, shoulder harness and chest strap with silver fittings, dark choker, brown leather bracers, dark brown belt with square silver buckle, rolled parchment maps at the hips, and the large dark burgundy ribbon bow on her back. Keep the same warm browns and amber colors. Complete the off-frame lower outfit with simple practical dark leggings and matching brown scout boots. The compact shortbow weapon is stowed on her back, distinct from the ribbon, with a small readable clearance from the body's outline and no obstruction of the face, torso, or hands. No weapon held in her hands. Neutral relaxed A-pose, straight on: head, hips, feet and shoulders face directly forward, arms gently angled down and out from the sides, both hands lowered with relaxed fingers, both legs straight and slightly apart, small friendly expression. Render the complete silhouette from the top of the cap to the soles of both boots with clear margin on all four sides, centered. Use a flat uniform light-gray background, even soft lighting, no horizon, ground, stand or cast shadow. Use clean anime fantasy game linework and mostly flat cel shading with subtle soft upper-left highlights and cool-tinted form shadows, moderate clear saturation, and clear material separation. Avoid text, letters, numbers, logo, watermark, signature, frame, border, rank decoration, nameplate, cropped feet, dramatic perspective, motion blur, background scenery, sparkles, chibi proportions, photorealism, existing game or anime characters, or any third-party IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-trainee-scout",
@@ -657,12 +681,12 @@
     },
     {
       "id": "chessman-ref-escar",
-      "path": "art/refs/chessmen/escar.png",
+      "path": "art/refs/chessmen/escar.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Escar, an original mercenary woman around 24: long dark-red hair with a long braid, orange eyes, a red scarf, a steel breastplate and pauldron over dark brown leather, fingerless gloves, a broad straight sword with a gold crossguard. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the broad sword held lowered in her right hand, pointing down and slightly away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-escar (assets/images/chessmen/cards/escar.webp) — use it as the visual reference.",
       "avoid": [
@@ -680,7 +704,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "용병 에스카 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "용병 에스카 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (actual image_gen PNG size: 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one square 1024 × 1024 opaque production character reference for Tripo 3D conversion, in project style B. Input image 1 (escar.webp) is the visual reference for this exact original character, including her face, hair, clothing, armor, weapon and palette. Use clean anime and manhwa fantasy game line art, flat cel shading with soft controlled highlights, clear skin and metal colors, expressive eyes, and adult six-to-seven-head proportions. Use diffuse even lighting with restrained warm upper-left highlights and cool local shading.\n\nAnime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Escar, an original mercenary woman around 24: long dark-red hair with a long braid, orange eyes, a red scarf, a steel breastplate and pauldron over dark brown leather, fingerless gloves, a broad straight sword with a gold crossguard. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the broad sword held lowered in her right hand, pointing down and slightly away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-escar (assets/images/chessmen/cards/escar.webp) — use it as the visual reference.\n\nMatch the reference's warm skin, open amber-orange eyes, subtle confident smile, layered dark crimson fringe and face-framing locks, long thick dark-red braid falling behind her on the viewer's right with its bright red tip, bright worn crimson scarf, polished steel pauldrons and chestplate over fitted dark-brown leather, diagonal leather strap with metal fittings, brown belts and shorts, silver elbow and wrist plates, fingerless gloves and visible thigh armor. Extend the cropped legwear with matching steel plates and dark leather armored boots. Keep the sword's broad straight shape, dark center and bright silver edges, gold ornament at the blade root, gold crossguard and pommel, and dark wrapped grip.\n\nShow one figure in a true orthographic front view with her head, shoulders, hips, knees and boots facing the viewer, feet comfortably apart and both arms relaxed and angled slightly away from her torso. Hold the sword in her anatomical right hand on the viewer's left, pointing down and slightly out, with a readable gap from the leg. The left hand is empty and relaxed. Keep head, both boots and the entire sword tip inside the square with clear margin on all sides. Render one uniform flat light gray background with no ground, horizon, gradient, scenery, effects or cast shadow. No card decorations, pedestal or signature. Avoid: text, numbers, logo, watermark, frame, border, cropped feet, dramatic perspective, motion blur, background scenery, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-escar",
@@ -733,12 +760,12 @@
     },
     {
       "id": "chessman-ref-mirel",
-      "path": "art/refs/chessmen/mirel.png",
+      "path": "art/refs/chessmen/mirel.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Mirel, an original pilgrim priestess around 26: long wavy pale lavender hair under a white hood, blue eyes, a white and blue robe with gold trim and a sapphire brooch, a silver chalice, a tall wooden pilgrim staff with a blue ribbon. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the pilgrim staff upright in her right hand, the chalice held in her left hand slightly away from the body. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-mirel (assets/images/chessmen/cards/mirel.webp) — use it as the visual reference.",
       "avoid": [
@@ -756,7 +783,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "순례 사제 미렐 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "순례 사제 미렐 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (실제 크기 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept\nAsset type: Square 1024×1024 orthographic full-body reference for Tripo 3D modeling. One centered character, Mirel, an original pilgrim priestess around 26.\nInput image: The supplied Mirel card illustration is the character design and palette reference. Precisely match her face, gentle smile, large blue eyes, long wavy pale-lavender hair, bangs and curled face-framing locks, and the exact white hood with deep blue lining. Match the royal-blue shoulder cape, white robe and broad bell sleeves with blue lining and golden edging, high blue and gold collar, round sapphire brooch in its gold clasp, broad blue waist sash, and gold-trimmed blue front panel. Match the polished silver chalice and long brown wooden pilgrim staff with its open diamond-shaped head, gold tip and collar, and tied blue ribbon. Continue the card's robe design below its crop and leave both shoes visible below the hem.\nComposition: Strict straight-on front view at eye level, with neutral shoulders and hips, feet slightly apart and facing forward, and both arms angled down and slightly away from the torso in a relaxed A-pose. Hold the staff upright in her right hand (viewer left) and the upright chalice in her left hand (viewer right). Keep both props clearly separated from the body silhouette, leaving visible gray gaps. Include the entire silhouette from the top of the hood to the soles and the full length of the staff, with comfortable clear margin on every side.\nStyle: Fantasy game anime illustration with clean lines, flat cel shading and gentle highlights, clear moderately saturated colors, readable material details, and natural adult 6–7-head proportions. Use even, soft lighting with subtle warm highlights and cool form shading. Use a single flat opaque light-gray background with no floor, horizon, texture, vignette, or cast shadow.\nAvoid text, numbers, logos, watermarks, signatures, frames, borders, UI, pedestals, cropped feet or equipment, dramatic perspective, motion blur, background scenery, sparkles or effects, chibi proportions, photographic rendering, and any existing game or anime character design.\nPose and framing priority: Draw her with upper arms angled only 25–30 degrees outward from vertical and elbows almost straight, like a relaxed 3D rigging A-pose. Both hands must stay low, at hip level just below the blue waist sash. Keep each forearm angled diagonally downward from elbow to wrist. Do not raise the hands to chest level or extend the arms horizontally. Center the complete silhouette at about 84% of the square image height and leave approximately 8% clear gray space above the hood and staff and below the shoes and staff.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-mirel",
@@ -809,12 +839,12 @@
     },
     {
       "id": "chessman-ref-orsi",
-      "path": "art/refs/chessmen/orsi.png",
+      "path": "art/refs/chessmen/orsi.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Orsi, an original guardian witch around 20: wild wavy auburn hair, golden eyes, a wide-brimmed green witch hat with a few fresh leaves, layered green robes over light chain mail, a gnarled wooden staff topped with a living sprout. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the gnarled staff held upright in her right hand away from the body. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-orsi (assets/images/chessmen/cards/orsi.webp) — use it as the visual reference.",
       "avoid": [
@@ -832,7 +862,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "수호 마녀 오르시 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "수호 마녀 오르시 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기 1254x1254. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one 1024 × 1024 square anime fantasy game character reference of Orsi, an original guardian witch around 20, for Tripo image-to-3D. Use the attached Orsi card illustration as the exact visual identity and design reference. Match her face and gentle confident smile, large golden eyes and beauty mark, long wild wavy auburn hair with the same bangs, green gemstone drop earrings, oversized forest-green floppy witch hat with gold piping, pale underside, brown band, emerald clasp and fresh leaves, layered forest-green robes with the same gold leaf embroidery and trim, pale hood and sleeve lining, oval green brooch, light silver chain mail, brown bracers and belting, and the same gnarled twisted wooden staff with its looped tip and living green sprout. Continue the visible costume design naturally to the feet with a green and gold layered robe and matching practical brown boots. Preserve the reference colors, garment details and silhouettes. Clean anime line art and flat cel shading with soft highlights, clear saturated colors, readable skin and metal, natural 6–7-head proportions.\nTrue straight-on orthographic-style front view, face and torso square to camera, completely visible from hat tip to boot soles, centered with generous blank margins around character and entire staff. Relaxed A-pose, arms angled slightly down and clear of the torso, feet slightly apart, free hand relaxed. Her right hand grips the staff upright on viewer-left, with clear blank space between its shaft and her body and clothing; staff tip and base both fully in frame. Give the character a readable clean silhouette. Plain completely flat light-gray opaque background, soft even lighting, no ground plane, floor line, or cast shadows.\nAvoid text, letters, numbers, logos, watermarks, signatures, frame, border, card decorations, pedestal, cropping, dramatic perspective, motion blur, scenery, chibi proportions, realistic photo style, existing game or anime characters, and all magic effects including the card's glow, sparkles and hexagonal shield.\nUse the generated draft as a design and rendering reference and the original card as the identity reference. Recompose the entire draft at a smaller scale on the square canvas: the combined character and staff should occupy about 84% of canvas height, with a mandatory empty light-gray band of about 8% above the hat and below the soles. The right upper arm should angle diagonally down and the wrist should be near hip height while keeping the staff upright and clear of the body. Keep the light gray background fully uniform edge to edge.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-orsi",
@@ -885,12 +918,12 @@
     },
     {
       "id": "chessman-ref-haran",
-      "path": "art/refs/chessmen/haran.png",
+      "path": "art/refs/chessmen/haran.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Haran, an original desert rider around 22: tanned skin, messy black hair, amber eyes, a sand-colored head wrap with the veil down, layered light armor with golden disc-shaped shoulder guards, riding gloves, a curved lance with a small pennant. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the curved lance held upright in his right hand beside the body, butt on the ground line. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-haran (assets/images/chessmen/cards/haran.webp) — use it as the visual reference.",
       "avoid": [
@@ -908,7 +941,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "사막 기수 하란 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "사막 기수 하란 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. Generated image: 1254x1254. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Generate a square 1024×1024 raster illustration. This is the full-body front reference of Haran, an original 22-year-old desert rider, for single-image 3D modeling. Use the attached Haran card as the authoritative identity, outfit, equipment, palette, and drawing-style reference. Match his tanned face, tousled black hair, expressive amber eyes and slight confident smile. Preserve the sand-colored head wrap with crimson stripe and gold clasp, veil lowered around the neck, tasseled ivory scarf, ivory layered light armor, golden sun-disc pauldrons, crimson cloak with gold edging, crossed dark leather straps, belt, sash, coin ornaments, dark riding gloves, and gold-trimmed bracers. Extend the outfit naturally below the crop, with practical riding trousers and matching boots. Keep the sand, ivory, crimson, dark brown and gold palette. Reproduce the same curved silver-and-gold lance with dark shaft and small crimson pennant with geometric gold trim.\n\nDraw one full figure in strict front view with head, shoulders, hips and feet facing directly toward the viewer. Neutral, relaxed A-pose with both upper arms slightly away from the torso and visible gaps at the sides of the body. The left hand hangs relaxed. His right hand (viewer’s left) holds the curved lance upright beside the body, offset from the torso and cape, with the butt level with the soles. Let the cloak hang behind the body with the arms and legs clearly readable. Keep both boots, every part of the character and the complete spear from blade tip to butt in frame, with breathing room on all four sides. Center the figure on a plain uniform opaque light-gray background with no floor or horizon. Use even soft lighting with no cast shadow. Match the card’s anime fantasy-game style with clean lines, flat cel shading, soft material highlights, moderate saturation, and natural six-to-seven-head proportions.\n\nAvoid text, numbers, logos, watermarks, signatures, frame, border, nameplate, rank decorations, pedestal, cropped feet or weapon, dramatic perspective, motion blur, background scenery, chibi proportions, photorealism, and existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-haran",
@@ -961,12 +997,12 @@
     },
     {
       "id": "chessman-ref-astel",
-      "path": "art/refs/chessmen/astel.png",
+      "path": "art/refs/chessmen/astel.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Astel, an original silver pilgrim heroine around 18: long straight silver hair, clear blue eyes, ornate silver armor engraved with golden disc motifs, a flowing white cloak with gold embroidery, a slender silver sword and a round golden buckler. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the silver sword lowered in her right hand away from the leg, the golden buckler on her left forearm held slightly out. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-astel (assets/images/chessmen/cards/astel.webp) — use it as the visual reference.",
       "avoid": [
@@ -984,7 +1020,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "은빛 순례자 아스텔 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "은빛 순례자 아스텔 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 이미지 크기 1254x1254 px. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one square 1024 × 1024 opaque PNG character reference of Astel, the original silver pilgrim heroine, for single-image 3D reconstruction. Image 1 (astel.webp) is the character and rendering reference. Match the same heroine, the same face and bright blue eyes, the same long straight silver-white hair and swept bangs, and the exact costume, weapon designs, placements and colors visible in the card. She is around 18. Reproduce the ornate silver plate armor with gold edges, gold disc and sunburst motifs, gold fasteners and braided chest cord, high royal-blue collar, blue underlayers and blue center panel, crossed brown belts, and flowing white cloak with gold embroidery. Keep the same slender straight silver sword with its gold crossguard and blue grip, and the same round golden buckler with its raised central boss and embossed ornament. Continue the visible clothing into a coherent full-length outfit with matching silver-and-gold greaves and boots. Use the card’s anime fantasy style with clean contours, flat cel shading, soft highlights, clear skin and metal colors, expressive large eyes, moderately saturated colors and natural 6–7-head proportions. Give the armor a gentle warm upper-left highlight and cool blue-toned form shading within otherwise soft, even lighting.\n\nShow one centered, full-length figure looking straight forward. Use a direct, eye-level, nearly orthographic front view, with shoulders and hips square, feet comfortably apart, and arms angled gently away from the torso in a relaxed A-pose. On the viewer’s left, lower the sword in her right hand, angling the blade outward so its silhouette and tip are clear of the legs and cloak. On the viewer’s right, carry the buckler on her left forearm slightly out to the side with its face visible, leaving the torso readable. Let the hair and cloak fall naturally behind the arms. Make every part visible from crown to soles, including both complete boots and the entire sword and shield, with clear empty margin on all sides. Fill the canvas with a uniform, flat, light gray background. Use no ground plane, horizon, cast shadow, glow, scenery, or gradient.\n\nAvoid text, numbers, logos, watermarks, signatures, card frames, borders, labels, rank decorations, pedestals, cropped feet or equipment, dramatic perspective, motion blur, background scenery, chibi proportions, photorealism, and characters or art styles from existing games, anime, or brands.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-astel",
@@ -1037,12 +1076,15 @@
     },
     {
       "id": "chessman-ref-serin",
-      "path": "art/refs/chessmen/serin.png",
+      "path": "art/refs/chessmen/serin.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept.\nAsset type: single square 1024×1024 full-body character reference for Tripo image-to-3D.\nInput image: the attached serin.webp card is the visual reference for the same original character and his exact design. Preserve his face, silver eyes, long straight dark indigo-blue layered hair in a low gold-bound ponytail, swept bangs, skin tone, expression, costume, colors, and astrolabe staff. Match the navy high-collared robe with pale silver piping and silver constellation embroidery, the white and blue ornate star-patterned cape with gold edging, star brooches, paired gold chest cords, gold eight-pointed chest star with bright blue gem, diamond blue belt gem, and small hanging astrolabe. Extend the robe and boots below the crop in the same palette and pattern language, with both feet clearly visible. Match the staff’s dark shaft, gold fittings and intersecting armillary rings, star finial and bright blue orb, with a contained glow.\nComposition: one centered young adult male star-reader hero with anime 6–7-head proportions, viewed straight on at eye level, head and torso facing directly forward, no perspective or foreshortening. Neutral relaxed A-pose, elbows mostly straight, arms angled slightly away from his sides, hands around hip height, legs straight and feet slightly apart, shoulders level. His anatomical right hand (viewer’s left) holds the staff upright beside him with clear gray negative space between the shaft and his body or cape, and his other hand hangs open. Keep the cape visibly behind the arms and ensure the natural outline of both legs and boots reads. Fit every part of the figure and both ends of the staff with margins on all sides.\nStyle B: original anime fantasy RPG character, clean lines, crisp flat cel shading with soft highlights, clear expressive eyes, medium saturation, distinct metal and fabric colors. Even soft neutral light with a gentle warm upper-left highlight and cool local shading, no cast shadow. Single flat opaque light-gray background, no gradient, ground or floor line. Keep constellation motifs on the outfit only.\nAvoid text, numbers, logos, watermarks, signatures, frames, borders, UI, pedestal, cropped feet or gear, dramatic perspective, motion blur, scenery, floating star effects, chibi proportions, photorealism, and existing game or anime characters.\nRefinement of the first generated draft: preserve the original card's identity and details as shown in the first draft. Lower the staff-holding hand from the waist to the same upper-thigh height as the open hand, with both upper arms and forearms slanting down and out evenly from the shoulders. Keep the right elbow almost straight. Move the shaft and tighten the cape's spread just enough that the shaft never touches or crosses any fabric below the gripping hand. Keep the tip of the staff and the boots fully visible, with at least 4% blank gray space above the finial and below the boots. The first image attached in this conversation is the original card reference and the prior output is the draft to refine.",
+      "tool": "image_gen",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Serin, an original star reader hero around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, a tall astrolabe staff topped with a glowing blue orb. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the astrolabe staff held upright in his right hand away from the body. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-serin (assets/images/chessmen/cards/serin.webp) — use it as the visual reference.",
       "avoid": [
@@ -1060,7 +1102,7 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "별읽는 자 세린 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "별읽는 자 세린 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (실제 이미지 크기 1254×1254px) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)"
     },
     {
       "id": "chessman-model-serin",
@@ -1113,12 +1155,12 @@
     },
     {
       "id": "chessman-ref-graum",
-      "path": "art/refs/chessmen/graum.png",
+      "path": "art/refs/chessmen/graum.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the tower shield on his left arm held slightly out to the side, the war staff upright in his right hand. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-graum (assets/images/chessmen/cards/graum.webp) — use it as the visual reference.",
       "avoid": [
@@ -1136,7 +1178,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "성채 영주 그라움 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "성채 영주 그라움 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (실제 크기 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single 1024×1024 square, opaque PNG production reference for 3D conversion. The attached Graum card is the visual identity reference. Match the face, eyebrows, brown eyes, swept-back layered silver-gray hair, thick gray beard and mustache, and the colors and material treatments of the outfit and equipment closely. Preserve the warm ivory fur collar, gold oak-leaf clasps and braided cord, deep forest green fabric, polished cool silver steel with gold trim, crenellated pauldrons, gold oak embroidery, and the green and gold tower shield bearing the same silver stone tower and gold oak leaves and roots. Continue the waist design into consistent articulated plate greaves and steel boots. Keep the shield on the character's left (viewer right) and the iron-shod war staff on the character's right (viewer left). Hold both upright and clearly outside the torso and leg silhouette, with the staff tip and butt, shield edge, hair and entire boots visible with generous margin. Keep the cloak behind the body and the leg silhouettes legible.\n\nStyle B uses original anime and manga fantasy game art, clean contours, readable eyes and expression, flat cel shading with soft highlights, clear moderately saturated colors and natural 6–7-head adult proportions. Use even diffuse reference lighting with a subtle warm upper-left influence and cool tones in the steel. Use a level, straight-on orthographic view, face, chest and hips square to camera, arms relaxed slightly away from the torso and feet slightly apart. One centered figure on an opaque, perfectly flat light-gray background, with no vignette, floor, stand or cast shadow.\n\nManifest brief: Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the tower shield on his left arm held slightly out to the side, the war staff upright in his right hand. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-graum (assets/images/chessmen/cards/graum.webp) — use it as the visual reference.\nAvoid: text, numbers, logo, watermark, frame, border, cropped feet, dramatic perspective, motion blur, background scenery, chibi proportions, realistic photo, existing game or anime characters, signatures, pedestal, ornamentation around the canvas, any character or style from an existing IP.\nCritical framing for this version: shrink the complete subject and all gear together so their highest and lowest pixels are at least 7% in from the top and bottom edges of the square. Give the upper margin particular care. Keep the staff only about shoulder-height to head-height and keep its iron head compact, shaped like an iron cap for a thick solid war staff. Use a completely uniform flat light gray field. Let the upper arms hang naturally in a shallow A with relaxed elbows. Keep the front surface of the shield entirely to the outside of the character's leg. Match the attached original Graum card's face and outfit as closely as possible.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-graum",
@@ -1189,12 +1234,12 @@
     },
     {
       "id": "chessman-ref-rokan",
-      "path": "art/refs/chessmen/rokan.png",
+      "path": "art/refs/chessmen/rokan.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the greatsword held point-down in his right hand beside the body, away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-rokan (assets/images/chessmen/cards/rokan.webp) — use it as the visual reference.",
       "avoid": [
@@ -1212,7 +1257,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "파쇄 기사 로칸 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "파쇄 기사 로칸 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물 (실제 크기: 1254x1254) / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one 1024×1024 square, opaque full-body front-view character reference for conversion to a Tripo 3D model. Use the attached original red-background card illustration (rokan.webp) as the identity, costume, equipment, palette, and drawing-style reference for the same original character, Rokan, a shatter knight hero around 25.\n\nKeep his exact face, confident toothy grin, red eyes, short spiky white hair, and single crimson face-paint slash over his left eye (viewer right), from forehead to cheek. Match the card's heavy faceted crimson plate armor with dark cracked-stone patterns, gold edging, scalloped pauldrons, the central red diamond in its ornate gold mount, red scarf and cape, round gold clasps, dark underlayers and gloves, gold-trimmed belt and hip plates. Extend the unseen lower costume with matching crimson cracked-stone greaves and armored boots with gold trim. Keep the card's massive jagged two-handed greatsword design, with broad cracked gray stone blade, gold edging, angular gold crossguard with inset red diamond, and dark wrapped grip.\n\nSquare canvas. One centered figure, strictly straight-on at eye level with orthographic-looking proportions, head, chest, hips and feet faced directly forward. Relaxed neutral A-pose, both arms angled slightly away from the torso with clearly visible gaps and legs slightly apart. Keep both elbows almost straight and both hands beside the upper thighs at approximately equal height, with the upper arms and forearms forming two uninterrupted shallow diagonals outward and down from the shoulders. In his anatomical right hand (viewer left) he holds the greatsword point-down and angled outward, so the huge blade fits entirely to the viewer's left with a clear gap from his leg. Keep the blade wide and heavy. Use added side margin for the slanted sword, keeping the center of the character on center. Render the entire character head to toe and the entire weapon from pommel to tip, with ample blank margin on all sides. Give him adult 6–7-head-tall athletic proportions. Perfectly uniform single-color light gray backdrop (#D3D3D3), absolutely no gradient or vignette, even soft lighting with a subtle warm upper-left palette and cool form tones, no cast shadow and no floor or horizon. Clean anime fantasy game linework, flat cel shading with soft highlights, rich but controlled saturation, distinct skin and metal.\n\nExclude all lettering, numbers, logos, brands, signatures, watermarks, frames, borders, rank ornaments, nameplates, pedestals, cropped feet, dramatic perspective, motion blur, scenery, floating debris, magical effects, chibi proportions, photorealism, and characters from existing games or anime.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-rokan",
@@ -1265,12 +1313,12 @@
     },
     {
       "id": "chessman-ref-nia",
-      "path": "art/refs/chessmen/nia.png",
+      "path": "art/refs/chessmen/nia.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, one short dagger in each hand held slightly away from the body, the golden portal ring floating beside her right hand. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-nia (assets/images/chessmen/cards/nia.webp) — use it as the visual reference.",
       "avoid": [
@@ -1288,7 +1336,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "차원 방랑자 니아 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "차원 방랑자 니아 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기 1254×1254 px. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single square 1024 × 1024 anime fantasy RPG character reference for Tripo 3D conversion. The attached Nia card illustration is the mandatory visual identity reference. Match the exact recognizable face and playful smile, golden eyes, tousled short asymmetric violet-black hair with bright purple locks, gold ear cuffs and dangling purple gem, violet scarf, gold compass brooch with a violet gem, high-collared long dark coat with purple lining, gold piping and round golden disc buttons, ivory layered vest/tunic, brown straps and belts with brass buckles and purple gem, black fingerless gloves, and both short curved silver daggers with gold ring pommels and purple insets. Extend the unseen lower outfit naturally in the same design and colors, with simple fitted dark trousers and dark boots. Preserve the signature ragged coat hems with a few floating fragments. Nia is an original dimension wanderer heroine around 17, natural 6–7 head proportions. Clean precise anime linework, flat cel shadows and soft highlights, clear materials, saturated purple accents with restrained overall saturation. Straight-on orthographic front view, face and torso square to viewer, balanced upright relaxed A-pose, legs slightly apart, both arms angled gently outward and held clear of the torso. One short dagger in each hand, blade down and slightly outward with both clearly separated from the body. Include a compact golden ring-shaped portal beside Nia's right hand (viewer left), with a visible gap from her silhouette and dagger, preserving the card portal's gold ring motif without spilling light into the background. Center the entire figure, with crown, coat, weapons, and boot soles fully visible and ample margin on all four sides. Opaque perfectly flat light gray background, even soft studio light with subtle warm highlights and cool local shading, no cast shadow, no floor or pedestal. No text, numbers, lettering, logo, watermark, signature, frame, border, cropped feet, dramatic perspective, motion blur, scenery, chibi proportions, photorealism, or existing game/anime character designs.\nImage 1 is the original card and establishes identity and colors. Image 2 is the draft with the correct front A-pose and equipment layout. Keep that draft's character design and their relative layout, but set a wider orthographic crop and shrink the entire grouping uniformly about 15% within the square. Hair tip to boot soles should span about 84% of the canvas height, leaving roughly 8% empty light gray above the hair and 8% below the soles. Make the background an absolutely uniform solid light gray with no vignette or texture. Keep the boot soles at the same level and keep the gold portal fully separated, near her right hand. Output a single square PNG, targeting 1024 × 1024.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-nia",
@@ -1341,12 +1392,12 @@
     },
     {
       "id": "chessman-ref-bardos",
-      "path": "art/refs/chessmen/bardos.png",
+      "path": "art/refs/chessmen/bardos.jpg",
       "kind": "chessman-ref",
       "style": "B",
       "size": "1024x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "producer": "codex",
       "prompt": "Anime style full-body character reference for 3D model generation, clean line art and flat cel shading, of Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Front view facing the viewer directly, relaxed A-pose with arms slightly away from the body, the dark greatsword held point-down in his right hand beside the body, away from the leg. The whole figure from head to feet is visible and centered with margin on all sides. Plain flat light-gray background, even soft lighting, no cast shadow, no ground. Same face, hair, outfit and equipment as the card illustration chessman-card-bardos (assets/images/chessmen/cards/bardos.webp) — use it as the visual reference.",
       "avoid": [
@@ -1364,7 +1415,10 @@
         "realistic photo",
         "existing game or anime characters"
       ],
-      "notes": "흑철 군주 바르도스 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물"
+      "notes": "흑철 군주 바르도스 3D 변환용 기준 그림 (Tripo 입력). 카드 일러스트와 같은 인물. 실제 크기 1254x1254 px. / 원본 1254x1254 PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one square 1024×1024 full-body character reference for Tripo 3D modeling of Bardos, the original black-iron lord hero around age 50. Use the attached Bardos card as the visual identity reference. Match his facial structure, swept-back layered silver-gray hair, thick eyebrows, short pointed gray beard and mustache, crimson eyes, and crossed scar on the cheek on the viewer's right. Match the outfit, colors and equipment precisely: glossy black-iron full plate, crimson edging, restrained gilded filigree, tall split collar, layered pauldrons, crimson cloak fastened with round gold clasps and braided gold cords, and the same long dark greatsword with bright steel edges, black wrapped grip, gold quillons and a central faceted crimson gem. Extend the armor visible in the card into coherent matching greaves and fully visible armored boots. Use the card's polished anime fantasy game style, clean line art, flat cel shading with soft controlled highlights, clear material separation and mature 6–7-head proportions.\nCenter him in a straight-on orthographic front view, looking directly forward in a relaxed A-pose. Both arms angle slightly out from the torso with clear space between the arms and the waist, legs slightly apart. In his anatomical right hand, on the viewer's left, hold the greatsword with the point down and the blade clearly separated from the leg and cloak, keeping the entire sword visible. The heavy crimson cloak falls behind him and leaves the arms and leg outlines legible. Show the entire silhouette from the highest hair to both boot toes, with clean margins on all four sides. Single flat, opaque light-gray background, even soft modeling light with a subtle warm upper-left highlight and cool tones in shaded armor, no ground, no cast shadow. Avoid text, numbers, logo, watermarks, signatures, card frames, borders, nameplates, pedestals, clipped feet, cropped sword, dramatic perspective, motion blur, scenery, chibi proportions, photorealism, and any existing game or anime character.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-model-bardos",
@@ -1552,7 +1606,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Asset: square, opaque 512×512 mobile web home-screen icon for an original fantasy dice board game. One large ivory six-sided die, tilted in three-quarter view, with round inset gold pips, glowing softly over a full-bleed deep navy background. Place a faint, thin golden magic circle, made of simple geometric lines without runes, close behind the die. Keep all important shapes inside the central 80% for rounded launcher masks. Use a bold, simple silhouette readable at 48 px, with clean anime fantasy-game linework, cel shading, soft highlights, medium saturation, warm upper-left lighting and cool blue shadows. Keep the die clearly dominant and the background quiet. No text, letters, numbers, logos, watermarks, signatures, borders, frames, tiny details, characters or references to existing games, anime, artists or brands.",
+      "tool": "image_gen",
       "prompt": "App icon for an original fantasy dice board game: a single ivory six-sided die with gold pips, tilted, glowing softly on a deep navy background with a faint golden magic circle behind it. Bold, simple shape readable at 48px. Keep all important shapes inside the central 80% (safe zone for rounded masks).",
       "avoid": [
         "text",

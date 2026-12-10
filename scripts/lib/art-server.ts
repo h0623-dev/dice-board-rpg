@@ -52,6 +52,8 @@ export function artToolsPlugin(): Plugin {
     name: 'art-tools',
     apply: 'serve',
     configureServer(server) {
+      // Codex가 그림 파일을 쓰는 중에 감시하면 EBUSY가 나서 서버가 죽음 → 경고만 남기고 계속
+      server.watcher.on('error', (err) => server.config.logger.warn(`[watch] ${(err as Error).message}`));
       const root = server.config.root;
       server.middlewares.use('/__art/pieces', (_req, res) => {
         try {

@@ -5,10 +5,10 @@
 //   npm run codex-art -- --all [--kind chessman-card]   그릴 차례인 것 모두 (한 장씩 차례로)
 //   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
 //   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
-// 카드 일러스트(chessman-card)는 끝나면 자동으로 864×1152 webp로 줄여 휴대폰에서 가볍게 함
+// 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { codexPrompt, pendingCodexArt, referencesFor } from './lib/codex-art';
 import { entry, fileExists, readManifest, writeManifest } from './lib/manifest';
@@ -34,8 +34,40 @@ function findCodex(): string {
   throw new Error('Codex를 찾지 못했습니다. Codex 앱을 설치하고 로그인하거나, 환경 변수 CODEX_BIN에 codex 실행 파일 경로를 넣어 주세요.');
 }
 
+/** 앱 아이콘은 manifest 크기(512×512 PNG)로 줄임 */
+async function fitIcon(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'app-icon' || !fileExists(root, e.path)) return;
+  const [w, h] = String(e.size ?? '512x512').split('x').map(Number);
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  if (meta.width === w && meta.height === h) return;
+  const buf = await sharp(src).resize(w, h, { fit: 'cover' }).png().toBuffer();
+  writeFileSync(src, buf);
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} → ${w}x${h}`;
+  writeManifest(root, m);
+}
+
+/** 3D 기준 그림 PNG → 1024×1024 JPEG (Tripo 입력, 저장소 용량을 1/10로) */
+async function refToJpeg(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'chessman-ref' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  const src = join(root, e.path);
+  const next = e.path.replace(/\.png$/, '.jpg');
+  const meta = await sharp(src).metadata();
+  await sharp(src).resize(1024, 1024).flatten({ background: '#c8c8c8' }).jpeg({ quality: 92 }).toFile(join(root, next));
+  unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)`;
+  writeManifest(root, m);
+}
+
 /** 카드 일러스트 PNG → 864×1152 webp (같은 이름, manifest 경로 갱신) */
 async function toWebp(id: string): Promise<string> {
+  await fitIcon(id);
+  await refToJpeg(id);
   const m = readManifest(root);
   const e = entry(m, id);
   if (e.kind !== 'chessman-card' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return e.path;
