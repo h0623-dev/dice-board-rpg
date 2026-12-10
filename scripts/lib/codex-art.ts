@@ -76,6 +76,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     `- built-in image_gen 도구로 만들고, 결과를 항목의 path(${e.path})에 저장해. 확장자에 맞는 형식으로 저장하기 어려우면 PNG로 저장하고 path의 확장자를 .png로 바꿔.`,
     `- manifest 항목을 갱신해: status generated, generatedAt 오늘 날짜, finalPrompt, tool image_gen, 실제 크기가 다르면 notes에 적기. producer는 바꾸지 마.`,
     '- git 커밋·푸시는 하지 마. 이 항목의 그림 파일과 manifest 말고 다른 파일은 건드리지 마.',
+    '- 공개 저장소야. manifest에는 저장소 기준 상대 경로만 쓰고, 내 컴퓨터의 절대 경로나 사용자 이름은 쓰지 마.',
     '- 끝나면 저장한 파일 경로와 실제 크기를 한 줄로 알려 줘.',
   );
   return lines.join('\n');

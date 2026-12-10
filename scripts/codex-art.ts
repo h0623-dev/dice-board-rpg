@@ -158,6 +158,7 @@ async function main(): Promise<void> {
       ['exec', '-C', root, '-s', 'workspace-write', '-c', 'model_reasoning_effort="medium"', ...refs.flatMap((p) => ['-i', p]), '-o', out, prompt],
       { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], timeout: 20 * 60 * 1000 },
     );
+    writeManifest(root, readManifest(root)); // Codex가 적은 내 컴퓨터 경로를 지움 (공개 저장소)
     const after = entry(readManifest(root), id);
     const ok = r.status === 0 && after.status === 'generated' && fileExists(root, after.path);
     if (ok) await toWebp(id);

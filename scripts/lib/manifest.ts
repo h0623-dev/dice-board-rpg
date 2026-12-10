@@ -33,7 +33,24 @@ export function readManifest(root: string): Manifest {
 }
 
 export function writeManifest(root: string, m: Manifest): void {
-  writeFileSync(join(root, MANIFEST_PATH), JSON.stringify(m, null, 2) + '\n');
+  writeFileSync(join(root, MANIFEST_PATH), scrubLocalPaths(JSON.stringify(m, null, 2), root) + '\n');
+}
+
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * 공개 저장소용: JSON 글 안의 내 컴퓨터 경로를 지움.
+ * 저장소 위치는 상대 경로로 줄이고, 남은 사용자 홈 경로(C:\Users\이름, /Users/이름, /home/이름)는 ~로 바꿈.
+ */
+export function scrubLocalPaths(json: string, root: string): string {
+  let out = json;
+  const fwd = root.replace(/\\/g, '/');
+  for (const r of [fwd, root.replace(/\\/g, '\\\\')]) {
+    out = out.replace(new RegExp(`/?${escapeRe(r)}(?:/|\\\\\\\\)?`, 'gi'), '');
+  }
+  return out
+    .replace(/[A-Za-z]:(?:\/|\\\\)+Users(?:\/|\\\\)+[^/\\"<>\s]+/gi, '~')
+    .replace(/\/(?:Users|home)\/[^/"<>\s]+/g, '~');
 }
 
 export function entry(m: Manifest, id: string): ManifestEntry {
