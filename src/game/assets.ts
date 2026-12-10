@@ -1,0 +1,48 @@
+import type { Loader } from 'phaser';
+import manifest from '../../art/manifest.json';
+import type { TileKind } from '../rules';
+
+/**
+ * art/manifest.json의 id로 그림을 찾는다.
+ * 파일이 저장소에 있으면 빌드에 포함되고, 없으면 화면이 코드로 그린 플레이스홀더를 쓴다.
+ * Codex·Tripo 그림이 들어오면 코드를 고치지 않아도 자동으로 바뀜.
+ */
+
+export interface AssetEntry {
+  id: string;
+  path: string;
+}
+
+/** manifest 항목 중 실제 파일이 있는 것만 id → URL */
+export function resolveAssets(entries: readonly AssetEntry[], files: Readonly<Record<string, string>>): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const e of entries) {
+    const url = files[`/${e.path}`];
+    if (url) out.set(e.id, url);
+  }
+  return out;
+}
+
+const FILES = import.meta.glob<string>('/assets/images/**/*.{png,jpg,jpeg,webp}', { eager: true, query: '?url', import: 'default' });
+
+export const ASSET_URLS = resolveAssets(manifest.assets, FILES);
+
+/** 게임 화면에 들어가는 그림 항목 수 (3D 모델·기준 그림 제외) */
+export const IMAGE_TOTAL = manifest.assets.filter((a) => a.path.startsWith('assets/images/')).length;
+
+/** 화면 요소 → manifest id 규칙 (AGENTS.md 이름 규칙과 같음) */
+export const assetId = {
+  piece: (chessman: string) => `chessman-piece-${chessman}`,
+  card: (chessman: string) => `chessman-card-${chessman}`,
+  keeper: (keeper: string) => `keeper-${keeper}`,
+  item: (item: string) => `item-card-${item}`,
+  /** 관문 3색은 초록 아이콘 하나를 색조만 바꿔 씀 (manifest tile-icon-warp 메모) */
+  tile: (kind: TileKind) => (kind.startsWith('gate-') ? 'tile-icon-warp' : `tile-icon-${kind}`),
+  map: (map: string) => `map-bg-${map}`,
+  keyArt: 'concept-b',
+};
+
+export function preloadAssets(load: Loader.LoaderPlugin): number {
+  for (const [id, url] of ASSET_URLS) load.image(id, url);
+  return ASSET_URLS.size;
+}

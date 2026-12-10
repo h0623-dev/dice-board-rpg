@@ -758,7 +758,7 @@ function startBattle(ctx: Ctx, u: UnitState, target: Target, forced: boolean): v
     roll: null,
     first: null,
   };
-  emit(ctx, { type: 'battle-start', unit: u.id, tile: u.tile, text: `⚔ ${forced ? '무조건 전투' : '전투'}: ${unitLabel(s, u)} → ${targetLabel(ctx, target)}` });
+  emit(ctx, { type: 'battle-start', unit: u.id, tile: u.tile, target, text: `⚔ ${forced ? '무조건 전투' : '전투'}: ${unitLabel(s, u)} → ${targetLabel(ctx, target)}` });
   continueBattle(ctx);
 }
 

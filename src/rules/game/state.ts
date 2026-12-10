@@ -180,4 +180,6 @@ export interface GameEvent {
   tile?: TileId;
   dice?: number[];
   roll?: BattleRoll;
+  /** battle-start: 공격받는 쪽 */
+  target?: Target;
 }

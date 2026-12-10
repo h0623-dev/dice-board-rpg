@@ -227,7 +227,10 @@ describe('전투', () => {
     let s = roll(s0, 'p0u0', [5]);
     expect(s.pending).toEqual({ kind: 'attack', player: 0, unit: 'p0u0', targets: [{ kind: 'unit', id: 'p1u0' }] });
     // 라겐 공격 3개 vs 벨크 방어 3개: 9 : 6, 차이 3
-    s = play(s, { type: 'attack', target: { kind: 'unit', id: 'p1u0' } }, [3, 3, 3, 2, 2, 2]).s;
+    const fought = play(s, { type: 'attack', target: { kind: 'unit', id: 'p1u0' } }, [3, 3, 3, 2, 2, 2]);
+    // 화면이 공격받는 쪽을 알 수 있게 전투 시작 이벤트에 대상이 들어 있음
+    expect(fought.ev.find((e) => e.type === 'battle-start')).toMatchObject({ unit: 'p0u0', target: { kind: 'unit', id: 'p1u0' } });
+    s = fought.s;
     expect(unit(s, 'p1u0').tile).toBe('t2');
     expect(unit(s, 'p0u0').tile).toBe('t5');
     expect(s.players[0].battleWins).toBe(1);

@@ -1,93 +1,41 @@
-import { GameObjects, Scene } from 'phaser';
-import { Rng, buildBattleRoll, battleDiceCounts, chessman, combatantFromTeam, judgeBattle, type BattleRoll, type Team } from '../rules';
+import { Scene } from 'phaser';
+import { ASSET_URLS, IMAGE_TOTAL, assetId } from './assets';
+import type { FieldData } from './FieldScene';
+import { COLOR, button, text } from './theme';
 
-const INK = '#f4f1ea';
-const GOLD = '#e9c46a';
-const FONT = '"IBM Plex Sans KR", "Malgun Gothic", sans-serif';
-
-/**
- * M0 임시 화면: 제목과 규칙 엔진 전투 데모.
- * 그림은 Codex 에셋이 들어오기 전까지 도형과 글자로만 표시한다.
- */
+/** 타이틀: 모드 고르기 (대기실·대기방은 M4) */
 export class TitleScene extends Scene {
-  private rng = new Rng(Date.now() >>> 0);
-  private diceLayer?: GameObjects.Container;
-  private resultText?: GameObjects.Text;
-
   constructor() {
     super('title');
   }
 
   create(): void {
-    const { width } = this.scale;
-    this.add.text(width / 2, 90, '다이스 소환사 (가제)', { fontFamily: FONT, fontSize: '56px', color: INK }).setOrigin(0.5);
-    this.add.text(width / 2, 150, '개발 중 · 규칙 엔진 전투 데모 (맵 속성: 검)', { fontFamily: FONT, fontSize: '22px', color: '#b9c2cf' }).setOrigin(0.5);
+    const { width, height } = this.scale;
+    if (this.textures.exists(assetId.keyArt)) {
+      const img = this.add.image(width / 2, height / 2, assetId.keyArt);
+      img.setScale(Math.max(width / img.width, height / img.height));
+      this.add.rectangle(0, 0, width, height, 0x0e141d, 0.45).setOrigin(0);
+    }
+    text(this, width / 2, 150, '다이스 소환사 (가제)', 56, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    text(this, width / 2, 212, '개발 중 · 맵 「관문 회랑」 · 샘플 체스맨 4인', 20, COLOR.muted).setOrigin(0.5);
 
-    const button = this.add
-      .text(width / 2, 220, '전투 주사위 굴리기', { fontFamily: FONT, fontSize: '28px', color: '#1d1606', backgroundColor: GOLD, padding: { x: 24, y: 12 } })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-
-    this.diceLayer = this.add.container(0, 0);
-    this.resultText = this.add.text(width / 2, 600, '', { fontFamily: FONT, fontSize: '24px', color: INK, align: 'center' }).setOrigin(0.5);
-
-    button.on('pointerdown', () => this.roll());
-    this.roll();
-  }
-
-  private roll(): void {
-    const attackerTeam: Team = {
-      members: [
-        { chessman: chessman('ragen'), slot: 'attack' },
-        { chessman: chessman('belk'), slot: 'defense' },
-        { chessman: chessman('toan'), slot: 'intellect' },
-      ],
-    };
-    const defenderTeam: Team = {
-      members: [
-        { chessman: chessman('escar'), slot: 'attack' },
-        { chessman: chessman('graum'), slot: 'defense' },
-      ],
-    };
-    const a = combatantFromTeam(attackerTeam, 'attacker', { name: '하늘 팀' });
-    const d = combatantFromTeam(defenderTeam, 'defender', { name: '바다 팀' });
-    const n = battleDiceCounts(a, d);
-    const roll = buildBattleRoll(a, d, 'sword', this.rng.dice(n.attacker, 6), this.rng.dice(n.defender, 6));
-    this.draw(roll, a.name, d.name);
-  }
-
-  private draw(roll: BattleRoll, attackerName: string, defenderName: string): void {
-    const layer = this.diceLayer;
-    if (!layer || !this.resultText) return;
-    layer.removeAll(true);
-    const { width } = this.scale;
-    const columns: Array<[number, string, BattleRoll['attacker']]> = [
-      [width * 0.3, `${attackerName} 공격`, roll.attacker],
-      [width * 0.7, `${defenderName} 방어`, roll.defender],
+    const modes: [string, FieldData][] = [
+      ['봇 3명과 대전 (나 = 아린)', { humans: [0] }],
+      ['한 PC에서 4인 (번갈아 조작)', { humans: [0, 1, 2, 3] }],
+      ['봇끼리 구경', { humans: [] }],
     ];
-    for (const [x, label, side] of columns) {
-      layer.add(this.add.text(x, 300, label, { fontFamily: FONT, fontSize: '26px', color: INK }).setOrigin(0.5));
-      const size = 48;
-      const gap = 10;
-      const startX = x - ((side.dice.length - 1) * (size + gap)) / 2;
-      side.dice.forEach((v, i) => {
-        const cx = startX + i * (size + gap);
-        layer.add(this.add.rectangle(cx, 370, size, size, 0xf6f1e7).setStrokeStyle(2, 0x1a1416));
-        layer.add(this.add.text(cx, 370, String(v), { fontFamily: FONT, fontSize: '26px', color: '#1a1416' }).setOrigin(0.5));
+    modes.forEach(([label, data], i) => {
+      button(this, width / 2 - 170, 290 + i * 58, label, () => this.scene.start('field', data), {
+        w: 340,
+        h: 44,
+        size: 18,
+        align: 'center',
+        color: i === 0 ? COLOR.button : COLOR.subtle,
       });
-      layer.add(this.add.text(x, 460, String(side.total), { fontFamily: FONT, fontSize: '72px', color: GOLD }).setOrigin(0.5));
-      const parts = [`주사위 ${side.dice.reduce((s, v) => s + v, 0)}`];
-      if (side.intellect) parts.push(`지력 ${side.intellect}`);
-      if (side.attribute) parts.push(`속성 ${side.attribute > 0 ? '+' : ''}${side.attribute}`);
-      layer.add(this.add.text(x, 520, parts.join(' + '), { fontFamily: FONT, fontSize: '20px', color: '#b9c2cf' }).setOrigin(0.5));
-    }
+    });
 
-    const outcome = judgeBattle(roll);
-    if (outcome.kind === 'win') {
-      const loser = outcome.loser === 'attacker' ? attackerName : defenderName;
-      this.resultText.setText(`${loser} 패배 · 차이 ${outcome.diff} → ${outcome.loserToStart ? '출발점으로' : `${outcome.diff}칸 후퇴`}`);
-    } else {
-      this.resultText.setText('동점 · 다시 굴립니다');
-    }
+    const art = ASSET_URLS.size === 0 ? '아직 그림 파일이 없어 모든 그림을 임시 도형으로 표시합니다' : `그림 ${ASSET_URLS.size}/${IMAGE_TOTAL}개 적용 · 나머지는 임시 도형`;
+    text(this, width / 2, height - 60, art, 15, COLOR.muted).setOrigin(0.5);
+    text(this, width / 2, height - 36, 'Codex·Tripo 그림이 저장소에 들어오면 자동으로 바뀝니다 (art/manifest.json)', 13, '#6f7f94').setOrigin(0.5);
   }
 }
