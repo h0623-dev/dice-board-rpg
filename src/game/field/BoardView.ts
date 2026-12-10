@@ -1,7 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
-import { layoutBoard, type BoardLayout, type Rect } from '../layout';
+import { bestLayout, type BoardLayout, type Rect } from '../layout';
 import { COLOR, PLAYER_COLORS, TILE_STYLE, hex, personalName, text } from '../theme';
 
 const GATE_LINE: Record<string, number> = { 'gate-green': 0x52b788, 'gate-yellow': 0xf9c74f, 'gate-blue': 0x4361ee };
@@ -29,7 +29,8 @@ export class BoardView {
     private map: MapDef,
     readonly area: Rect,
   ) {
-    this.layout = layoutBoard(map, area);
+    // 아래쪽 한 줄 알림 띠(40px)는 비워 둠
+    this.layout = bestLayout(map, { ...area, h: area.h - 40 });
     this.drawBackground();
     this.drawPaths();
     this.tileLayer = scene.add.container();
@@ -55,7 +56,7 @@ export class BoardView {
       img.setCrop((img.width - cw) / 2, (img.height - ch) / 2, cw, ch).setScale(scale);
     } else {
       this.scene.add.rectangle(x, y, w, h, 0x2b4536).setOrigin(0);
-      text(this.scene, x + w - 10, y + h - 8, '맵 배경 그림 대기 중 (map-bg)', 11, '#6f8f7a').setOrigin(1, 1);
+      text(this.scene, x + w - 10, y + 8, '맵 배경 그림 대기 중 (map-bg)', 14, '#6f8f7a').setOrigin(1, 0);
     }
     this.scene.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(2, COLOR.line);
   }
@@ -131,7 +132,7 @@ export class BoardView {
     for (const b of s.bombs) {
       const p = this.pos(b);
       this.markLayer.add(this.scene.add.circle(p.x + size * 0.32, p.y - size * 0.32, 8, 0x111111).setStrokeStyle(2, 0xff5a36));
-      this.markLayer.add(text(this.scene, p.x + size * 0.32, p.y - size * 0.32, '폭', 9, '#ffffff').setOrigin(0.5));
+      this.markLayer.add(text(this.scene, p.x + size * 0.32, p.y - size * 0.32, '폭', 13, '#ffffff').setOrigin(0.5));
     }
     for (const k of s.keepers) {
       const def = keeperDef(k.keeper);
@@ -146,7 +147,7 @@ export class BoardView {
         this.markLayer.add(this.scene.add.polygon(p.x, p.y - size * 0.15, [0, -r, r, 0, 0, r, -r, 0], 0x8d0801).setStrokeStyle(2, 0x2a0a06));
         this.markLayer.add(text(this.scene, p.x, p.y - size * 0.15, def.name.slice(0, 1), Math.round(size * 0.36), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
       }
-      this.markLayer.add(text(this.scene, p.x, p.y + size * 0.62, `방${def.defense}`, 10, '#ffd6d6', { backgroundColor: '#3a0a06', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
+      this.markLayer.add(text(this.scene, p.x, p.y + size * 0.62, `방${def.defense}`, 14, '#ffd6d6', { backgroundColor: '#3a0a06', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
     }
   }
 
@@ -194,11 +195,11 @@ export class BoardView {
       parts.push(text(this.scene, 0, 0, personalName(chessman(lead.chessman).name).slice(0, 1), Math.round(size * 0.38), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     }
     if (u.members.length > 1) {
-      parts.push(this.scene.add.circle(r * 0.85, -r * 0.85, 8, COLOR.outline).setStrokeStyle(1, color));
-      parts.push(text(this.scene, r * 0.85, -r * 0.85, String(u.members.length), 10, hex(color), { fontStyle: 'bold' }).setOrigin(0.5));
+      parts.push(this.scene.add.circle(r * 0.85, -r * 0.85, 11, COLOR.outline).setStrokeStyle(1, color));
+      parts.push(text(this.scene, r * 0.85, -r * 0.85, String(u.members.length), 15, hex(color), { fontStyle: 'bold' }).setOrigin(0.5));
     }
     if (u.jail > 0) {
-      parts.push(text(this.scene, 0, r + 2, `감옥 ${u.jail}`, 9, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
+      parts.push(text(this.scene, 0, r + 2, `감옥 ${u.jail}`, 13, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
     }
     return this.scene.add.container(0, 0, parts);
   }

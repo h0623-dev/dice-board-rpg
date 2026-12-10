@@ -81,7 +81,8 @@ export function layoutBoard(map: MapDef, area: Rect, bandCount = 3): BoardLayout
   const margin = 40;
   const colW = (area.w - margin * 2) / span;
   const laneH = Math.min(bandH / (maxY - minY + 1), colW * 1.1);
-  const tile = Math.floor(Math.min(colW, laneH) * 0.74);
+  // 옆 칸과는 20%, 갈림길 위아래 칸과는 14% 이상 띄움
+  const tile = Math.floor(Math.min(colW * 0.8, laneH * 0.86));
 
   const pos: BoardLayout['pos'] = {};
   for (const t of map.tiles) {
@@ -96,4 +97,24 @@ export function layoutBoard(map: MapDef, area: Rect, bandCount = 3): BoardLayout
     };
   }
   return { pos, tile, bands };
+}
+
+/**
+ * 줄 수를 바꿔 보며 칸이 가장 크게 그려지는 배치 (휴대폰에서 누르기 쉽게).
+ * 줄이 바뀌는 곳이 위아래로 곧게 이어지는(ㄹ자) 배치만 고른다.
+ */
+export function bestLayout(map: MapDef, area: Rect, tries: number[] = [2, 3, 4, 5]): BoardLayout {
+  const mainY = map.tiles.find((t) => t.id === map.start)!.pos[1];
+  const at = new Map(map.tiles.filter((t) => t.pos[1] === mainY).map((t) => [t.pos[0], t.id]));
+  let best: BoardLayout | null = null;
+  for (const n of tries) {
+    const l = layoutBoard(map, area, n);
+    if (l.bands.length !== n) continue;
+    const straight = l.bands.slice(0, -1).every((b) => {
+      const [end, next] = [at.get(b.to), at.get(b.to + 1)];
+      return end && next && Math.abs(l.pos[end].x - l.pos[next].x) <= l.tile * 1.5;
+    });
+    if (straight && (!best || l.tile > best.tile)) best = l;
+  }
+  return best ?? layoutBoard(map, area);
 }

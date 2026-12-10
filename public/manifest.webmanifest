@@ -1,0 +1,15 @@
+{
+  "name": "다이스 소환사 (가제)",
+  "short_name": "다이스 소환사",
+  "description": "2~8인 주사위 보드게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e141d",
+  "theme_color": "#16202e",
+  "icons": [
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

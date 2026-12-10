@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveAssets } from '../src/game/assets';
-import { bandCuts, layoutBoard } from '../src/game/layout';
+import { bandCuts, bestLayout, layoutBoard } from '../src/game/layout';
 import { GATE_CORRIDOR } from '../src/rules';
 
 const AREA = { x: 16, y: 60, w: 880, h: 500 };
@@ -33,6 +33,28 @@ describe('필드 배치', () => {
       }
     }
     expect(l.tile).toBeGreaterThanOrEqual(30);
+  });
+
+  it('휴대폰 판 영역에서는 칸이 가장 커지는 줄 수를 고르고, 겹치지 않는다', () => {
+    const area = { x: 8, y: 64, w: 864, h: 608 };
+    const l = bestLayout(GATE_CORRIDOR, area);
+    expect(l.tile).toBeGreaterThanOrEqual(layoutBoard(GATE_CORRIDOR, area, 3).tile);
+    expect(l.tile).toBeGreaterThanOrEqual(38);
+    const pts = Object.values(l.pos);
+    for (const p of pts) {
+      expect(p.y + l.tile / 2).toBeLessThanOrEqual(area.y + area.h);
+      expect(p.x - l.tile / 2).toBeGreaterThanOrEqual(area.x);
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThanOrEqual(l.tile);
+    }
+    // 줄이 바뀌는 곳은 같은 x에서 위아래로 이어짐
+    const byX = new Map(GATE_CORRIDOR.tiles.map((t) => [t.pos[0] + ',' + t.pos[1], t.id]));
+    for (const b of l.bands.slice(0, -1)) {
+      const mainY = GATE_CORRIDOR.tiles.find((t) => t.id === GATE_CORRIDOR.start)!.pos[1];
+      const [end, next] = [byX.get(b.to + ',' + mainY)!, byX.get(b.to + 1 + ',' + mainY)!];
+      expect(Math.abs(l.pos[end].x - l.pos[next].x)).toBeLessThanOrEqual(l.tile * 1.5);
+    }
   });
 
   it('줄이 바뀌는 곳은 위아래로 이어진다 (ㄹ자)', () => {

@@ -1,11 +1,13 @@
 import { GameObjects, Scene } from 'phaser';
 import {
+  GAUGE_FULL,
   TILE_NAMES,
-  UNIQUE_ABILITIES,
   applyAction,
   botAction,
   chessman,
   createGame,
+  currentPlayer,
+  effectiveChessman,
   item,
   itemName,
   keeper as keeperDef,
@@ -26,11 +28,13 @@ import {
   type TileId,
   type UnitState,
 } from '../rules';
-import { ASSET_URLS, IMAGE_TOTAL, assetId } from './assets';
+import { assetId } from './assets';
+import { abilityText } from './chessmanInfo';
 import { BattleOverlay, type Fighter } from './field/BattleOverlay';
 import { BoardView } from './field/BoardView';
 import { SidePanel, type MenuButton, type MenuGroup } from './field/SidePanel';
-import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, personalName, text } from './theme';
+import { chessmanFace } from './portrait';
+import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, text } from './theme';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -39,10 +43,10 @@ export interface FieldData {
   seed?: number;
 }
 
-const BOARD = { x: 12, y: 52, w: 888, h: 522 };
-const LOG = { x: 12, y: 582, w: 888, h: 130 };
-const PANEL = { x: 908, y: 8, w: 364, h: 704 };
-const LOG_LINES = 7;
+/** 모바일 가로 화면 1280×720 배치 */
+const BOARD = { x: 8, y: 64, w: 864, h: 648 };
+const PANEL = { x: 880, y: 8, w: 392, h: 704 };
+const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
 
 const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
   turn: '#e9c46a',
@@ -56,7 +60,7 @@ const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
 };
 
 /**
- * M2 필드 화면: 규칙 엔진 상태를 그리고, 사람은 버튼·칸 클릭으로, 봇은 자동으로 진행.
+ * 필드 화면: 규칙 엔진 상태를 그리고, 사람은 버튼·칸·카드를 눌러서, 봇은 자동으로 진행.
  * 그림은 manifest에 파일이 있으면 쓰고, 없으면 코드로 그린 단색 도형.
  */
 export class FieldScene extends Scene {
@@ -66,14 +70,15 @@ export class FieldScene extends Scene {
   private board!: BoardView;
   private panel!: SidePanel;
   private overlay!: BattleOverlay;
-  private logTexts: GameObjects.Text[] = [];
   private logLines: { text: string; color: string }[] = [];
-  private status!: GameObjects.Text;
+  private ticker!: GameObjects.Text;
+  private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
+  private popup: GameObjects.Container | null = null;
   private speed = 1;
   private busy = false;
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
-  private tileChoice: ((id: TileId) => void) | null = null;
+  private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
   private gameOver: GameObjects.Container | null = null;
 
@@ -87,8 +92,8 @@ export class FieldScene extends Scene {
     this.busy = false;
     this.submenu = null;
     this.gameOver = null;
+    this.popup = null;
     this.logLines = [];
-    this.logTexts = [];
   }
 
   create(): void {
@@ -96,14 +101,18 @@ export class FieldScene extends Scene {
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
 
-    this.drawTopBar();
     this.board = new BoardView(this, state.map, BOARD);
-    this.board.onTileClick = (id) => this.tileChoice?.(id);
-    this.board.onTileHover = (id, x, y) => this.showTileTip(id, x, y);
-    this.drawLog();
+    this.board.onTileClick = (id) => {
+      if (this.tileChoice?.(id)) return;
+      const p = this.board.pos(id);
+      this.showTileTip(id, p.x, p.y, true);
+    };
+    this.board.onTileHover = (id, x, y) => this.showTileTip(id, x, y, false);
+    this.drawTopBar();
+    this.drawTicker();
     this.panel = new SidePanel(this, PANEL);
-    this.overlay = new BattleOverlay(this, BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2);
-    this.tip = text(this, 0, 0, '', 12, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 6, y: 4 } }).setDepth(900).setVisible(false);
+    this.overlay = new BattleOverlay(this, BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2 - 20);
+    this.tip = text(this, 0, 0, '', 16, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
 
     for (const e of events) this.log(e);
     this.board.sync(state);
@@ -113,36 +122,51 @@ export class FieldScene extends Scene {
   // ─── 화면 틀 ──────────────────────────────────────
 
   private drawTopBar(): void {
-    text(this, BOARD.x, 14, this.state.map.name, 20, COLOR.ink, { fontStyle: 'bold' });
-    const loaded = `그림 ${ASSET_URLS.size}/${IMAGE_TOTAL} 적용${ASSET_URLS.size < IMAGE_TOTAL ? ' · 나머지는 임시 도형' : ''}`;
-    text(this, BOARD.x + 104, 20, loaded, 12, COLOR.muted);
-    this.status = text(this, BOARD.x + 330, 19, '', 13, COLOR.gold);
-    const speedBtn = button(this, BOARD.x + BOARD.w - 196, 12, '속도 ×1', () => {
+    button(this, 8, 8, '◀ 처음', () => this.scene.start('title'), { w: 92, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+    text(this, 110, 32, this.state.map.name, 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    this.turnPill = this.add.container(236, 8);
+    button(this, BOARD.x + BOARD.w - 196, 8, '기록', () => this.showLog(), { w: 90, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+    const speedBtn = button(this, BOARD.x + BOARD.w - 100, 8, '속도 ×1', () => {
       this.speed = this.speed === 1 ? 3 : 1;
-      ((speedBtn.getAt(1) as GameObjects.Text).setText(`속도 ×${this.speed}`));
-    }, { w: 90, h: 28, color: COLOR.subtle, align: 'center' });
-    button(this, BOARD.x + BOARD.w - 98, 12, '처음으로', () => this.scene.start('title'), { w: 98, h: 28, color: COLOR.subtle, align: 'center' });
+      (speedBtn.getAt(1) as GameObjects.Text).setText(`속도 ×${this.speed}`);
+    }, { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
-  private drawLog(): void {
-    this.add.rectangle(LOG.x, LOG.y, LOG.w, LOG.h, COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line);
-    for (let i = 0; i < LOG_LINES; i++) this.logTexts.push(text(this, LOG.x + 10, LOG.y + 7 + i * 17.5, '', 13));
+  private drawTurnPill(): void {
+    this.turnPill.removeAll(true);
+    const s = this.state;
+    const now = s.pending.kind === 'over' ? null : currentPlayer(s);
+    const label = now === null ? '게임 끝' : `${s.turn.number}턴 · ${s.players[now].name}의 차례`;
+    const color = now === null ? 0x6b5a1e : PLAYER_COLORS[now % PLAYER_COLORS.length];
+    const t = text(this, 16, 24, label, 20, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    this.turnPill.add([this.add.rectangle(0, 0, t.width + 32, 48, color).setOrigin(0).setStrokeStyle(2, COLOR.outline), t]);
+  }
+
+  /** 판 아래 한 줄: 가장 최근 일 */
+  private drawTicker(): void {
+    this.add.rectangle(BOARD.x + 2, BOARD.y + BOARD.h - 38, BOARD.w - 4, 36, 0x0e141d, 0.82).setOrigin(0).setDepth(400);
+    this.ticker = text(this, BOARD.x + 14, BOARD.y + BOARD.h - 20, '', 17).setOrigin(0, 0.5).setDepth(401);
   }
 
   private log(e: GameEvent): void {
-    this.logLines.push({ text: e.text, color: EVENT_COLOR[e.type] ?? COLOR.ink });
-    const tail = this.logLines.slice(-LOG_LINES);
-    this.logTexts.forEach((t, i) => {
-      const line = tail[i];
-      t.setText(line ? line.text : '').setColor(line ? line.color : COLOR.ink);
-      if (t.width > LOG.w - 20) t.setCrop(0, 0, LOG.w - 20, t.height);
-      else t.setCrop();
-    });
+    const color = EVENT_COLOR[e.type] ?? COLOR.ink;
+    this.logLines.push({ text: e.text, color });
+    if (this.logLines.length > 200) this.logLines.shift();
+    this.ticker?.setText(e.text).setColor(color).setFontSize(17);
+    if (this.ticker) fitText(this.ticker, BOARD.w - 28, 14);
   }
 
-  private showTileTip(id: TileId | null, x: number, y: number): void {
+  private showLog(): void {
+    const lines = this.logLines.slice(-24);
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, BOARD.w, BOARD.h, 0x0e141d, 0.95).setOrigin(0)];
+    parts.push(text(this, 20, 16, '진행 기록 (누르면 닫힘)', 18, COLOR.gold));
+    lines.forEach((l, i) => parts.push(fitText(text(this, 20, 50 + i * 24, l.text, 16, l.color), BOARD.w - 40)));
+    this.openPopup(this.add.container(BOARD.x, BOARD.y, parts), parts[0] as GameObjects.Rectangle);
+  }
+
+  private showTileTip(id: TileId | null, x: number, y: number, sticky: boolean): void {
     if (!id) {
-      this.tip.setVisible(false);
+      if (!this.tip.getData('sticky')) this.tip.setVisible(false);
       return;
     }
     const s = this.state;
@@ -151,8 +175,58 @@ export class FieldScene extends Scene {
     if (k) lines.push(keeperLabel(k));
     if (s.bombs.includes(id)) lines.push('함정 폭탄');
     for (const u of unitsAt(s, id)) lines.push(`${unitLabel(s, u)}${u.jail ? ` (감옥 ${u.jail})` : ''}`);
-    this.tip.setText(lines.join('\n')).setVisible(true);
-    this.tip.setPosition(Math.min(x + 18, BOARD.x + BOARD.w - this.tip.width), Math.max(BOARD.y, y - this.tip.height - 18));
+    this.tip.setText(lines.join('\n')).setVisible(true).setData('sticky', sticky);
+    this.tip.setPosition(Math.min(x + 20, BOARD.x + BOARD.w - this.tip.width - 4), Math.max(BOARD.y + 4, y - this.tip.height - 22));
+    if (sticky) this.time.delayedCall(2500, () => this.tip.getData('sticky') && this.tip.setVisible(false).setData('sticky', false));
+  }
+
+  /** 판 위에 뜨는 창 하나 (기록, 체스맨 상세). 배경을 누르면 닫힘 */
+  private openPopup(c: GameObjects.Container, closer: GameObjects.Rectangle): void {
+    this.popup?.destroy();
+    this.popup = c.setDepth(700);
+    closer.setInteractive().on('pointerdown', () => this.closePopup());
+  }
+
+  private closePopup(): void {
+    this.popup?.destroy();
+    this.popup = null;
+  }
+
+  /** 내 유닛을 누르면: 체스맨별 자리·능력치·게이지·어빌리티 */
+  private showUnit(unitId: string): void {
+    const s = this.state;
+    const u = s.units.find((x) => x.id === unitId);
+    if (!u) return;
+    const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
+    const h = 120 + u.members.length * 96;
+    const [w, x0, y0] = [620, BOARD.x + (BOARD.w - 620) / 2, BOARD.y + (BOARD.h - h) / 2];
+    const shade = this.add.rectangle(-x0 + BOARD.x, -y0 + BOARD.y, BOARD.w, BOARD.h, 0x000000, 0.5).setOrigin(0);
+    const parts: GameObjects.GameObject[] = [shade, this.add.rectangle(0, 0, w, h, 0x10161f).setOrigin(0).setStrokeStyle(3, color)];
+    parts.push(text(this, 20, 18, `${unitLabel(s, u)} · ${u.tile}`, 22, COLOR.ink, { fontStyle: 'bold' }));
+    const effects = u.effects.map((e) => `${effectLabel(e)} ${e.turns}턴`).join(', ');
+    parts.push(fitText(text(this, 20, 52, `${u.jail ? `감옥 ${u.jail}턴 · ` : ''}${effects ? `효과: ${effects}` : '지속 효과 없음'}`, 16, COLOR.muted), w - 40));
+    u.members.forEach((m, i) => {
+      const y = 86 + i * 96;
+      const def = chessman(m.chessman);
+      const eff = effectiveChessman(s, u, m);
+      parts.push(...chessmanFace(this, m.chessman, 20, y, 80, ATTR_COLORS[def.attribute]));
+      parts.push(text(this, 116, y + 2, `[${SLOT_NAMES[m.slot]}] ${def.name}`, 20, COLOR.ink, { fontStyle: 'bold' }));
+      const changed = (a: number, b: number) => (a === b ? `${a}` : `${a}→${b}`);
+      parts.push(text(this, 116, y + 32, `이동 ${changed(def.move, eff.move)} · 공격 ${changed(def.attack, eff.attack)} · 방어 ${changed(def.defense, eff.defense)} · 지력 ${changed(def.intellect, eff.intellect)}`, 16, COLOR.muted));
+      const ab = abilityText(def);
+      const full = m.gauge >= GAUGE_FULL;
+      parts.push(fitText(text(this, 116, y + 56, `어빌리티 「${ab.name}」 ${m.gauge}%${full ? ' 준비됨' : ''} — ${ab.summary}`, 16, full ? COLOR.gold : '#8fd3ff'), w - 136));
+    });
+    parts.push(text(this, w - 16, h - 14, '누르면 닫힘', 14, COLOR.muted).setOrigin(1, 1));
+    this.openPopup(this.add.container(x0, y0, parts), shade);
+    (parts[1] as GameObjects.Rectangle).setInteractive().on('pointerdown', () => this.closePopup());
+  }
+
+  private toast(value: string): void {
+    const t = text(this, BOARD.x + BOARD.w / 2, BOARD.y + 24, value, 18, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
+      .setOrigin(0.5, 0)
+      .setDepth(950);
+    this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 300, onComplete: () => t.destroy() });
   }
 
   // ─── 진행 ─────────────────────────────────────────
@@ -168,18 +242,37 @@ export class FieldScene extends Scene {
     const human = who !== null && this.humans.has(who);
     if (who !== null && (human || this.humans.size === 0)) this.lastViewer = who;
     const view = human && !this.busy ? this.humanMenu() : this.waitingMenu(who);
-    this.panel.render({ state: s, viewer: this.lastViewer, humans: this.humans, hint: view.hint, groups: view.groups, playable: view.playable });
+    this.renderPanel(view);
+    this.drawTurnPill();
     this.board.highlight(view.highlight);
     this.tileChoice = view.tileChoice;
-    if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (오른쪽 패널)');
+    if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (오른쪽)');
 
     if (s.pending.kind === 'over') this.showGameOver();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => this.step(botAction(this.state)));
   }
 
+  private renderPanel(view: MenuView, state: GameState = this.state): void {
+    this.panel.render({
+      state,
+      viewer: this.lastViewer,
+      humans: this.humans,
+      hint: view.hint,
+      groups: view.groups,
+      playable: new Set(view.cards.keys()),
+      onCard: (id, playable) => {
+        const play = view.cards.get(id);
+        if (playable && play) play();
+        else this.toast(`「${itemName(id)}」 ${item(id).summary}${item(id).timing === 'turn' ? '' : ' (전투 중에 사용)'}`);
+      },
+      onUnit: (id) => this.showUnit(id),
+    });
+  }
+
   private act(a: Action): void {
     if (this.busy) return;
     this.submenu = null;
+    this.closePopup();
     void this.step(a);
   }
 
@@ -199,7 +292,7 @@ export class FieldScene extends Scene {
       return;
     }
     this.state = result.state;
-    this.panel.render({ state: before, viewer: this.lastViewer, humans: this.humans, hint: '진행 중…', groups: [], playable: new Map() });
+    this.renderPanel({ ...this.waitingMenu(null), hint: '진행 중…' }, before);
     await this.present(before, result.state, result.events);
     this.busy = false;
     this.refresh();
@@ -213,11 +306,9 @@ export class FieldScene extends Scene {
       this.log(e);
       switch (e.type) {
         case 'turn':
-          this.status.setText('');
-          await wait(220);
+          await wait(260);
           break;
         case 'move-roll':
-          this.status.setText(e.text);
           await wait(420);
           break;
         case 'battle-start':
@@ -249,7 +340,7 @@ export class FieldScene extends Scene {
           this.overlay.close();
           break;
         default:
-          await wait(90);
+          await wait(110);
       }
     }
     for (const u of after.units) await this.board.moveUnit(u.id, u.tile, before, after, this.speed);
@@ -264,6 +355,7 @@ export class FieldScene extends Scene {
     return {
       name: `${s.players[u.owner].name} ${personalName(def.name)}${u.members.length > 1 ? ' 팀' : ''}`,
       color: PLAYER_COLORS[u.owner % PLAYER_COLORS.length],
+      chessman: m.chessman,
       portrait: assetId.card(m.chessman),
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
@@ -274,78 +366,78 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `수문장 ${def.name}`, color: 0x8d0801, portrait: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute] };
+    return { name: `수문장 ${def.name}`, color: 0x8d0801, chessman: null, portrait: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute] };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────
 
   private waitingMenu(who: number | null): MenuView {
     const name = who === null ? '' : this.state.players[who].name;
-    return { hint: who === null ? '게임이 끝났습니다' : this.busy ? '진행 중…' : `${name} 생각 중…`, groups: [], playable: new Map(), highlight: [], tileChoice: null };
+    return { hint: who === null ? '게임이 끝났습니다' : this.busy ? '진행 중…' : `${name} 생각 중…`, groups: [], cards: new Map(), highlight: [], tileChoice: null };
   }
 
   private humanMenu(): MenuView {
     const s = this.state;
     const p = s.pending;
-    const view: MenuView = { hint: '', groups: [], playable: new Map(), highlight: [], tileChoice: null };
-    const cancel: MenuButton = { label: '취소', color: COLOR.subtle, onClick: () => ((this.submenu = null), this.refresh()) };
+    const view: MenuView = { hint: '', groups: [], cards: new Map(), highlight: [], tileChoice: null };
     if (this.submenu) {
+      const cancel: MenuButton = { label: '취소', color: COLOR.subtle, onClick: () => ((this.submenu = null), this.refresh()) };
       view.hint = this.submenu.title;
       view.groups = [...this.submenu.groups, { buttons: [cancel] }];
-      view.highlight = this.submenu.groups.flatMap((g) => g.buttons.map((b) => b.label)).filter((l): l is TileId => Boolean(s.map.tiles.find((t) => t.id === l)));
       return view;
     }
     const acts = legalActions(s);
     switch (p.kind) {
       case 'turn': {
-        view.hint = `${s.players[p.player].name}의 차례 — 주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있습니다.`;
-        const main: MenuButton[] = [];
+        view.hint = '주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.';
+        const buttons: MenuButton[] = [];
         for (const a of acts) {
           if (a.type !== 'roll') continue;
           const u = unitById(s, a.unit);
-          main.push({ label: `주사위 굴리기 · ${this.shortUnit(u)}${u.jail ? ' (감옥 탈출 시도)' : ''}`, onClick: () => this.act(a) });
+          buttons.push({ label: `🎲 ${this.shortUnit(u)}${u.jail ? ' 탈출 시도' : ' 굴리기'}`, onClick: () => this.act(a) });
         }
-        const extra: MenuButton[] = [];
         for (const [, list] of groupBy(acts.filter((a) => a.type === 'ability'), (a) => `${a.unit}|${a.chessman}`)) {
           const a = list[0] as Extract<Action, { type: 'ability' }>;
-          const label = `어빌리티 · ${personalName(chessman(a.chessman).name)} ${this.abilityName(a.chessman)}`;
-          extra.push({ label, color: 0x6a4c93, onClick: () => (list.length === 1 ? this.act(a) : this.openSubmenu(label, list)) });
+          const def = chessman(a.chessman);
+          const ab = abilityText(def);
+          const label = `✦ ${personalName(def.name)} 「${ab.name}」`;
+          buttons.push({ label, color: 0x6a4c93, onClick: () => this.openSubmenu(`${personalName(def.name)} 어빌리티 「${ab.name}」 — ${ab.summary}`, list) });
         }
         for (const [, list] of groupBy(acts.filter((a) => a.type === 'merge'), (a) => `${a.unit}|${a.into}`)) {
           const a = list[0] as Extract<Action, { type: 'merge' }>;
-          extra.push({ label: `합류 · ${this.shortUnit(unitById(s, a.unit))} → ${this.shortUnit(unitById(s, a.into))}`, color: 0x2a6f6a, onClick: () => this.act(a) });
+          buttons.push({ label: `합류 ${this.shortUnit(unitById(s, a.unit))} → ${this.shortUnit(unitById(s, a.into))}`, color: 0x2a6f6a, onClick: () => this.act(a) });
         }
         for (const [id, list] of groupBy(acts.filter((a) => a.type === 'item'), (a) => a.item)) {
-          view.playable.set(id as ItemId, () => (list.length === 1 ? this.act(list[0]) : this.openSubmenu(`「${itemName(id as ItemId)}」 — ${item(id as ItemId).summary}`, list)));
+          view.cards.set(id as ItemId, () => this.openSubmenu(`「${itemName(id as ItemId)}」 ${item(id as ItemId).summary}`, list));
         }
-        view.groups = [{ buttons: main }, ...(extra.length ? [{ buttons: extra }] : [])];
+        view.groups = [{ buttons }];
         break;
       }
       case 'branch':
-        view.hint = '갈림길 — 갈 길을 고르세요 (노란 칸을 눌러도 됩니다)';
+        view.hint = '갈림길 — 갈 길을 고르세요 (판의 노란 칸을 눌러도 돼요)';
         view.highlight = p.options;
-        view.tileChoice = (id) => p.options.includes(id) && this.act({ type: 'branch', tile: id });
+        view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
         view.groups = [{ buttons: p.options.map((tile) => ({ label: `${tile} ${TILE_NAMES[kindAt(s, tile)]} 쪽으로`, onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
-        view.hint = '같은 칸에 상대가 있습니다. 싸울까요?';
+        view.hint = '같은 칸에 상대가 있어요. 싸울까요?';
         view.highlight = [unitById(s, p.unit).tile];
         view.groups = [
           {
             buttons: [
-              ...p.targets.map((target) => ({ label: `공격 · ${this.targetName(target)}`, color: 0xb23a48, onClick: () => this.act({ type: 'attack', target }) })),
-              { label: '전투하지 않음', color: COLOR.subtle, onClick: () => this.act({ type: 'attack', target: null }) },
+              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}`, color: 0xb23a48, onClick: () => this.act({ type: 'attack', target }) })),
+              { label: '싸우지 않음', color: COLOR.subtle, onClick: () => this.act({ type: 'attack', target: null }) },
             ],
           },
         ];
         break;
       case 'battle-card':
         view.hint = p.phase === 'pre' ? '전투 전 — 거울 창을 쓸까요?' : '굴림 결과를 보고 카드를 쓸까요?';
-        for (const id of p.options) view.playable.set(id, () => this.act({ type: 'card', item: id }));
+        for (const id of p.options) view.cards.set(id, () => this.act({ type: 'card', item: id }));
         view.groups = [
           {
             buttons: [
-              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기 — ${item(id).summary}`, color: 0x7a2e55, onClick: () => this.act({ type: 'card', item: id }) })),
+              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기`, color: 0x7a2e55, onClick: () => this.act({ type: 'card', item: id }) })),
               { label: '카드 안 씀', color: COLOR.subtle, onClick: () => this.act({ type: 'card', item: null }) },
             ],
           },
@@ -355,26 +447,35 @@ export class FieldScene extends Scene {
     return view;
   }
 
-  /** 칸 수·대상·위치를 골라야 하는 카드·어빌리티 */
+  /** 카드·어빌리티: 설명을 보여 주고, 칸 수·대상·위치를 고르게 함 */
   private openSubmenu(title: string, list: Action[]): void {
     const s = this.state;
     const groups: MenuGroup[] = [];
-    for (const [unit, acts] of groupBy(list, (a) => ('unit' in a && a.unit) || '')) {
-      groups.push({
-        title: unit && list.some((a) => 'steps' in a || 'tile' in a) ? this.shortUnit(unitById(s, unit)) : undefined,
-        compact: true,
-        buttons: acts.map((a) => ({ label: this.variantLabel(a), onClick: () => this.act(a) })),
-      });
+    const needsChoice = list.length > 1;
+    if (!needsChoice) {
+      groups.push({ buttons: [{ label: '사용하기', onClick: () => this.act(list[0]) }] });
+    } else {
+      for (const [unit, acts] of groupBy(list, (a) => ('unit' in a && a.unit) || '')) {
+        const pick = list.some((a) => 'steps' in a || 'tile' in a);
+        groups.push({
+          title: unit && pick ? this.shortUnit(unitById(s, unit)) : undefined,
+          compact: true,
+          buttons: acts.map((a) => ({ label: this.variantLabel(a), onClick: () => this.act(a) })),
+        });
+      }
     }
     this.submenu = { title, groups };
     this.refresh();
     // 위치를 고르는 카드는 판의 칸을 눌러도 됨
     const byTile = new Map(list.filter((a) => 'tile' in a && a.tile).map((a) => [(a as { tile: TileId }).tile, a]));
-    if (byTile.size) this.tileChoice = (id) => byTile.has(id) && this.act(byTile.get(id)!);
+    if (byTile.size) {
+      this.board.highlight([...byTile.keys()]);
+      this.tileChoice = (id) => byTile.has(id) && (this.act(byTile.get(id)!), true);
+    }
   }
 
   private variantLabel(a: Action): string {
-    if ('steps' in a && a.steps !== undefined) return a.steps < 0 ? `뒤로 ${-a.steps}` : `${a.steps}칸`;
+    if ('steps' in a && a.steps !== undefined) return a.steps < 0 ? `뒤로${-a.steps}` : `${a.steps}칸`;
     if ('tile' in a && a.tile) return a.tile;
     if ('unit' in a && a.unit) return this.shortUnit(unitById(this.state, a.unit));
     return '사용';
@@ -385,17 +486,14 @@ export class FieldScene extends Scene {
     return `${personalName(chessman(lead.chessman).name)}${u.members.length > 1 ? ' 팀' : ''}`;
   }
 
-  private abilityName(id: string): string {
-    const ab = chessman(id).ability;
-    if (ab.kind === 'general') return `(${STAT_NAMES[ab.stat]} ${ab.grade})`;
-    if (ab.kind === 'unique') return `「${UNIQUE_ABILITIES[ab.id].name}」`;
-    return `「${itemName(ab.item)}」`;
-  }
-
   private targetName(t: Target): string {
     const s = this.state;
-    if (t.kind === 'unit') return unitLabel(s, unitById(s, t.id));
-    return keeperLabel(s.keepers.find((k) => k.id === t.id)!);
+    if (t.kind === 'unit') {
+      const u = unitById(s, t.id);
+      return `${s.players[u.owner].name}의 ${this.shortUnit(u)}`;
+    }
+    const k = keeperDef(s.keepers.find((x) => x.id === t.id)!.keeper);
+    return `수문장 ${k.name} (방어 ${k.defense})`;
   }
 
   // ─── 끝 ───────────────────────────────────────────
@@ -405,25 +503,43 @@ export class FieldScene extends Scene {
     const s = this.state;
     const cx = BOARD.x + BOARD.w / 2;
     const cy = BOARD.y + BOARD.h / 2;
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 460, 320, 0x10161f, 0.96).setStrokeStyle(3, COLOR.goldN).setInteractive()];
-    parts.push(text(this, 0, -130, '게임 끝', 28, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, 380, 0x10161f, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
+    parts.push(text(this, 0, -150, '게임 끝', 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
     (s.ranking ?? []).forEach((pid, i) => {
       const p = s.players[pid];
-      parts.push(this.add.rectangle(-170, -82 + i * 34, 14, 14, PLAYER_COLORS[pid % PLAYER_COLORS.length]).setOrigin(0, 0.5));
-      parts.push(text(this, -148, -82 + i * 34, `${i + 1}위  ${p.name}  · 전투 승 ${p.battleWins}`, 18).setOrigin(0, 0.5));
+      parts.push(this.add.rectangle(-200, -92 + i * 42, 18, 18, PLAYER_COLORS[pid % PLAYER_COLORS.length]).setOrigin(0, 0.5));
+      parts.push(text(this, -170, -92 + i * 42, `${i + 1}위  ${p.name}  · 전투 승 ${p.battleWins}`, 22).setOrigin(0, 0.5));
     });
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
-    this.gameOver.add(button(this, -150, 100, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: 140, h: 34, align: 'center' }));
-    this.gameOver.add(button(this, 10, 100, '처음으로', () => this.scene.start('title'), { w: 140, h: 34, color: COLOR.subtle, align: 'center' }));
+    this.gameOver.add(button(this, -200, 110, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: 190, h: 56, align: 'center' }));
+    this.gameOver.add(button(this, 10, 110, '처음으로', () => this.scene.start('title'), { w: 190, h: 56, color: COLOR.subtle, align: 'center' }));
   }
 }
 
 interface MenuView {
   hint: string;
   groups: MenuGroup[];
-  playable: Map<ItemId, () => void>;
+  /** 지금 낼 수 있는 손패 → 눌렀을 때 */
+  cards: Map<ItemId, () => void>;
   highlight: TileId[];
-  tileChoice: ((id: TileId) => void) | null;
+  tileChoice: ((id: TileId) => boolean) | null;
+}
+
+function effectLabel(e: UnitState['effects'][number]): string {
+  switch (e.type) {
+    case 'general':
+      return `${personalName(chessman(e.chessman).name)} ${STAT_NAMES[e.stat]} ${e.grade}`;
+    case 'fixed':
+      return `${e.role === 'attack' ? '공격' : '방어'} ${e.value} 고정`;
+    case 'star-wisdom':
+      return '성좌의 지혜';
+    case 'gatekeeper':
+      return '문지기';
+    case 'raider':
+      return '약탈자';
+    case 'battle-card':
+      return `「${itemName(e.item)}」`;
+  }
 }
 
 function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
@@ -431,3 +547,4 @@ function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
   for (const x of list) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
   return m;
 }
+

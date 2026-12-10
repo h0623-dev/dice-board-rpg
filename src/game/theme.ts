@@ -61,7 +61,8 @@ export function hex(n: number): string {
 }
 
 export function text(scene: Scene, x: number, y: number, value: string, size = 14, color: string = COLOR.ink, extra: Types.GameObjects.Text.TextStyle = {}): GameObjects.Text {
-  return scene.add.text(x, y, value, { fontFamily: FONT, fontSize: `${size}px`, color, ...extra });
+  // 휴대폰은 화면을 키워 보여 주므로 글자를 2배 해상도로 그려 흐려지지 않게
+  return scene.add.text(x, y, value, { fontFamily: FONT, fontSize: `${size}px`, color, resolution: 2, ...extra });
 }
 
 export interface ButtonOptions {
@@ -77,13 +78,12 @@ export interface ButtonOptions {
 /** 단색 사각형 버튼 (컨테이너 기준 왼쪽 위) */
 export function button(scene: Scene, x: number, y: number, label: string, onClick: () => void, o: ButtonOptions = {}): GameObjects.Container {
   const w = o.w ?? 200;
-  const h = o.h ?? 28;
+  const h = o.h ?? 52;
   const color = o.color ?? COLOR.button;
   const bg = scene.add.rectangle(0, 0, w, h, color).setOrigin(0).setStrokeStyle(1, COLOR.outline);
   const center = o.align === 'center';
-  const t = text(scene, center ? w / 2 : 9, h / 2, label, o.size ?? 13).setOrigin(center ? 0.5 : 0, 0.5);
-  // 너무 긴 글자는 버튼 안에서 자름
-  if (t.width > w - 12) t.setCrop(0, 0, w - (center ? 4 : 14), t.height);
+  const t = text(scene, center ? w / 2 : 14, h / 2, label, o.size ?? 20).setOrigin(center ? 0.5 : 0, 0.5);
+  fitText(t, w - (center ? 10 : 24));
   const c = scene.add.container(x, y, [bg, t]);
   if (o.disabled) return c.setAlpha(0.4);
   bg.setInteractive({ useHandCursor: true });
@@ -91,6 +91,16 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
   bg.on('pointerout', () => bg.setFillStyle(color));
   bg.on('pointerdown', onClick);
   return c;
+}
+
+/** 글자가 너비를 넘으면 조금 줄이고, 그래도 넘으면 끝을 '…'로 */
+export function fitText(t: GameObjects.Text, width: number, minSize = 13): GameObjects.Text {
+  let size = parseInt(String(t.style.fontSize), 10);
+  while (t.width > width && size > minSize) t.setFontSize(--size);
+  if (t.width <= width) return t;
+  let value = t.text;
+  while (value.length > 1 && t.width > width) t.setText((value = value.slice(0, -1)) + '…');
+  return t;
 }
 
 /** 체스맨 이름에서 개인 이름 (예: '결투가 라겐' → '라겐') */
