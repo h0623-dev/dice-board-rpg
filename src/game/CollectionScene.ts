@@ -134,7 +134,7 @@ export class CollectionScene extends Scene {
       img.setScale(Math.min(150 / img.height, 1));
       parts.push(img);
     } else {
-      parts.push(text(this, x, y + 30, '3D 모델 렌더 준비 중 (Tripo)', 16, '#6f7f94'));
+      parts.push(text(this, x, y + 30, '말 그림 준비 중 (Codex)', 16, '#6f7f94'));
     }
     parts.push(button(this, px + pw - 140, py + ph - 72, '닫기', () => this.closeDetail(), { w: 116, h: 52, color: COLOR.subtle, align: 'center' }));
     this.detail = this.add.container(0, 0, parts).setDepth(100);

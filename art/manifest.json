@@ -93,7 +93,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Ragen, an original young swordsman duelist around 20: spiky crimson-red hair, sharp golden eyes, a red scarf, silver plate armor over a crimson coat, a long single-edged katana-like sword with a gold guard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -110,9 +110,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "결투가 라겐 필드 말 (chessman-card-ragen와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "결투가 라겐 필드 말 (chessman-card-ragen와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 생성 원본 1254×1254 → 최종 512×512 (발 아래 41px) / 원본 512x512 → 512x512 (인물 293x430)",
       "producer": "codex",
-      "source": "chessman-ref-ragen"
+      "source": "chessman-ref-ragen",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create a single 2D full-body game-board piece sprite of Ragen, an original young swordsman duelist around 20. Image 1 (card illustration) is the reference for his facial identity, golden eyes, spiky crimson-red hair, colors and cel-shaded anime finish. Image 2 (full-body reference) is the reference for the identical complete outfit and weapon. Match his face, layered spiky crimson-red hair, sharp golden eyes, deep red scarf and tail, silver plate armor over a crimson coat with gold trim, dark trousers and gloves, silver armored boots, and long single-edged katana-like sword with its gold guard and dark wrapped grip. Preserve the reference details and colors. Pose standing in a front three-quarter view turned slightly toward screen left, holding the sword naturally lowered and offset from his legs so the silhouette reads clearly at small board scale. Entire figure and entire sword visible with clear margin, centered horizontally, about 84% canvas height, with both feet about 8% above the bottom edge. Aim for a square 512 x 512 PNG sprite. Anime fantasy game illustration, expressive eyes, natural six-to-seven-head proportions, clean dark-brown outline, clear cel shading and soft highlights, warm upper-left key light and subtle cool shading on the figure, moderate saturation with clear skin and metal definition. Real transparent alpha everywhere outside the cutout, including between separated limbs and weapon. Include only the character and the sword, with no text, numbers, logos, watermark, signature, frame, border, base, pedestal, floor, ground, cast or contact shadow, backdrop, haze, glow, scenery, checkerboard pattern, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-belk",
@@ -186,7 +189,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Belk, an original oath knight around 25: short neat brown hair, calm emerald green eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an oak-leaf emblem, a short flanged mace. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -203,9 +206,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / image_gen 원본 1254x1254, 저장본 512x512 (알파 채널 유지) / 원본 512x512 → 512x512 (인물 258x430)",
       "producer": "codex",
-      "source": "chessman-ref-belk"
+      "source": "chessman-ref-belk",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one original game-board piece sprite of Belk, an oath knight around 25, as a square 2D RGBA PNG targeting 512×512. Both attached images are references of the same original character: Image 1 (belk.webp) locks face, hairstyle, palette and the finish of the armor and weapons; Image 2 (belk.jpg) locks head-to-toe costume construction, proportions, and carried equipment. Draw that same person: short, swept chestnut-brown hair, calm emerald-green eyes, heavy articulated silver-steel plate with deep green enamel trim, dark green cape and tabard with restrained gold edging, brown harness and belt, tall silver kite shield edged in green with the same gold oak-leaf and two-acorn emblem in his left hand, and short flanged steel mace with brown grip and brass collars in his right hand, held down and separated from the body. Preserve the specific face, hair, equipment, clothing details and colors from both references.\nFull body standing, three-quarter from the front turned slightly toward viewer-left. Center the full silhouette horizontally, including the complete mace and shield, with hair and both boots fully visible. Aim for the figure to occupy 84% of the square canvas height with feet 8% above the bottom. Bold readable silhouette at game-board scale. Original anime fantasy game illustration with believable 6–7-head proportions, crisp dark-brown character linework, cel shading with soft highlights, moderate saturated accents, warm upper-left light and cool blue tones in the shaded armor.\nGenuinely transparent background with a real alpha channel around the complete silhouette and in gaps. Only Belk and his equipment. No floor, ground, scenery, base, pedestal, cast or contact shadow, background color, checkerboard pixels, decorative frame or border, white sticker outline, rank ornament, nameplate, letters, text, numbers, brand logos, watermark, signature, chibi proportions, or resemblance to existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-toan",
@@ -279,7 +285,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Toan, an original wandering bard young man around 19: shoulder-length messy black hair with a teal streak, violet eyes, a black high-collared tunic under a deep blue cloak with a silver clasp, a small lantern glowing blue, a wooden lute. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -296,9 +302,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "방랑 시인 토안 필드 말 (chessman-card-toan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "방랑 시인 토안 필드 말 (chessman-card-toan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / image_gen 원본 1254x1254 → 저장본 512x512 (알파 채널 유지, 발 아래 41px) / 원본 512x512 → 512x512 (인물 196x430)",
       "producer": "codex",
-      "source": "chessman-ref-toan"
+      "source": "chessman-ref-toan",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a new 2D game board piece sprite of Toan, the original wandering bard, a young man around 19. Both attached images depict the same character. Image 1 (toan.webp, card art) is the reference for his exact face, violet eyes, tousled shoulder-length black hair and single teal streak, facial expression, silver clasp, cyan lantern and wooden lute. Image 2 (toan.jpg, full-body model sheet) is the reference for his exact full outfit, proportions, equipment placement and colors: deep cobalt blue cloak and silver clasp, black high-collared tunic with muted blue trim, brown diagonal lute strap and belts, dark trousers and buckled boots. Keep the small cyan-glowing lantern held by its loop at his side and the brown wooden lute slung behind him with the neck and part of the body visible, as in the model sheet. Preserve his recognizable face, outfit and silhouette.\nRepose him into a natural full-body standing pose in a slight left-facing three-quarter view, with a bold silhouette that reads at board-game scale. Clean anime fantasy-game line art with a dark-brown contour, cel shading, subtle soft highlights, expressive eyes, and natural 6–7-head proportions. Warm upper-left light, cool blue shading on the figure, medium saturation. Keep the lantern glow on and immediately inside the prop and nearby figure, with a clean cutout edge.\nOutput one centered, square 512×512 PNG sprite with a true transparent alpha background. Show every part from hair to both boot soles, including the lantern, lute and cloak. Keep the figure about 84% of the canvas height, horizontally centered, with about 8% clear space below the feet. Only the isolated figure and his equipment. Avoid text, numbers, logos, watermarks, signatures, frames, borders, bases, pedestals, floors, ground, cast or contact shadows, scenery, backdrops, checkerboard patterns, chibi proportions, and existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-kay",
@@ -372,7 +381,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Draw a single full-body 2D game board piece sprite of Kay, an original wind messenger girl around 15. The two attached references show the same character: image 1 is the card illustration for the exact face, hair, colors and rendering; image 2 is the full-body design reference for the exact clothing, proportions, footwear and satchel. Match the character closely: short fluffy silvery lavender hair with the curved tuft, large sky-blue eyes, cheerful face, short gold-trimmed white cape with blue lining and blue bow, royal-blue and gold tunic, ivory lace-up shirt with rolled sleeves, dark cuffed shorts, fingerless brown gloves, brown belt and diagonally slung leather satchel of wax-sealed letters, feathered brown lace-up ankle boots with gold trim, and palm-sized golden disc badge with its star motif on the chest. Follow both references for equipment; add no weapon. Use a natural upright standing pose in three-quarter view turned slightly toward the viewer's left. Show the whole figure from the tips of the hair to both boot soles. Center horizontally in a square canvas, aiming for 512×512, around 84% canvas height and 8% transparent space beneath the feet. Match the HD anime fantasy style with clean dark-brown outlines, cel shading, soft highlights, medium-rich colors, warm light from the upper left and cool blue-toned form shadows. Preserve natural 6–7-head proportions and a bold silhouette readable at board-game size. Isolate the figure on a genuine transparent alpha background, including the gaps around limbs. No letters, numbers, logos, watermarks, signature, frame, border, base, pedestal, ground, cast or contact shadow, scenery, floating feathers, chibi proportions, or existing game or anime character design.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Kay, an original wind messenger girl around 15: short fluffy silver hair, sky-blue eyes, a gold-trimmed short white cape, a leather satchel of sealed letters, feathered ankle boots, a palm-sized golden disc badge on her chest. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -389,7 +401,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "바람 전령 케이 필드 말 (chessman-card-kay와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "바람 전령 케이 필드 말 (chessman-card-kay와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / ImageGen 원본 1254×1254 → 저장 512×512 PNG / 원본 512x512 → 512x512 (인물 198x430)",
       "producer": "codex",
       "source": "chessman-ref-kay"
     },
@@ -465,7 +477,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create a single production-ready 2D fantasy board-game piece sprite on a square 512 × 512 canvas. Use attached image 1 (trainee-spear.webp) as the identity and facial-detail reference and attached image 2 (trainee-spear.jpg) as the full-body costume, exact palette, weapon shape and proportions reference. Both depict the same original trainee spearman, a youthful boy around 16. Preserve his messy, spiky chestnut-brown hair and bangs, bright emerald-green eyes, small freckles, warm fair skin and slight friendly smile. Match the pale warm beige steel breastplate and collar, rounded riveted pauldrons, forearm armor and hip plates over his charcoal-gray long-sleeved shirt, tunic and trousers, simple brown leather belt and cuffed brown boots. Keep his straight brown wooden spear, short faceted iron spearhead, brass binding beneath the head and brass end cap. No new armor ornaments or accessories.\n\nShow the entire character standing in a near-front three-quarter view, turned slightly toward the viewer’s left, holding his upright spear beside him on the left side of the image as in the full-body reference, with a clear gap between most of the shaft and his silhouette. Make the pose balanced and natural. Center the combined figure and spear horizontally, with both boots and the complete spear visible, the figure about 84% of the canvas height and the soles approximately 8% above the bottom edge. Use anime fantasy game illustration, clean dark-brown contours, crisp cel shading plus soft highlights, clear warm light from upper left, subtly cool form shadows, and medium saturation faithful to the references. Use youthful 6–7-head body proportions and a bold readable silhouette at board scale.\n\nOutput an isolated sprite with genuine transparent alpha everywhere outside the character and spear, including the space between limbs and around the spear. No opaque background or painted checkerboard, text, numerals, logo, watermark, signature, frame, border, pedestal, base, floor, ground, cast shadow, scenery, particle effects, chibi proportions, or existing game or anime character designs.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of an original trainee spearman boy around 16: messy chestnut-brown hair, a few freckles, bright green eyes, light beige steel plate armor with rounded shoulder guards over a dark grey shirt, a plain wooden spear with a short iron head and brass binding. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -482,7 +497,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "견습 창병 필드 말 (chessman-card-trainee-spear와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "견습 창병 필드 말 (chessman-card-trainee-spear와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 생성 원본 1254x1254, 저장 512x512 PNG (알파 채널) / 원본 512x512 → 512x512 (인물 173x430)",
       "producer": "codex",
       "source": "chessman-ref-trainee-spear"
     },
@@ -558,7 +573,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of an original trainee shield-bearer girl around 16: auburn-brown hair in a high ponytail with a metal hair ring, blue eyes, a brown leather armored jerkin and skirt over a chain mail collar, fingerless gloves, a round wooden shield with an iron rim and boss, a short sword with a gold crossguard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -575,9 +590,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "견습 방패병 필드 말 (chessman-card-trainee-shield와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "견습 방패병 필드 말 (chessman-card-trainee-shield와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 1254x1254 PNG → 512x512 PNG / 원본 512x512 → 512x512 (인물 195x430)",
       "producer": "codex",
-      "source": "chessman-ref-trainee-shield"
+      "source": "chessman-ref-trainee-shield",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single transparent 2D full-body game-board piece sprite of the original trainee shield-bearer shown in both supplied reference images. The card illustration establishes the exact youthful, determined face, expressive blue eyes, auburn-brown bangs, high sweeping auburn ponytail with silver hair ring, and the round vertical-plank wooden shield with a riveted iron rim and central domed iron boss. The full-body reference establishes her exact original brown leather jerkin, pauldrons and paneled skirt over chain mail, fingerless gloves, brown belt with square steel buckle, tall brown leather boots, and her sheathed short dark sword with black grip and gold crossguard at her hip. Match both references for identity and color. Keep her simple trainee equipment and proportions, around 16 years old, 6–7 heads tall.\nCamera and pose: natural standing, three-quarter view rotated slightly toward the LEFT EDGE OF THE IMAGE. Her nose, gaze, chest and both boots point toward image-left, clearly visible from the viewer. Wooden shield on her anatomical left forearm is carried forward and low enough to keep her face and torso readable. Preserve her costume asymmetry and shield/sword placement on her body when changing the viewing angle. Entire tangible silhouette from topmost ponytail to both soles fits comfortably inside the square artwork, centered horizontally. Show conspicuous clear transparent margin of approximately 8% above the ponytail and 8% under the lowest sole; figure including equipment occupies about 84% of the canvas height. Target 512×512 square. No cropping whatsoever.\nStyle: polished anime/manhwa fantasy board RPG with crisp dark-brown contours, cel shading, soft warm highlights from upper left, subtly cool inner shadows, clear medium saturation, visually precise leather, iron and wood, and a strong silhouette readable at small sizes. Real alpha transparency in every pixel outside the figure and equipment, including all gaps. No base, pedestal, floor, ground, cast/contact shadow, scenery, checkerboard, gradient, backdrop, glow, or particle effects. No text, numbers, logos, watermarks, signatures, borders, frames, decorations, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-trainee-mage",
@@ -651,7 +669,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of an original trainee mage boy around 14: fluffy messy blond hair, big round dark-rimmed glasses, brown eyes, an oversized plain grey hooded robe, a thin forked wooden practice staff holding a clear crystal, a brown leather-bound textbook. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -668,9 +686,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "견습 술사 필드 말 (chessman-card-trainee-mage와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "견습 술사 필드 말 (chessman-card-trainee-mage와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / image_gen 원본 1254x1254 → 512x512 PNG / 원본 512x512 → 512x512 (인물 193x430)",
       "producer": "codex",
-      "source": "chessman-ref-trainee-mage"
+      "source": "chessman-ref-trainee-mage",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: illustration-story. Create one original 2D game-board chessman sprite on a square 512×512 canvas with true transparent RGBA background. Use both attached images of the same trainee mage. Image 1 is the card reference for the exact face, expression, hair, glasses, colors and materials. Image 2 is the full-body design reference for exact clothes, proportions, boots, pose construction, and prop design. Preserve that same character, without reproducing either gray backdrop.\n\nGame board piece sprite of an original trainee mage boy around 14: fluffy messy blond hair, big round dark-rimmed glasses, brown eyes, an oversized plain grey hooded robe, a thin forked wooden practice staff holding a clear crystal, a brown leather-bound textbook. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.\n\nMatch the bright golden spikes and signature cowlick, navy round glasses, warm brown eyes, youthful slightly parted lips, gray robe with dark sleeve linings and subdued teal neckline, charcoal trousers, brown ankle boots, leather book with gold metal accents, and slender brown forked staff with a gold coil and a clear, pale icy-blue faceted crystal. Keep the staff on the viewer's left and the book on the viewer's right as in the references. Give both props and both visible feet clearance from all edges. Frame the figure at about 84% of image height. Use clean linework, a deep brown character contour, crisp cel shading with soft highlights, medium saturation, warm light from upper left and cooler blue-tinted self-shading. Maintain natural youthful 6–7-head proportions consistent with the reference. Isolate the silhouette with transparent gaps around the robe, staff, and legs.\n\nAvoid all text, numbers, logos, watermarks, signatures, frames, decorative borders, bases, pedestals, ground, flooring, cast or contact shadows, scenery, background color, gradients behind the figure, ambient particles, chibi proportions, and imitation of any existing game or anime character, franchise, artist, or brand.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-trainee-scout",
@@ -744,7 +765,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of an original trainee scout girl around 15: short black bob hair, amber eyes, a brown newsboy cap, a brown leather tunic with shoulder straps and puffed sleeves, brown leather bracers, a dark red ribbon bow on her back, rolled maps in her belt. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -761,9 +782,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "견습 척후병 필드 말 (chessman-card-trainee-scout와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "견습 척후병 필드 말 (chessman-card-trainee-scout와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 1254×1254 → 512×512 (인물 168×430, 발 아래 41px) / 원본 512x512 → 512x512 (인물 168x430)",
       "producer": "codex",
-      "source": "chessman-ref-trainee-scout"
+      "source": "chessman-ref-trainee-scout",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one original 2D fantasy RPG board-piece sprite on a square canvas, target 512 × 512 PNG with genuine alpha transparency. The two attached images depict the same character: use image 1 (card illustration) to match her face, hair, colors and anime rendering, and image 2 (full-body reference) to match her entire outfit, proportions, equipment, and footwear. Draw the same original trainee scout girl around 15: short black bob hair, amber eyes, brown newsboy cap, brown leather tunic with shoulder straps and puffed sleeves, brown leather bracers, a dark red ribbon bow on her back, rolled maps in her belt, dark leggings, brown lace-up boots, and the same small curved wooden bow carried on her back as in image 2. Preserve her youthful, cheerful expression and match the references closely, including all costume colors and weapon. Full-body standing pose in a slight left-facing three-quarter turn. Use natural six-to-seven-head anime proportions, clear expressive eyes, clean dark-brown contour lines, crisp cel shading, soft highlights, moderate saturation, warm upper-left light and subtle cool form shadows. Keep a bold readable silhouette at board-game scale. Center the complete figure horizontally with head, boots and accessories entirely within the canvas. Aim for a figure height of 84% of the canvas and about 8% transparent space below the soles. Only the figure and her worn gear may be visible. Transparent pixels everywhere around her, with clean alpha edges. No words, lettering, numbers, logos, brands, signatures, watermarks, frames, borders, bases, pedestals, floors, ground, cast or contact shadows, background scenery, decorative sparkles, chibi proportions, or characters or design elements from existing games or anime.\nDirection correction for this iteration: in the previous output (image 3), the face and torso pointed toward the viewer's right. Use images 1 and 2 as the character references again. In the new pose, the nose, chin, chest and both boot toes should clearly point toward the LEFT EDGE of the canvas (viewer-left), in a modest three-quarter turn from straight-on. Preserve the recognizable asymmetric equipment from images 1 and 2 and do not simply mirror the previous image. Leave approximately 8% fully transparent margin above the cap and below the boots.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-escar",
@@ -837,7 +861,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Escar, an original mercenary woman around 24: long dark-red hair with a long braid, orange eyes, a red scarf, a steel breastplate and pauldron over dark brown leather, fingerless gloves, a broad straight sword with a gold crossguard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -854,9 +878,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "용병 에스카 필드 말 (chessman-card-escar와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "용병 에스카 필드 말 (chessman-card-escar와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 1254x1254 PNG → 512x512 PNG / 원본 512x512 → 512x512 (인물 274x430)",
       "producer": "codex",
-      "source": "chessman-ref-escar"
+      "source": "chessman-ref-escar",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single 2D game-board piece sprite of Escar, the original 24-year-old mercenary woman in the two attached character references. Image 1 (card illustration) defines her face, amber-orange eyes, dark-crimson hair and bangs, neck scarf, colors, and sword details. Image 2 (full-body reference) defines the same woman’s exact overall proportions, long dark-red braid, chest and shoulder plates, dark brown leather outfit with harness and belt, fingerless gloves, shorts, steel thigh and knee armor, tall brown boots with steel toes, and broad straight steel sword with black grip and gold crossguard and pommel. Redraw this specific character in a full-body relaxed standing pose seen from the front and turned slightly to the left, a shallow three-quarter view. Hold the sword in her right hand at her side with its tip pointing down and outward, away from the legs. Show her entire head, braid, boots and sword, with no clipping. Square composition, horizontally centered, figure about 84% of the canvas height, feet about 8% above the bottom edge. Aim for a 512×512 final game sprite. Use polished anime fantasy game art, clean dark-brown contour lines, simple cel shading with soft highlights, warm upper-left lighting and cool-toned shaded surfaces. Keep the colors true to the references, with legible silver steel against dark leather, and use natural six-to-seven-head proportions and a bold, distinctly readable silhouette at small size. Output a genuinely transparent RGBA background with clean alpha around her silhouette, including between the limbs and sword. No backdrop, floor plane, base, pedestal, cast or contact shadow, scenery, particles, decorative border, frame, labels, letters, numbers, logo, watermark, signature, chibi proportions, or other existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-mirel",
@@ -930,7 +957,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-07-13",
+      "finalPrompt": "Create a single original 2D fantasy RPG board-piece sprite of Mirel, a pilgrim priestess around 26, on a square canvas, ideally 512 × 512. Use both attached images. Reference 1 is the character card and defines her face, expression, blue eyes, pale lavender hair, outfit colors and anime finish. Reference 2 is the full-body design and defines the exact clothing and accessories from head to toe, including the staff and chalice. Depict the same individual, with long wavy pale lavender hair under a white hood with blue lining, white and royal-blue robe with gold trim, blue sash, sapphire brooch, blue shoes, silver chalice, and tall brown wooden pilgrim staff with an open diamond head, gold finial and blue ribbon. Keep both accessories in her hands and fully visible; use the hand assignment from the full-body reference. Standing full body, in a front three-quarter view turned slightly toward the viewer's left. Center the figure horizontally with about 8% clear space below the feet, and keep the entire staff, hood, robe and shoes in frame. Aim for about 84% canvas height, a bold readable silhouette and natural 6–7-head anime proportions. Clean dark-brown character outlines, cel shading with soft highlights, medium saturation, warm upper-left light, cool blue form shadows, and clear distinction between skin and metal. Output a cutout with true transparent alpha everywhere outside the figure and accessories, including through the opening in the staff head. No background scenery, ground, floor, cast shadow, pedestal, base, decorative frame, image border, text, numbers, logo, branding, watermark, signature, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Mirel, an original pilgrim priestess around 26: long wavy pale lavender hair under a white hood, blue eyes, a white and blue robe with gold trim and a sapphire brooch, a silver chalice, a tall wooden pilgrim staff with a blue ribbon. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -947,7 +977,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "순례 사제 미렐 필드 말 (chessman-card-mirel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "순례 사제 미렐 필드 말 (chessman-card-mirel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 512x512 → 512x512 (인물 232x430)",
       "producer": "codex",
       "source": "chessman-ref-mirel"
     },
@@ -1023,7 +1053,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-07",
+      "finalPrompt": "Use case: stylized-concept. Create one original 2D board-game RPG chessman sprite of Orsi, a guardian witch around age 20. Image 1 (orsi.webp) is the card reference for the exact face, hairstyle, outfit colors and cel-shaded artwork. Image 2 (orsi.jpg) is the full-body construction reference for the exact costume, accessories, boots, and staff. Depict the same character: golden eyes, beauty mark, long wild wavy auburn hair, green gem earrings, wide bent forest-green witch hat with cream underside, gold trim, gem and fresh green leaves, forest-green layered robes with gold botanical embroidery and cream lining over light silver chain mail, green oval brooch, brown belts, bracers and lace-up boots, and a full-length gnarled brown wooden staff topped with a living green sprout. Match both references closely for face, hair, clothing, weapon and colors. Make a standing full-body pose turned slightly to the viewer's left in three-quarter view, with the staff held beside her and clearly readable. Use crisp dark-brown outlines, clean anime fantasy cel shading and soft highlights, moderately saturated colors, warm upper-left light and subtly cool blue form shadows, expressive eyes, natural six-to-seven-head proportions, and a bold silhouette readable at board scale. Square composition targeting 512x512, centered horizontally, fully show the hat, both boots and both ends of the staff, with the figure about 84% of the canvas height and feet about 8% above the bottom. Genuine transparent RGBA background with completely transparent pixels around and between the character and staff. No text, numbers, logo, watermark, signature, frame, border, stand, base, pedestal, ground, cast shadow, scenery, glow, magical effects, chibi proportions, or existing game or anime characters. Place the staff at frame left in her right hand, exactly as in the full-body reference. Pose her so she looks slightly toward the living sprout atop her own staff on the left side of the composition. The bridge of her nose projects to the left in the image, her right cheek (on the viewer's left) is foreshortened, and more of the side of her face on the viewer's right is visible. Make her torso and stance face in that same direction. Keep the entire hat, boots, and staff in view with clear 8% transparent margin above and below.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Orsi, an original guardian witch around 20: wild wavy auburn hair, golden eyes, a wide-brimmed green witch hat with a few fresh leaves, layered green robes over light chain mail, a gnarled wooden staff topped with a living sprout. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1040,7 +1073,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "수호 마녀 오르시 필드 말 (chessman-card-orsi와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "수호 마녀 오르시 필드 말 (chessman-card-orsi와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 512x512 → 512x512 (인물 231x430)",
       "producer": "codex",
       "source": "chessman-ref-orsi"
     },
@@ -1116,7 +1149,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Haran, an original desert rider around 22: tanned skin, messy black hair, amber eyes, a sand-colored head wrap with the veil down, layered light armor with golden disc-shaped shoulder guards, riding gloves, a curved lance with a small pennant. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1133,9 +1166,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "사막 기수 하란 필드 말 (chessman-card-haran와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "사막 기수 하란 필드 말 (chessman-card-haran와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 생성 원본 1254×1254, 저장 512×512 PNG (발 아래 약 8% 투명 여백) / 원본 512x512 → 512x512 (인물 243x430)",
       "producer": "codex",
-      "source": "chessman-ref-haran"
+      "source": "chessman-ref-haran",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single 2D game-board piece sprite of Haran, the original 22-year-old desert rider in the two supplied references. Use the card illustration (Image 1, haran.webp) to match his face and colors, and the full-body reference (Image 2, haran.jpg) to match his entire costume, proportions, and weapon. Preserve the tanned skin, messy black hair, amber eyes, sand-colored head wrap with its veil down and burgundy stripe, gold sun-disc shoulder guards, layered cream light armor and cloth, burgundy cape and sash with gold trim, brown riding gloves and boots, and the exact curved silver-and-gold lance with dark shaft and small burgundy pennant. Draw the same face, hair, clothes, equipment, and colors as the references.\n\nStyle B: anime/comic fantasy game art, clean dark-brown character outlines and crisp cel shading with soft highlights, clear expressive eyes, 6?7 head proportions, moderately saturated colors and readable skin and metals. Warm upper-left sunlight and subtle cool shadows in the character shading. Keep a bold, readable silhouette at small board scale.\n\nSquare canvas, ideally 512?512. Show one centered standing figure, in a three-quarter view turned slightly to the left. Keep boots, head wrap, cape, pennant, and both ends of the lance completely visible. Aim for an occupied height of about 84% of the canvas and leave about 8% transparent margin beneath the feet. Deliver a PNG with actual transparent background and clean alpha edges around every element, including gaps between the figure and lance.\n\nExclude text, letters, numbers, logos, watermarks, signatures, frames, outer borders, rarity badges, nameplates, bases, pedestals, ground, cast or contact shadows, background scenery, baked checkerboards, chibi proportions, and any existing game or anime character or franchise styling.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-astel",
@@ -1209,7 +1245,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Astel, an original silver pilgrim heroine around 18: long straight silver hair, clear blue eyes, ornate silver armor engraved with golden disc motifs, a flowing white cloak with gold embroidery, a slender silver sword and a round golden buckler. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1226,9 +1262,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "은빛 순례자 아스텔 필드 말 (chessman-card-astel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "은빛 순례자 아스텔 필드 말 (chessman-card-astel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 생성 원본 1254x1254 → 최종 512x512 PNG (알파 채널) / 원본 512x512 → 512x512 (인물 327x430)",
       "producer": "codex",
-      "source": "chessman-ref-astel"
+      "source": "chessman-ref-astel",
+      "generatedAt": "2026-12-02",
+      "finalPrompt": "Create one original 2D fantasy board RPG game piece sprite of Astel, the silver pilgrim heroine around 18 shown in both supplied references. Image 1 is the card illustration, the authority for her exact face, clear blue eyes, long straight silver hair with the same swept bangs, and color and rendering. Image 2 is the full-body model reference, the authority for the exact head-to-toe costume, weapons, proportions and ornament placement. Preserve the same character identity and colors precisely. She wears ornate silver plate armor with gold trim and golden disc motifs, a white gold-embroidered flowing cloak, a deep royal-blue gold-edged tabard and high collar, crossed brown belts, and silver armored boots. Keep her slender silver sword with its golden crossguard in her right hand, blade angled down, and the round embossed golden buckler on her left arm, fully readable as in the references.\n\nStand with both boots visible, in near-frontal three-quarter view turned slightly toward the viewer's left. Keep natural 6–7-head proportions, the whole figure and every weapon tip inside the image, centered horizontally in a square canvas, figure about 84% of canvas height and feet about 8% above the bottom edge. Target 512×512 if available. Create a crisp, readable silhouette at small board-game scale. Use polished anime-style fantasy game illustration, clean dark-brown character contours, cel shading with soft highlights, clear material separation and medium saturation. Light warmly from the upper left, with cool blue shading on the opposite side.\n\nThe background must be genuinely transparent with a preserved alpha channel everywhere outside the figure and equipment. No text, numbers, logos, watermarks, signature, frame, border, nameplate, rank decoration, base, pedestal, ground, floor, cast shadow, scenery, background color, halo, sparkles, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-serin",
@@ -1302,7 +1341,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create one square 512×512 transparent PNG game-board sprite of Serin, an original star reader hero around 20. Image 1 (card illustration) is the identity and color reference, especially the face and eyes. Image 2 (full-body reference) is the exact outfit, boots, full-length hair and weapon reference. Match the same face, silver eyes, long straight dark-blue hair tied low with a gold clasp, deep navy robe embroidered with silver constellations, ornate star-patterned white-and-navy cape with gold trim, blue gems and gold cords, and the tall dark astrolabe staff with gold rings and a glowing blue orb. Keep glow inside the orb and preserve the full staff silhouette. Use the precise design and colors from both references.\nStanding full-length three-quarter view, turned slightly toward viewer's left, horizontally centered. Show the whole figure and staff with all tips inside the canvas, the feet about 8% up from the bottom, and the figure approximately 84% of canvas height. Original anime fantasy game illustration with clean dark-brown outlines, cel shading, soft highlights, restrained but rich color, warm upper-left lighting and cool blue form shadows on the figure. Keep natural 6–7-head proportions, recognizable facial features, and a bold silhouette legible at small board size. Export true transparent alpha everywhere outside the isolated figure and staff, including interior silhouette gaps. No text, numbers, logo, watermark, signature, frame, border, base, pedestal, floor, ground, cast shadow, background scenery, solid or checkerboard backing, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Serin, an original star reader hero around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, a tall astrolabe staff topped with a glowing blue orb. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1319,7 +1361,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "별읽는 자 세린 필드 말 (chessman-card-serin와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "별읽는 자 세린 필드 말 (chessman-card-serin와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / image_gen 원본 1254×1254, 저장본 512×512 PNG / 원본 512x512 → 512x512 (인물 262x430)",
       "producer": "codex",
       "source": "chessman-ref-serin"
     },
@@ -1395,7 +1437,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create one 2D game-board character piece sprite of Graum, an original fortress lord hero around age 45. Image 1 (graum.webp) is the authority for the face, hair, beard, colors and render style. Image 2 (graum.jpg) is the authority for his full-body proportions, clothing, armor, shield and staff. Draw the exact same man and equipment in a new standing pose viewed from near the front, turned slightly toward image left in subtle three-quarter view. Match his thick swept-back grey hair, thick pointed grey beard and moustache, heavy brows, brown eyes and stern expression. Match his massive silver steel plate armor with gold edging and battlement-shaped pauldrons, ivory fur collar, oak clasps and rope, forest-green gold-trimmed cloak and oak-embroidered tabard, articulated greaves, and armored boots. His right hand on image left holds the complete heavy iron-shod war staff with the same gold-banded metal crown, leaf motifs, dark grip and pointed metal ferrule. His left hand on image right holds the tall green tower shield with the same gold-and-steel battlement rim and gold oak around a pale stone tower. Keep both the staff and the shield fully visible, with both boots clearly readable. Use natural 6–7 head proportions, clean dark-brown outlines, anime fantasy cel shading with soft highlights, warm sunlight from upper left, subtly cool shaded surfaces, and a bold readable silhouette at small sizes. Compose a square 512×512 sprite if supported, centered horizontally, his full height about 84% of the canvas and feet about 8% above the bottom edge, with safe margins around all equipment. Isolate the figure and his carried gear on a completely transparent background with real alpha, including open gaps in the silhouette. No floor, ground, stand, pedestal, base, cast shadow, background scenery, glow, frame, image border, text, lettering, numbers, logos, watermarks, signature, chibi proportions, or existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1412,7 +1457,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "성채 영주 그라움 필드 말 (chessman-card-graum와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "성채 영주 그라움 필드 말 (chessman-card-graum와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / ImageGen 1254×1254 → 512×512 PNG / 원본 512x512 → 512x512 (인물 304x430)",
       "producer": "codex",
       "source": "chessman-ref-graum"
     },
@@ -1488,7 +1533,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1505,9 +1550,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "파쇄 기사 로칸 필드 말 (chessman-card-rokan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "파쇄 기사 로칸 필드 말 (chessman-card-rokan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 원본 1254×1254 → 최종 512×512 PNG (발 아래 41px, 알파 채널 유지) / 원본 512x512 → 512x512 (인물 288x430)",
       "producer": "codex",
-      "source": "chessman-ref-rokan"
+      "source": "chessman-ref-rokan",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept.\nAsset type: 2D game board piece sprite of Rokan, an original shatter knight hero around 25.\nInput images: Image 1 (rokan.webp) is the card reference for Rokan's exact face, hair, expression, upper-body armor, greatsword design, and cel-shaded finish. Image 2 (rokan.jpg) is the full-body reference for the same character's anatomy, entire armor, cape, boots, and complete weapon. Use both as identity and design references. Do not reproduce their backgrounds, camera angles or poses.\nSubject: The exact same young adult man with short, swept and spiky white hair, a self-assured grin, red eyes, and one sharp red war-paint stripe crossing the eye on the viewer's right in the frontal references. Preserve his heavy crimson cracked-stone plate armor, gold edging and red diamond chest jewel, dark fitted underlayers and gloves, crimson scarf and cape, gold-trimmed crimson leg plates and boots. Keep his massive jagged two-handed greatsword with a fractured gray stone blade, gold edging, gold crossguard, red diamond jewel and burgundy-wrapped grip. Hold it at his side angled slightly outward so it reads clearly and stays fully within frame.\nComposition: Square canvas, target 512×512. A standing full-body pose turned slightly toward image-left from a frontal three-quarter view. Center the figure horizontally. Use realistic stylized heroic height of 6–7 heads. Show all hair, both boots, cape and the entire sword. Aim for body height around 84% of the canvas, soles around 8% above the bottom, and clear margins. The silhouette must stay bold and readable at small game-board size.\nStyle and lighting: Original anime fantasy game illustration with crisp clean lines, a dark-brown character contour, cel shading and soft highlights. Match the references' colors and finish. Warm upper-left light and cool blue-tinted form shadows. Keep the skin and metals distinct.\nBackdrop: True transparent RGBA. Render only Rokan and his held sword. Every pixel around the cutout and in open gaps must have zero alpha, with antialiased edges. No checkerboard, color matte, scenery, floor, pedestal, base, ground plane, drop shadow, cast shadow or floating particles.\nAvoid: Text, numbers, logo, watermark, signature, frame, border, card trim, rating ornaments, nameplate, chibi or oversized head, cropped anatomy or weapon, and any existing game or anime characters or recognizable IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-nia",
@@ -1581,7 +1629,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Create a single 2D game-board piece sprite of Nia, an original dimension wanderer heroine around 17. Use both attached references of the same character: nia.webp is the close-up card for exact face, asymmetric short violet-black hair, golden eyes, color and costume detail; nia.jpg is the whole-body design reference for exact clothing, boots, weapons and portal. Preserve her recognizable confident smile, purple scarf, dark long coat with gold trim and gold disc buttons, violet lining, torn hems dissolving into a few tight floating fragments, ivory layered tunic, belts, black pants and boots, and the twin short ring-pommel daggers with violet insets. Include her golden ring-shaped magical portal with a violet interior, kept compact and just behind her on one side as a character prop, leaving the complete silhouette and both boots legible.\n\nFull-body standing pose, front three-quarter view turned slightly toward the viewer’s left. Center the figure horizontally on a square canvas targeted at 512 by 512 pixels, with the figure about 84% of canvas height, both feet about 8% above the bottom, and all hair, coat, blades, portal and boots inside the frame. Anime fantasy game illustration with clean dark-brown contours, cel shading and soft highlights, expressive eyes, natural 6–7-head proportions, medium saturation with clear skin and gold metal, warm light from the upper left and subtle cool blue-violet form shadows. Crisp bold silhouette readable when small.\n\nTrue transparent alpha everywhere outside the character and her portal, including between limbs and below the boots. No background scenery, fills or checkerboard, floor, platform, base, pedestal, cast shadow, card frame, border, lettering, numbers, logos, watermarks, signatures, chibi proportions, or motifs from existing games or anime.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1598,7 +1649,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "차원 방랑자 니아 필드 말 (chessman-card-nia와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "차원 방랑자 니아 필드 말 (chessman-card-nia와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / image_gen 원본 1254×1254 → 512×512 PNG, 발 아래 41px 투명 여백 / 원본 512x512 → 512x512 (인물 269x430)",
       "producer": "codex",
       "source": "chessman-ref-nia"
     },
@@ -1674,7 +1725,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -1691,9 +1742,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "흑철 군주 바르도스 필드 말 (chessman-card-bardos와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "notes": "흑철 군주 바르도스 필드 말 (chessman-card-bardos와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤 / 1254x1254 PNG -> 512x512 PNG / 원본 512x512 → 512x512 (인물 280x430)",
       "producer": "codex",
-      "source": "chessman-ref-bardos"
+      "source": "chessman-ref-bardos",
+      "generatedAt": "2026-12-10",
+      "finalPrompt": "Use case: stylized-concept. Create a single original 2D board-game piece sprite of Bardos, the black-iron lord around age 50. The card bardos.webp is the reference for his exact face and colors: swept-back silver-grey hair, matching short grey beard and moustache, crimson eyes and distinctive crossed scar on the cheek. The full-body bardos.jpg is the reference for the exact armor construction, cloak, greatsword and proportions. Match both references precisely: glossy near-black iron full plate with crimson edges, gold filigree and paired gold-and-red shoulder clasps linked with gold braid, heavy crimson cloak with gold trim, and the long dark broad greatsword with bright steel edges and a gold crossguard with a red gemstone. Keep the blade entirely visible, held low at his side, blade pointing down with the tip near boot level.\nShow one complete standing figure, in a subtle left-facing three-quarter turn, centered horizontally in a square 512×512 composition. Show all of his hair, boots, cloak and weapon, with figure height approximately 84% of the canvas and boot soles about 8% above the bottom edge. Use adult 6–7 head proportions, anime fantasy game cel shading, clean dark-brown contour lines, soft highlights, a warm key light from the upper left, cool blue-toned shadow on the armor, and a clear, bold silhouette readable at board-game scale. Keep skin, metal, and crimson cloth distinct. \nOutput a true transparent PNG with an alpha channel. All space around the figure and weapon must be transparent. No pedestal, base, floor, cast or contact shadow, scenery, backdrop, checkerboard pattern, text, numerals, branding, signatures, watermark, frame, border, chibi proportions, or imitation of existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "keeper-rock-giant",

@@ -187,13 +187,16 @@ export class BoardView {
     const key = assetId.piece(lead.chessman);
     const face = this.scene.textures.exists(key) ? null : faceTexture(this.scene, lead.chessman);
     const r = size * (face ? 0.46 : 0.4);
-    if (this.scene.textures.exists(key)) {
+    const standing = this.scene.textures.exists(key);
+    // 인원 숫자: 서 있는 말이면 받침 오른쪽(몸을 가리지 않게), 동그라미 말이면 오른쪽 위
+    const badge = standing ? { x: size * 0.48, y: size * 0.1 } : { x: r * 0.85, y: -r * 0.85 };
+    if (standing) {
       parts.push(this.scene.add.ellipse(0, size * 0.12, size * 0.8, size * 0.3, color).setStrokeStyle(2, COLOR.outline));
       const img = this.scene.add.image(0, size * 0.14, key).setOrigin(0.5, 0.92);
       img.setScale((size * 1.75) / img.height);
       parts.push(img);
     } else if (face) {
-      // 말 그림(3D 렌더)이 아직 없으면 카드 일러스트 얼굴을 둥글게
+      // 말 그림이 아직 없으면 카드 일러스트 얼굴을 둥글게
       parts.push(this.scene.add.circle(0, 0, r + 3, color).setStrokeStyle(2, COLOR.outline));
       parts.push(this.scene.add.image(0, 0, face).setDisplaySize(r * 2, r * 2));
     } else {
@@ -201,8 +204,8 @@ export class BoardView {
       parts.push(text(this.scene, 0, 0, personalName(chessman(lead.chessman).name).slice(0, 1), Math.round(size * 0.38), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     }
     if (u.members.length > 1) {
-      parts.push(this.scene.add.circle(r * 0.85, -r * 0.85, 11, COLOR.outline).setStrokeStyle(1, color));
-      parts.push(text(this.scene, r * 0.85, -r * 0.85, String(u.members.length), 15, hex(color), { fontStyle: 'bold' }).setOrigin(0.5));
+      parts.push(this.scene.add.circle(badge.x, badge.y, 11, COLOR.outline).setStrokeStyle(1, color));
+      parts.push(text(this.scene, badge.x, badge.y, String(u.members.length), 15, hex(color), { fontStyle: 'bold' }).setOrigin(0.5));
     }
     if (u.jail > 0) {
       parts.push(text(this.scene, 0, r + 2, `감옥 ${u.jail}`, 13, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));

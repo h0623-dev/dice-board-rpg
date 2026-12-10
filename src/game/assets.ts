@@ -5,7 +5,7 @@ import type { TileKind } from '../rules';
 /**
  * art/manifest.json의 id로 그림을 찾는다.
  * 파일이 저장소에 있으면 빌드에 포함되고, 없으면 화면이 코드로 그린 플레이스홀더를 쓴다.
- * Codex·Tripo 그림이 들어오면 코드를 고치지 않아도 자동으로 바뀜.
+ * Codex 그림(나중에 Tripo 3D 렌더 포함)이 들어오면 코드를 고치지 않아도 자동으로 바뀜.
  */
 
 export interface AssetEntry {

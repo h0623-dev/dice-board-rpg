@@ -43,6 +43,6 @@ export class TitleScene extends Scene {
 
     const art = ASSET_URLS.size === 0 ? '아직 그림 파일이 없어 모든 그림을 임시 도형으로 표시합니다' : `그림 ${ASSET_URLS.size}/${IMAGE_TOTAL}개 적용 · 나머지는 임시 도형`;
     text(this, width / 2, height - 56, art, 17, COLOR.muted).setOrigin(0.5);
-    text(this, width / 2, height - 28, 'Codex·Tripo 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#6f7f94').setOrigin(0.5);
+    text(this, width / 2, height - 28, 'Codex 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#6f7f94').setOrigin(0.5);
   }
 }
