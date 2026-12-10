@@ -5,7 +5,8 @@
 //   npm run codex-art -- --all [--kind chessman-card]   그릴 차례인 것 모두 (한 장씩 차례로)
 //   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
 //   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
-// 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512
+// 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512,
+//   말 그림 → 투명 여백 자르고 512×512 (발 아래 8%, 투명 배경이 아니면 revise)
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -49,6 +50,36 @@ async function fitIcon(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
+/** 말 그림: 투명 여백을 자르고 512×512 안에 인물 높이 84%, 발 아래 8% 여백 (3D 렌더 도구와 같은 기준) */
+async function fitPiece(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'chessman-piece' || !fileExists(root, e.path)) return;
+  const size = Number(String(e.size ?? '512x512').split('x')[0]);
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  if (!meta.hasAlpha) {
+    e.notes = `${e.notes ?? ''} / 주의: 투명 배경이 아님 (다시 그려야 함)`;
+    e.status = 'revise';
+    writeManifest(root, m);
+    return;
+  }
+  const trimmed = await sharp(src).trim().png().toBuffer({ resolveWithObject: true });
+  const maxH = Math.round(size * 0.84);
+  const maxW = Math.round(size * 0.92);
+  const s = Math.min(maxH / trimmed.info.height, maxW / trimmed.info.width);
+  const [w, h] = [Math.round(trimmed.info.width * s), Math.round(trimmed.info.height * s)];
+  const body = await sharp(trimmed.data).resize(w, h).png().toBuffer();
+  const bottom = Math.round(size * 0.08);
+  const out = await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: body, left: Math.round((size - w) / 2), top: size - bottom - h }])
+    .png()
+    .toBuffer();
+  writeFileSync(src, out);
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} → ${size}x${size} (인물 ${w}x${h})`;
+  writeManifest(root, m);
+}
+
 /** 3D 기준 그림 PNG → 1024×1024 JPEG (Tripo 입력, 저장소 용량을 1/10로) */
 async function refToJpeg(id: string): Promise<void> {
   const m = readManifest(root);
@@ -68,6 +99,7 @@ async function refToJpeg(id: string): Promise<void> {
 async function toWebp(id: string): Promise<string> {
   await fitIcon(id);
   await refToJpeg(id);
+  await fitPiece(id);
   const m = readManifest(root);
   const e = entry(m, id);
   if (e.kind !== 'chessman-card' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return e.path;

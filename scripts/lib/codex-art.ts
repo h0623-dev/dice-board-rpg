@@ -9,7 +9,7 @@ export function isCodexItem(e: ManifestEntry): boolean {
 
 /** 체스맨 id (chessman-card-ragen → ragen) */
 export function chessmanOf(e: ManifestEntry): string | null {
-  const m = e.id.match(/^chessman-(?:card|ref)-(.+)$/);
+  const m = e.id.match(/^chessman-(?:card|ref|piece)-(.+)$/);
   return m ? m[1] : null;
 }
 
@@ -31,6 +31,13 @@ export function referencesFor(root: string, m: Manifest, e: ManifestEntry): stri
     const card = cards.find((c) => c.id === `chessman-card-${chessmanOf(e)}`);
     return card ? [card.path] : [];
   }
+  if (e.kind === 'chessman-piece') {
+    // 같은 인물의 카드 일러스트 + 전신 기준 그림 (카드가 없으면 그릴 차례가 아님)
+    const card = cards.find((c) => c.id === `chessman-card-${chessmanOf(e)}`);
+    if (!card) return [];
+    const ref = m.assets.find((a) => a.id === `chessman-ref-${chessmanOf(e)}` && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
+    return ref ? [card.path, ref.path] : [card.path];
+  }
   return [];
 }
 
@@ -45,7 +52,7 @@ export function pendingCodexArt(root: string, m: Manifest, kinds?: readonly stri
   const todo = m.assets.filter((a) => isCodexItem(a) && (a.status === 'requested' || a.status === 'revise') && (!kinds || kinds.includes(a.kind)));
   const out: Pending = { ready: [], waiting: [] };
   for (const e of todo) {
-    if (e.kind === 'chessman-ref' && referencesFor(root, m, e).length === 0) {
+    if ((e.kind === 'chessman-ref' || e.kind === 'chessman-piece') && referencesFor(root, m, e).length === 0) {
       out.waiting.push({ entry: e, reason: `카드 일러스트 chessman-card-${chessmanOf(e)}가 먼저 필요` });
     } else out.ready.push(e);
   }
@@ -59,6 +66,8 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임에서 이미 완성된 체스맨 카드 일러스트야. 화풍(애니메이션풍 깔끔한 선, 셀 채색, 색감, 허리 위 구도, 인물 크기, 단색 그라데이션 배경과 반짝임)을 똑같이 맞춰 줘. 첨부 그림의 인물을 따라 그리지 말고 manifest 항목 prompt에 적힌 인물을 그려.`,
     );
+  } else if (e.kind === 'chessman-piece' && refs.length) {
+    lines.push(`- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 같은 인물의 카드 일러스트와 전신 기준 그림이야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 게임 판 위에 세울 전신 말 그림을 그려. 배경은 반드시 투명(알파 채널)으로, 받침대·그림자·바닥 없이.`);
   } else if (e.kind === 'chessman-ref' && refs.length) {
     lines.push(`- 첨부한 그림(${refs[0].split('/').pop()})은 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 전신 정면 A자 자세 기준 그림을 그려.`);
   }

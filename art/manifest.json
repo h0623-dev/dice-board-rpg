@@ -84,7 +84,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-ragen",
-      "notes": "결투가 라겐 3D 모델. npm run tripo -- model chessman-model-ragen"
+      "notes": "결투가 라겐 3D 모델. npm run tripo -- model chessman-model-ragen — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-ragen",
@@ -94,11 +94,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "결투가 라겐 필드 말 (chessman-card-ragen과 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-ragen"
+      "prompt": "Game board piece sprite of Ragen, an original young swordsman duelist around 20: spiky crimson-red hair, sharp golden eyes, a red scarf, silver plate armor over a crimson coat, a long single-edged katana-like sword with a gold guard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "결투가 라겐 필드 말 (chessman-card-ragen와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-ragen"
     },
     {
       "id": "chessman-card-belk",
@@ -163,7 +177,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-belk",
-      "notes": "서약 기사 벨크 3D 모델. npm run tripo -- model chessman-model-belk"
+      "notes": "서약 기사 벨크 3D 모델. npm run tripo -- model chessman-model-belk — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-belk",
@@ -173,11 +187,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-belk"
+      "prompt": "Game board piece sprite of Belk, an original oath knight around 25: short neat brown hair, calm emerald green eyes, heavy steel plate armor with green enamel trim, a tall kite shield bearing an oak-leaf emblem, a short flanged mace. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "서약 기사 벨크 필드 말 (chessman-card-belk와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-belk"
     },
     {
       "id": "chessman-card-toan",
@@ -242,7 +270,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-toan",
-      "notes": "방랑 시인 토안 3D 모델. npm run tripo -- model chessman-model-toan"
+      "notes": "방랑 시인 토안 3D 모델. npm run tripo -- model chessman-model-toan — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-toan",
@@ -252,11 +280,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "방랑 시인 토안 필드 말 (chessman-card-toan와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-toan"
+      "prompt": "Game board piece sprite of Toan, an original wandering bard young man around 19: shoulder-length messy black hair with a teal streak, violet eyes, a black high-collared tunic under a deep blue cloak with a silver clasp, a small lantern glowing blue, a wooden lute. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "방랑 시인 토안 필드 말 (chessman-card-toan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-toan"
     },
     {
       "id": "chessman-card-kay",
@@ -321,7 +363,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-kay",
-      "notes": "바람 전령 케이 3D 모델. npm run tripo -- model chessman-model-kay"
+      "notes": "바람 전령 케이 3D 모델. npm run tripo -- model chessman-model-kay — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-kay",
@@ -331,11 +373,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "바람 전령 케이 필드 말 (chessman-card-kay와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-kay"
+      "prompt": "Game board piece sprite of Kay, an original wind messenger girl around 15: short fluffy silver hair, sky-blue eyes, a gold-trimmed short white cape, a leather satchel of sealed letters, feathered ankle boots, a palm-sized golden disc badge on her chest. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "바람 전령 케이 필드 말 (chessman-card-kay와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-kay"
     },
     {
       "id": "chessman-card-trainee-spear",
@@ -400,7 +456,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-trainee-spear",
-      "notes": "견습 창병 3D 모델. npm run tripo -- model chessman-model-trainee-spear"
+      "notes": "견습 창병 3D 모델. npm run tripo -- model chessman-model-trainee-spear — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-trainee-spear",
@@ -410,11 +466,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "견습 창병 필드 말 (chessman-card-trainee-spear와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-trainee-spear"
+      "prompt": "Game board piece sprite of an original trainee spearman boy around 16: messy chestnut-brown hair, a few freckles, bright green eyes, light beige steel plate armor with rounded shoulder guards over a dark grey shirt, a plain wooden spear with a short iron head and brass binding. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "견습 창병 필드 말 (chessman-card-trainee-spear와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-trainee-spear"
     },
     {
       "id": "chessman-card-trainee-shield",
@@ -479,7 +549,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-trainee-shield",
-      "notes": "견습 방패병 3D 모델. npm run tripo -- model chessman-model-trainee-shield"
+      "notes": "견습 방패병 3D 모델. npm run tripo -- model chessman-model-trainee-shield — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-trainee-shield",
@@ -489,11 +559,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "견습 방패병 필드 말 (chessman-card-trainee-shield와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-trainee-shield"
+      "prompt": "Game board piece sprite of an original trainee shield-bearer girl around 16: auburn-brown hair in a high ponytail with a metal hair ring, blue eyes, a brown leather armored jerkin and skirt over a chain mail collar, fingerless gloves, a round wooden shield with an iron rim and boss, a short sword with a gold crossguard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "견습 방패병 필드 말 (chessman-card-trainee-shield와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-trainee-shield"
     },
     {
       "id": "chessman-card-trainee-mage",
@@ -558,7 +642,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-trainee-mage",
-      "notes": "견습 술사 3D 모델. npm run tripo -- model chessman-model-trainee-mage"
+      "notes": "견습 술사 3D 모델. npm run tripo -- model chessman-model-trainee-mage — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-trainee-mage",
@@ -568,11 +652,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "견습 술사 필드 말 (chessman-card-trainee-mage와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-trainee-mage"
+      "prompt": "Game board piece sprite of an original trainee mage boy around 14: fluffy messy blond hair, big round dark-rimmed glasses, brown eyes, an oversized plain grey hooded robe, a thin forked wooden practice staff holding a clear crystal, a brown leather-bound textbook. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "견습 술사 필드 말 (chessman-card-trainee-mage와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-trainee-mage"
     },
     {
       "id": "chessman-card-trainee-scout",
@@ -637,7 +735,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-trainee-scout",
-      "notes": "견습 척후병 3D 모델. npm run tripo -- model chessman-model-trainee-scout"
+      "notes": "견습 척후병 3D 모델. npm run tripo -- model chessman-model-trainee-scout — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-trainee-scout",
@@ -647,11 +745,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "견습 척후병 필드 말 (chessman-card-trainee-scout와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-trainee-scout"
+      "prompt": "Game board piece sprite of an original trainee scout girl around 15: short black bob hair, amber eyes, a brown newsboy cap, a brown leather tunic with shoulder straps and puffed sleeves, brown leather bracers, a dark red ribbon bow on her back, rolled maps in her belt. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "견습 척후병 필드 말 (chessman-card-trainee-scout와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-trainee-scout"
     },
     {
       "id": "chessman-card-escar",
@@ -716,7 +828,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-escar",
-      "notes": "용병 에스카 3D 모델. npm run tripo -- model chessman-model-escar"
+      "notes": "용병 에스카 3D 모델. npm run tripo -- model chessman-model-escar — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-escar",
@@ -726,11 +838,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "용병 에스카 필드 말 (chessman-card-escar와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-escar"
+      "prompt": "Game board piece sprite of Escar, an original mercenary woman around 24: long dark-red hair with a long braid, orange eyes, a red scarf, a steel breastplate and pauldron over dark brown leather, fingerless gloves, a broad straight sword with a gold crossguard. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "용병 에스카 필드 말 (chessman-card-escar와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-escar"
     },
     {
       "id": "chessman-card-mirel",
@@ -795,7 +921,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-mirel",
-      "notes": "순례 사제 미렐 3D 모델. npm run tripo -- model chessman-model-mirel"
+      "notes": "순례 사제 미렐 3D 모델. npm run tripo -- model chessman-model-mirel — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-mirel",
@@ -805,11 +931,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "순례 사제 미렐 필드 말 (chessman-card-mirel와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-mirel"
+      "prompt": "Game board piece sprite of Mirel, an original pilgrim priestess around 26: long wavy pale lavender hair under a white hood, blue eyes, a white and blue robe with gold trim and a sapphire brooch, a silver chalice, a tall wooden pilgrim staff with a blue ribbon. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "순례 사제 미렐 필드 말 (chessman-card-mirel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-mirel"
     },
     {
       "id": "chessman-card-orsi",
@@ -874,7 +1014,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-orsi",
-      "notes": "수호 마녀 오르시 3D 모델. npm run tripo -- model chessman-model-orsi"
+      "notes": "수호 마녀 오르시 3D 모델. npm run tripo -- model chessman-model-orsi — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-orsi",
@@ -884,11 +1024,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "수호 마녀 오르시 필드 말 (chessman-card-orsi와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-orsi"
+      "prompt": "Game board piece sprite of Orsi, an original guardian witch around 20: wild wavy auburn hair, golden eyes, a wide-brimmed green witch hat with a few fresh leaves, layered green robes over light chain mail, a gnarled wooden staff topped with a living sprout. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "수호 마녀 오르시 필드 말 (chessman-card-orsi와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-orsi"
     },
     {
       "id": "chessman-card-haran",
@@ -953,7 +1107,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-haran",
-      "notes": "사막 기수 하란 3D 모델. npm run tripo -- model chessman-model-haran"
+      "notes": "사막 기수 하란 3D 모델. npm run tripo -- model chessman-model-haran — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-haran",
@@ -963,11 +1117,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "사막 기수 하란 필드 말 (chessman-card-haran와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-haran"
+      "prompt": "Game board piece sprite of Haran, an original desert rider around 22: tanned skin, messy black hair, amber eyes, a sand-colored head wrap with the veil down, layered light armor with golden disc-shaped shoulder guards, riding gloves, a curved lance with a small pennant. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "사막 기수 하란 필드 말 (chessman-card-haran와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-haran"
     },
     {
       "id": "chessman-card-astel",
@@ -1032,7 +1200,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-astel",
-      "notes": "은빛 순례자 아스텔 3D 모델. npm run tripo -- model chessman-model-astel"
+      "notes": "은빛 순례자 아스텔 3D 모델. npm run tripo -- model chessman-model-astel — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-astel",
@@ -1042,11 +1210,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "은빛 순례자 아스텔 필드 말 (chessman-card-astel와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-astel"
+      "prompt": "Game board piece sprite of Astel, an original silver pilgrim heroine around 18: long straight silver hair, clear blue eyes, ornate silver armor engraved with golden disc motifs, a flowing white cloak with gold embroidery, a slender silver sword and a round golden buckler. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "은빛 순례자 아스텔 필드 말 (chessman-card-astel와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-astel"
     },
     {
       "id": "chessman-card-serin",
@@ -1111,7 +1293,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-serin",
-      "notes": "별읽는 자 세린 3D 모델. npm run tripo -- model chessman-model-serin"
+      "notes": "별읽는 자 세린 3D 모델. npm run tripo -- model chessman-model-serin — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-serin",
@@ -1121,11 +1303,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "별읽는 자 세린 필드 말 (chessman-card-serin와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-serin"
+      "prompt": "Game board piece sprite of Serin, an original star reader hero around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, a tall astrolabe staff topped with a glowing blue orb. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "별읽는 자 세린 필드 말 (chessman-card-serin와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-serin"
     },
     {
       "id": "chessman-card-graum",
@@ -1190,7 +1386,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-graum",
-      "notes": "성채 영주 그라움 3D 모델. npm run tripo -- model chessman-model-graum"
+      "notes": "성채 영주 그라움 3D 모델. npm run tripo -- model chessman-model-graum — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-graum",
@@ -1200,11 +1396,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "성채 영주 그라움 필드 말 (chessman-card-graum와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-graum"
+      "prompt": "Game board piece sprite of Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "성채 영주 그라움 필드 말 (chessman-card-graum와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-graum"
     },
     {
       "id": "chessman-card-rokan",
@@ -1269,7 +1479,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-rokan",
-      "notes": "파쇄 기사 로칸 3D 모델. npm run tripo -- model chessman-model-rokan"
+      "notes": "파쇄 기사 로칸 3D 모델. npm run tripo -- model chessman-model-rokan — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-rokan",
@@ -1279,11 +1489,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "파쇄 기사 로칸 필드 말 (chessman-card-rokan와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-rokan"
+      "prompt": "Game board piece sprite of Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "파쇄 기사 로칸 필드 말 (chessman-card-rokan와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-rokan"
     },
     {
       "id": "chessman-card-nia",
@@ -1348,7 +1572,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-nia",
-      "notes": "차원 방랑자 니아 3D 모델. npm run tripo -- model chessman-model-nia"
+      "notes": "차원 방랑자 니아 3D 모델. npm run tripo -- model chessman-model-nia — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-nia",
@@ -1358,11 +1582,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "차원 방랑자 니아 필드 말 (chessman-card-nia와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-nia"
+      "prompt": "Game board piece sprite of Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "차원 방랑자 니아 필드 말 (chessman-card-nia와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-nia"
     },
     {
       "id": "chessman-card-bardos",
@@ -1427,7 +1665,7 @@
       "status": "requested",
       "producer": "tripo",
       "source": "chessman-ref-bardos",
-      "notes": "흑철 군주 바르도스 3D 모델. npm run tripo -- model chessman-model-bardos"
+      "notes": "흑철 군주 바르도스 3D 모델. npm run tripo -- model chessman-model-bardos — 보류: Tripo 3D는 나중에 (사용자 결정 2026-12-10)"
     },
     {
       "id": "chessman-piece-bardos",
@@ -1437,11 +1675,25 @@
       "size": "512x512",
       "transparent": true,
       "status": "requested",
-      "prompt": "Rendered from the 3D model by tools/render-pieces.html (three-quarter view turned left, feet 8% above the bottom edge, warm key light from the upper left, dark-brown outline).",
-      "avoid": [],
-      "notes": "흑철 군주 바르도스 필드 말 (chessman-card-bardos와 같은 인물) — 3D 모델을 렌더해서 만듦 (Codex가 그리지 않음)",
-      "producer": "render",
-      "source": "chessman-model-bardos"
+      "prompt": "Game board piece sprite of Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration and full-body reference. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "base",
+        "pedestal",
+        "ground",
+        "cast shadow",
+        "background scenery",
+        "chibi proportions",
+        "existing game or anime characters"
+      ],
+      "notes": "흑철 군주 바르도스 필드 말 (chessman-card-bardos와 같은 인물) — 지금은 Codex가 2D로 그림 (사용자 결정 2026-12-10: Tripo 3D는 나중). 끝나면 codex-art가 512×512, 발 아래 8% 여백으로 맞춤",
+      "producer": "codex",
+      "source": "chessman-ref-bardos"
     },
     {
       "id": "keeper-rock-giant",
