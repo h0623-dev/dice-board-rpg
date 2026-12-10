@@ -324,7 +324,7 @@
 | 서버 | Node.js + Colyseus (방·매칭·채팅·턴 처리) |
 | 데이터 | 체스맨·아이템·발판·어빌리티·맵을 JSON 표로 관리 |
 | DB | PostgreSQL (계정, 카드, GP) |
-| 배포 | 클라이언트 GitHub Pages, 서버 호스팅은 결정 필요 |
+| 배포 | 클라이언트 GitHub Pages (https://h0623-dev.github.io/dice-board-rpg/, 2026-12-10부터 `main` 자동 배포), 서버 호스팅은 결정 필요 |
 
 ## 20. 개발 단계
 

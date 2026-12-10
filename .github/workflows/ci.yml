@@ -1,10 +1,12 @@
 # 타입 검사, 규칙 엔진 테스트, 빌드를 push와 PR마다 실행합니다.
+# main에 push하면 통과한 빌드를 GitHub Pages에 올립니다 (https://h0623-dev.github.io/dice-board-rpg/).
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -37,3 +39,27 @@ jobs:
           name: dist
           path: dist
           retention-days: 7
+
+      - name: Pages에 올릴 묶음
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -38,7 +38,7 @@
 - 게임 규칙은 렌더링과 분리된 순수 TS 모듈 `src/rules/` (시드 고정 난수, Vitest 테스트). 이 폴더에서는 Phaser·DOM을 import하지 않습니다.
 - 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node.js LTS(26.x, `C:\Program Files\nodejs`)가 설치돼 있어 로컬에서도 실행할 수 있습니다. 새로 연 셸에 PATH가 없으면 그 경로를 앞에 붙입니다.
 - 저장소: **공개** (사용자 지시 2026-12-10 "공개로 전환해서 개발"). 누구나 코드와 그림을 볼 수 있으므로 비밀 값·개인정보(실명, 개인 이메일, 로컬 경로의 사용자 이름)를 커밋하지 않습니다. 커밋 작성자는 GitHub noreply 주소.
-- 배포: 미정. 공개 저장소라 GitHub Pages를 무료로 쓸 수 있습니다 (켤지는 사용자 결정 대기).
+- 배포: **GitHub Pages** https://h0623-dev.github.io/dice-board-rpg/ (사용자 결정 2026-12-10). `ci.yml`이 `main` push마다 검사·빌드를 통과하면 자동 배포합니다. 그래서 `main`에 올리는 것은 곧 공개 배포입니다 — 테스트와 빌드를 확인하고 올립니다.
 - 온라인 멀티플레이는 2단계 (WebSocket 서버)
 
 ## 작업 규칙

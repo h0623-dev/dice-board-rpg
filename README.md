@@ -2,6 +2,8 @@
 
 2~8인이 체스맨(소환한 캐릭터)을 최대 3명씩 한 팀으로 묶어 주사위로 전투하며 도착점을 먼저 밟는 **웹 기반 주사위 보드게임**.
 
+**▶ 바로 해 보기: https://h0623-dev.github.io/dice-board-rpg/** (휴대폰은 가로로. `main`에 올라갈 때마다 테스트를 통과하면 자동으로 새로 배포됩니다)
+
 - 레퍼런스: 2001년 소프트맥스 「주사위의 잔영」 — **규칙과 수치는 원작 그대로** 옮기고, 제목·캐릭터·아이템과 맵 이름·그림·음악·UI 모양은 모두 새로 만듭니다. ([docs/reference-analysis.md](docs/reference-analysis.md))
 - 기획서: [docs/game-design.md](docs/game-design.md)
 - 현재 단계: **시안 B「HD 리마스터」 확정**, 규칙 엔진 개발 중 → 시안 비교: [docs/proposals.md](docs/proposals.md) ([화면 목업](docs/proposals.html))
@@ -69,9 +71,9 @@ npm run tripo -- balance             # Tripo 크레딧 잔액 (체스맨 3D 모�
 npm run tripo -- model <id> --dry-run # 3D 모델 만들기 (--dry-run 빼면 실제 요금)
 ```
 
-체스맨 말 그림은 Tripo 3D 모델을 렌더해서 만듭니다: `npm run dev` 후 http://localhost:5173/tools/render-pieces.html (절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절).
+체스맨 말 그림은 지금 Codex가 2D로 그립니다 (`npm run codex-art`). Tripo 3D 렌더는 보류 중이며, 다시 쓸 때는 `npm run dev` 후 http://localhost:5173/tools/render-pieces.html (절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절).
 
-휴대폰에서 해 보기: PC와 휴대폰을 같은 와이파이에 두고 `npm run dev -- --host` 를 실행한 뒤, 터미널에 나오는 Network 주소(예: http://192.168.0.10:5173)를 휴대폰 브라우저에서 엽니다. 가로로 돌려서 합니다.
+휴대폰에서 해 보기: 배포 주소(위)를 열면 됩니다. 아직 올리지 않은 수정을 보려면 PC와 휴대폰을 같은 와이파이에 두고 `npm run dev -- --host` 를 실행한 뒤, 터미널에 나오는 Network 주소(예: http://192.168.0.10:5173)를 휴대폰 브라우저에서 엽니다. 가로로 돌려서 합니다.
 
 ## 진행 상황
 
