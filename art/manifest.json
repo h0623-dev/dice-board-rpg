@@ -1756,7 +1756,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "tool": "image_gen",
       "prompt": "A pony-sized beetle whose shell is made of a rusted knight helmet and overlapping rusty armor plates, red-brown rust patches, a dim ember glow inside the visor slit, six sturdy legs, low wide stance. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
@@ -1775,8 +1775,10 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「녹슨 투구벌레」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
-      "replace": true
+      "notes": "그림자 군단 「녹슨 투구벌레」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 384x384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 353x257)",
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: stylized-concept. Create one original 2D fantasy dice board game keeper sprite, a pony-sized beetle whose shell is made of a rusted knight helmet at the front and overlapping rusty armor plates across its back. Add red-brown rust patches and a dim ember glow contained inside the visor slit. Give it exactly six sturdy, naturally jointed insect legs, three attached to each side of its thorax. Make all six readable and connected at the body, with distinct endpoints and no stray detached or extra limbs. It has a low wide stance and stands guard, full body shown, turned three-quarters to the left. It is a menacing but non-gory monster of the Shadow Legion, the shadows that try to put out the city's lanterns. Show only the beetle itself, without any held objects, lanterns, or scenery.\n\nInput images ragen.webp and mirel.webp are the game's board-piece style references only. Closely match their line weight, clean dark-brown contours, anime fantasy game cel shading, soft painted highlights, saturation, and value contrast. Do not depict their characters, clothing, or equipment. Use a warm upper-left key light, cool blue-tinged shadow, clear cool rim light, and readable steel and rusty mid-tones instead of pure black. Build a clear silhouette that reads at small size on a bright green game map. Avoid dense texture, photorealism, and 3D rendering.\n\nSquare sprite for a 384×384 final canvas. Show the entire monster with breathing room at the sides and its lowest foot about 8% above the bottom. Output genuine transparency with an alpha channel in all empty space, including gaps between the legs. No floor, ground, base, pedestal, cast or contact shadow, checkerboard, background haze, text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game or anime characters or monsters, gore, or blood."
     },
     {
       "id": "keeper-sting-wasp",
@@ -1816,7 +1818,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "tool": "image_gen",
       "prompt": "Three bell-tower bats flying in a tight cluster, tattered charcoal wings with dusty purple membranes, glowing ember-orange eyes, small fangs. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
@@ -1835,8 +1837,10 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「종탑 박쥐 떼」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
-      "replace": true
+      "notes": "그림자 군단 「종탑 박쥐 떼」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 353x280)",
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: illustration-story. Create one original 2D full-body keeper sprite for a fantasy dice board RPG. Target a square composition for final delivery at 384×384. The two attached chessman sprites, ragen.webp and mirel.webp, are style references only. Match their outline weight, clean dark-brown contours and finer internal linework, defined anime-game cel shading with soft selective highlights, color richness, and light-dark balance. Use warm upper-left key light, cool blue-tinted shadows, and a distinct cool rim light. Keep the forms and midtones readable at board scale on a bright green map.\n\nDraw exactly three bell-tower bats of the Shadow Legion flying close together as a single compact, menacing guard formation in a three-quarter view facing toward the viewer's left. One bat in front and two immediately flanking it in a staggered composition, with enough clear separation to read all three faces and bodies and trace their own pairs of wings. Tattered charcoal wings with dusty purple membranes, glowing ember-orange eyes, and small fangs. Use readable charcoal midtones rather than pure black. Retain a strong group silhouette, and use anatomically coherent bat faces, small feet, and wing arms. Each wing joins its own shoulder, with a short wrist thumb and four supporting digits that follow naturally through the membrane. Keep every bat fully in the square frame, with approximately 8% transparent space below the lowest point. Use genuine RGBA transparency around the cluster and in the gaps.\n\nThe story theme is shadows that seek to extinguish the city lanterns. Depict the bats alone. No humans, human hands, held objects, lanterns, architecture, ground, floor, pedestal, base, cast or contact shadow, backdrop, checkerboard, text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game characters or monsters, gore, or blood."
     },
     {
       "id": "keeper-squishy",
@@ -1845,7 +1849,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A round wobbling blob of black soot slime the size of a large dog, thin smoke wisps rising from its top, two big glowing orange eyes and a wavy mouth, half cute, half menacing. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -1863,9 +1867,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그을음 덩어리」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그을음 덩어리」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 312x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a single original 2D raster keeper sprite for a fantasy dice board RPG. The attached ragen.webp and mirel.webp game pieces are style references only. Match their line weight, clean dark-brown contours and finer internal linework, defined anime-game cel shading with soft selective highlights, color richness, and light-dark balance. Warm upper-left light, cool blue-tinted shadows and a distinct cool rim light. Keep readable charcoal midtones instead of pure black and a strong silhouette at board size on a bright green map.\n\nDraw one round, wobbling blob of black soot slime the size of a large dog, with a few thin smoke wisps rising directly from its top, two big glowing orange eyes, and one wavy mouth. It is half cute and half menacing, a full-body original Shadow Legion keeper standing guard in left-facing three-quarter view. The story theme is shadows that try to put out the city's lanterns. Depict the limbless slime by itself, with a clear face, no hands, no limbs, no lanterns and no props. Keep the whole silhouette including wisps inside a square composition for 384×384 delivery, centered horizontally, with about 8% empty space below the lowest point of the body. The space around the creature must be genuinely transparent with an alpha channel, including clear gaps around its wisps. No ground, floor, base, pedestal, cast or contact shadow, background, checkerboard, text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game characters or monsters, gore, or blood."
     },
     {
       "id": "keeper-wandering-dead",
@@ -1874,7 +1880,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A hooded translucent gray ghost floating above the ground, holding an old unlit broken lantern by its top ring handle in one bony hand (five fingers gripping the ring), hollow dark face with two faint pale-blue eyes, ragged robe dissolving into mist. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -1892,9 +1898,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「꺼진 등불 망령」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「꺼진 등불 망령」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 384x384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 212x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a single original full-body 2D raster board-piece sprite. A hooded translucent gray ghost floating above the ground, holding an old unlit broken lantern by its top ring handle in one bony hand, hollow dark face with two faint pale-blue eyes, ragged robe dissolving into mist. Original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Turned three-quarters to the left, standing guard, menacing but not gory.\n\nStyle transfer: ragen.webp (red armored sword bearer) and mirel.webp (blue and white caster) are style references only. Match their outline weight and dark-brown contours, fine inner lines, crisp anime-game cel shading with selective soft highlights, saturation and value balance. Use warm upper-left light, blue-tinted shadows, a clear cool rim light, and readable slate gray midtones. Maintain adult 6–7-head proportions and silhouette readable on a bright green game board.\n\nPose one forearm visibly emerging from its sleeve, with a natural short-fingered skeletal grip. Show four distinct articulated fingers curled around the upper arc of the lantern ring plus one opposed thumb securing the grip, all continuous with the same palm and wrist. Keep the ring clearly visible directly beneath the grip, attached to the lantern's top cap. The lantern hangs vertically beneath it by gravity and has no flame. Keep the spare hand tucked inside the folds of the robe. Keep the entire ghost and lantern centered inside a square composition for 384×384 delivery, about 84% of canvas height with 8% clear below the lowest point. Confine translucent mist to the tapered ends of the robe.\n\nUse genuine transparent alpha outside the silhouette and in open gaps. No backdrop, checkerboard, ground, floor, cast or contact shadow, base, pedestal, detached props, text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game characters or monsters, gore or blood.\n\nEdit the supplied gray hooded ghost keeper sprite. Change only the ring-holding skeletal hand. The previous hand reads as three long fingers and a thumb. Redraw the grip as exactly five clearly countable digits: four separate curled fingers (index, middle, ring, and visibly shorter little finger with its own tip and knuckles) aligned side by side over the upper part of the ring, and a single opposing thumb pressing from the right. Space the four finger tips just enough to distinguish them at small scale, preserve realistic finger lengths and joint bends, and connect each digit to the palm, wrist and existing forearm exiting the same sleeve. Every finger wraps naturally around the same bronze ring, which stays visibly attached to the top of the vertically hanging broken, unlit lantern. Preserve all other parts of the original artwork exactly: the same hood and pale-blue eyes, slate-gray cel-shaded robe with dark contours, full-body pose, palette, silhouette, mist, lantern and framing. Keep actual alpha transparency, clean anti-aliased edges, and clear empty space around the cutout and in the lantern ring. No ground, shadow, stand, border, or text."
     },
     {
       "id": "keeper-skeleton",
@@ -1903,7 +1911,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A foot soldier whose body is made of dark shadow smoke wearing dented old iron armor pieces, gripping a spear with both hands (each hand clearly holding the shaft), glowing orange eyes inside an open helmet. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -1921,9 +1929,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그림자 병졸」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그림자 병졸」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 126x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a single original full-body 2D raster keeper sprite for a fantasy dice board game. A foot soldier of the Shadow Legion, whose body is made of condensed dark slate-blue shadow smoke, wearing dented old iron armor pieces and an open helmet with two glowing orange eyes. The Shadow Legion tries to put out the city's lanterns. Turned three-quarters to the left, standing guard with one plain iron-tipped spear held firmly in both hands. Menacing, without gore.\n\nUse the attached ragen.webp and mirel.webp exclusively as style references. Match their clean dark-brown outline weight, fine internal linework, crisp anime-game cel shading, selective soft highlights, color saturation and value balance. Warm light from upper left, blue-tinted shadows and a clear cool rim light. Use readable slate and iron midtones so the silhouette reads at small size on a bright green board. Adult six-to-seven-head proportions. Keep the shadow smoke contained to the figure, with a defined full-body silhouette and distinct feet.\n\nPose the spear nearly upright with a slight diagonal and keep both grips clearly visible and separated, one around chest height and the other around waist height. Show only two hands, each visibly connected to its own wrist and forearm. Give each hand exactly four individually readable, naturally short articulated fingers and one distinct opposed thumb. Make the fingertips and thumbs individually discernible with clean outlines and contrasts. Each hand visibly wraps around the same continuous spear shaft, fingers occluding the shaft naturally, without the shaft crossing through a hand or forearm. Avoid clawlike bends, extra digits, detached hands or floating props. The soldier carries only the spear.\n\nSquare composition for 384×384 delivery. Center the whole sprite, fit the spear and entire figure within the canvas with clean margins, and put the feet 8% above the bottom edge. Genuine transparent alpha behind and around the figure and in the negative spaces, with clean antialiased edges. No ground, backdrop, checkerboard, base, pedestal, cast or contact shadow, frame, border, text, numbers, logo, watermark, signature, chibi proportions, existing game characters or monsters, gore or blood.\n\nEdit the supplied transparent shadow soldier sprite. Make one localized correction to the LOWER, waist-level hand only. Currently its four curled fingers are visible but its thumb is hidden. Keep four distinct curved fingers of natural length visibly wrapped around the same spear shaft, and expose a separate short opposing thumb above the index finger, with its rounded tip and one natural knuckle visible on the other side of the shaft. The thumb rises from and clearly connects to the same palm coming out of the existing bracer. Exactly five digits in that lower hand, with four aligned fingers and one opposed thumb, and no crossing between shaft and wrist. Use the same dark slate-blue and warm edge light as the hand, with thin dark-brown outlines to clearly distinguish the thumb and fingertips. Preserve the original upper hand, armor, orange eyes, shadow-smoke body, spear alignment, full-body framing and style. Preserve a genuinely transparent alpha background with crisp isolated edges, no floor, cast shadow, base or decorations. Keep the complete spear tip and feet safely inside the square canvas."
     },
     {
       "id": "keeper-rock-giant",
@@ -1932,7 +1942,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "tool": "image_gen",
       "prompt": "A gargoyle stone statue creature from a cathedral bell tower, crouching on its hind legs, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange, clawed hands with five fingers resting on the ground. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
@@ -1951,8 +1961,10 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「종탑의 석상 괴물」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
-      "replace": true
+      "notes": "그림자 군단 「종탑의 석상 괴물」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 343x323)",
+      "replace": true,
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original full-body 2D raster keeper sprite for a fantasy dice board RPG. The two attached sprites, ragen.webp and mirel.webp, are style references only. Closely match their fine, clean dark-brown outlines and line-weight hierarchy, sharp anime-game cel shadows with selective soft highlights, moderately saturated color accents and light-to-dark balance. Light the figure with warm light from the upper left, blue-tinted shadows and a clear cool rim light. Retain readable gray midtones and a strong compact silhouette against a bright green game board at small size.\n\nSubject: a menacing gothic stone gargoyle from a cathedral bell tower, a Shadow Legion sentry from a faction that tries to put out the city's lanterns. A weathered gray stone body, a pair of horns, folded stone bat wings clearly legible behind the shoulders, and a few thin ember-orange glowing cracks in the stone. Full-body front three-quarter view facing screen left, crouched low on its hind legs, holding guard. Its clearly readable stone face has an expressive, stern glare. The two hands brace on an implied horizontal plane, each emerging clearly from its own wrist and forearm. Make both hands fully visible and separate from each other and from the feet. Each hand has exactly four naturally proportioned, individually outlined fingers and one distinct opposable thumb, all five visible with clear separations. Fingers and thumbs have normal lengths and natural joints, with short pointed stone nail tips only, no exaggerated hooks or long claws. Give the hands enough room in the composition to count their digits. No handheld objects or lanterns.\n\nSquare canvas intended for 384×384 delivery, complete silhouette, horns and feet fully visible, with the lowest part of the creature 8% above the lower edge. The implied plane is invisible. True transparent background with alpha, including around and between limbs and fingers. No backdrop, floor, ground, gravel, base, pedestal, cast or contact shadow, haze, decorative frame, border, text, numbers, logo, watermark, signature, chibi proportions, recognizable existing IP characters or monsters, gore, or blood.\n\nEdit the supplied transparent gray stone gargoyle game sprite. Make one localized correction to the two bat wings: fold them in more tightly against its back so the wing joints are visibly bent and the long narrow stone wing tips lie down along its flanks. The visible wing especially should read as a tucked, layered stone bat wing at rest, with its membrane pleated and only a small area visible. Keep the original wing material, fine dark-brown linework, cel shading, warm highlights and cool blue rim. Preserve the crouching gargoyle's exact fully visible pose, its two hands and all five visible natural digits on each, face and expression, horns, body, tail, feet, ember-orange cracks, and existing full-body framing. Genuine transparency around the sprite and between its limbs, no ground, cast shadow, pedestal, border, text or other elements."
     },
     {
       "id": "keeper-three-viper",
@@ -1961,7 +1973,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A giant serpent made of swirling gray-teal fog, its long coils thick in the middle and dissolving into mist at the tail, a solid scaled head with pale glowing eyes and open jaws, rearing up. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -1980,8 +1992,10 @@
         "pedestal"
       ],
       "tool": "image_gen",
-      "notes": "그림자 군단 「안개 뱀」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
-      "replace": true
+      "notes": "그림자 군단 「안개 뱀」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 289x323)",
+      "replace": true,
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use case: style-transfer\nCreate one original full-body 2D raster keeper sprite for a fantasy dice board RPG. The two attached chessman sprites, ragen.webp and mirel.webp, are style references only. Match their fine, clean dark-brown outlines and line-weight hierarchy, defined anime-game cel shadows, selective soft highlights, moderate saturation, and light-to-dark balance. Use warm upper-left lighting with blue-tinted shadows, clear cool rim light and readable midtones rather than pure black, with a compact, strong silhouette legible on a bright green map.\n\nSubject: a single giant serpent made of swirling gray-teal fog, its long coils thick in the middle and dissolving into mist at the tail, with one solid scaled head, pale glowing eyes and open jaws. It rears up, turned three-quarters toward screen left and standing guard. This is a menacing, non-gory original keeper monster of the Shadow Legion, whose shadows try to put out the city's lanterns. Show an anatomically coherent serpent with no limbs, hands, or props. Use clean cel-shaped layers and grouped windings in the fog, with a clearly readable head and eye. Keep the mist attached to the tail.\n\nSquare canvas intended for 384×384 delivery. Show the complete sprite, with its lowest visible point 8% above the bottom edge. Use a genuinely transparent alpha background around the silhouette and between coils where they do not overlap; the misty tail itself can fade to transparency. No ground, floor, base, pedestal, backdrop, cast or contact shadow, border, frame, lettering, numbers, logos, watermark, signature, existing game characters or monsters, chibi proportions, gore, or blood.\n\nEdit the supplied transparent gray-teal fantasy serpent sprite. Keep the full-body rearing three-quarter-left pose, one clearly readable solid scaled head, pale glowing eye, open jaws, warm upper-left light, cool rim, and polished anime-game cel linework. Change the body material so the neck below the head and the long, thick middle coils visibly consist of swirling gray-teal fog. Replace the hard belly plates and repetitive scales below the head with a few broad, interlocking cel-shaded gray-teal vapor shapes that trace the same twisting tubular anatomy, with dark brown lines in the most defined areas, and taper coherently into the mist tail. The head is a serpent's head with refined scale ridges that lie close to the skull, without prominent dragon horns or spikes. Readable midtones and a clean compact silhouette at board sprite scale. Keep a fully transparent alpha background and clean edges, including the open gaps between coils. Full square framing with the lowest wisp 8% from the bottom. No limbs or props, detached puffs, floor, base, pedestal, decorative border, cast or contact shadows, backdrop, text, or gore."
     },
     {
       "id": "keeper-bog-beast",
@@ -1990,7 +2004,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2008,9 +2022,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그을린 손」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그을린 손」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254×1254 → 최종 384×384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 275x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: style-transfer. Create one original 2D fantasy dice board RPG keeper sprite. Input 1 (ragen.webp) and input 2 (mirel.webp) are visual style references only. Match their fine, clean dark-brown outlines and variation in line weight, precise anime-game cel shading, selective soft highlights, moderate saturation and clear contrast. Use warm light from the upper left, blue shadows and a crisp cool rim light. The charcoal surfaces need readable midtones even at game-board scale on bright green.\n\nSubject: A huge independent shadow hand rising from a compact, swirling pool of charcoal fog, its wrist and forearm continuously fading into the fog. The hand and its smoky forearm constitute the entire original Shadow Legion guardian, themed around shadows that try to put out the city's lanterns. Show the back of a single anatomically coherent hand in three-quarter view turned toward screen left, with glowing ember cracks across the back. Show exactly five distinct natural-length digits, four fingers and one clearly separated, shorter opposing thumb. Every digit connects naturally to the same palm; draw convincing knuckles and proportions. The fingers spread into a tense guarding gesture with slight, smooth flexion and clear negative spaces; no talons, hooked finger shapes, extreme elongation, spare digits or additional hands. Make the arm-to-hand connection unmistakable. No face, weapons, objects or lanterns. Menacing and non-gory.\n\nSquare sprite, designed for 384×384 delivery, centered and fully visible in frame, with the lowest attached smoke 8% above the bottom. Real transparent alpha for the surrounding canvas and between the fingers. The charcoal fog is the arm's own material; it curls inward beneath the wrist in a compact cluster without a flat floor line or broad horizontal platform. No terrain, floor, pedestal, base, contact shadow, cast shadow, opaque background, outline halo, decorative frame, border, text, numbers, logos, signatures, watermarks, chibi proportions, copied game characters or monsters, gore or blood."
     },
     {
       "id": "keeper-wisp",
@@ -2019,7 +2035,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A floating mischievous lantern spirit: an old iron lantern with a grinning blue flame face inside the glass, small wisps of blue flame forming two little arms, hanging iron ring on top, blue glow (chalice attribute color). Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2037,9 +2053,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「도깨비 등불」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「도깨비 등불」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 179x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create one original illustrated 2D keeper sprite for a fantasy dice board RPG. The two attached images (ragen.webp and mirel.webp) are style references only. Match their fine dark-brown linework and line-weight variation, cel shading, selective soft highlights, moderate saturation, distinct expression, and readable contrast. Light the iron from the upper left with warm highlights and cool blue shadows. Use a clear cool rim light and readable midtones rather than pure black, so the silhouette reads at small size on a bright green map.\n\nDraw the Shadow Legion's mischievous lantern spirit, turned three quarters to the left in a guarding pose. Its entire body is a weathered antique iron lantern. Through the glass we see a single grinning blue flame face, with two expressive eyes and one clear mouth. Use chalice blue (#2F6FD6) with light blue highlights. Two small blue flame arms, one on either side, visibly emerge from and remain connected to the spirit within the lantern. Each ends in a single tapered flame wisp, without human hands or digits. The lantern is the self-hovering creature itself. Its single iron carrying ring is securely threaded through a short iron eyelet fixed to the cap, with a visibly connected and mechanically plausible joint. There are no separate held props, weapons, other creatures, extra arms, or detached details. Feel menacing and mischievous, with no gore.\n\nFull body, centered, in a square composition designed for 384 × 384 delivery, with the lowest point roughly 8% above the bottom. Keep face, small arms and attached ring clear at game scale. Use genuine transparent alpha around the entire isolated sprite and through the open center of the ring. Keep any glow restrained to the spirit's form. No background, ground, floor, pedestal, base beneath the lantern, cast or contact shadow, outer glow halo, decorative frame, border, text, numbers, logos, watermarks, signatures, chibi proportions, existing game characters or monsters, blood, or gore.\n\n--- image_gen edit ---\n\nEdit image 1, the isolated blue lantern-spirit sprite. Images 2 (ragen.webp) and 3 (mirel.webp) are style references. Keep the current lantern design, proportions, three-quarter left view, centered square full-body framing, grinning blue flame face, cool rim light, and the carrying ring visibly interlocked through the eyelet fixed to the cap.\n\nMake two refinements. Render the weathered iron with the references' clean, fine dark-brown lines, clear flat anime-game cel-shading planes, readable blue-gray midtones and a few restrained warm highlights from upper left. Replace the mottled speckled metal surface with clean color shapes. Clean up the two small blue flame arms. Keep exactly one continuous arm on each side, emerging visibly from the flame behind the respective glass pane and ending in a single short flame tip. Remove the extra thin blue flame sliver between the left arm and the lantern and remove any stray detached fragments outside the silhouette. This spirit has no human hands, fingers, or separate held props.\n\nMaintain true transparent alpha around the entire sprite and in the opening of the top ring, with crisp edges. Keep the existing blue chalice coloring. No diffuse outer halo, ground, floor, cast or contact shadow, pedestal, scenery, frame, border, text, numbers, logos, signature, watermark, blood or gore."
     },
     {
       "id": "keeper-abyss-knight",
@@ -2048,7 +2066,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A tall knight in blackened ornate plate armor with green-glowing sigils (staff attribute color), a tower shield held firmly on the left arm and a flanged mace gripped in the right hand, tattered shadow cape, glowing eyes in the helm slit. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2066,9 +2084,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그림자 성기사」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그림자 성기사」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254×1254 → 384×384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 277x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Use case: style-transfer, isolated 2D fantasy board-game sprite. Input images: ragen.webp and mirel.webp are style references only. Transform the references' shared drawing and painting style into one original character, without copying their faces, poses, clothes, or weapons. Match their fine dark brown contour lines and varied line weights, hand-drawn anime cel-shading, restrained soft highlights, clear color shapes, and moderately saturated game palette. Use warm light from upper left, cool blue shadows and a clear cool rim light. Keep the blackened metal midtones readable on a bright green map. Avoid 3D render textures and overly thick outlines.\n\nDraw one original Shadow Legion keeper monster, a tall knight in ornate blackened plate armor with green-glowing abstract sigils and two green eyes visible through the helm slit. Use staff-attribute green #3C9A4A for the accents. The knight wears a tattered shadow cape and stands guard, turned three-quarters toward image left, menacing and with 6–7-head proportions. The knight's anatomical left forearm securely holds a tall tower shield, with its padded inner strap attached firmly around the forearm and armored left hand visibly grasping the internal handle where the shield angle allows. The anatomical right arm and wrist are clearly connected to the right gauntlet, which is visibly wrapped around the shaft of a flanged mace, with four fingers and one opposed thumb, in a natural grip. Both hands are anatomically five-fingered, with normal lengths and joint angles and armored human proportions. Keep the right-hand grip visibly separate from armor, cape and shield. Each item is attached to or supported by the correct arm or hand. Only two arms and two hands. Show the entire helm, armor, cape, shield, mace and both boots with nothing cropped. No additional props.\n\nCentered square composition for a 384 × 384 sprite. Lowest point around eight percent above the bottom edge. Use genuine transparent alpha around the complete isolated character. No ground, floor, platform, pedestal, base, cast or contact shadow, external halo, scenery, text, readable symbols, numbers, logo, watermark, signature, decorative frame, border, chibi proportions, existing game characters or monsters, blood or gore."
     },
     {
       "id": "keeper-shadow-hound",
@@ -2077,7 +2097,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A large wolf-like hound made of black smoke with a solid muscular body, smoky mane trailing like flames, glowing ember-orange eyes and teeth, crouched to pounce. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2095,9 +2115,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그림자 사냥개」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그림자 사냥개」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 384x384 → 384x384 투명 webp (인물 353x309)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original 2D anime fantasy board-game sprite, the Shadow Legion's Shadow Hound keeper. The two attached chessman sprites (assets/images/chessmen/pieces/ragen.webp and assets/images/chessmen/pieces/mirel.webp) are drawing and coloring references only. Match their fine clean dark-brown contours and varied line weight, sharply separated cel-shaded planes with soft highlights, moderately saturated color, warm upper-left key light, and cool-blue shadows. Match their hand-drawn finish, readable forms, and contrast when reduced to 155 pixels on a bright green map. No copied people, faces, clothing, weapons, or pose. No 3D render, painterly fog, thick cartoon lines, or chibi proportions.\n\nDraw a single large wolf-like hound formed from black smoke, with a solid muscular charcoal body, a smoky mane trailing backward like licking flames, and glowing ember-orange eyes and teeth. Give the smoke cel-shaded, clearly defined shapes rooted in the hound's silhouette. Use readable cool charcoal and blue-gray midtones and a clear cool blue-gray rim light, avoiding large featureless black areas. The hound stands guard low and crouched to pounce, turned three-quarters toward image left. Give it a coherent canine face with paired eyes, a natural muzzle and organized teeth in the jaws, and exactly four anatomically coherent canine legs, each clearly connected to its body, with natural compact paws and short claws. One connected tail. Menacing expression, no gore or blood. The city-lantern theme informs the hound's character only. No people, human hands, lanterns, weapons or other props.\n\nSquare 384 × 384 composition if supported, centered full-body sprite with all paws, ears, mane and tail fully inside the image. Lowest point roughly 8 percent of canvas height above the bottom edge. Output genuine transparent alpha everywhere outside the hound, with no ground, floor, scenery, contact or cast shadows, pedestal, base, platform, floating embers, or surrounding halo. No text, letters, numerals, logos, watermarks, signatures, frames, borders, or existing game characters or monsters."
     },
     {
       "id": "keeper-storm-caster",
@@ -2106,7 +2128,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A robed sorcerer whose body below the waist turns into swirling fog, hood hiding the face except two glowing green eyes, both hands holding a gnarled staff topped with a ghostly green flame (staff attribute color). Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2124,9 +2146,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「안개 마술사」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「안개 마술사」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 384x384 투명 webp / 원본 384x384 → 384x384 투명 webp (인물 177x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original 2D anime fantasy board-game sprite, the Shadow Legion's Storm Caster keeper. Use the two attached chessman sprites (assets/images/chessmen/pieces/ragen.webp and assets/images/chessmen/pieces/mirel.webp) as style references. Match their clean dark-brown linework, fine varied contour weight, crisp cel shading with soft highlights, moderate saturation, warm upper-left key light and cool blue shadows. Match their hand-drawn game sprite finish and clear contrast at 155 pixels on a bright green board. Design a different character, costume, staff and pose from either reference. No painterly realism, 3D, or chibi proportions.\n\nA single menacing hooded sorcerer stands guard, turned three-quarters toward image left. His robed torso below the waist becomes a tapering swirl of shadow fog. Render the fog as clean, cel-shaded blue-gray and muted slate folds continuous with his robe, with a clear silhouette, cool rim light and readable midtones. The hood conceals the entire face except for exactly two glowing green eyes appropriately aligned in the opening. Exactly two arms and two hands, with each wrist visibly emerging from its own sleeve. Both hands firmly and naturally grasp one continuous gnarled wooden staff in front of him, with the grips clearly separated in height. Each hand has exactly five anatomically plausible digits (four compact fingers curling around the shaft and a naturally opposed thumb), with normal lengths, knuckles and natural occlusion. Keep the fingers distinct, neither elongated nor sharply hooked. The shaft passes through the grip space, with clean occlusion and no penetration through skin or sleeves. Give the staff a compact ghostly green flame visibly rooted to its top, with a leaf-green accent in the staff attribute color #3C9A4A. The Shadow Legion threatens the city's lights in its lore. Include only the sorcerer, his fog body and this staff.\n\nFrame the complete sprite, staff and flame in a centered square, composed to read at 384 × 384. Keep the lowest point 8 percent above the bottom edge. Genuine alpha transparency everywhere outside the sprite. No floor, ground, cast or contact shadows, stand, scenery, pedestal, base, lantern, extra props, floating particles, external haze, text, numbers, logos, watermarks, signatures, frames, borders, existing game characters or monsters, gore or blood.\n\nEdit the supplied Storm Caster game sprite, targeting only the lower hand that grips the middle of the staff. Redraw that hand as one anatomically plausible hand with exactly five digits, four short naturally curled fingers on the near side, and a distinct compact opposed thumb pad visibly clasping the other side of the shaft in the negative space just above the index finger. Add no extra fingertips. Keep the wrist visibly attached to the same sleeve. The wooden staff is one continuous object, passing behind the fingers with clean occlusion and no intersections with skin. Preserve the upper hand, both eyes, staff and green flame, silhouette and pose, coloring, clean dark-brown lines, cel shading, warm highlights and cool shadows, and the original square framing. Maintain fully transparent alpha outside this isolated sprite. Keep the edges clean and antialiased, with no residual flecks or translucent haze. No ground, base, cast shadow, text, logos, border or extra props.\n\nMake one tiny correction in this exact transparent board-game sprite. In the lower of the two hands, four fingers are stacked on the front of the wooden shaft, and a bent thumb with a nail is just above them on the image-right side. Those five digits form the intended grip and should all remain. There is a separate small floating peach crescent on the image-left side of the shaft at thumb height, above the four stacked fingers. Remove this stray sixth fingertip only. Fill the peach crescent's little area with the adjacent dark blue-purple robe fabric. It must have no skin-colored fragment or new mark there. Keep the thumb and all four fingers, wrist and sleeve, plus the rest of the sorcerer, eyes, flame, staff, fog, pose, colors, clean thin dark-brown contours, cel shading, and square framing. Preserve true alpha transparency outside the sprite. No shadow, floor, pedestal, frame or lettering."
     },
     {
       "id": "keeper-blade-wraith",
@@ -2135,7 +2159,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "An imposing general in black and crimson armor with a horned helm and a tattered war-banner cape, holding a huge greatsword upright with both hands on the hilt, ember-orange eyes, crimson accents (sword attribute color). Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2153,9 +2177,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「그림자 장군」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「그림자 장군」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 최종 384x384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 208x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original 2D anime fantasy board-game sprite, the Shadow Legion's Blade Wraith, a fearsome armored general. Use the two attached chessman sprites, assets/images/chessmen/pieces/ragen.webp and assets/images/chessmen/pieces/mirel.webp, strictly as visual style references. Match their clean dark-brown outlines, thin varied interior lines, crisp cel shading with soft controlled highlights, moderate saturation, warm upper-left key light and cool blue shadows. Match their handcrafted 2D game sprite finish, 6–7 head proportions and full-body piece scale. Design a different character, silhouette, armor, cape and sword from either reference.\n\nAn imposing general in charcoal-black and crimson plate armor, with a horned helm, a tattered war-banner cape attached to the shoulders, and two ember-orange eyes aligned inside the helm opening. Turned three-quarters toward image left and standing guard, both boots visible. Holds one huge greatsword upright with BOTH hands clasping the hilt, one hand above the other, in a relaxed but firm stationary guard pose. Place the upright sword a little to the left of the torso in the composition, so the face and shoulders read clearly. Give the sword a broad steel blade pointing upward with a safe margin from the frame; its crossguard sits above the upper hand, and its continuous straight grip ends in a pommel below the lower hand. Show each forearm clearly joined to its own wrist and hand. Each gauntleted hand has exactly five digits: four compact articulated fingers curling around the shaft with natural occlusion and a short opposing thumb. Keep the grips clearly separated and visibly in contact with the handle. Anatomical finger lengths and joints, clear silhouettes; no extra fingers/hands, disembodied fingertips, gaps, or intersections of blade, handle, limbs or gauntlets. Steel highlights, legible slate midtones, a clear cool rim light, and restrained crimson accents in sword attribute color #C8373A make the figure read on a bright green board at 155 pixels. Threatening fantasy monster without gore. The city lanterns are only lore context; include only this figure, cape and greatsword.\n\nSquare composition made to read at 384 × 384. Fit the full silhouette, horns, cape, sword tip and both boots, with the lowest point about 8 percent above the bottom edge. Center the silhouette. True alpha transparency around the entire sprite, with clean antialiased edges. No floor, ground, cast or contact shadow, pedestal, stand, base, floating effects, scenery, text, numbers, labels, logo, watermark, signature, frame, border, chibi proportions, painterly realism, 3D, existing game characters or monsters, gore or blood.\n\nMake one localized correction to the supplied transparent Blade Wraith sprite. Redraw only the LOWER gauntleted fist on the upright sword hilt so its grip is anatomically readable. It currently has four curled finger pads in one vertical stack, with the index at the top, but the thumb isn't visible. Preserve the four existing short articulated fingers and have one distinctly recognizable opposing thumb folding around from the hand's upper edge, crossing slightly over the index and touching the red leather hilt. Give this thumb one broad final plate of the same charcoal steel as the other fingers; its base must visibly connect anatomically to the lower hand's palm. Exactly five digits in this grip, one thumb and four fingers, no other fingertip or stray fragment. Maintain the solid link between the lower hand, wrist and original forearm. The sword hilt is continuous, with no penetration or gap. Preserve all other pixels and design elements as closely as possible, including the complete blade, existing upper hand, helmet, eyes, castle-general silhouette and full-body framing, palette, dark-brown linework and cel shading. Keep genuine alpha transparency, no text, border, floor, shadow or stand."
     },
     {
       "id": "keeper-ancient-colossus",
@@ -2164,7 +2190,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A dragon made of dark fog and shadow with a solid head, chest and wings, golden glowing cracks across its body and gold disk-shaped scales on its chest (disk attribute color), wings half spread, tail dissolving into mist. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -2182,9 +2208,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「안개 용」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「안개 용」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 384x384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 353x292)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original 2D fantasy dice-board-game keeper sprite. The two attached images (assets/images/chessmen/pieces/ragen.webp and assets/images/chessmen/pieces/mirel.webp) are the exact visual style references: match their clean dark-brown line weight, crisp cel shading, restrained soft highlights, moderate saturation, and clarity at sprite size. Use a warm upper-left key light, blue-tinged shadows, and clear cool rim lighting. Match their hand-drawn anime game finish for this entirely different non-chibi monster design.\n\nA dragon made of dark fog and shadow with a solid head, chest and wings, golden glowing cracks across its body and gold disk-shaped scales on its chest (disk attribute color #D8A531), wings half spread, tail dissolving into mist. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). The lanterns are lore only; depict only the dragon. Give it a strong silhouette that reads at 155 pixels on a bright green map, with readable cool slate mid-tones and clear edges. Turned three-quarters to the left, standing guard, menacing and free of gore. Keep the horned reptilian face coherent with correctly placed eyes and a natural jaw. Give it four clearly attached legs, with anatomically coherent five-toed paws, short natural articulated toes, and a compact inner fifth digit visibly connected to each paw where the angle allows. Show both forepaws clearly, free of overlap with the chest or tail. Wings are two distinct membranes attached to the upper back, with coherent joints. The dragon carries no props. Confine the soft mist to the taper of the tail.\n\nEntire dragon in frame on a square canvas intended for 384 × 384, with clear space above and to the sides of the wings and the lowest claw about 8% above the bottom edge. True alpha transparency around the complete sprite, with clean antialiased edges and partial alpha for the tail mist only. No ground, floor, contact or cast shadow, pedestal, stand, base, scenery, background fog, separate effects, text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game characters or monsters, gore or blood.\n\nEdit the supplied full-body transparent dragon sprite. Make a tightly localized correction to THREE paws only. Along the bottom of the picture, number the four visible paws by their position from left to right. Paw 1, the far-left paw, is correct: it has four short forward toes and one side dewclaw. Preserve paw 1. Paw 2, the big front paw just left of center, currently has four forward toes. Add one compact inner side toe with a small gold claw rooted below its ankle, clearly visible on the image-right side of paw 2. Paw 3, the smaller rear paw near the center, has three forward toes and one dewclaw. Preserve its dewclaw and add a fourth short gold-tipped forward toe. Paw 4, the big rightmost rear paw, currently has four forward toes. Add one separately readable compact inner toe with a gold claw below its ankle on the image-left side of paw 4, away from paw 3. Every paw must visibly have exactly FIVE digits: four forward toes with gold claws plus a small inner side toe with a gold claw. Each toe must be directly attached to its own paw, anatomically jointed, naturally short like the existing toes. Keep gaps between all four paws, and keep the same feet placement and stance.\n\nKeep the existing original dragon pose, facial features, horns, all wing shapes, upper legs, scale details, gold disk chest, gold cracks, fog tail, lines, colors, light, and shading as close as possible to the source. Preserve the true transparent alpha and the full body in the square composition, with no ground, bases, shadows, extra props, text, borders or signature."
     },
     {
       "id": "item-card-swap",
