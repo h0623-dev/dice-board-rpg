@@ -64,6 +64,11 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     const preferred = ['chessman-card-ragen', 'chessman-card-mirel'];
     return cards.filter((c) => preferred.includes(c.id)).map((c) => c.path);
   }
+  if (e.kind === 'item-card') {
+    // 이미 그린 아이템 카드 (진지 교대가 기준) 2장으로 화풍·구도를 맞춤
+    const done = m.assets.filter((a) => a.kind === 'item-card' && a.id !== e.id && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
+    return [...done.filter((a) => a.id === 'item-card-swap'), ...done.filter((a) => a.id !== 'item-card-swap')].slice(0, 2).map((a) => a.path);
+  }
   if (e.kind === 'ui-texture' || e.kind === 'ui-part') {
     // A안 화면 시안 2장으로 장식 모양·색을 맞춤
     return ['art/concepts/theme-a-screen.png', 'art/concepts/theme-a-battle.png'].filter((r) => fileExists(root, r));
@@ -131,6 +136,10 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
       `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리고, 갈색 띠 자리에는 띠 폭 그대로 밝은 흙길(작은 자갈 섞인)을 그려. 그 길 위에는 나무·바위·건물·물을 두지 마. 안내도의 점·바탕색 자체와 육각형 발판은 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
     );
     if (refs[1]) lines.push(`- 두 번째 첨부 그림(${refs[1].split('/').pop()})은 사용자가 고른 이 게임의 맵 화풍이야. 진한 색·또렷한 외곽선·셀 채색·높은 시점·가장자리 절벽처럼 화풍과 밝기만 맞추고, 지형·건물·배치는 베끼지 말고 manifest prompt대로 새로 그려.`);
+  } else if (e.kind === 'item-card' && refs.length) {
+    lines.push(
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 같은 세트로 이미 완성된 아이템 카드 그림이야. 선 굵기·셀 채색·색감·빛 효과를 맞춰 한 세트로 보이게, manifest prompt의 물건 하나를 가운데에 크게 그려. 사람·손·글자·숫자·테두리는 넣지 마. 게임에서는 카드 가운데 위쪽(높이 10~80%)만 작게 보이니 물건이 그 안에 다 들어가야 해.`,
+    );
   } else if (e.kind === 'key-art' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 체스맨 카드는 등장인물이야 (테마 시안이 함께 있으면 분위기·빛·색만 가져와). 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
