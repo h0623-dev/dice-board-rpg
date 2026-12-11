@@ -2221,8 +2221,8 @@
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "generated",
-      "prompt": "Item card art with no people: two small ornate golden cups floating side by side, each tipping a glowing orb of light into the other so the orbs cross mid-air in a swirl. Deep violet plain background with faint magical sparkles.",
+      "status": "revise",
+      "prompt": "Item card art with no people: two small ornate golden cups floating side by side, each tipping a glowing orb of light into the other so the orbs cross mid-air in a swirl. Vivid crimson red plain background with gentle light rays, brighter in the center, with faint magical sparkles.",
       "avoid": [
         "text",
         "numbers",
@@ -2235,7 +2235,7 @@
         "people",
         "hands"
       ],
-      "notes": "아이템 카드 진지 교대 (양측 최종값 교환) / 원본 512x768 png → 512x768 webp",
+      "notes": "아이템 카드 진지 교대 (전투 후, 양측 최종값 교환). 고칠 점: 바탕을 보라색에서 다른 전투 후 카드(방패벽·홀수 저격)와 같은 선명한 빨간색으로 바꾸고, 가운데가 밝은 빛 줄기를 더함. 잔 두 개와 빛 구슬 구도는 그대로 (사용자 요청 2026-12-11)",
       "generatedAt": "2026-12-11",
       "finalPrompt": "Illustrate one original item card for a fantasy dice-board RPG in a full-bleed 2:3 portrait composition, ideally 512 × 768 pixels. On a plain, fully opaque deep violet background, center one magical exchange motif. Two small ornate golden cups float side by side at nearly the same height, tilted inward. In the open gap between their mouths, show exactly two distinct luminous spheres, one amber traveling toward the right cup and one ice blue traveling toward the left cup. The spheres are separated and the slender curved tails behind them intersect in the center to describe the swap. Both cup interiors are visibly empty, drawn with shaded metal and no round highlights or light pools. Only the two traveling spheres have circular outlines. Use a few faint, tiny, pointed magical sparkles.\n\nUse an original anime fantasy game illustration style with clean, confident outlines, cel shading, soft highlights, moderately saturated colors, and readable metallic forms. Light from the upper left with a warm key and cool blue-tinged shadows. Keep the motif large, fully visible and away from the edges. No people, hands, faces, existing game characters or recognizable franchise imagery, chibi proportions, text, letters, numbers, logos, watermarks, signatures, frames, borders, rarity decorations, nameplates, or pedestals.",
       "tool": "image_gen"
