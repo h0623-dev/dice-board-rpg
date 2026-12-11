@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveAssets } from '../src/game/assets';
-import { clampScroll, coverFit, scrollToCenter, worldLayout } from '../src/game/layout';
+import { clampScroll, coverFit, fitWorldToImage, scrollToCenter, worldLayout } from '../src/game/layout';
 import { GATE_CORRIDOR, RING_WOODS } from '../src/rules';
 
 describe('필드 배치 (비스듬히 본 큰 맵)', () => {
@@ -55,6 +55,24 @@ describe('필드 배치 (비스듬히 본 큰 맵)', () => {
     expect(f.scale).toBeCloseTo(4 / 3);
     expect(f.x).toBe(0);
     expect(f.y).toBeCloseTo(-166.67, 1);
+  });
+
+  it('배경 그림이 더 길쭉하면 맵을 넓혀 그림 전체를 보이고, 칸은 그림 위 같은 자리에 남는다', () => {
+    const l = worldLayout(RING_WOODS);
+    const [iw, ih] = [1536, 1024];
+    const wide = fitWorldToImage(l, iw, ih);
+    expect(wide.width / wide.height).toBeCloseTo(iw / ih, 2);
+    const before = coverFit(l.width, l.height, iw, ih);
+    const after = coverFit(wide.width, wide.height, iw, ih);
+    expect(Math.abs(after.x)).toBeLessThan(1);
+    expect(Math.abs(after.y)).toBeLessThan(1);
+    // 칸의 그림 좌표 = (월드 좌표 - 그림 왼쪽 위) / 배율 이 넓히기 전후로 같음
+    for (const id of ['c00', 'c20', 'cn07', 'c41']) {
+      expect((wide.pos[id].y - after.y) / after.scale).toBeCloseTo((l.pos[id].y - before.y) / before.scale, 0);
+      expect((wide.pos[id].x - after.x) / after.scale).toBeCloseTo((l.pos[id].x - before.x) / before.scale, 0);
+    }
+    // 이미 비율이 맞으면 그대로
+    expect(fitWorldToImage(wide, iw, ih)).toBe(wide);
   });
 });
 

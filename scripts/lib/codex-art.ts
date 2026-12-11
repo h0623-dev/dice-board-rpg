@@ -38,6 +38,12 @@ export function referencesFor(root: string, m: Manifest, e: ManifestEntry): stri
     const ref = m.assets.find((a) => a.id === `chessman-ref-${chessmanOf(e)}` && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
     return ref ? [card.path, ref.path] : [card.path];
   }
+  if (e.kind === 'keeper') {
+    // 같은 판 위에 서는 체스맨 말 그림과 화풍을 맞춤 (라겐·미렐 먼저)
+    const pieces = m.assets.filter((a) => a.kind === 'chessman-piece' && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
+    const preferred = ['chessman-piece-ragen', 'chessman-piece-mirel'];
+    return [...pieces.filter((p) => preferred.includes(p.id)), ...pieces.filter((p) => !preferred.includes(p.id))].slice(0, 2).map((p) => p.path);
+  }
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
     const guide = `art/refs/maps/${e.id.replace(/^map-bg-/, '')}-layout.png`;
@@ -73,9 +79,13 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     );
   } else if (e.kind === 'chessman-piece' && refs.length) {
     lines.push(`- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 같은 인물의 카드 일러스트와 전신 기준 그림이야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 게임 판 위에 세울 전신 말 그림을 그려. 배경은 반드시 투명(알파 채널)으로, 받침대·그림자·바닥 없이.`);
+  } else if (e.kind === 'keeper' && refs.length) {
+    lines.push(
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임 판 위에 서는 체스맨 말 그림이야. 선 굵기·셀 채색·색감·명암을 똑같이 맞추되 인물을 따라 그리지 말고, manifest prompt에 적힌 수문장 몬스터를 그려. 배경은 반드시 투명(알파 채널)으로, 받침대·그림자·바닥 없이.`,
+    );
   } else if (e.kind === 'map-bg' && refs.length) {
     lines.push(
-      `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리되, 길 자리는 평평한 풀밭·흙땅으로 비워 두고 그 위에 나무·바위·건물·물을 두지 마. 안내도의 갈색 선·점·바탕색 자체는 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
+      `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리고, 갈색 띠 자리에는 띠 폭 그대로 밝은 흙길(작은 자갈 섞인)을 그려. 그 길 위에는 나무·바위·건물·물을 두지 마. 안내도의 점·바탕색 자체와 육각형 발판은 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
     );
   } else if (e.kind === 'chessman-ref' && refs.length) {
     lines.push(`- 첨부한 그림(${refs[0].split('/').pop()})은 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 전신 정면 A자 자세 기준 그림을 그려.`);

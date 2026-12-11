@@ -262,7 +262,10 @@ export class FieldScene extends Scene {
   private focusPending(): void {
     const s = this.state;
     const p = s.pending;
+    if (p.kind === 'over') this.board.setActive([]);
     if (p.kind === 'over' || p.kind === 'battle-card') return;
+    // 발밑 빛 고리: 차례 시작이면 그 플레이어의 유닛 전부, 갈림길·공격 선택이면 그 유닛
+    this.board.setActive(p.kind === 'turn' ? s.units.filter((u) => u.owner === p.player).map((u) => u.id) : [p.unit]);
     const unitId = p.kind === 'turn' ? s.units.find((u) => u.owner === p.player)?.id : p.unit;
     const key = `${s.turn.number}|${p.player}|${p.kind}|${unitId}`;
     if (!unitId || key === this.focusKey) return;

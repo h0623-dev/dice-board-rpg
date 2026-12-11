@@ -1,13 +1,18 @@
 import { GameObjects, Input, Scene } from 'phaser';
 import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
-import { coverFit, scrollToCenter, worldLayout, type Rect, type WorldLayout } from '../layout';
+import { coverFit, fitWorldToImage, scrollToCenter, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
+import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
 import { COLOR, PLAYER_COLORS, TILE_STYLE, personalName, text } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
   tile: TileId;
+  /** 숨쉬기 움직임 위상 (유닛마다 다르게) */
+  phase: number;
+  /** 지금 움직일 차례면 발밑 빛 고리 */
+  ring?: GameObjects.Container;
 }
 
 /** 아래쪽 한 줄 알림 띠 높이 (FieldScene이 그림) */
@@ -51,6 +56,10 @@ export class BoardView {
   private follow: GameObjects.Container | null = null;
   private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
   private mini!: { dots: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number };
+  private clouds!: CloudShadows;
+  private swirls: GameObjects.Graphics[] = [];
+  /** 발밑 빛 고리를 둘 유닛 (지금 움직일 차례) */
+  private active = new Set<string>();
 
   constructor(
     private scene: Scene,
@@ -58,19 +67,26 @@ export class BoardView {
     readonly area: Rect,
   ) {
     this.view = { ...area, h: area.h - TICKER_H };
-    this.layout = worldLayout(map);
+    // 지형 그림이 있으면 맵을 그림 비율로 넓혀 섬 전체(가장자리 절벽·구름)가 보이게
+    const bg = scene.textures.exists(assetId.map(map.id)) ? scene.textures.get(assetId.map(map.id)).getSourceImage() : null;
+    this.layout = bg ? fitWorldToImage(worldLayout(map), bg.width, bg.height) : worldLayout(map);
     this.world = scene.add.container(area.x, area.y);
     const maskShape = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(area.x, area.y, area.w, area.h);
     this.world.setMask(maskShape.createGeometryMask());
+    ensureFxTextures(scene);
     this.drawGround();
     this.drawPaths();
+    const cloudLayer = scene.add.container();
+    this.world.add(cloudLayer);
+    this.clouds = new CloudShadows(scene, cloudLayer, this.layout.width, this.layout.height);
     this.tileLayer = scene.add.container();
     this.fxLayer = scene.add.container();
     this.markLayer = scene.add.container();
     this.pieceLayer = scene.add.container();
     this.stageLayer = scene.add.container();
-    this.world.add([this.tileLayer, this.fxLayer, this.markLayer, this.pieceLayer, this.stageLayer]);
+    this.world.add([this.tileLayer, this.fxLayer, this.markLayer, this.pieceLayer, lightMotes(scene, this.layout.width, this.layout.height), this.stageLayer]);
     this.drawHitZones();
+    vignette(scene, this.view.x, this.view.y, this.view.w, this.view.h).setDepth(4);
     scene.add.rectangle(area.x, area.y, area.w, area.h).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(5);
     this.drawMinimap();
     this.setupInput();
@@ -118,7 +134,8 @@ export class BoardView {
     return { x: s.x + this.view.w / 2, y: s.y + this.view.h / 2 };
   }
 
-  private update(): void {
+  private update(time: number, delta: number): void {
+    this.animate(time, delta);
     if (this.drag.moved) return;
     const target = this.follow ? { x: this.follow.x, y: this.follow.y - this.layout.unit * 0.4 } : this.camTarget;
     if (!target) return;
@@ -130,6 +147,39 @@ export class BoardView {
     }
     const k = this.follow ? 0.22 : 0.16;
     this.setScroll({ x: this.scroll.x + dx * k, y: this.scroll.y + dy * k });
+  }
+
+  /** 구름이 흐르고, 관문이 돌고, 서 있는 말이 숨쉬고, 차례인 팀 발밑 고리가 맥박침 */
+  private animate(time: number, delta: number): void {
+    this.clouds.update(delta);
+    for (const sw of this.swirls) sw.rotation += delta * 0.0024;
+    const pulse = 0.5 + 0.5 * Math.sin(time * 0.006);
+    for (const t of this.tokens.values()) {
+      if (t.c !== this.follow) t.c.setScale(1, 1 + 0.018 * Math.sin(time * 0.0032 + t.phase));
+      t.ring?.setAlpha(0.55 + 0.45 * pulse).setScale(0.92 + 0.12 * pulse, (0.92 + 0.12 * pulse) * this.layout.squash);
+    }
+  }
+
+  /** 지금 움직일 유닛 발밑에 빛 고리 (없으면 빈 배열) */
+  setActive(unitIds: readonly string[]): void {
+    this.active = new Set(unitIds);
+    for (const [id, t] of this.tokens) this.applyRing(id, t);
+  }
+
+  private applyRing(id: string, t: Token): void {
+    const want = this.active.has(id);
+    if (!want && t.ring) {
+      t.ring.destroy();
+      t.ring = undefined;
+    } else if (want && !t.ring) {
+      const r = this.layout.unit * 0.5;
+      const g = this.scene.add.graphics();
+      g.fillStyle(0xfff1a8, 0.28).fillCircle(0, 0, r);
+      g.lineStyle(4, 0xffe066, 1).strokeCircle(0, 0, r);
+      g.lineStyle(2, 0xffffff, 0.9).strokeCircle(0, 0, r * 0.78);
+      t.ring = this.scene.add.container(0, 0, [g]).setScale(1, this.layout.squash);
+      t.c.addAt(t.ring, 0);
+    }
   }
 
   private inView(p: Input.Pointer): boolean {
@@ -293,6 +343,7 @@ export class BoardView {
     if (sig === this.lastTiles && this.tileLayer.length > 0) return;
     this.lastTiles = sig;
     this.tileLayer.removeAll(true);
+    this.swirls = [];
     const u = this.layout.unit;
     const g = this.scene.add.graphics();
     this.tileLayer.add(g);
@@ -304,6 +355,11 @@ export class BoardView {
       // 출발·도착은 모두가 모이는 곳이라 조금 큰 발판
       const big = kind === 'start' || kind === 'goal';
       this.drawPad(g, p.x, p.y, u * (big ? 0.6 : 0.49), style.color, u * 0.15);
+      if (kind.startsWith('gate-')) {
+        const sw = gateSwirl(this.scene, p.x, p.y, u * 0.4, style.color, this.layout.squash);
+        this.tileLayer.add(sw.box);
+        this.swirls.push(sw.spin);
+      }
       const icon = assetId.tile(kind);
       if (this.scene.textures.exists(icon)) {
         const img = this.scene.add.image(p.x, p.y, icon).setDisplaySize(u * 0.5, u * 0.5 * this.layout.squash);
@@ -329,8 +385,11 @@ export class BoardView {
       const p = this.layout.pos[k.tile];
       const key = assetId.keeper(k.keeper);
       if (this.scene.textures.exists(key)) {
+        // 발밑 그림자 (땅에 붙어 보이게)
+        this.markLayer.add(this.scene.add.ellipse(p.x, p.y + 2, u * 0.86, u * 0.86 * this.layout.squash * 0.7, 0x000000, 0.32));
         const img = this.scene.add.image(p.x, p.y + 4, key).setOrigin(0.5, 0.92);
-        img.setScale((u * 1.5) / img.height);
+        // 등급이 높을수록 크게 (C 1.35칸, B 1.6칸, A 1.85칸 높이)
+        img.setScale((u * { C: 1.35, B: 1.6, A: 1.85 }[def.grade]) / img.height);
         this.markLayer.add(img);
       } else {
         const r = u * 0.34;
@@ -353,7 +412,9 @@ export class BoardView {
         const p = this.clusterPos(tile, i, units.length);
         const c = this.makeUnit(u, k).setPosition(p.x, p.y);
         this.pieceLayer.add(c);
-        this.tokens.set(u.id, { c, tile });
+        const tok: Token = { c, tile, phase: (this.tokens.size * 1.7) % (Math.PI * 2) };
+        this.tokens.set(u.id, tok);
+        this.applyRing(u.id, tok);
       });
     }
     this.pieceLayer.sort('y');

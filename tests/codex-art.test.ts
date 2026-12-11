@@ -30,6 +30,7 @@ function fixture(): { root: string; m: Manifest } {
       { id: 'chessman-piece-belk', path: 'assets/images/chessmen/pieces/belk.png', kind: 'chessman-piece', status: 'requested', producer: 'codex' },
       { id: 'chessman-model-ragen', path: 'art/models/chessmen/ragen.glb', kind: 'chessman-model', status: 'requested', producer: 'tripo' },
       { id: 'tile-icon-jail', path: 'assets/images/tiles/jail.png', kind: 'tile-icon', status: 'requested' },
+      { id: 'keeper-armor-bug', path: 'assets/images/keepers/armor-bug.png', kind: 'keeper', status: 'requested', size: '768x768', transparent: true },
       { id: 'map-bg-ring-woods', path: 'assets/images/maps/ring-woods.png', kind: 'map-bg', status: 'requested', size: '1536x1024' },
       { id: 'map-bg-gate-corridor', path: 'assets/images/maps/gate-corridor.png', kind: 'map-bg', status: 'generated', size: '1536x1024' },
     ],
@@ -41,7 +42,7 @@ describe('Codex 그림 연결', () => {
   it('Codex 몫만 고르고, 3D 기준 그림은 카드 일러스트가 있어야 그릴 차례', () => {
     const { root, m } = fixture();
     const p = pendingCodexArt(root, m);
-    expect(p.ready.map((e) => e.id)).toEqual(['chessman-card-belk', 'chessman-piece-toan', 'chessman-ref-ragen', 'chessman-piece-ragen', 'tile-icon-jail', 'map-bg-ring-woods']);
+    expect(p.ready.map((e) => e.id)).toEqual(['chessman-card-belk', 'chessman-piece-toan', 'chessman-ref-ragen', 'chessman-piece-ragen', 'tile-icon-jail', 'keeper-armor-bug', 'map-bg-ring-woods']);
     expect(p.waiting.map((w) => w.entry.id)).toEqual(['chessman-ref-belk', 'chessman-piece-belk']);
     expect(isCodexItem(m.assets.find((a) => a.kind === 'chessman-model')!)).toBe(false);
     expect(pendingCodexArt(root, m, ['chessman-card']).ready.map((e) => e.id)).toEqual(['chessman-card-belk']);
@@ -68,15 +69,29 @@ describe('Codex 그림 연결', () => {
     expect(text).toContain('커밋');
   });
 
-  it('맵 배경은 배치 안내도를 참고 그림으로 보내고 길 자리를 비우라고 한다', () => {
+  it('맵 배경은 배치 안내도를 참고 그림으로 보내고 그 자리에 흙길만 그리라고 한다', () => {
     const { root, m } = fixture();
     const e = m.assets.find((a) => a.id === 'map-bg-ring-woods')!;
     const refs = referencesFor(root, m, e);
     expect(refs).toEqual(['art/refs/maps/ring-woods-layout.png']);
     const text = codexPrompt(e, refs);
     expect(text).toContain('ring-woods-layout.png');
-    expect(text).toContain('길 자리는 평평한 풀밭');
+    expect(text).toContain('띠 폭 그대로 밝은 흙길');
     // 안내도가 없는 맵은 참고 그림 없이
     expect(referencesFor(root, m, m.assets.find((a) => a.id === 'map-bg-gate-corridor')!)).toEqual([]);
+  });
+
+  it('수문장은 완성된 말 그림을 화풍 참고로 보내고, 말 그림이 없으면 참고 없이 그린다', () => {
+    const { root, m } = fixture();
+    const keeper = m.assets.find((a) => a.id === 'keeper-armor-bug')!;
+    expect(referencesFor(root, m, keeper)).toEqual([]);
+    mkdirSync(join(root, 'assets/images/chessmen/pieces'), { recursive: true });
+    writeFileSync(join(root, 'assets/images/chessmen/pieces/toan.png'), 'x');
+    m.assets.find((a) => a.id === 'chessman-piece-toan')!.status = 'generated';
+    const refs = referencesFor(root, m, keeper);
+    expect(refs).toEqual(['assets/images/chessmen/pieces/toan.png']);
+    const text = codexPrompt(keeper, refs);
+    expect(text).toContain('수문장 몬스터');
+    expect(text).toContain('투명');
   });
 });

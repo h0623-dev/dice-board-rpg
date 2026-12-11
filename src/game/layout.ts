@@ -63,3 +63,16 @@ export function coverFit(boxW: number, boxH: number, imgW: number, imgH: number)
   const scale = Math.max(boxW / imgW, boxH / imgH);
   return { scale, x: (boxW - imgW * scale) / 2, y: (boxH - imgH * scale) / 2 };
 }
+
+/**
+ * 배경 그림이 맵보다 길쭉하면(꽉 채우면 잘리는 쪽이 생기면) 맵을 그 쪽으로 넓혀 그림 전체가 보이게 함.
+ * 칸은 잘리던 만큼 옮겨서 그림 위 자리(배치 안내도와 같은 좌표)는 그대로.
+ */
+export function fitWorldToImage(l: WorldLayout, imgW: number, imgH: number): WorldLayout {
+  const f = coverFit(l.width, l.height, imgW, imgH);
+  const [dx, dy] = [Math.max(0, -f.x), Math.max(0, -f.y)];
+  if (dx < 1 && dy < 1) return l;
+  const pos: WorldLayout['pos'] = {};
+  for (const [id, p] of Object.entries(l.pos)) pos[id] = { x: Math.round(p.x + dx), y: Math.round(p.y + dy) };
+  return { ...l, pos, width: Math.round(l.width + dx * 2), height: Math.round(l.height + dy * 2) };
+}

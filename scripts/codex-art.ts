@@ -6,7 +6,7 @@
 //   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
 //   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
 // 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512,
-//   말 그림 → 투명 여백 자르고 512×512 (발 아래 8%, 투명 배경이 아니면 revise), 맵 배경 → 1536×1024 webp
+//   말 그림·수문장 → 투명 여백 자르고 512×512·768×768 (발 아래 8%, 투명 배경이 아니면 revise), 맵 배경 → 1536×1024 webp
 // 맵 배경은 배치 안내도(npm run map-guide)가 있으면 함께 보내 길 자리를 비워 두게 함
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
 import { spawnSync } from 'node:child_process';
@@ -51,11 +51,11 @@ async function fitIcon(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
-/** 말 그림: 투명 여백을 자르고 512×512 안에 인물 높이 84%, 발 아래 8% 여백 (3D 렌더 도구와 같은 기준) */
+/** 말 그림·수문장: 투명 여백을 자르고 정사각형(512 / 768) 안에 높이 84%, 발 아래 8% 여백 (3D 렌더 도구와 같은 기준) */
 async function fitPiece(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if (e.kind !== 'chessman-piece' || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'chessman-piece' && e.kind !== 'keeper') || !fileExists(root, e.path)) return;
   const size = Number(String(e.size ?? '512x512').split('x')[0]);
   const src = join(root, e.path);
   const meta = await sharp(src).metadata();
