@@ -17,7 +17,9 @@ export class TitleScene extends Scene {
     if (this.textures.exists(assetId.keyArt)) {
       const img = this.add.image(width / 2, height / 2, assetId.keyArt);
       img.setScale(Math.max(width / img.width, height / img.height));
-      this.add.rectangle(0, 0, width, height, 0x1a1009, 0.45).setOrigin(0);
+      this.add.rectangle(0, 0, width, height, 0x1a1009, 0.25).setOrigin(0);
+      // 맨 아래 안내 글 두 줄이 그림 위에서도 읽히게
+      this.add.rectangle(0, height - 100, width, 100, 0x1a1009, 0.7).setOrigin(0);
     }
     // 세로 화면: 제목은 위 1/4, 단추는 엄지가 닿는 아래쪽
     const titleY = Math.round(height * 0.2);
