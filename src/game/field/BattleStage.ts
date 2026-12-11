@@ -4,7 +4,7 @@ import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { drum, ribbon, waxSeal } from '../chrome';
-import { COLOR, fitText, text } from '../theme';
+import { COLOR, fitText, pillLabel, text } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
 
@@ -230,8 +230,8 @@ export class BattleStage {
     const ring = this.scene.add.circle(0, 0, 46, 0xffd166, 0.3);
     const { parts, hit: disc } = drum(this.scene, 36);
     const die = new DieView(this.scene, 0, -11, 24, 6);
-    const label = text(this.scene, 0, 38, '굴리기', 16, COLOR.ink, { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
-    const box = this.scene.add.container(0, ROLL_Y, [ring, ...parts, die, label]).setVisible(false);
+    const label = pillLabel(this.scene, 0, 40, '굴리기', 16);
+    const box = this.scene.add.container(0, ROLL_Y, [ring, ...parts, die, ...label]).setVisible(false);
     this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
     this.root.add(box);
     return { box, disc };

@@ -39,7 +39,7 @@ import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { sfx } from './sfx';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
-import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, text } from './theme';
+import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -221,9 +221,9 @@ export class FieldScene extends Scene {
     const { parts, hit: disc } = drum(this, 48);
     const die = new DieView(this, 0, -14, 32, 6);
     this.add.existing(die);
-    const label = text(this, 0, 50, '굴리기', 18, COLOR.ink, { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 5 }).setOrigin(0.5);
+    const label = pillLabel(this, 0, 52, '굴리기', 18);
     const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
-    this.rollBtn = this.add.container(x, y, [ring, ...parts, die, label, who]).setDepth(310).setVisible(false);
+    this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
       const a = this.rollAction;
       if (!a || this.busy) return;

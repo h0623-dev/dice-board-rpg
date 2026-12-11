@@ -82,34 +82,73 @@ export interface ButtonOptions {
   w?: number;
   h?: number;
   color?: number;
-  hover?: number;
   size?: number;
   align?: 'left' | 'center';
   disabled?: boolean;
 }
 
-/** 단색 사각형 버튼 (컨테이너 기준 왼쪽 위) */
+/** 두 색 섞기 (t=0이면 a, 1이면 b) */
+export function mix(a: number, b: number, t: number): number {
+  const ch = (c: number, sh: number) => (c >> sh) & 0xff;
+  const m = (sh: number) => Math.round(ch(a, sh) + (ch(b, sh) - ch(a, sh)) * t) << sh;
+  return m(16) | m(8) | m(0);
+}
+
+/** 단추 바탕색: 기본(붉은 가죽) → 타이틀과 같은 주황 금빛, 수수한 단추 → 밝은 갈색, 나머지는 그 색 */
+function buttonBase(color: number): number {
+  if (color === COLOR.button) return 0xf0a020;
+  if (color === COLOR.subtle) return 0x7a5432;
+  return color;
+}
+
+/**
+ * 모바일 게임풍 둥근 단추 (타이틀 화면과 같은 모양, 컨테이너 기준 왼쪽 위):
+ * 진한 테두리 + 아래 그림자 + 위쪽 밝은 띠, 흰 굵은 글자. 누르면 살짝 눌려 들어감 (마우스 올리기에 기대지 않음).
+ * 컨테이너 안 순서: [바탕 그림, 글자, 누름 영역] — 글자는 getAt(1)
+ */
 export function button(scene: Scene, x: number, y: number, label: string, onClick: () => void, o: ButtonOptions = {}): GameObjects.Container {
   const w = o.w ?? 200;
   const h = o.h ?? 52;
-  const color = o.color ?? COLOR.button;
-  // 가죽 띠 단추: 놋쇠 테두리, 넓으면 양쪽 끝에 놋쇠 버클
-  const bg = scene.add.rectangle(0, 0, w, h, color).setOrigin(0).setStrokeStyle(2, COLOR.brass);
-  const parts: GameObjects.GameObject[] = [bg, scene.add.rectangle(3, h - 5, w - 6, 3, 0x000000, 0.22).setOrigin(0)];
-  const buckles = w >= 150;
-  if (buckles) for (const bx of [7, w - 17]) parts.push(scene.add.rectangle(bx, h / 2 - 9, 10, 18).setOrigin(0).setStrokeStyle(3, COLOR.brass));
+  const base = buttonBase(o.color ?? COLOR.button);
+  const light = mix(base, 0xffffff, 0.32);
+  const edge = mix(base, 0x000000, 0.66);
+  const r = Math.min(18, Math.round(h * 0.32));
+  const g = scene.add.graphics();
+  g.fillStyle(0x000000, 0.35).fillRoundedRect(1, 5, w, h, r);
+  g.fillStyle(edge, 1).fillRoundedRect(-2, -2, w + 4, h + 4, r + 2);
+  g.fillStyle(base, 1).fillRoundedRect(1, 1, w - 2, h - 2, r);
+  g.fillStyle(light, 1).fillRoundedRect(4, 4, w - 8, Math.round(h * 0.4), { tl: r - 3, tr: r - 3, bl: 6, br: 6 });
+  g.lineStyle(2, 0xffffff, 0.3).strokeRoundedRect(3, 3, w - 6, h - 6, Math.max(2, r - 2));
   const center = o.align === 'center';
-  const pad = buckles ? 24 : 14;
-  const t = text(scene, center ? w / 2 : pad, h / 2, label, o.size ?? 20, COLOR.ink, { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(center ? 0.5 : 0, 0.5);
-  fitText(t, w - (center ? (buckles ? 44 : 10) : pad + 10));
-  parts.push(t);
-  const c = scene.add.container(x, y, parts);
+  const t = text(scene, center ? w / 2 : 18, h / 2 + 1, label, o.size ?? 20, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 4 }).setOrigin(center ? 0.5 : 0, 0.5);
+  fitText(t, w - (center ? 16 : 30));
+  const hit = scene.add.rectangle(0, 0, w, h, 0x000000, 0).setOrigin(0);
+  const c = scene.add.container(x, y, [g, t, hit]);
   if (o.disabled) return c.setAlpha(0.4);
-  bg.setInteractive({ useHandCursor: true });
-  bg.on('pointerover', () => bg.setFillStyle(o.hover ?? (color === COLOR.subtle ? COLOR.subtleHover : COLOR.buttonHover)));
-  bg.on('pointerout', () => bg.setFillStyle(color));
-  bg.on('pointerdown', onClick);
+  hit.setInteractive({ useHandCursor: true });
+  const up = () => {
+    g.y = 0;
+    t.y = h / 2 + 1;
+  };
+  hit.on('pointerdown', () => {
+    g.y = 2;
+    t.y = h / 2 + 3;
+    scene.time.delayedCall(110, up);
+    onClick();
+  });
+  hit.on('pointerout', up);
   return c;
+}
+
+/** 작은 주황 이름표 (굴리기 북 아래 등, 단추와 같은 느낌). 가운데 기준 [바탕, 글자] */
+export function pillLabel(scene: Scene, x: number, y: number, label: string, size = 18): [GameObjects.Graphics, GameObjects.Text] {
+  const t = text(scene, x, y, label, size, '#ffffff', { fontStyle: '800', stroke: '#5a2800', strokeThickness: 4 }).setOrigin(0.5);
+  const [w, h] = [t.width + size * 1.2, size + 14];
+  const g = scene.add.graphics();
+  g.fillStyle(0x5a2800, 1).fillRoundedRect(x - w / 2 - 2, y - h / 2 - 2, w + 4, h + 4, h / 2 + 2);
+  g.fillStyle(0xf0a020, 1).fillRoundedRect(x - w / 2, y - h / 2, w, h, h / 2);
+  g.fillStyle(0xffd257, 1).fillRoundedRect(x - w / 2 + 3, y - h / 2 + 2, w - 6, h * 0.42, { tl: h / 2 - 3, tr: h / 2 - 3, bl: 4, br: 4 });
+  return [g, t];
 }
 
 /** 글자가 너비를 넘으면 조금 줄이고, 그래도 넘으면 끝을 '…'로 */
