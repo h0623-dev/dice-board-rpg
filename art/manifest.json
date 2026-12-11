@@ -3631,12 +3631,12 @@
     },
     {
       "id": "item-card-feather-leap",
-      "path": "assets/images/items/feather-leap.png",
+      "path": "assets/images/items/feather-leap.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a pair of sturdy leather marching boots with small golden wings at the heels, leaping forward over a curving dust trail with bright speed lines. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3653,16 +3653,22 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「강행군」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「강행군」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Original fantasy RPG item art, opaque portrait 2:3, target 512x768. Use both supplied images as style references only, matching their fine dark contour weight, polished gold bevels, crisp cel shadows and restrained soft glow. Item card illustration with no people and no hands: a pair of sturdy leather marching boots with small golden wings at the heels, leaping forward over a curving dust trail with bright speed lines. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Show exactly two matching empty chestnut leather boots as one compact emblem, staggered mid-stride towards the right, gold trim and small sapphire diamond accents. Each has a swept feathered gold wing firmly attached at the heel. Warm upper-left light and cool blue shadows. Center at 45% height with full silhouette including wings and soles within 6–94% width and 16–74% height. Deep emerald negative space above and below. No cups, shields, characters, limbs, scenery, UI, pedestal, signature or existing IP. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-step-tune",
-      "path": "assets/images/items/step-tune.png",
+      "path": "assets/images/items/step-tune.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a brass field compass lying on a torn parchment battle map, with two glowing curved arrows around it, one pointing forward and one pointing back. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Both references swap.webp and deny.webp are for style only. Match their line weight, polished metal, glow and cel shading. Warm upper-left highlights, cool shadows. Original portrait 2:3 opaque 512x768 artwork. Center the compact motif at 45% height, fully visible with generous plain deep emerald space above and below. Large brass compass with midnight blue dial, geometric compass rose and vivid red needle, no cardinal letters or numerals. Keep the torn map small behind it with simple unlabeled terrain. Two luminous arc arrows with clear opposing arrowheads, upper pointing right and lower pointing left. No signature, pedestal, UI or borrowed IP. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: a brass field compass lying on a torn parchment battle map, with two glowing curved arrows around it, one pointing forward and one pointing back. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3679,16 +3685,16 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「진형 정비」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「진형 정비」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-gale-boots",
-      "path": "assets/images/items/gale-boots.png",
+      "path": "assets/images/items/gale-boots.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a single tall messenger's boot with a tiny brass lantern charm and a rolled letter tied to it, wrapped in swirling wind streaks. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3705,16 +3711,22 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「전령의 군화」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「전령의 군화」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a single tall messenger's boot with a tiny brass lantern charm and a rolled letter tied to it, wrapped in swirling wind streaks. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Use swap.webp and deny.webp only as visual style references for line weight, luminous brass, cel shading and magic. Original portrait 2:3 full bleed 512x768. Single empty chestnut leather military riding boot, toe pointing down-left, cuff up-right, gold trim and sapphire accent. Blank parchment roll strapped securely to the shaft. A tiny glowing brass lantern hangs vertically by its top loop linked directly to a metal ring on the boot strap, visibly connected without any gap. Warm upper-left highlights, cool blue shadows. Airy mint wind curls, deep emerald edges. Center the whole silhouette at 45% canvas height with ample empty green above and below. No ground, pedestal, UI, signature, brands or existing IP. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-odd-brand",
-      "path": "assets/images/items/odd-brand.png",
+      "path": "assets/images/items/odd-brand.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a new original anime fantasy item card illustration. Portrait 512x768, opaque full bleed. Use swap.webp and deny.webp as style references only. Match their fine dark brown contour weight, crisp cel shading, saturated jewel colors, polished gold accents, soft glowing highlights, warm upper left lighting and cool blue shadows. Match the soft vivid crimson red background of deny, brighter in the center, gentle rays and a few golden sparkles. Lantern kingdom at war with a shadow legion of fog and soot.\nOne large bold central icon: a single fantasy crossbow bolt piercing a white six-sided die, the die cracking apart with sparks. The dominant white front face clearly shows exactly THREE large dark circular pips in a diagonal row, all unobstructed. Slight three-quarter view. Round dots only. Glowing cracks radiate from the impact with a few small ivory chips. The bolt runs on one straight diagonal from upper left blue and gold fletching to lower right gleaming tip emerging from the die. Keep the cube silhouette clear at tiny thumbnail size. Center the group at 45% canvas height. Entire object including both ends within x 6–94%, y 12–78%, generous empty red space above and below. No text, letters, numerals, logo, signature, watermark, frame, border, UI, pedestal, chibi proportions, existing characters, people, hands, dove, shields, goblets or other objects.\n\nEdit: Edit only the narrow shaded LEFT face of the white die. Replace its two dark pips with ONE dark pip centered on that left face in correct perspective. Keep the two on top and three on the front exactly unchanged. Preserve everything else exactly, including all edges, lighting, artwork, portrait framing, margins and scale.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: a crossbow bolt piercing a white six-sided die that shows three pips, the die cracking apart with sparks. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3731,16 +3743,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「홀수 저격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「홀수 저격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-even-brand",
-      "path": "assets/images/items/even-brand.png",
+      "path": "assets/images/items/even-brand.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Original fantasy RPG item illustration, opaque 512x768 portrait 2:3. Use swap.webp and deny.webp as style references only, matching their clean dark line weight, cel shading, saturated jewel colors and soft glowing highlights. Match the vivid crimson red background of deny with gentle light rays, brighter in the center and a few sparkles. One large unified icon: a single fantasy crossbow bolt piercing a white six-sided die, cracking it apart with sparks. The broad front white square face clearly shows EXACTLY FOUR round dark pips, one at each corner in a square, no center dot. Slight three-quarter view with narrow side planes. Keep all four pips plainly visible. Show the blue feathered tail at upper left and the gold edged steel tip emerging at lower right on the same diagonal, with the middle hidden inside the die. Bold readable silhouette at tiny thumbnail size. Keep the entire subject including both ends within x 6–94% and y 12–78% of canvas, centered at 45% height. Warm upper-left light, cool blue shadows, golden impact sparks. Theme of a lantern kingdom at war with a shadow legion of fog and soot. No other objects, no people, faces, hands, dove, chibi, existing characters, text, letters, numerals, logo, watermark, signature, frame, border, UI or base.\n\nEdit: Edit only the narrow bottom-facing lavender shadow plane of the white die. Make that bottom face show TWO distinct dark round pips in perspective on a diagonal, by adding one pip on the right half of that plane. Keep the large front face with FOUR pips and the right face with ONE pip exactly unchanged. Preserve every other detail, framing, scale, position, colors, crimson background, bolt, cracks, sparks and style. No text or borders.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: a crossbow bolt piercing a white six-sided die that shows four pips, the die cracking apart with sparks. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3757,16 +3772,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「짝수 저격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「짝수 저격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-mutual-ruin",
-      "path": "assets/images/items/mutual-ruin.png",
+      "path": "assets/images/items/mutual-ruin.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: two swords, one silver and one black, clashing point to point so hard that both shatter in a blinding white-gold explosion. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 512x768 opaque full bleed. Use both supplied images only for matching the set's line weight, cel shading, palette and glow, especially the red background of deny. Original fantasy emblem. One diagonal axis, silver sword from lower left with royal blue and gold hilt, obsidian sword from upper right with violet and dark steel hilt. Both complete pommels inside generous margins. Tips meet head-on at x50% y45%, both blades visibly fracturing into sharp contrasting silver and black shards around a compact radiant flash. No crossing. Warm upper left light, cool blue shadows. Leave top 12% and bottom 22% plain crimson gradient. No cups, shields, lanterns, UI, signatures, branding, pedestals or placards. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: two swords, one silver and one black, clashing point to point so hard that both shatter in a blinding white-gold explosion. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3783,16 +3801,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「결사 돌격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「결사 돌격」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-charge-25",
-      "path": "assets/images/items/charge-25.png",
+      "path": "assets/images/items/charge-25.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original 512x768 portrait fantasy RPG item illustration. Use swap.webp and deny.webp as style references only. Match their clean dark line weight, crisp anime cel shading, vivid enamel, polished gold edging, soft glowing highlights, warm upper-left light and blue shadows. No shields or cups. A lantern kingdom fighting a shadow legion of fog and soot. One compact bold silhouette legible at thumbnail size: a large dark blue-black iron lantern with restrained gold trim and a single golden flame glowing a little brighter behind glass. Its flat bottom is firmly mounted flush on a short visible iron post stub integrated into the foot, no gap, never floating, no display plinth. At upper right a small tilted clear glass oil flask pours a thin continuous stream of golden oil directly into a clearly open fill port projecting from the lantern's right shoulder. Show the entire assembly centered at 45% canvas height, all parts including flask and short support within 12% to 78% height, generous empty green space above and below. Simple rich warm emerald green background, brighter center, gentle rays and a few sparkles. No people, faces, hands, dove, chibi, existing characters, text, letters, numbers, logo, watermark, signature, UI, labels, frame or border.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: a small glass oil flask pouring a thin stream of golden oil into an iron lantern whose flame grows a little brighter. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3809,16 +3830,16 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「등불 기름 +25」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「등불 기름 +25」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-charge-50",
-      "path": "assets/images/items/charge-50.png",
+      "path": "assets/images/items/charge-50.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a big clay oil jug pouring a thick stream of golden oil into a large iron lantern whose flame blazes high and bright. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3835,16 +3856,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「등불 기름 +50」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「등불 기름 +50」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a big clay oil jug pouring a thick stream of golden oil into a large iron lantern whose flame blazes high and bright. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 2:3 opaque 512x768. Use swap.webp and deny.webp as style references only. Match their fine dark contour weight, warm upper-left key, cool shadows, crisp gold bevels, blue enamel details and restrained bloom. Original art. One compact unified icon: tilted terracotta pitcher upper left, continuous amber stream visibly entering an open flared filler neck on the left side of the lantern reservoir. Tall brilliant flame inside the glass chamber on the right. The iron lantern is firmly mounted directly on a short stout iron post with an integral flared foot, visibly joined beneath the tank, fully visible, no hovering lantern, no separate display plinth. Keep entire group including foot within y=14–76%, centered at 45% height, fill 84% width. Leave generous plain deep emerald negative space above and below. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, signature, UI, scenery.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-disrupt-25",
-      "path": "assets/images/items/disrupt-25.png",
+      "path": "assets/images/items/disrupt-25.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: one small round smoke bomb with a short lit fuse, puffing gray smoke over a dimming iron lantern. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3861,16 +3885,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「연막 −25」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「연막 −25」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create an original opaque portrait 2:3 item illustration for 512x768. References swap.webp and deny.webp are style guides only. Match their exact line weight, cel shading, colors and glow. Item card illustration with no people and no hands: one small round smoke bomb with a short lit fuse, puffing gray smoke over a dimming iron lantern. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Make the bomb the single dominant foreground silhouette, dark blue-black with gold trim and a warm upper-left highlight, cool shadows. Gray smoke sweeps back across the faint amber pane of a smaller iron lantern behind it. The lantern is firmly mounted on top of a short visible iron post with a continuous connection, all contained in the central vignette. Entire silhouette including smoke, spark and support within y=12–78%, centered at 45% height, filling 86% width. Plain deep emerald margins. No pedestal, UI, signature, brand, or copied IP. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-disrupt-50",
-      "path": "assets/images/items/disrupt-50.png",
+      "path": "assets/images/items/disrupt-50.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: two smoke bombs bursting into a huge rolling gray smoke cloud that swallows three small lanterns, their lights fading. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3887,16 +3914,22 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「연막 −50」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「연막 −50」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original full-bleed portrait 2:3 fantasy RPG illustration for 512x768. Image 1 (goblets) and image 2 (shields) are style references only. Match their line weight, metallic gold, cel shading, luminous edges, restrained sparkles and negative space. Item card illustration with no people and no hands: two smoke bombs bursting into a huge rolling gray smoke cloud that swallows three small lanterns, their lights fading. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Compose the entire effect as ONE compact silhouette centered at 45% height, with generous plain emerald space above and below. Two round midnight blue and gold magical smoke orbs in front spew a single billowing mass of cool gray smoke around exactly three small gold lanterns behind them. Each lantern sits firmly on its own visible short metal post with a connected foot, post bottoms hidden by swirling smoke. Stagger the three dim amber lights in a shallow arc. Warm upper-left highlights, cool blue shadows. No other objects, no characters, no scenery, no UI, no signature or branding. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-mirror-spear",
-      "path": "assets/images/items/mirror-spear.png",
+      "path": "assets/images/items/mirror-spear.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original portrait 2:3 opaque 512x768 fantasy RPG item illustration. Use swap.webp and deny.webp as style references only. Match their fine dark contour weight, vivid anime cel shading, soft polished highlights and localized magical bloom. Warm light from upper left, cool blue shadows. Item card illustration with no people and no hands: a captured black enemy spear with a torn shadow-legion pennant, held up in a glowing golden ring of light with small white dice orbiting it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a bright royal blue with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Diagonal silhouette from lower left butt at 75% height to upper right tip at 15% height, broad obsidian spearhead with violet glints, tattered dark purple pennant attached and streaming left. A single elliptical golden light orbit with two small white dice with round dot pips only. Keep top 12% and bottom 22% empty blue background. No text, letters, numbers, logos, watermarks, signatures, frame, border, card border, UI, pedestal, chibi proportions, existing game characters, people, hands, dove, shields or cups.",
+      "tool": "image_gen",
       "prompt": "Item card illustration with no people and no hands: a captured black enemy spear with a torn shadow-legion pennant, held up in a glowing golden ring of light with small white dice orbiting it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a bright royal blue with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3913,16 +3946,16 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「노획한 창」 (전투 전). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「노획한 창」 (전투 전). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "item-card-sage-ring",
-      "path": "assets/images/items/sage-ring.png",
+      "path": "assets/images/items/sage-ring.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: an ornate commander's baton with gold caps and a red tassel, lying across a small battle map with tiny carved game pieces, glowing softly. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3939,16 +3972,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「참모의 지휘봉」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「참모의 지휘봉」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: an ornate commander's baton with gold caps and a red tassel, lying across a small battle map with tiny carved game pieces, glowing softly. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 2:3 opaque 512x768. Match both supplied cards exactly in line weight, rich polished gold, crisp cel shadows, soft glow and restrained sparkles. Original fantasy artwork. A single thick royal blue enamel baton with sculpted gold filigree end caps rests diagonally from lower left to upper right, red silk tassel tied to upper cap. Small unlabelled parchment terrain map beneath with two tiny carved tower tokens. Unified compact silhouette filling 88% width, centered at 45% canvas height with generous empty green above and below. Warm upper-left light and cool blue shadows. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, signature, UI, pedestal, badges, shields, cups.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-collapse",
-      "path": "assets/images/items/collapse.png",
+      "path": "assets/images/items/collapse.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a broken wooden rope bridge snapping in the middle over a chasm, supply crates and a sack tumbling down from it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3965,16 +4001,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「보급로 차단」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「보급로 차단」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a broken wooden rope bridge snapping in the middle over a chasm, supply crates and a sack tumbling down from it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Use attached swap.webp and deny.webp only as line weight, rendering, glow and composition references. Original portrait 2:3 opaque 512x768 illustration. Single compact floating vignette, slightly elevated three-quarter view. The bridge runs left to right between two minimal small rocky lips, both halves sagging sharply inward with splintered planks and frayed ropes. Two chunky brass-cornered wooden supply boxes and one tied canvas sack falling through the central gap. Keep entire silhouette within 90% width and 18–73% height, generous plain deep emerald above and below. Warm upper-left sunlight, cool blue shadows, soft golden rim highlights. No scenery beyond the icon. Avoid text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, signature, UI, rank decoration, pedestal, brands, imitation of existing IP, goblets or shields.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-truce-flag",
-      "path": "assets/images/items/truce-flag.png",
+      "path": "assets/images/items/truce-flag.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a polished brass war horn with a long white ribbon tied around it, sounding out with soft golden sound rings. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -3991,16 +4030,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「정전 나팔」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「정전 나팔」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original portrait 2:3 full bleed 512x768 illustration. Use both supplied images only as style references, matching their dark contour weight, cel shading, gold reflections, saturation and magical glow. Item card illustration with no people and no hands: a polished brass war horn with a long white ribbon tied around it, sounding out with soft golden sound rings. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. A single graceful curved bugle with narrow mouthpiece at lower left, sweeping up toward a wide flared open bell at upper right in three-quarter view. A small sapphire blue enamel accent with gold scrollwork, warm sunlight from upper left, cool blue shadows. White silk visibly wrapped and knotted around the tube, two flowing ribbon tails. Luminous golden elliptical waves emerge from the bell. Keep the entire horn, ribbon and waves within x=6–94% and y=12–78%, centered at 45% height. Deep emerald negative space above and below. Avoid text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, signature, UI, pedestal, flag, goblets, shields, scenery, any established IP.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-curse-seal",
-      "path": "assets/images/items/curse-seal.png",
+      "path": "assets/images/items/curse-seal.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a hexagon stone floor tile with a glowing purple shadow sigil shaped like three claw marks burned into it, wisps of dark smoke rising. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -4017,16 +4059,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「그림자 표식」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「그림자 표식」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a hexagon stone floor tile with a glowing purple shadow sigil shaped like three claw marks burned into it, wisps of dark smoke rising. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Use image 1 (swap.webp) and image 2 (deny.webp) solely as style references for line weight, cel shading, color intensity and magical glow. Original opaque portrait 2:3 artwork, 512x768. One isolated thick beveled slate hexagon, seen slightly from above, broad top face with exactly three parallel diagonal tapered violet gouges. Warm upper-left light, cool blue shadows. Keep the entire tile centered at 45% height, about 85% canvas width, with generous quiet emerald space above and below. No scenery, pedestal, signature, UI or reference objects. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-trap-bomb",
-      "path": "assets/images/items/trap-bomb.png",
+      "path": "assets/images/items/trap-bomb.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a small black powder keg half buried in brown dirt with a lit fuse sparking bright orange. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -4043,16 +4088,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「매설 화약」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「매설 화약」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create original fantasy anime RPG item-card art, portrait 512x768, opaque. Use swap.webp and deny.webp as style references only, matching their line weight, cel shading, rich color, polished golden highlights and restrained magic glow. Item card illustration with no people and no hands: a small black powder keg half buried in brown dirt with a lit fuse sparking bright orange. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Warm upper left light, cool blue shadows. Chunky charcoal wood with gold-edged bands, slightly tilted, bottom half hidden in a compact isolated mound of brown soil. Keep all soil and sparks within the same safe area, plenty of uninterrupted deep emerald above and below. No horizon or other objects. Avoid text, letters, numbers, logo, watermark, signature, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, labels, pedestal, UI.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-summon-a",
-      "path": "assets/images/items/summon-a.png",
+      "path": "assets/images/items/summon-a.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a huge shadow dragon silhouette with glowing gold eyes rising out of it in dark fog. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -4069,16 +4117,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「상급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「상급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create original portrait 2:3 full bleed artwork, 512x768. Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a huge shadow dragon silhouette with glowing gold eyes rising out of it in dark fog. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Match the two reference images only for line weight, cel shadows, rich palette and light effects, no cups or shields. Warm upper-left light, cool blue shadows, soft highlights. A single large, slightly diagonal ivory parchment with curled edges and gold finials and glossy black wax seal on its blank front. Its dark violet soot plume forms a fierce horned dragon head and neck in three-quarter view with two luminous golden eyes, no limbs. Keep the entire combined silhouette centered at 45% height, spanning 84% width. Leave top 12% and bottom 22% completely empty emerald background. No script or markings on parchment. No signature, UI, nameplate, pedestal, rank ornaments. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-summon-b",
-      "path": "assets/images/items/summon-b.png",
+      "path": "assets/images/items/summon-b.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a stone gargoyle silhouette with glowing orange cracks rising out of it in dark fog. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -4095,16 +4146,19 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「중급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「중급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a stone gargoyle silhouette with glowing orange cracks rising out of it in dark fog. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 2:3 opaque 512x768. Images 1 and 2 are style references only. Match their line weight, luminous gold highlights, warm upper-left light and cool blue shadows. Original fantasy art. One unified emblem-like composition centered at 45% height, width 84%, extending vertically from 17% to 73%, with generous uninterrupted green space above and below. A broad curling ivory parchment with gold fittings and a glossy plain black wax seal attached to its front. Dark smoke flows directly from the blank parchment into a horned winged stone gargoyle head and shoulders, strong simple silhouette, no limbs. No other objects. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove, writing, runes, signatures, UI, pedestals, brands, lanterns, shields, cups.",
+      "tool": "image_gen"
     },
     {
       "id": "item-card-summon-c",
-      "path": "assets/images/items/summon-c.png",
+      "path": "assets/images/items/summon-c.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a small swarm of ash-gray moths with ember-edged wings fluttering out of it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -4121,7 +4175,10 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「하급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "notes": "아이템 카드 「하급 소집령」 (턴). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: an unrolling scroll sealed with black wax, a small swarm of ash-gray moths with ember-edged wings fluttering out of it. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a warm emerald green with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 512x768, opaque full bleed. Use swap.webp and deny.webp as style references only. Match their fine dark line weight, crisp cel-shaded forms, soft highlights, warm upper-left lighting and cool shadows. One diagonally tilted ivory parchment scroll with curled ends, a dark ribbon and glossy jet-black wax seal, completely blank paper. Three or four distinct ash moths emerging in a tight rising arc with luminous orange wing edges. Keep the whole group within x 8–92%, y 12–78%, centered at 45% height with generous empty green space below. Original fantasy design. No writing, runes, signature, UI, pedestal, shields, goblets or scenery. Avoid: text, letters, numbers, logo, watermark, frame, border, card border, chibi proportions, existing game characters, people, hands, dove.",
+      "tool": "image_gen"
     }
   ]
 }
