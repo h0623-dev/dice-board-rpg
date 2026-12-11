@@ -417,11 +417,14 @@ export class BoardView {
     this.tokens.clear();
     const byTile = new Map<TileId, UnitState[]>();
     for (const u of s.units) byTile.set(u.tile, [...(byTile.get(u.tile) ?? []), u]);
+    // 지금 차례인 플레이어의 유닛이 맨 앞 줄에 서게 (뒤 줄부터 채우므로 마지막에)
+    const current = s.order[s.turn.index];
+    const turnPos = (owner: number) => (owner === current ? s.order.length : s.order.indexOf(owner));
     for (const [tile, units] of byTile) {
-      const k = units.length === 1 ? 1 : units.length === 2 ? 0.86 : units.length <= 4 ? 0.72 : 0.58;
+      units.sort((a, b) => turnPos(a.owner) - turnPos(b.owner) || a.id.localeCompare(b.id));
+      const spots = this.clusterSpots(tile, units);
       units.forEach((u, i) => {
-        const p = this.clusterPos(tile, i, units.length);
-        const c = this.makeUnit(u, k).setPosition(p.x, p.y);
+        const c = this.makeUnit(u).setPosition(spots[i].x, spots[i].y);
         this.pieceLayer.add(c);
         const tok: Token = { c, tile, phase: (this.tokens.size * 1.7) % (Math.PI * 2) };
         this.tokens.set(u.id, tok);
@@ -431,24 +434,40 @@ export class BoardView {
     this.pieceLayer.sort('y');
   }
 
-  /** 한 발판에 유닛이 여럿이면 나눠 섬. 4팀까지는 둥글게, 더 많으면(출발 칸) 한 줄 4팀씩 가로로 */
-  private clusterPos(tile: TileId, i: number, n: number): { x: number; y: number } {
+  /**
+   * 한 발판에 유닛이 여럿이면 크기는 그대로 두고 둘레로 퍼져 섬 (원작처럼 말이 작아지지 않게, 조금 겹쳐도 됨).
+   * units 순서(뒤 줄 → 앞 줄)대로 자리를 돌려줌. 팀원 수만큼 폭을 잡아 한 줄이 2.8칸을 넘지 않게 나누고,
+   * 줄마다 조금 엇갈려 뒤 줄 얼굴이 앞 줄 사이로 보이게. 여러 줄이면 앞(아래)쪽으로 조금 내려 섬
+   */
+  private clusterSpots(tile: TileId, units: readonly UnitState[]): { x: number; y: number }[] {
     const p = this.layout.pos[tile];
-    if (n === 1) return p;
+    const n = units.length;
+    if (n === 1) return [p];
     const u = this.layout.unit;
-    if (n > 4) {
-      const row = Math.floor(i / 4);
-      const inRow = Math.min(4, n - row * 4);
-      return { x: p.x + ((i % 4) - (inRow - 1) / 2) * u * 0.46, y: p.y + (row * 0.5 - 0.12) * u * this.layout.squash };
-    }
-    const r = n === 2 ? u * 0.27 : u * 0.36;
-    const a = Math.PI / 2 + (i * 2 * Math.PI) / n + (n === 2 ? Math.PI / 2 : 0);
-    return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * this.layout.squash };
+    // 유닛 하나가 차지하는 폭 (칸 단위, 옆과 10% 겹침): 혼자 0.52, 2인 팀 0.8, 3인 팀 0.98
+    const widths = units.map((x) => (x.members.length >= 3 ? 0.98 : x.members.length === 2 ? 0.8 : 0.52) * 0.9);
+    const rows = Math.max(1, Math.ceil(widths.reduce((a, b) => a + b, 0) / 2.8));
+    // 남는 유닛은 뒤 줄부터 (앞 줄이 덜 붐비게)
+    const counts = Array.from({ length: rows }, (_, r) => Math.floor(n / rows) + (r < n % rows ? 1 : 0));
+    const out: { x: number; y: number }[] = [];
+    let k = 0;
+    counts.forEach((c, r) => {
+      const row = widths.slice(k, k + c);
+      k += c;
+      const gy = (r - (rows - 1) / 2) * 0.9 + (rows - 1) * 0.15;
+      const shift = rows > 1 ? (r % 2 === 0 ? -0.12 : 0.12) : 0;
+      let x = -row.reduce((a, b) => a + b, 0) / 2 + shift;
+      for (const w of row) {
+        out.push({ x: p.x + (x + w / 2) * u, y: p.y + gy * u * this.layout.squash });
+        x += w;
+      }
+    });
+    return out;
   }
 
-  /** 유닛 하나: 플레이어 색 받침 + 팀원 전원이 서 있음 (공격 자리가 맨 앞) */
-  private makeUnit(u: UnitState, k: number): GameObjects.Container {
-    const unit = this.layout.unit * k;
+  /** 유닛 하나: 플레이어 색 받침 + 팀원 전원이 서 있음 (공격 자리가 맨 앞). 몇 팀이 모여도 같은 크기 */
+  private makeUnit(u: UnitState): GameObjects.Container {
+    const unit = this.layout.unit;
     const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
     const parts: GameObjects.GameObject[] = [];
     const n = u.members.length;
