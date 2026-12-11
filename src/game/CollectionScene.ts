@@ -14,7 +14,7 @@ const CARD_H = 250;
 const GAP = 12;
 const TOP = 140;
 
-/** 체스맨 도감: 18종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
+/** 체스맨 도감: 30종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
 export class CollectionScene extends Scene {
   private filter: Filter = 'all';
   private grid!: GameObjects.Container;
@@ -65,12 +65,13 @@ export class CollectionScene extends Scene {
       ['basic', TIER_NAMES.basic],
       ['normal', TIER_NAMES.normal],
       ['hero', TIER_NAMES.hero],
+      ['monster', TIER_NAMES.monster],
     ];
     tabs.forEach(([f, label], i) => {
       const count = f === 'all' ? CHESSMEN.length : CHESSMEN.filter((c) => c.tier === f).length;
       this.tabs.add(
-        button(this, 12 + i * 176, 76, `${label} ${count}`, () => ((this.filter = f), this.drawTabs(), this.drawGrid()), {
-          w: 168,
+        button(this, 12 + i * 140, 76, `${label} ${count}`, () => ((this.filter = f), this.drawTabs(), this.drawGrid()), {
+          w: 132,
           h: 52,
           size: 18,
           align: 'center',

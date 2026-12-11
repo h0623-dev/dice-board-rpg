@@ -77,8 +77,21 @@ describe('체스맨 데이터와 소환수치', () => {
       rokan: 203,
       nia: 225,
       bardos: 243,
+      // 4-6 새 체스맨 (2026-12-11 확정)
+      gren: 111,
+      mariel: 115,
+      ur: 111,
+      sel: 111,
+      dol: 115,
+      vivian: 147,
+      ophel: 147,
+      giselle: 151,
+      luciel: 207,
+      bael: 203,
+      'scorched-hand': 167,
+      'belfry-gargoyle': 167,
     };
-    expect(CHESSMEN).toHaveLength(18);
+    expect(CHESSMEN).toHaveLength(30);
     for (const c of CHESSMEN) expect(summonCost(c), c.id).toBe(expected[c.id]);
   });
 
@@ -94,6 +107,17 @@ describe('체스맨 데이터와 소환수치', () => {
       const grade = sum <= 6 ? 'C' : 'B';
       expect(c.ability, c.id).toEqual({ kind: 'general', stat: statOf[c.attribute as keyof typeof statOf], grade });
     }
+  });
+
+  it('등급 조건: 기본형 합 5, 일반 C 5~6·B 7~8, 영웅 9 이상, 영웅·마물은 전용(카드형 포함) 어빌리티', () => {
+    for (const c of CHESSMEN) {
+      const sum = statSum(c);
+      if (c.tier === 'basic') expect(sum, c.id).toBe(5);
+      if (c.tier === 'normal') expect(sum >= 5 && sum <= 8, c.id).toBe(true);
+      if (c.tier === 'hero') expect(sum, c.id).toBeGreaterThanOrEqual(9);
+      if (c.tier === 'hero' || c.tier === 'monster') expect(c.ability.kind, c.id).not.toBe('general');
+    }
+    expect(CHESSMEN.filter((c) => c.tier === 'monster').map((c) => c.id)).toEqual(['scorched-hand', 'belfry-gargoyle']);
   });
 
   it('소환수치 상한은 체스맨 1장당 적용된다', () => {
