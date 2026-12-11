@@ -94,4 +94,24 @@ describe('Codex 그림 연결', () => {
     expect(text).toContain('수문장 몬스터');
     expect(text).toContain('투명');
   });
+
+  it('발판 아이콘은 완성된 아이콘 2장(보물상자 먼저)으로 세트를 맞추고, 아직 없으면 말 그림 1장', () => {
+    const { root, m } = fixture();
+    const jail = m.assets.find((a) => a.id === 'tile-icon-jail')!;
+    expect(referencesFor(root, m, jail)).toEqual([]);
+    mkdirSync(join(root, 'assets/images/chessmen/pieces'), { recursive: true });
+    writeFileSync(join(root, 'assets/images/chessmen/pieces/ragen.png'), 'x');
+    expect(referencesFor(root, m, jail)).toEqual(['assets/images/chessmen/pieces/ragen.png']);
+    expect(codexPrompt(jail, ['assets/images/chessmen/pieces/ragen.png'])).toContain('상징 하나만 게임 아이콘으로');
+    mkdirSync(join(root, 'assets/images/tiles'), { recursive: true });
+    for (const f of ['chest.webp', 'luck.webp', 'start.webp']) writeFileSync(join(root, 'assets/images/tiles', f), 'x');
+    m.assets.push(
+      { id: 'tile-icon-luck', path: 'assets/images/tiles/luck.webp', kind: 'tile-icon', status: 'generated' },
+      { id: 'tile-icon-chest', path: 'assets/images/tiles/chest.webp', kind: 'tile-icon', status: 'generated' },
+      { id: 'tile-icon-start', path: 'assets/images/tiles/start.webp', kind: 'tile-icon', status: 'generated' },
+    );
+    const refs = referencesFor(root, m, jail);
+    expect(refs).toEqual(['assets/images/tiles/chest.webp', 'assets/images/tiles/luck.webp']);
+    expect(codexPrompt(jail, refs)).toContain('같은 세트');
+  });
 });

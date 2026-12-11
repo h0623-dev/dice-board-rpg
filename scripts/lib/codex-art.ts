@@ -44,6 +44,13 @@ export function referencesFor(root: string, m: Manifest, e: ManifestEntry): stri
     const preferred = ['chessman-piece-ragen', 'chessman-piece-mirel'];
     return [...pieces.filter((p) => preferred.includes(p.id)), ...pieces.filter((p) => !preferred.includes(p.id))].slice(0, 2).map((p) => p.path);
   }
+  if (e.kind === 'tile-icon') {
+    // 한 세트로 보이게 이미 완성된 아이콘 2장 (보물상자 먼저). 아직 없으면 말 그림 1장으로 화풍만
+    const icons = m.assets.filter((a) => a.kind === 'tile-icon' && a.id !== e.id && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
+    if (icons.length) return [...icons.filter((a) => a.id === 'tile-icon-chest'), ...icons.filter((a) => a.id !== 'tile-icon-chest')].slice(0, 2).map((a) => a.path);
+    const piece = m.assets.find((a) => a.id === 'chessman-piece-ragen' && fileExists(root, a.path));
+    return piece ? [piece.path] : [];
+  }
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
     const guide = `art/refs/maps/${e.id.replace(/^map-bg-/, '')}-layout.png`;
@@ -82,6 +89,13 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
   } else if (e.kind === 'keeper' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임 판 위에 서는 체스맨 말 그림이야. 선 굵기·셀 채색·색감·명암을 똑같이 맞추되 인물을 따라 그리지 말고, manifest prompt에 적힌 수문장 몬스터를 그려. 배경은 반드시 투명(알파 채널)으로, 받침대·그림자·바닥 없이.`,
+    );
+  } else if (e.kind === 'tile-icon' && refs.length) {
+    const isIcon = refs.some((r) => r.includes('/tiles/'));
+    lines.push(
+      isIcon
+        ? `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 같은 세트로 이미 완성된 발판 아이콘이야. 외곽선 굵기·채색·명암·크기감·여백을 똑같이 맞춰서 한 세트로 보이게, manifest prompt의 상징 하나만 그려. 배경은 반드시 투명(알파 채널)으로, 받침 원판·테두리 없이.`
+        : `- 첨부한 그림(${refs[0].split('/').pop()})은 이 게임의 체스맨 말 그림이야. 외곽선·셀 채색·색감을 맞추되 인물은 그리지 말고, manifest prompt의 상징 하나만 게임 아이콘으로 그려. 배경은 반드시 투명(알파 채널)으로, 받침 원판·테두리 없이.`,
     );
   } else if (e.kind === 'map-bg' && refs.length) {
     lines.push(

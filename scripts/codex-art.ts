@@ -6,7 +6,7 @@
 //   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
 //   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
 // 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512,
-//   말 그림·수문장 → 투명 여백 자르고 512×512·768×768 (발 아래 8%, 투명 배경이 아니면 revise), 수문장은 webp로, 맵 배경 → 1536×1024 webp
+//   말 그림·수문장 → 투명 여백 자르고 512×512·768×768 (발 아래 8%, 투명 배경이 아니면 revise), 수문장은 webp로, 발판 아이콘 → 256×256 투명 webp (여백 10%), 맵 배경 → 1536×1024 webp
 // 맵 배경은 배치 안내도(npm run map-guide)가 있으면 함께 보내 길 자리를 비워 두게 함
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
 import { spawnSync } from 'node:child_process';
@@ -126,8 +126,39 @@ async function keeperToWebp(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
+/** 발판 아이콘: 투명 여백을 자르고 256×256 가운데에 (사방 여백 10%), 투명 webp. 투명 배경이 아니면 revise */
+async function fitTileIcon(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'tile-icon' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  const size = Number(String(e.size ?? '256x256').split('x')[0]);
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  if (!meta.hasAlpha) {
+    e.notes = `${e.notes ?? ''} / 주의: 투명 배경이 아님 (다시 그려야 함)`;
+    e.status = 'revise';
+    writeManifest(root, m);
+    return;
+  }
+  const trimmed = await sharp(src).trim().png().toBuffer({ resolveWithObject: true });
+  const box = Math.round(size * 0.8);
+  const s = Math.min(box / trimmed.info.width, box / trimmed.info.height);
+  const [w, h] = [Math.round(trimmed.info.width * s), Math.round(trimmed.info.height * s)];
+  const body = await sharp(trimmed.data).resize(w, h).png().toBuffer();
+  const next = e.path.replace(/\.png$/, '.webp');
+  await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: body, left: Math.round((size - w) / 2), top: Math.round((size - h) / 2) }])
+    .webp({ quality: 92, alphaQuality: 100 })
+    .toFile(join(root, next));
+  unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} → ${size}x${size} webp (상징 ${w}x${h})`;
+  writeManifest(root, m);
+}
+
 /** 카드 일러스트 PNG → 864×1152 webp (같은 이름, manifest 경로 갱신) */
 async function toWebp(id: string): Promise<string> {
+  await fitTileIcon(id);
   await fitIcon(id);
   await mapToWebp(id);
   await refToJpeg(id);

@@ -36,8 +36,8 @@ export const assetId = {
   card: (chessman: string) => `chessman-card-${chessman}`,
   keeper: (keeper: string) => `keeper-${keeper}`,
   item: (item: string) => `item-card-${item}`,
-  /** 관문 3색은 초록 아이콘 하나를 색조만 바꿔 씀 (manifest tile-icon-warp 메모) */
-  tile: (kind: TileKind) => (kind.startsWith('gate-') ? 'tile-icon-warp' : `tile-icon-${kind}`),
+  /** 관문 3색은 흰 소용돌이 하나에 색을 입혀 쓰고, 질주 +3·+4는 같은 아이콘에 숫자만 얹음 (manifest 메모) */
+  tile: (kind: TileKind) => (kind.startsWith('gate-') ? 'tile-icon-warp' : kind === 'dash3' || kind === 'dash4' ? 'tile-icon-dash' : `tile-icon-${kind}`),
   map: (map: string) => `map-bg-${map}`,
   keyArt: 'concept-b',
 };

@@ -18,6 +18,8 @@ interface Token {
 /** 아래쪽 한 줄 알림 띠 높이 (FieldScene이 그림) */
 const TICKER_H = 40;
 const MINI = { w: 184, h: 116, pad: 9 };
+/** 발판 아이콘을 세로로 누르는 비율 (1 = 똑바로 선 그림, 맵 눌림 0.62보다 덜 눌러 알아보기 쉽게) */
+const ICON_SQUASH = 0.78;
 
 /** 색을 어둡게 (발판 옆면) */
 function shade(color: number, k: number): number {
@@ -362,9 +364,18 @@ export class BoardView {
       }
       const icon = assetId.tile(kind);
       if (this.scene.textures.exists(icon)) {
-        const img = this.scene.add.image(p.x, p.y, icon).setDisplaySize(u * 0.5, u * 0.5 * this.layout.squash);
-        if (kind === 'gate-yellow' || kind === 'gate-blue') img.setTint(style.color);
+        // 발판 윗면에 새긴 문양처럼: 조금 눌러서(비스듬히 본 느낌) 가운데보다 살짝 위
+        const size = u * (big ? 0.78 : 0.7);
+        const img = this.scene.add.image(p.x, p.y - u * 0.04, icon).setDisplaySize(size, size * ICON_SQUASH);
+        // 관문은 흰 소용돌이 하나에 칸 색을 입힘
+        if (kind.startsWith('gate-')) img.setTint(style.color);
         this.tileLayer.add(img);
+        // 질주는 같은 아이콘에 +3 / +4 숫자
+        if (kind === 'dash3' || kind === 'dash4') {
+          this.tileLayer.add(
+            text(this.scene, p.x + u * 0.24, p.y + u * 0.1, style.label, Math.round(u * 0.2), '#ffffff', { fontStyle: 'bold', stroke: '#1d3b12', strokeThickness: 4 }).setOrigin(0.5),
+          );
+        }
       } else if (style.label) {
         const size = Math.round(u * (style.label.length >= 3 ? 0.17 : 0.21));
         this.tileLayer.add(text(this.scene, p.x, p.y, style.label, size, style.light ? '#2a1d10' : '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
