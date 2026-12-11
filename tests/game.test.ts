@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   GATE_CORRIDOR,
+  RING_WOODS,
   Rng,
   applyAction,
   botAction,
@@ -85,6 +86,32 @@ describe('맵', () => {
     expect(distanceToGoal(GATE_CORRIDOR, 'c00')).toBe(39);
     expect(distanceToGoal(GATE_CORRIDOR, 'l10')).toBe(31);
     expect(tilesAhead(GATE_CORRIDOR, 'c08', 2)).toEqual(['c09', 'u10', 'l10']);
+  });
+
+  it('세 고리 숲길: 오류 없음, 짧은 길 41칸, 고리 3개가 갈라졌다 다시 만난다', () => {
+    expect(validateMap(RING_WOODS)).toEqual([]);
+    expect(distanceToGoal(RING_WOODS, 'c00')).toBe(41);
+    // 고리마다 갈림길 1곳, 두 갈래는 같은 칸(c10·c20·c31)에서 합류
+    const forks = RING_WOODS.tiles.filter((x) => x.next.length > 1).map((x) => x.id);
+    expect(forks).toEqual(['c02', 'c14', 'c26']);
+    for (const [fork, join] of [['c02', 'c10'], ['c14', 'c20'], ['c26', 'c31']]) {
+      const [a, b] = RING_WOODS.tiles.find((x) => x.id === fork)!.next;
+      expect(tilesAhead(RING_WOODS, a, 14)).toContain(join);
+      expect(tilesAhead(RING_WOODS, b, 14)).toContain(join);
+    }
+    // 긴 길이 짧은 길보다 길다
+    expect(distanceToGoal(RING_WOODS, 'aw01')).toBeGreaterThan(distanceToGoal(RING_WOODS, 'c03'));
+    expect(distanceToGoal(RING_WOODS, 'cn01')).toBeGreaterThan(distanceToGoal(RING_WOODS, 'c27'));
+    // 이웃한 칸끼리 간격이 고르다 (발판이 겹치거나 벌어지지 않게): 관문 이동은 빼고 0.8~1.2칸
+    const at = new Map(RING_WOODS.tiles.map((x) => [x.id, x.pos]));
+    for (const x of RING_WOODS.tiles) {
+      for (const n of x.next) {
+        const [p, q] = [x.pos, at.get(n)!];
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        expect(d, `${x.id}→${n}`).toBeGreaterThan(0.8);
+        expect(d, `${x.id}→${n}`).toBeLessThan(1.25);
+      }
+    }
   });
 
   it('짝이 안 맞는 관문, 막다른 칸을 잡아낸다', () => {

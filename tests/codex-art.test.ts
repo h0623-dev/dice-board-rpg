@@ -11,6 +11,8 @@ function fixture(): { root: string; m: Manifest } {
   for (const f of ['ragen.webp', 'mirel.webp', 'toan.webp']) writeFileSync(join(root, 'assets/images/chessmen/cards', f), 'x');
   mkdirSync(join(root, 'art/refs/chessmen'), { recursive: true });
   writeFileSync(join(root, 'art/refs/chessmen/toan.jpg'), 'x');
+  mkdirSync(join(root, 'art/refs/maps'), { recursive: true });
+  writeFileSync(join(root, 'art/refs/maps/ring-woods-layout.png'), 'x');
   const card = (id: string, ext: string, status: string, producer: string) => ({ id: `chessman-card-${id}`, path: `assets/images/chessmen/cards/${id}.${ext}`, kind: 'chessman-card', status, producer, size: '864x1152' });
   const m: Manifest = {
     version: 1,
@@ -28,6 +30,8 @@ function fixture(): { root: string; m: Manifest } {
       { id: 'chessman-piece-belk', path: 'assets/images/chessmen/pieces/belk.png', kind: 'chessman-piece', status: 'requested', producer: 'codex' },
       { id: 'chessman-model-ragen', path: 'art/models/chessmen/ragen.glb', kind: 'chessman-model', status: 'requested', producer: 'tripo' },
       { id: 'tile-icon-jail', path: 'assets/images/tiles/jail.png', kind: 'tile-icon', status: 'requested' },
+      { id: 'map-bg-ring-woods', path: 'assets/images/maps/ring-woods.png', kind: 'map-bg', status: 'requested', size: '1536x1024' },
+      { id: 'map-bg-gate-corridor', path: 'assets/images/maps/gate-corridor.png', kind: 'map-bg', status: 'generated', size: '1536x1024' },
     ],
   };
   return { root, m };
@@ -37,7 +41,7 @@ describe('Codex 그림 연결', () => {
   it('Codex 몫만 고르고, 3D 기준 그림은 카드 일러스트가 있어야 그릴 차례', () => {
     const { root, m } = fixture();
     const p = pendingCodexArt(root, m);
-    expect(p.ready.map((e) => e.id)).toEqual(['chessman-card-belk', 'chessman-piece-toan', 'chessman-ref-ragen', 'chessman-piece-ragen', 'tile-icon-jail']);
+    expect(p.ready.map((e) => e.id)).toEqual(['chessman-card-belk', 'chessman-piece-toan', 'chessman-ref-ragen', 'chessman-piece-ragen', 'tile-icon-jail', 'map-bg-ring-woods']);
     expect(p.waiting.map((w) => w.entry.id)).toEqual(['chessman-ref-belk', 'chessman-piece-belk']);
     expect(isCodexItem(m.assets.find((a) => a.kind === 'chessman-model')!)).toBe(false);
     expect(pendingCodexArt(root, m, ['chessman-card']).ready.map((e) => e.id)).toEqual(['chessman-card-belk']);
@@ -62,5 +66,17 @@ describe('Codex 그림 연결', () => {
     expect(text).toContain('assets/images/chessmen/cards/belk.png');
     expect(text).toContain('ragen.webp, mirel.webp');
     expect(text).toContain('커밋');
+  });
+
+  it('맵 배경은 배치 안내도를 참고 그림으로 보내고 길 자리를 비우라고 한다', () => {
+    const { root, m } = fixture();
+    const e = m.assets.find((a) => a.id === 'map-bg-ring-woods')!;
+    const refs = referencesFor(root, m, e);
+    expect(refs).toEqual(['art/refs/maps/ring-woods-layout.png']);
+    const text = codexPrompt(e, refs);
+    expect(text).toContain('ring-woods-layout.png');
+    expect(text).toContain('길 자리는 평평한 풀밭');
+    // 안내도가 없는 맵은 참고 그림 없이
+    expect(referencesFor(root, m, m.assets.find((a) => a.id === 'map-bg-gate-corridor')!)).toEqual([]);
   });
 });

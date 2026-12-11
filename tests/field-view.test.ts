@@ -1,68 +1,60 @@
 import { describe, expect, it } from 'vitest';
 import { resolveAssets } from '../src/game/assets';
-import { bandCuts, bestLayout, layoutBoard } from '../src/game/layout';
-import { GATE_CORRIDOR } from '../src/rules';
+import { clampScroll, coverFit, scrollToCenter, worldLayout } from '../src/game/layout';
+import { GATE_CORRIDOR, RING_WOODS } from '../src/rules';
 
-const AREA = { x: 16, y: 60, w: 880, h: 500 };
-
-describe('필드 배치', () => {
-  it('관문 회랑을 갈림길을 자르지 않고 세 줄로 접는다', () => {
-    // 갈림길1 = c09~c14 (x 9~16), 갈림길2 = c24~c29 (x 26~32)
-    expect(bandCuts(GATE_CORRIDOR, 3)).toEqual([16, 32]);
-    const l = layoutBoard(GATE_CORRIDOR, AREA);
-    expect(l.bands.map((b) => b.reversed)).toEqual([false, true, false]);
-    // 갈래 칸과 갈림·합류 칸이 같은 줄
-    const bandOf = (id: string) => l.bands.findIndex((b) => GATE_CORRIDOR.tiles.find((t) => t.id === id)!.pos[0] <= b.to);
-    for (const id of ['c09', 'u10', 'u13', 'l10', 'l15', 'c14']) expect(bandOf(id)).toBe(0);
-    for (const id of ['c24', 'u25', 'u28', 'l29', 'c29']) expect(bandOf(id)).toBe(1);
+describe('필드 배치 (비스듬히 본 큰 맵)', () => {
+  it('맵 좌표를 월드 px로: 가로는 칸 단위, 세로는 눌러서', () => {
+    const l = worldLayout(RING_WOODS, 80, 0.6, 2);
+    expect(Object.keys(l.pos)).toHaveLength(RING_WOODS.tiles.length);
+    // c00 (5, 18)과 c01 (5, 17): 같은 x, 세로 1칸 = 80 × 0.6 = 48px
+    expect(l.pos.c00.x).toBe(l.pos.c01.x);
+    expect(l.pos.c00.y - l.pos.c01.y).toBe(48);
+    // 모든 칸이 월드 안 (가장자리 여백 2칸)
+    for (const p of Object.values(l.pos)) {
+      expect(p.x).toBeGreaterThanOrEqual(160);
+      expect(p.x).toBeLessThanOrEqual(l.width - 160);
+      expect(p.y).toBeGreaterThan(0);
+      expect(p.y).toBeLessThan(l.height);
+    }
   });
 
-  it('모든 칸이 영역 안에 있고 서로 겹치지 않는다', () => {
-    const l = layoutBoard(GATE_CORRIDOR, AREA);
-    const pts = Object.values(l.pos);
-    expect(pts).toHaveLength(GATE_CORRIDOR.tiles.length);
-    for (const p of pts) {
-      expect(p.x - l.tile / 2).toBeGreaterThanOrEqual(AREA.x);
-      expect(p.x + l.tile / 2).toBeLessThanOrEqual(AREA.x + AREA.w);
-      expect(p.y - l.tile / 2).toBeGreaterThanOrEqual(AREA.y);
-      expect(p.y + l.tile / 2).toBeLessThanOrEqual(AREA.y + AREA.h);
-    }
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThanOrEqual(l.tile);
+  it('세 고리 숲길은 휴대폰 판 영역보다 커서 카메라가 움직여야 한다 (원작처럼 큰 맵)', () => {
+    const l = worldLayout(RING_WOODS);
+    expect(l.width).toBeGreaterThan(864 * 1.5);
+    expect(l.height).toBeGreaterThan(600);
+  });
+
+  it('발판끼리 겹치지 않는다 (가장 가까운 두 칸도 발판 폭의 85% 이상 떨어짐)', () => {
+    for (const map of [RING_WOODS, GATE_CORRIDOR]) {
+      const l = worldLayout(map);
+      const pts = Object.values(l.pos);
+      let min = Infinity;
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 1; j < pts.length; j++) {
+          // 눌린 세로를 되돌려 땅 위 거리로 비교
+          min = Math.min(min, Math.hypot(pts[i].x - pts[j].x, (pts[i].y - pts[j].y) / l.squash));
+        }
       }
-    }
-    expect(l.tile).toBeGreaterThanOrEqual(30);
-  });
-
-  it('휴대폰 판 영역에서는 칸이 가장 커지는 줄 수를 고르고, 겹치지 않는다', () => {
-    const area = { x: 8, y: 64, w: 864, h: 608 };
-    const l = bestLayout(GATE_CORRIDOR, area);
-    expect(l.tile).toBeGreaterThanOrEqual(layoutBoard(GATE_CORRIDOR, area, 3).tile);
-    expect(l.tile).toBeGreaterThanOrEqual(38);
-    const pts = Object.values(l.pos);
-    for (const p of pts) {
-      expect(p.y + l.tile / 2).toBeLessThanOrEqual(area.y + area.h);
-      expect(p.x - l.tile / 2).toBeGreaterThanOrEqual(area.x);
-    }
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) expect(Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y)).toBeGreaterThanOrEqual(l.tile);
-    }
-    // 줄이 바뀌는 곳은 같은 x에서 위아래로 이어짐
-    const byX = new Map(GATE_CORRIDOR.tiles.map((t) => [t.pos[0] + ',' + t.pos[1], t.id]));
-    for (const b of l.bands.slice(0, -1)) {
-      const mainY = GATE_CORRIDOR.tiles.find((t) => t.id === GATE_CORRIDOR.start)!.pos[1];
-      const [end, next] = [byX.get(b.to + ',' + mainY)!, byX.get(b.to + 1 + ',' + mainY)!];
-      expect(Math.abs(l.pos[end].x - l.pos[next].x)).toBeLessThanOrEqual(l.tile * 1.5);
+      expect(min, map.id).toBeGreaterThanOrEqual(l.unit * 0.85);
     }
   });
 
-  it('줄이 바뀌는 곳은 위아래로 이어진다 (ㄹ자)', () => {
-    const l = layoutBoard(GATE_CORRIDOR, AREA);
-    // 첫 줄 끝(c14)과 둘째 줄 시작(c15)은 같은 오른쪽, 둘째 줄 끝(c29)과 셋째 줄 시작(c30)은 왼쪽
-    expect(Math.abs(l.pos.c14.x - l.pos.c15.x)).toBeLessThan(l.tile);
-    expect(Math.abs(l.pos.c29.x - l.pos.c30.x)).toBeLessThan(l.tile * 2);
-    expect(l.pos.c15.y).toBeGreaterThan(l.pos.c14.y);
+  it('카메라는 맵 밖을 보여 주지 않고, 맵이 작은 쪽은 가운데 둔다', () => {
+    const world = { width: 2000, height: 600 };
+    const view = { w: 864, h: 600 };
+    expect(clampScroll(-50, 10, view, world)).toEqual({ x: 0, y: 0 });
+    expect(clampScroll(5000, 0, view, world)).toEqual({ x: 2000 - 864, y: 0 });
+    expect(clampScroll(0, 0, view, { width: 500, height: 300 })).toEqual({ x: (500 - 864) / 2, y: (300 - 600) / 2 });
+    expect(scrollToCenter(1000, 300, view, world)).toEqual({ x: 1000 - 432, y: 0 });
+  });
+
+  it('배경 그림은 맵을 꽉 채우고 넘치는 쪽을 가운데 기준으로 자른다 (배치 안내도와 같은 계산)', () => {
+    // 맵 2000×1000, 그림 1500×1000 → 가로에 맞춰 4/3배, 세로 1333 중 위아래 167씩 잘림
+    const f = coverFit(2000, 1000, 1500, 1000);
+    expect(f.scale).toBeCloseTo(4 / 3);
+    expect(f.x).toBe(0);
+    expect(f.y).toBeCloseTo(-166.67, 1);
   });
 });
 

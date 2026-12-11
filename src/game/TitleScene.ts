@@ -2,6 +2,7 @@ import { Scene } from 'phaser';
 import { ASSET_URLS, IMAGE_TOTAL, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { COLOR, button, text } from './theme';
+import { sampleConfig } from '../rules';
 
 /** 타이틀: 모드 고르기, 체스맨 도감 (대기실·대기방은 M4) */
 export class TitleScene extends Scene {
@@ -17,7 +18,7 @@ export class TitleScene extends Scene {
       this.add.rectangle(0, 0, width, height, 0x0e141d, 0.45).setOrigin(0);
     }
     text(this, width / 2, 120, '다이스 소환사 (가제)', 60, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
-    text(this, width / 2, 184, '맵 「관문 회랑」 · 샘플 체스맨 4인 대전', 22, COLOR.muted).setOrigin(0.5);
+    text(this, width / 2, 184, `맵 「${sampleConfig(0).map.name}」 · 샘플 체스맨 4인 대전`, 22, COLOR.muted).setOrigin(0.5);
 
     const modes: [string, () => void, number][] = [
       ['봇 3명과 대전', () => this.scene.start('field', { humans: [0] } satisfies FieldData), COLOR.button],

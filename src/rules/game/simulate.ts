@@ -1,5 +1,5 @@
 import { chessman } from '../data/chessmen';
-import { GATE_CORRIDOR } from '../data/maps';
+import { RING_WOODS } from '../data/maps';
 import { botAction } from './bot';
 import { applyAction } from './engine';
 import { playerDistance, unitLabel, unitDistance } from './query';
@@ -86,7 +86,7 @@ export const SAMPLE_PLAYERS: readonly PlayerConfig[] = [
 ];
 
 export function sampleConfig(seed: number, players = 4): GameConfig {
-  return { seed, map: GATE_CORRIDOR, players: SAMPLE_PLAYERS.slice(0, Math.max(2, Math.min(players, SAMPLE_PLAYERS.length))).map((p) => structuredClone(p)) };
+  return { seed, map: RING_WOODS, players: SAMPLE_PLAYERS.slice(0, Math.max(2, Math.min(players, SAMPLE_PLAYERS.length))).map((p) => structuredClone(p)) };
 }
 
 /** 사람이 읽는 한 판 기록 */

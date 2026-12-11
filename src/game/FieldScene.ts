@@ -30,7 +30,7 @@ import {
 } from '../rules';
 import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
-import { BattleOverlay, type Fighter } from './field/BattleOverlay';
+import { BattleStage, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
 import { SidePanel, type MenuButton, type MenuGroup } from './field/SidePanel';
 import { chessmanFace } from './portrait';
@@ -69,7 +69,9 @@ export class FieldScene extends Scene {
   private data0!: FieldData;
   private board!: BoardView;
   private panel!: SidePanel;
-  private overlay!: BattleOverlay;
+  private overlay!: BattleStage;
+  /** 카메라를 마지막으로 맞춘 차례 (턴·플레이어·대기 종류가 바뀌면 그 유닛으로) */
+  private focusKey = '';
   private logLines: { text: string; color: string }[] = [];
   private ticker!: GameObjects.Text;
   private turnPill!: GameObjects.Container;
@@ -94,6 +96,7 @@ export class FieldScene extends Scene {
     this.gameOver = null;
     this.popup = null;
     this.logLines = [];
+    this.focusKey = '';
   }
 
   create(): void {
@@ -111,7 +114,7 @@ export class FieldScene extends Scene {
     this.drawTopBar();
     this.drawTicker();
     this.panel = new SidePanel(this, PANEL);
-    this.overlay = new BattleOverlay(this, BOARD.x + BOARD.w / 2, BOARD.y + BOARD.h / 2 - 20);
+    this.overlay = new BattleStage(this, this.board);
     this.tip = text(this, 0, 0, '', 16, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
 
     for (const e of events) this.log(e);
@@ -171,6 +174,8 @@ export class FieldScene extends Scene {
     }
     const s = this.state;
     const lines = [`${id} · ${TILE_NAMES[kindAt(s, id)]}`];
+    const warp = this.board.warpOf(id);
+    if (warp) lines.push(`→ ${warp}로 이동`);
     const k = keeperAt(s, id);
     if (k) lines.push(keeperLabel(k));
     if (s.bombs.includes(id)) lines.push('함정 폭탄');
@@ -246,10 +251,23 @@ export class FieldScene extends Scene {
     this.drawTurnPill();
     this.board.highlight(view.highlight);
     this.tileChoice = view.tileChoice;
+    this.focusPending();
     if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (오른쪽)');
 
     if (s.pending.kind === 'over') this.showGameOver();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => this.step(botAction(this.state)));
+  }
+
+  /** 지금 움직일 유닛 쪽으로 카메라를 옮김 (같은 대기 상태에서는 다시 옮기지 않아 끌어서 둘러보기를 방해하지 않음) */
+  private focusPending(): void {
+    const s = this.state;
+    const p = s.pending;
+    if (p.kind === 'over' || p.kind === 'battle-card') return;
+    const unitId = p.kind === 'turn' ? s.units.find((u) => u.owner === p.player)?.id : p.unit;
+    const key = `${s.turn.number}|${p.player}|${p.kind}|${unitId}`;
+    if (!unitId || key === this.focusKey) return;
+    this.focusKey = key;
+    this.board.focusTile(unitById(s, unitId).tile);
   }
 
   private renderPanel(view: MenuView, state: GameState = this.state): void {
@@ -313,7 +331,7 @@ export class FieldScene extends Scene {
           break;
         case 'battle-start':
           if (e.target && e.unit) {
-            this.overlay.show(this.fighterForUnit(before, after, e.unit, 'attacker'), this.fighterForTarget(before, after, e.target), e.text);
+            this.overlay.show(this.fighterForUnit(before, after, e.unit, 'attacker'), this.fighterForTarget(before, after, e.target), e.text, this.battleSpot(before, e.target));
             await wait(500);
           }
           break;
@@ -347,6 +365,12 @@ export class FieldScene extends Scene {
     this.board.sync(after);
   }
 
+  /** 싸우는 칸의 월드 좌표 (방어 쪽이 서 있는 칸) */
+  private battleSpot(before: GameState, t: Target): { x: number; y: number } {
+    const tile = t.kind === 'unit' ? unitById(before, t.id).tile : before.keepers.find((k) => k.id === t.id)!.tile;
+    return this.board.worldPos(tile);
+  }
+
   private fighterForUnit(before: GameState, after: GameState, unitId: string, side: 'attacker' | 'defender'): Fighter {
     const s = after.units.some((u) => u.id === unitId) ? after : before;
     const u = unitById(s, unitId);
@@ -355,8 +379,8 @@ export class FieldScene extends Scene {
     return {
       name: `${s.players[u.owner].name} ${personalName(def.name)}${u.members.length > 1 ? ' 팀' : ''}`,
       color: PLAYER_COLORS[u.owner % PLAYER_COLORS.length],
-      chessman: m.chessman,
-      portrait: assetId.card(m.chessman),
+      members: u.members.map((x) => ({ chessman: x.chessman, roller: x === m })),
+      keeper: null,
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
     };
@@ -366,7 +390,7 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `수문장 ${def.name}`, color: 0x8d0801, chessman: null, portrait: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute] };
+    return { name: `수문장 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute] };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────

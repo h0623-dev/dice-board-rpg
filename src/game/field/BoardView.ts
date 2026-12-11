@@ -1,93 +1,261 @@
-import { GameObjects, Scene } from 'phaser';
-import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
+import { GameObjects, Input, Scene } from 'phaser';
+import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
-import { bestLayout, type BoardLayout, type Rect } from '../layout';
+import { coverFit, scrollToCenter, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
-import { COLOR, PLAYER_COLORS, TILE_STYLE, hex, personalName, text } from '../theme';
-
-const GATE_LINE: Record<string, number> = { 'gate-green': 0x52b788, 'gate-yellow': 0xf9c74f, 'gate-blue': 0x4361ee };
+import { COLOR, PLAYER_COLORS, TILE_STYLE, personalName, text } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
   tile: TileId;
 }
 
-/** 필드 판: 맵 배경, 길, 발판, 말(유닛), 수문장, 폭탄 */
+/** 아래쪽 한 줄 알림 띠 높이 (FieldScene이 그림) */
+const TICKER_H = 40;
+const MINI = { w: 184, h: 116, pad: 9 };
+
+/** 색을 어둡게 (발판 옆면) */
+function shade(color: number, k: number): number {
+  const r = Math.round(((color >> 16) & 0xff) * k);
+  const g = Math.round(((color >> 8) & 0xff) * k);
+  const b = Math.round((color & 0xff) * k);
+  return (r << 16) | (g << 8) | b;
+}
+
+/**
+ * 필드 판 (원작처럼 비스듬히 내려다본 큰 맵).
+ * - 맵 전체를 world 상자에 그리고 화면 영역으로 잘라 보여 줌. 카메라가 움직이는 말을 따라가고, 끌어서 둘러볼 수 있음
+ * - 칸은 두께 있는 육각형 발판, 팀원(최대 3명)이 한 발판에 함께 서고, 한 칸씩 뛰어 이동
+ * - 왼쪽 아래 작은 전체 지도 (누르면 그곳으로)
+ */
 export class BoardView {
-  readonly layout: BoardLayout;
+  readonly layout: WorldLayout;
+  /** 맵 전체 (화면 영역으로 잘라 보임) */
+  readonly world: GameObjects.Container;
+  /** 전투 무대를 올리는 층 (말 위) */
+  readonly stageLayer: GameObjects.Container;
   onTileClick: ((id: TileId) => void) | null = null;
   onTileHover: ((id: TileId | null, x: number, y: number) => void) | null = null;
 
+  private view: Rect;
   private tileLayer: GameObjects.Container;
   private markLayer: GameObjects.Container;
   private pieceLayer: GameObjects.Container;
+  private fxLayer: GameObjects.Container;
   private highlightTween: Phaser.Tweens.Tween | null = null;
   private tokens = new Map<string, Token>();
   private lastTiles = '';
+  private scroll = { x: 0, y: 0 };
+  /** 카메라가 가운데로 가져갈 월드 점 (부드럽게 따라감) */
+  private camTarget: { x: number; y: number } | null = null;
+  private follow: GameObjects.Container | null = null;
+  private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
+  private mini!: { dots: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number };
 
   constructor(
     private scene: Scene,
     private map: MapDef,
     readonly area: Rect,
   ) {
-    // 아래쪽 한 줄 알림 띠(40px)는 비워 둠
-    this.layout = bestLayout(map, { ...area, h: area.h - 40 });
-    this.drawBackground();
+    this.view = { ...area, h: area.h - TICKER_H };
+    this.layout = worldLayout(map);
+    this.world = scene.add.container(area.x, area.y);
+    const maskShape = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(area.x, area.y, area.w, area.h);
+    this.world.setMask(maskShape.createGeometryMask());
+    this.drawGround();
     this.drawPaths();
     this.tileLayer = scene.add.container();
+    this.fxLayer = scene.add.container();
     this.markLayer = scene.add.container();
     this.pieceLayer = scene.add.container();
+    this.stageLayer = scene.add.container();
+    this.world.add([this.tileLayer, this.fxLayer, this.markLayer, this.pieceLayer, this.stageLayer]);
     this.drawHitZones();
+    scene.add.rectangle(area.x, area.y, area.w, area.h).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(5);
+    this.drawMinimap();
+    this.setupInput();
+    const start = this.layout.pos[map.start];
+    this.setScroll(scrollToCenter(start.x, start.y, this.view, this.layout));
+    scene.events.on('update', this.update, this);
+    scene.events.once('shutdown', () => scene.events.off('update', this.update, this));
   }
 
+  /** 칸의 화면 좌표 (말풍선 위치 등) */
   pos(id: TileId): { x: number; y: number } {
+    const p = this.layout.pos[id];
+    return { x: this.area.x - this.scroll.x + p.x, y: this.area.y - this.scroll.y + p.y };
+  }
+
+  /** 칸의 월드 좌표 */
+  worldPos(id: TileId): { x: number; y: number } {
     return this.layout.pos[id];
+  }
+
+  // ─── 카메라 ───────────────────────────────────────
+
+  private setScroll(s: { x: number; y: number }): void {
+    this.scroll = s;
+    this.world.setPosition(Math.round(this.area.x - s.x), Math.round(this.area.y - s.y));
+    const m = this.mini;
+    if (m) m.frame.setPosition(m.x + s.x * m.s, m.y + s.y * m.s);
+  }
+
+  /** 월드 점을 화면 가운데로 (부드럽게). instant면 바로 */
+  focusWorld(x: number, y: number, instant = false): void {
+    this.follow = null;
+    this.camTarget = { x, y };
+    if (instant) this.setScroll(scrollToCenter(x, y, this.view, this.layout));
+  }
+
+  focusTile(id: TileId, instant = false): void {
+    const p = this.layout.pos[id];
+    this.focusWorld(p.x, p.y - this.layout.unit * 0.4, instant);
+  }
+
+  /** 맵 밖이 보이지 않는 범위에서 이 점에 가장 가까운 화면 가운데 (전투 무대 위치) */
+  stageCenter(x: number, y: number): { x: number; y: number } {
+    const s = scrollToCenter(x, y, this.view, this.layout);
+    return { x: s.x + this.view.w / 2, y: s.y + this.view.h / 2 };
+  }
+
+  private update(): void {
+    if (this.drag.moved) return;
+    const target = this.follow ? { x: this.follow.x, y: this.follow.y - this.layout.unit * 0.4 } : this.camTarget;
+    if (!target) return;
+    const want = scrollToCenter(target.x, target.y, this.view, this.layout);
+    const [dx, dy] = [want.x - this.scroll.x, want.y - this.scroll.y];
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+      if (!this.follow) this.camTarget = null;
+      return;
+    }
+    const k = this.follow ? 0.22 : 0.16;
+    this.setScroll({ x: this.scroll.x + dx * k, y: this.scroll.y + dy * k });
+  }
+
+  private inView(p: Input.Pointer): boolean {
+    const v = this.view;
+    return p.x >= v.x && p.x <= v.x + v.w && p.y >= v.y && p.y <= v.y + v.h;
+  }
+
+  private inMini(p: Input.Pointer): boolean {
+    const m = this.mini;
+    return p.x >= m.x - MINI.pad && p.x <= m.x - MINI.pad + MINI.w && p.y >= m.y - MINI.pad && p.y <= m.y - MINI.pad + MINI.h;
+  }
+
+  /** 판을 끌면 둘러보기 (10px 넘게 움직여야 끌기로 봄, 아니면 칸 누르기) */
+  private setupInput(): void {
+    const input = this.scene.input;
+    input.on('pointerdown', (p: Input.Pointer) => {
+      this.drag.moved = false;
+      if (!this.inView(p) || this.inMini(p)) return;
+      this.drag = { down: true, moved: false, px: p.x, py: p.y, sx: this.scroll.x, sy: this.scroll.y };
+    });
+    input.on('pointermove', (p: Input.Pointer) => {
+      const d = this.drag;
+      if (!d.down || !p.isDown) return;
+      if (!d.moved && Math.hypot(p.x - d.px, p.y - d.py) < 10) return;
+      d.moved = true;
+      this.follow = null;
+      this.camTarget = null;
+      this.setScroll(scrollToCenter(d.sx - (p.x - d.px) + this.view.w / 2, d.sy - (p.y - d.py) + this.view.h / 2, this.view, this.layout));
+    });
+    input.on('pointerup', () => {
+      this.drag.down = false;
+      this.scene.time.delayedCall(0, () => (this.drag.moved = false));
+    });
   }
 
   // ─── 고정 요소 ─────────────────────────────────────
 
-  private drawBackground(): void {
-    const { x, y, w, h } = this.area;
+  private drawGround(): void {
+    const { width, height } = this.layout;
     const key = assetId.map(this.map.id);
     if (this.scene.textures.exists(key)) {
-      // 맵 배경 그림을 영역에 꽉 차게 (가운데 기준으로 잘라냄)
-      const img = this.scene.add.image(x + w / 2, y + h / 2, key);
-      const scale = Math.max(w / img.width, h / img.height);
-      const [cw, ch] = [w / scale, h / scale];
-      img.setCrop((img.width - cw) / 2, (img.height - ch) / 2, cw, ch).setScale(scale);
+      // 꽉 채워 가운데 맞춤 = 배치 안내도(scripts/map-guide.ts)와 같은 좌표
+      const img = this.scene.add.image(0, 0, key).setOrigin(0);
+      const fit = coverFit(width, height, img.width, img.height);
+      img.setScale(fit.scale).setPosition(fit.x, fit.y);
+      this.world.add(img);
     } else {
-      this.scene.add.rectangle(x, y, w, h, 0x2b4536).setOrigin(0);
-      text(this.scene, x + w - 10, y + 8, '맵 배경 그림 대기 중 (map-bg)', 14, '#6f8f7a').setOrigin(1, 0);
+      // 지형 그림이 오기 전: 단색 땅
+      this.world.add(this.scene.add.rectangle(0, 0, width, height, 0x2e4a32).setOrigin(0));
+      this.world.add(text(this.scene, 16, 12, '지형 그림 대기 중 (map-bg)', 15, '#7f9f86'));
     }
-    this.scene.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(2, COLOR.line);
   }
 
+  /** 발판 아래로 이어지는 흙길 */
   private drawPaths(): void {
     const g = this.scene.add.graphics();
-    // 관문 이동선 (흐리게)
-    for (const t of this.map.tiles) {
-      if (!t.warpTo) continue;
-      const [a, b] = [this.pos(t.id), this.pos(t.warpTo)];
-      g.lineStyle(2, GATE_LINE[t.kind] ?? 0xffffff, 0.45).lineBetween(a.x, a.y, b.x, b.y);
-    }
-    // 길
-    g.lineStyle(Math.max(6, this.layout.tile * 0.22), 0xe8dcc0, 0.85);
-    for (const t of this.map.tiles) {
-      for (const n of t.next) {
-        const [a, b] = [this.pos(t.id), this.pos(n)];
-        g.lineBetween(a.x, a.y, b.x, b.y);
+    const u = this.layout.unit;
+    for (const [width, color, alpha] of [
+      [u * 0.7, 0x3b2f1f, 0.45],
+      [u * 0.48, 0x8a7350, 0.5],
+    ] as const) {
+      g.lineStyle(width, color, alpha);
+      for (const t of this.map.tiles) {
+        for (const n of t.next) {
+          const [a, b] = [this.layout.pos[t.id], this.layout.pos[n]];
+          g.lineBetween(a.x, a.y + 6, b.x, b.y + 6);
+        }
       }
     }
+    this.world.add(g);
   }
 
   private drawHitZones(): void {
-    const size = this.layout.tile;
+    const u = this.layout.unit;
     for (const t of this.map.tiles) {
-      const p = this.pos(t.id);
-      const zone = this.scene.add.zone(p.x, p.y, size, size).setInteractive({ useHandCursor: false });
-      zone.on('pointerover', () => this.onTileHover?.(t.id, p.x, p.y));
+      const p = this.layout.pos[t.id];
+      const zone = this.scene.add.zone(p.x, p.y, u * 0.92, u * this.layout.squash * 0.92 + 10).setInteractive({ useHandCursor: false });
+      zone.on('pointerover', (ptr: Input.Pointer) => this.inView(ptr) && this.onTileHover?.(t.id, this.pos(t.id).x, this.pos(t.id).y));
       zone.on('pointerout', () => this.onTileHover?.(null, 0, 0));
-      zone.on('pointerdown', () => this.onTileClick?.(t.id));
+      zone.on('pointerup', (ptr: Input.Pointer) => {
+        if (!this.drag.moved && this.inView(ptr)) this.onTileClick?.(t.id);
+      });
+      this.world.add(zone);
+    }
+  }
+
+  private drawMinimap(): void {
+    const { width, height } = this.layout;
+    const s = Math.min((MINI.w - MINI.pad * 2) / width, (MINI.h - MINI.pad * 2) / height);
+    const [bx, by] = [this.view.x + 8, this.view.y + this.view.h - MINI.h - 8];
+    const x = bx + MINI.pad + (MINI.w - MINI.pad * 2 - width * s) / 2;
+    const y = by + MINI.pad + (MINI.h - MINI.pad * 2 - height * s) / 2;
+    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x0e141d, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(300).setInteractive();
+    const g = this.scene.add.graphics().setDepth(300);
+    g.lineStyle(3, 0xe8dcc0, 0.8);
+    for (const t of this.map.tiles) {
+      for (const n of t.next) {
+        const [a, b] = [this.layout.pos[t.id], this.layout.pos[n]];
+        g.lineBetween(x + a.x * s, y + a.y * s, x + b.x * s, y + b.y * s);
+      }
+    }
+    const goal = this.map.tiles.filter((t) => t.kind === 'goal');
+    for (const t of goal) g.fillStyle(COLOR.goldN, 1).fillCircle(x + this.layout.pos[t.id].x * s, y + this.layout.pos[t.id].y * s, 5);
+    const start = this.layout.pos[this.map.start];
+    g.fillStyle(0x5fa8d3, 1).fillCircle(x + start.x * s, y + start.y * s, 4);
+    const dots = this.scene.add.graphics().setDepth(301);
+    const frame = this.scene.add
+      .rectangle(x, y, this.view.w * s, this.view.h * s)
+      .setOrigin(0)
+      .setStrokeStyle(2, 0xffffff, 0.9)
+      .setDepth(302);
+    this.mini = { dots, frame, parts: [bg, g, dots, frame], s, x, y };
+    bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - y) / s));
+  }
+
+  /** 전투 무대가 열려 있는 동안은 전체 지도를 숨김 (주사위를 가리지 않게) */
+  setMinimapVisible(v: boolean): void {
+    for (const p of this.mini.parts) (p as GameObjects.Graphics).setVisible(v);
+  }
+
+  private drawMiniUnits(s: GameState): void {
+    const m = this.mini;
+    m.dots.clear();
+    for (const u of s.units) {
+      const p = this.layout.pos[u.tile];
+      m.dots.fillStyle(PLAYER_COLORS[u.owner % PLAYER_COLORS.length], 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x0e141d, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
     }
   }
 
@@ -98,6 +266,26 @@ export class BoardView {
     this.drawTiles(s);
     this.drawMarks(s);
     this.drawUnits(s);
+    this.drawMiniUnits(s);
+  }
+
+  /** 육각형 꼭짓점 (뾰족한 쪽이 좌우). 세로는 눌러서 비스듬히 본 모양 */
+  private hexPoints(cx: number, cy: number, r: number, dy = 0): { x: number; y: number }[] {
+    const ry = r * this.layout.squash;
+    return [0, 60, 120, 180, 240, 300].map((d) => ({ x: cx + r * Math.cos((d * Math.PI) / 180), y: cy + dy + ry * Math.sin((d * Math.PI) / 180) }));
+  }
+
+  /** 두께 있는 육각 발판 */
+  private drawPad(g: GameObjects.Graphics, cx: number, cy: number, r: number, color: number, thick: number): void {
+    const top = this.hexPoints(cx, cy, r);
+    const lower = [top[0], top[1], top[2], top[3]];
+    const side = [...lower, ...lower.map((p) => ({ x: p.x, y: p.y + thick })).reverse()];
+    g.fillStyle(0x0e141d, 0.35).fillPoints(this.hexPoints(cx + 3, cy, r * 1.02, thick + 4), true);
+    g.fillStyle(shade(color, 0.5), 1).fillPoints(side, true);
+    g.lineStyle(2, 0x2a1d10, 1).strokePoints(side, true);
+    g.fillStyle(color, 1).fillPoints(top, true);
+    g.lineStyle(2, 0xffffff, 0.28).strokePoints(this.hexPoints(cx, cy, r * 0.8), true);
+    g.lineStyle(2, 0x2a1d10, 1).strokePoints(top, true);
   }
 
   private drawTiles(s: GameState): void {
@@ -105,50 +293,52 @@ export class BoardView {
     if (sig === this.lastTiles && this.tileLayer.length > 0) return;
     this.lastTiles = sig;
     this.tileLayer.removeAll(true);
-    const size = this.layout.tile;
+    const u = this.layout.unit;
     const g = this.scene.add.graphics();
     this.tileLayer.add(g);
-    for (const t of this.map.tiles) {
+    const tiles = [...this.map.tiles].sort((a, b) => this.layout.pos[a.id].y - this.layout.pos[b.id].y);
+    for (const t of tiles) {
       const kind = kindAt(s, t.id);
       const style = TILE_STYLE[kind];
-      const p = this.pos(t.id);
-      g.fillStyle(0x0e141d, 0.55).fillRoundedRect(p.x - size / 2 + 2, p.y - size / 2 + 3, size, size, 6);
-      g.fillStyle(style.color, 1).fillRoundedRect(p.x - size / 2, p.y - size / 2, size, size, 6);
-      g.lineStyle(2, 0x3a2414, 1).strokeRoundedRect(p.x - size / 2, p.y - size / 2, size, size, 6);
+      const p = this.layout.pos[t.id];
+      // 출발·도착은 모두가 모이는 곳이라 조금 큰 발판
+      const big = kind === 'start' || kind === 'goal';
+      this.drawPad(g, p.x, p.y, u * (big ? 0.6 : 0.49), style.color, u * 0.15);
       const icon = assetId.tile(kind);
       if (this.scene.textures.exists(icon)) {
-        const img = this.scene.add.image(p.x, p.y, icon).setDisplaySize(size * 0.8, size * 0.8);
+        const img = this.scene.add.image(p.x, p.y, icon).setDisplaySize(u * 0.5, u * 0.5 * this.layout.squash);
         if (kind === 'gate-yellow' || kind === 'gate-blue') img.setTint(style.color);
         this.tileLayer.add(img);
       } else if (style.label) {
-        const fontSize = Math.round(size * (style.label.length >= 3 ? 0.26 : 0.34));
-        this.tileLayer.add(text(this.scene, p.x, p.y, style.label, fontSize, style.light ? '#2a1d10' : '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+        const size = Math.round(u * (style.label.length >= 3 ? 0.17 : 0.21));
+        this.tileLayer.add(text(this.scene, p.x, p.y, style.label, size, style.light ? '#2a1d10' : '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
       }
     }
   }
 
   private drawMarks(s: GameState): void {
     this.markLayer.removeAll(true);
-    const size = this.layout.tile;
+    const u = this.layout.unit;
     for (const b of s.bombs) {
-      const p = this.pos(b);
-      this.markLayer.add(this.scene.add.circle(p.x + size * 0.32, p.y - size * 0.32, 8, 0x111111).setStrokeStyle(2, 0xff5a36));
-      this.markLayer.add(text(this.scene, p.x + size * 0.32, p.y - size * 0.32, '폭', 13, '#ffffff').setOrigin(0.5));
+      const p = this.layout.pos[b];
+      this.markLayer.add(this.scene.add.circle(p.x + u * 0.3, p.y - u * 0.12, 10, 0x111111).setStrokeStyle(2, 0xff5a36));
+      this.markLayer.add(text(this.scene, p.x + u * 0.3, p.y - u * 0.12, '폭', 14, '#ffffff').setOrigin(0.5));
     }
     for (const k of s.keepers) {
       const def = keeperDef(k.keeper);
-      const p = this.pos(k.tile);
+      const p = this.layout.pos[k.tile];
       const key = assetId.keeper(k.keeper);
       if (this.scene.textures.exists(key)) {
-        const img = this.scene.add.image(p.x, p.y + size * 0.3, key).setOrigin(0.5, 0.92);
-        img.setScale((size * 1.9) / img.height);
+        const img = this.scene.add.image(p.x, p.y + 4, key).setOrigin(0.5, 0.92);
+        img.setScale((u * 1.5) / img.height);
         this.markLayer.add(img);
       } else {
-        const r = size * 0.46;
-        this.markLayer.add(this.scene.add.polygon(p.x, p.y - size * 0.15, [0, -r, r, 0, 0, r, -r, 0], 0x8d0801).setStrokeStyle(2, 0x2a0a06));
-        this.markLayer.add(text(this.scene, p.x, p.y - size * 0.15, def.name.slice(0, 1), Math.round(size * 0.36), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+        const r = u * 0.34;
+        const cy = p.y - u * 0.45;
+        this.markLayer.add(this.scene.add.polygon(p.x, cy, [r, 0, 2 * r, r, r, 2 * r, 0, r], 0x8d0801).setStrokeStyle(3, 0x2a0a06));
+        this.markLayer.add(text(this.scene, p.x, cy, def.name.slice(0, 1), Math.round(u * 0.28), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
       }
-      this.markLayer.add(text(this.scene, p.x, p.y + size * 0.62, `방${def.defense}`, 14, '#ffd6d6', { backgroundColor: '#3a0a06', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
+      this.markLayer.add(text(this.scene, p.x, p.y + u * 0.26, `방${def.defense}`, 14, '#ffd6d6', { backgroundColor: '#3a0a06', padding: { x: 3, y: 0 } }).setOrigin(0.5, 0));
     }
   }
 
@@ -158,9 +348,10 @@ export class BoardView {
     const byTile = new Map<TileId, UnitState[]>();
     for (const u of s.units) byTile.set(u.tile, [...(byTile.get(u.tile) ?? []), u]);
     for (const [tile, units] of byTile) {
+      const k = units.length === 1 ? 1 : units.length === 2 ? 0.86 : units.length <= 4 ? 0.72 : 0.58;
       units.forEach((u, i) => {
-        const p = this.stackPos(tile, i, units.length);
-        const c = this.makeToken(u).setPosition(p.x, p.y);
+        const p = this.clusterPos(tile, i, units.length);
+        const c = this.makeUnit(u, k).setPosition(p.x, p.y);
         this.pieceLayer.add(c);
         this.tokens.set(u.id, { c, tile });
       });
@@ -168,66 +359,99 @@ export class BoardView {
     this.pieceLayer.sort('y');
   }
 
-  /** 한 칸에 여럿이면 한 줄에 4개까지, 넘으면 두 줄로 겹쳐 놓음 (출발 칸 등) */
-  private stackPos(tile: TileId, i: number, n: number): { x: number; y: number } {
-    const p = this.pos(tile);
-    const perRow = Math.min(n, 4);
-    const rows = Math.ceil(n / perRow);
-    const [row, col] = [Math.floor(i / perRow), i % perRow];
-    const inRow = Math.min(perRow, n - row * perRow);
-    const spread = this.layout.tile * (n > 2 ? 0.34 : 0.42);
-    return { x: p.x + (col - (inRow - 1) / 2) * spread, y: p.y + (row - (rows - 1) / 2) * this.layout.tile * 0.42 };
+  /** 한 발판에 유닛이 여럿이면 나눠 섬. 4팀까지는 둥글게, 더 많으면(출발 칸) 한 줄 4팀씩 가로로 */
+  private clusterPos(tile: TileId, i: number, n: number): { x: number; y: number } {
+    const p = this.layout.pos[tile];
+    if (n === 1) return p;
+    const u = this.layout.unit;
+    if (n > 4) {
+      const row = Math.floor(i / 4);
+      const inRow = Math.min(4, n - row * 4);
+      return { x: p.x + ((i % 4) - (inRow - 1) / 2) * u * 0.46, y: p.y + (row * 0.5 - 0.12) * u * this.layout.squash };
+    }
+    const r = n === 2 ? u * 0.27 : u * 0.36;
+    const a = Math.PI / 2 + (i * 2 * Math.PI) / n + (n === 2 ? Math.PI / 2 : 0);
+    return { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r * this.layout.squash };
   }
 
-  private makeToken(u: UnitState): GameObjects.Container {
-    const size = this.layout.tile;
+  /** 유닛 하나: 플레이어 색 받침 + 팀원 전원이 서 있음 (공격 자리가 맨 앞) */
+  private makeUnit(u: UnitState, k: number): GameObjects.Container {
+    const unit = this.layout.unit * k;
     const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
-    const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
     const parts: GameObjects.GameObject[] = [];
-    const key = assetId.piece(lead.chessman);
-    const face = this.scene.textures.exists(key) ? null : faceTexture(this.scene, lead.chessman);
-    const r = size * (face ? 0.46 : 0.4);
-    const standing = this.scene.textures.exists(key);
-    // 인원 숫자: 서 있는 말이면 받침 오른쪽(몸을 가리지 않게), 동그라미 말이면 오른쪽 위
-    const badge = standing ? { x: size * 0.48, y: size * 0.1 } : { x: r * 0.85, y: -r * 0.85 };
-    if (standing) {
-      parts.push(this.scene.add.ellipse(0, size * 0.12, size * 0.8, size * 0.3, color).setStrokeStyle(2, COLOR.outline));
-      const img = this.scene.add.image(0, size * 0.14, key).setOrigin(0.5, 0.92);
-      img.setScale((size * 1.75) / img.height);
-      parts.push(img);
-    } else if (face) {
-      // 말 그림이 아직 없으면 카드 일러스트 얼굴을 둥글게
-      parts.push(this.scene.add.circle(0, 0, r + 3, color).setStrokeStyle(2, COLOR.outline));
-      parts.push(this.scene.add.image(0, 0, face).setDisplaySize(r * 2, r * 2));
-    } else {
-      parts.push(this.scene.add.circle(0, 0, r, color).setStrokeStyle(2, COLOR.outline));
-      parts.push(text(this.scene, 0, 0, personalName(chessman(lead.chessman).name).slice(0, 1), Math.round(size * 0.38), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
-    }
-    if (u.members.length > 1) {
-      parts.push(this.scene.add.circle(badge.x, badge.y, 11, COLOR.outline).setStrokeStyle(1, color));
-      parts.push(text(this.scene, badge.x, badge.y, String(u.members.length), 15, hex(color), { fontStyle: 'bold' }).setOrigin(0.5));
-    }
+    const n = u.members.length;
+    parts.push(this.scene.add.ellipse(0, 0, unit * (n === 1 ? 0.56 : 0.86), unit * (n === 1 ? 0.56 : 0.86) * this.layout.squash, color, 0.95).setStrokeStyle(2, COLOR.outline));
+    const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
+    const others = u.members.filter((m) => m !== lead);
+    const spots = n === 1 ? [{ x: 0, y: 0 }] : n === 2 ? [{ x: unit * 0.2, y: -unit * 0.04 }, { x: -unit * 0.12, y: unit * 0.04 }] : [{ x: -unit * 0.24, y: -unit * 0.06 }, { x: unit * 0.24, y: -unit * 0.06 }, { x: 0, y: unit * 0.07 }];
+    // 뒤에 선 팀원 먼저, 대표(공격 자리)는 맨 앞
+    [...others, lead].forEach((m, i) => {
+      const spot = spots[i];
+      const h = unit * (m === lead ? 1.3 : 1.1);
+      parts.push(...this.figure(m.chessman, spot.x, spot.y, h, color));
+    });
     if (u.jail > 0) {
-      parts.push(text(this.scene, 0, r + 2, `감옥 ${u.jail}`, 13, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 2, y: 0 } }).setOrigin(0.5, 0));
+      parts.push(text(this.scene, 0, unit * 0.22, `감옥 ${u.jail}`, 14, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 3, y: 0 } }).setOrigin(0.5, 0));
     }
     return this.scene.add.container(0, 0, parts);
   }
 
+  /** 서 있는 체스맨 하나 (말 그림 → 얼굴 동그라미 → 이름 글자) */
+  private figure(id: string, x: number, y: number, h: number, color: number): GameObjects.GameObject[] {
+    const key = assetId.piece(id);
+    if (this.scene.textures.exists(key)) {
+      const img = this.scene.add.image(x, y + 2, key).setOrigin(0.5, 0.92);
+      img.setScale(h / img.height);
+      return [img];
+    }
+    const r = h * 0.26;
+    const face = faceTexture(this.scene, id);
+    const out: GameObjects.GameObject[] = [this.scene.add.circle(x, y - h * 0.42, r + 3, color).setStrokeStyle(2, COLOR.outline)];
+    if (face) out.push(this.scene.add.image(x, y - h * 0.42, face).setDisplaySize(r * 2, r * 2));
+    else out.push(text(this.scene, x, y - h * 0.42, personalName(chessman(id).name).slice(0, 1), Math.round(r), '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+    return out;
+  }
+
   // ─── 움직임 ───────────────────────────────────────
 
-  /** 말 하나를 칸까지 걸어가게 함. 지나온 길(trail)을 따라가고, 못 찾으면 바로 이동 */
+  /** 말 하나를 칸까지 한 칸씩 뛰어가게 함 (카메라가 따라감). 관문처럼 먼 곳은 사라졌다 나타남 */
   async moveUnit(unitId: string, to: TileId, before: GameState, after: GameState, speed: number): Promise<void> {
     const tok = this.tokens.get(unitId);
     if (!tok || tok.tile === to) return;
     const path = this.findPath(unitId, tok.tile, to, before, after);
     this.pieceLayer.bringToTop(tok.c);
+    this.follow = tok.c;
+    this.drag.moved = false;
+    const u = this.layout.unit;
     for (const id of path) {
-      const p = this.pos(id);
-      const prev = tok.c;
-      const far = Math.hypot(prev.x - p.x, prev.y - p.y) > this.layout.tile * 3;
-      await this.tween({ targets: tok.c, x: p.x, y: p.y, duration: (far ? 360 : 120) / speed, ease: far ? 'Sine.easeInOut' : 'Linear' });
+      const p = this.layout.pos[id];
+      const [x0, y0] = [tok.c.x, tok.c.y];
+      if (Math.hypot(x0 - p.x, y0 - p.y) > u * 2.2) {
+        await this.tween({ targets: tok.c, alpha: 0, scaleY: 1.4, duration: 160 / speed });
+        tok.c.setPosition(p.x, p.y);
+        await this.tween({ targets: tok.c, alpha: 1, scaleY: 1, duration: 200 / speed, delay: 260 / speed });
+        continue;
+      }
+      const hop = u * 0.32;
+      await new Promise<void>((resolve) =>
+        this.scene.tweens.addCounter({
+          from: 0,
+          to: 1,
+          duration: 210 / speed,
+          onUpdate: (tw) => {
+            const k = tw.getValue() ?? 0;
+            tok.c.setPosition(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k - Math.sin(Math.PI * k) * hop);
+          },
+          onComplete: () => resolve(),
+        }),
+      );
+      tok.c.setPosition(p.x, p.y);
+      this.pieceLayer.sort('y');
+      this.pieceLayer.bringToTop(tok.c);
     }
     tok.tile = to;
+    this.follow = null;
+    this.camTarget = { x: tok.c.x, y: tok.c.y - u * 0.4 };
   }
 
   private findPath(unitId: string, from: TileId, to: TileId, before: GameState, after: GameState): TileId[] {
@@ -251,19 +475,24 @@ export class BoardView {
   highlight(tiles: TileId[]): void {
     this.highlightTween?.remove();
     this.highlightTween = null;
-    const old = this.scene.children.getByName('board-highlight');
-    old?.destroy();
+    this.fxLayer.removeAll(true);
     if (tiles.length === 0) return;
-    const g = this.scene.add.graphics().setName('board-highlight');
-    const size = this.layout.tile;
+    const g = this.scene.add.graphics();
+    const u = this.layout.unit;
     for (const id of tiles) {
-      const p = this.pos(id);
-      g.lineStyle(4, COLOR.goldN, 1).strokeRoundedRect(p.x - size / 2 - 5, p.y - size / 2 - 5, size + 10, size + 10, 9);
+      const p = this.layout.pos[id];
+      g.lineStyle(5, COLOR.goldN, 1).strokePoints(this.hexPoints(p.x, p.y, u * 0.56), true);
     }
+    this.fxLayer.add(g);
     this.highlightTween = this.scene.tweens.add({ targets: g, alpha: 0.3, duration: 520, yoyo: true, repeat: -1 });
   }
 
   tileName(s: GameState, id: TileId): string {
     return `${id} ${TILE_NAMES[kindAt(s, id)]}`;
+  }
+
+  /** 관문 칸이면 도착 칸 id */
+  warpOf(id: TileId): TileId | undefined {
+    return tileDef(this.map, id).warpTo;
   }
 }

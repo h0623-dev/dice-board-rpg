@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "sim": "vite-node scripts/simulate.ts",
     "tripo": "vite-node scripts/tripo.ts",
-    "codex-art": "vite-node scripts/codex-art.ts"
+    "codex-art": "vite-node scripts/codex-art.ts",
+    "map-guide": "vite-node scripts/map-guide.ts"
   },
   "dependencies": {
     "phaser": "^3.80.1"
