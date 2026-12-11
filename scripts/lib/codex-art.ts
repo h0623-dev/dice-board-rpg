@@ -52,6 +52,8 @@ export function referencesFor(root: string, m: Manifest, e: ManifestEntry): stri
     return piece ? [piece.path] : [];
   }
   if (e.kind === 'theme-concept') {
+    // 항목에 references가 있으면 그 그림들 (예: 혼합 테마는 앞선 시안), 없으면 카드 2장으로 화풍만 맞춤
+    if (Array.isArray(e.references)) return (e.references as string[]).filter((r) => fileExists(root, r));
     // 테마 시안: 지금 게임 카드 일러스트 2장으로 애니메이션풍 화풍만 맞춤
     const preferred = ['chessman-card-ragen', 'chessman-card-mirel'];
     return cards.filter((c) => preferred.includes(c.id)).map((c) => c.path);
@@ -105,6 +107,10 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
   } else if (e.kind === 'map-bg' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리고, 갈색 띠 자리에는 띠 폭 그대로 밝은 흙길(작은 자갈 섞인)을 그려. 그 길 위에는 나무·바위·건물·물을 두지 마. 안내도의 점·바탕색 자체와 육각형 발판은 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
+    );
+  } else if (e.kind === 'theme-concept' && refs.length && Array.isArray(e.references)) {
+    lines.push(
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 앞서 만든 테마 시안과 체스맨 카드야. manifest 항목 notes에 적힌 대로 어떤 그림에서 무엇(화면 장식 / 인물 분위기 / 화풍)을 가져올지 따르고, 그림을 그대로 베끼지 말고 manifest prompt의 장면을 새로 그려. 게임 테마 시안이라 글자는 넣지 마 (화면 예시의 글자 자리는 빈 띠나 도형으로).`,
     );
   } else if (e.kind === 'theme-concept' && refs.length) {
     lines.push(

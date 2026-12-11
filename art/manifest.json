@@ -3165,6 +3165,110 @@
       "generatedAt": "2026-12-11",
       "finalPrompt": "Use case: ui-mockup\nCreate one opaque 1024 × 1536, 2:3 portrait, full-bleed smartphone gameplay screen concept for an original bright traveling-festival fantasy dice board game. The artwork itself is the screen, with no enclosing device, bezel, outer outline, margin, or border.\nThe attached project cards, Ragen and Mirel, are style references only. Match their clean anime contours, decisive cel shading with soft highlights, expressive eyes, clear saturated local colors, and natural six-to-seven-head proportions for full-body characters. Design all-new festival performers and hero portraits with different faces, hair, costumes and props. Follow these exact designs for the two bottom hero portraits. Left hero: a dark-skinned young woman acrobat with a short black curly bob, emerald sleeveless embroidered circus vest and small gold hoop earrings. Right hero: a tan young man festival drummer with close-cropped dark hair, a pale yellow shirt, plum suspenders and a single drumstick over his shoulder. Give them two neighboring portrait slots, with the five item tickets in their own aligned row below the portraits. Throughout the screen omit armor, red scarves, white hoods, blue capes and magic staffs. Use the same polished anime fantasy art direction for the board, props, and environment, with warm upper-left sunlight, blue-toned shadows and clear materials.\nTop: a shallow cream header with cheerful red and yellow tent stripes and triangular bunting, plus exactly four small side-by-side ticket-shaped player badges. Each badge uses a purely geometric colored blank area.\nMiddle, the largest area: a lively festival ground seen from a high three-quarter angle. A continuous winding track made of clearly recognizable individual hexagonal stone tiles leads between striped tents and a charming carousel. A few small full-body anime festival performers stand directly on individual tiles, their full figure proportions intact and their silhouettes easy to read. Use circles, diamonds and sunbursts as special tile markings. Omit clovers and playing-card suits. Place a round red festival-drum roll button with rope lacing at the lower right over the map, with a simple dice icon using round pips only.\nBottom third: an edge-to-edge cream control panel with short red-and-yellow striped accents contained in the panel, two distinct hero portrait slots integrated into the background without ornate card borders, one row of exactly five ticket-shaped item cards, and two wide solid red buttons at the bottom. Represent every label with an empty solid band or plain geometric shape. Leave the red buttons blank. Keep the layout readable, clean and playful in cream, warm red, golden yellow, and meadow green.\nNo text at all: no letters, numbers, typography, pseudo-writing, glyphs, signage with writing, signatures, logos, watermarks or real brands. No outer border, ornamental card trim, rank insignia, character pedestals, chibi proportions, existing game characters or gore.",
       "tool": "image_gen"
+    },
+    {
+      "id": "theme-a-keyart",
+      "path": "art/concepts/theme-a-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for the original theme 'Lantern War Chronicle'. A foggy gothic night battlefield on an old campaign map: in the distance a tall unlit lantern tower on a hill, and around it four ruined fortresses each flying a swallow-tailed war banner with a simple emblem (sword crimson, chalice blue, staff green, disk gold). In the foreground a hooded summoner opens a huge leather-bound chronicle book; from its blank glowing pages warm lantern embers rise and become six original anime heroes made of light: the first lantern knight with a burning sword, the shadow lord in black armor facing him across the scene, a gray-veiled nun, a barrier witch drawing a glowing shield of geometry, a silver-bullet hunter with a long rifle, and a dreamwalker girl. Shadow hand-shaped fog creatures lurk at the edges. A path of hexagonal stone tiles lit by small lanterns winds toward the tower. Four knight-order colors: crimson #C8373A (sword), blue #2F6FD6 (chalice), green #3C9A4A (staff), gold #D8A531 (disk).",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "references": [
+        "art/concepts/theme-2-keyart.png",
+        "art/concepts/theme-4-keyart.png",
+        "assets/images/chessmen/cards/ragen.webp"
+      ],
+      "notes": "A안「등불 전쟁 연대기」 대표 장면 (docs/theme-blend-proposals.md). 참고: theme-2-keyart에서 전쟁 기록·깃발 구도, theme-4-keyart에서 등불·안개·고딕 인물 분위기, 라겐 카드에서 화풍. 게임에 싣지 않는 시안"
+    },
+    {
+      "id": "theme-a-screen",
+      "path": "art/concepts/theme-a-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Full-bleed vertical smartphone gameplay screen for the original theme 'Lantern War Chronicle' (no phone bezel). Top: dark brown leather header bar with brass studs, a blank center pill and a small menu button; below it four swallow-tailed war-banner player badges in crimson, blue, green and gold, the active one with a gold rim. Middle (largest area): an old parchment campaign map with scorched edges, foggy gothic ruins and a winding path of hexagonal stone tiles, each tile with a small lit lantern on visited tiles; small anime gothic hero figures (knight with burning sword, gray nun, witch) stand on some tiles; at the lower right a round red war-drum roll button with rope trim and a white die on top. Bottom third: faded parchment panel with two hero portrait frames on parchment with small gauge bars, a row of five leather-edged item cards with backgrounds in crimson, blue, green and gold showing simple object pictures, and two wide leather-strap buttons. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "references": [
+        "art/concepts/theme-2-screen.png",
+        "art/concepts/theme-4-keyart.png",
+        "assets/images/chessmen/cards/ragen.webp"
+      ],
+      "notes": "A안 필드 화면 예시. 참고: theme-2-screen의 화면 장식(가죽·양피지·깃발 칩·전쟁 북)을 가져오고, theme-4-keyart의 인물 분위기(등불·고딕)를 가져옴. 게임에 싣지 않는 시안"
+    },
+    {
+      "id": "theme-a-battle",
+      "path": "art/concepts/theme-a-battle.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Full-bleed vertical smartphone battle screen for the original theme 'Lantern War Chronicle' (no phone bezel). The map behind is dimmed. A long war-pennant title strip across the top (blank, no text). Two raised hexagonal stone platforms face each other: on the left the first lantern knight with a burning sword lunging forward, a trail of lantern flame behind the blade; on the right the shadow lord in black armor bracing. Between them a large blank emblem spot, and under it a round red war-drum button with a white die. Under each fighter a row of three wooden dice and a blank score plate. Above the losing side a red wax seal stamp is pressed onto the air, and the defeated figure is starting to dissolve into white light with a few embers floating up. Leather and parchment framing at the bottom. No readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "references": [
+        "art/concepts/theme-2-screen.png",
+        "art/concepts/theme-4-keyart.png",
+        "assets/images/chessmen/cards/ragen.webp"
+      ],
+      "notes": "A안 전투 장면 예시. 원작 연출 순서(굴리기 → 베기 → 주사위 → 승패 → 진 쪽이 흰 빛으로 사라짐)를 지키고 장식만 바꿈. 승패 표시는 밀랍 인장. 게임에 싣지 않는 시안"
+    },
+    {
+      "id": "theme-a-cast",
+      "path": "art/concepts/theme-a-cast.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Character lineup sheet for the original theme 'Lantern War Chronicle', on an aged parchment background with a faint campaign-map pattern. Behind them four tall swallow-tailed banners (sword crimson, chalice blue, staff green, disk gold). Eight original gothic anime heroes stand full-body side by side in a row, each lit by a small lantern glow: 1 the first lantern knight with a burning sword, 2 the shadow lord in black plate armor with a dark crown of smoke, 3 a lantern prophetess holding a chalice of light, 4 the white-night saint in white robes radiating light, 5 a fortress duke with a tall tower shield, 6 an alchemist holding a flame in a glass bottle, 7 a gray pilgrim in a hooded travel cloak with a staff, 8 a dreamwalker girl stepping out of a glowing rift. Each has a distinct silhouette, face and color accent. No name plates, no text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "references": [
+        "art/concepts/theme-4-keyart.png",
+        "art/concepts/theme-2-screen.png",
+        "assets/images/chessmen/cards/mirel.webp"
+      ],
+      "notes": "A안 영웅 8명 모아 보기 (로칸, 바르도스, 세린, 루시엘, 그라움, 바엘, 아스텔, 니아). 게임에 싣지 않는 시안"
     }
   ]
 }
