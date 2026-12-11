@@ -6,7 +6,7 @@
 //   npm run codex-art -- webp chessman-card-belk        이미 만든 PNG 카드를 게임용 webp로 줄이기
 //   --dry-run                                           Codex를 부르지 않고 할 일과 지시문만 출력
 // 끝나면 자동으로 줄임: 카드 일러스트 → 864×1152 webp, 3D 기준 그림 → 1024×1024 JPEG, 앱 아이콘 → 512×512,
-//   말 그림·수문장 → 투명 여백 자르고 512×512·768×768 (발 아래 8%, 투명 배경이 아니면 revise), 맵 배경 → 1536×1024 webp
+//   말 그림·수문장 → 투명 여백 자르고 512×512·768×768 (발 아래 8%, 투명 배경이 아니면 revise), 수문장은 webp로, 맵 배경 → 1536×1024 webp
 // 맵 배경은 배치 안내도(npm run map-guide)가 있으면 함께 보내 길 자리를 비워 두게 함
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
 import { spawnSync } from 'node:child_process';
@@ -112,12 +112,27 @@ async function mapToWebp(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
+/** 수문장 PNG → 투명도를 유지한 webp (휴대폰 첫 로딩 용량을 1/5 정도로) */
+async function keeperToWebp(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'keeper' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  const src = join(root, e.path);
+  const next = e.path.replace(/\.png$/, '.webp');
+  await sharp(src).webp({ quality: 90, alphaQuality: 100 }).toFile(join(root, next));
+  unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / PNG → webp (투명 유지)`;
+  writeManifest(root, m);
+}
+
 /** 카드 일러스트 PNG → 864×1152 webp (같은 이름, manifest 경로 갱신) */
 async function toWebp(id: string): Promise<string> {
   await fitIcon(id);
   await mapToWebp(id);
   await refToJpeg(id);
   await fitPiece(id);
+  await keeperToWebp(id);
   const m = readManifest(root);
   const e = entry(m, id);
   if (e.kind !== 'chessman-card' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return e.path;
