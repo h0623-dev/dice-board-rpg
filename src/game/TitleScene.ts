@@ -35,7 +35,7 @@ export class TitleScene extends Scene {
       ['봇 3명과 대전', () => this.scene.start('field', { humans: [0] } satisfies FieldData), COLOR.button],
       ['한 기기에서 4인 (번갈아)', () => this.scene.start('field', { humans: [0, 1, 2, 3] } satisfies FieldData), COLOR.subtle],
       ['봇끼리 구경', () => this.scene.start('field', { humans: [] } satisfies FieldData), COLOR.subtle],
-      ['체스맨 도감', () => this.scene.start('collection'), 0x2f4a6e],
+      ['불씨 명부 (체스맨 도감)', () => this.scene.start('collection'), 0x2f4a6e],
     ];
     const btnY = height - 150 - modes.length * 92;
     modes.forEach(([label, go, color], i) => {

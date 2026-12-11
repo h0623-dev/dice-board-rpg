@@ -36,9 +36,9 @@ export const ITEMS: readonly ItemDef[] = [
   { id: 'truce-flag', name: '휴전 깃발', timing: 'turn', summary: '5턴 동안 플레이어 팀과 전투하지 않음' },
   { id: 'curse-seal', name: '저주 인장', timing: 'turn', summary: '서 있는 칸을 저주의 칸으로 바꿈' },
   { id: 'trap-bomb', name: '함정 폭탄', timing: 'turn', summary: '폭탄 설치, 멈춘 팀은 출발점으로' },
-  { id: 'summon-a', name: '상급 소환장', timing: 'turn', summary: 'A급 수문장 소환' },
-  { id: 'summon-b', name: '중급 소환장', timing: 'turn', summary: 'B급(방어 3) 수문장 소환' },
-  { id: 'summon-c', name: '하급 소환장', timing: 'turn', summary: 'C급(방어 2) 수문장 소환' },
+  { id: 'summon-a', name: '상급 소환장', timing: 'turn', summary: 'A급 그림자 군단 소환' },
+  { id: 'summon-b', name: '중급 소환장', timing: 'turn', summary: 'B급(방어 3) 그림자 군단 소환' },
+  { id: 'summon-c', name: '하급 소환장', timing: 'turn', summary: 'C급(방어 2) 그림자 군단 소환' },
 ];
 
 export const ITEM_IDS: readonly ItemId[] = ITEMS.map((i) => i.id);

@@ -36,7 +36,7 @@ export class CollectionScene extends Scene {
     // 머리 줄은 목록 위에 덮어 (밀어 올린 카드가 비쳐 보이지 않게)
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
     button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
-    text(this, 138, 38, `체스맨 도감 ${CHESSMEN.length}종`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, 138, 38, `불씨 명부 ${CHESSMEN.length}명`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
     this.drawTabs();
     this.drawGrid();
@@ -130,7 +130,7 @@ export class CollectionScene extends Scene {
     const rx = px + 20 + aw + 20;
     const rw = pw - (rx - px) - 20;
     parts.push(text(this, rx, py + 24, c.name, 30, COLOR.ink, { fontStyle: 'bold', wordWrap: { width: rw, useAdvancedWrap: true } }));
-    parts.push(text(this, rx, py + 120, `${rankLabel(c)}\n${ATTRIBUTE_NAMES[c.attribute]} 속성\n소환수치 ${costOf(c)}`, 20, COLOR.gold, { lineSpacing: 8 }));
+    parts.push(text(this, rx, py + 120, `${rankLabel(c)}\n${ATTRIBUTE_NAMES[c.attribute]} 속성\n불씨 무게(소환수치) ${costOf(c)}`, 20, COLOR.gold, { lineSpacing: 8 }));
     // 필드 말 미리보기
     parts.push(text(this, rx, py + 250, '필드 말', 17, COLOR.muted));
     const piece = assetId.piece(c.id);

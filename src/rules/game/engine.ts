@@ -180,7 +180,7 @@ function win(ctx: Ctx, u: UnitState): void {
     .sort((a, b) => playerDistance(s, a) - playerDistance(s, b) || s.order.indexOf(a) - s.order.indexOf(b));
   s.ranking = [u.owner, ...others];
   s.pending = { kind: 'over' };
-  emit(ctx, { type: 'over', player: u.owner, unit: u.id, tile: u.tile, text: `★ ${unitLabel(s, u)} 도착! ${s.players[u.owner].name} 승리` });
+  emit(ctx, { type: 'over', player: u.owner, unit: u.id, tile: u.tile, text: `★ ${unitLabel(s, u)} 첫 등불 탑 도착! ${s.players[u.owner].name} 승리` });
 }
 
 // ─── 합류 ─────────────────────────────────────────────

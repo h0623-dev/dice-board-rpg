@@ -42,7 +42,7 @@ export const STAT_NAMES: Record<Stat, string> = { move: '이동', attack: '공�
 /** 발판 플레이스홀더: 단색 칸 + 짧은 글자 (아이콘 그림이 오면 그림으로 바뀜) */
 export const TILE_STYLE: Record<TileKind, { color: number; label: string; light?: boolean }> = {
   start: { color: 0x5fa8d3, label: '출발' },
-  goal: { color: 0xf4d35e, label: '도착', light: true },
+  goal: { color: 0xf4d35e, label: '등불탑', light: true },
   empty: { color: 0xd9cfb8, label: '', light: true },
   deco: { color: 0xc9bfa8, label: '', light: true },
   dash3: { color: 0x90be6d, label: '+3', light: true },
@@ -121,7 +121,7 @@ export function fitText(t: GameObjects.Text, width: number, minSize = 13): GameO
   return t;
 }
 
-/** 체스맨 이름에서 개인 이름 (예: '결투가 라겐' → '라겐') */
+/** 체스맨 이름에서 개인 이름 (예: '검은 결투가 라겐' → '라겐') */
 export function personalName(full: string): string {
   return full.split(' ').at(-1) ?? full;
 }

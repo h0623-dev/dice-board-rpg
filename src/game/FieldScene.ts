@@ -536,7 +536,7 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `수문장 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false };
+    return { name: `그림자 군단 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────
@@ -663,7 +663,7 @@ export class FieldScene extends Scene {
       return `${s.players[u.owner].name}의 ${this.shortUnit(u)}`;
     }
     const k = keeperDef(s.keepers.find((x) => x.id === t.id)!.keeper);
-    return `수문장 ${k.name} (방어 ${k.defense})`;
+    return `그림자 군단 ${k.name} (방어 ${k.defense})`;
   }
 
   // ─── 끝 ───────────────────────────────────────────

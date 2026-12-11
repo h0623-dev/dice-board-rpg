@@ -6,14 +6,14 @@ function t(id: TileId, kind: TileKind, next: TileId | TileId[], x: number, y: nu
 }
 
 /**
- * 관문 회랑 — 짧고 빠른 관문(워프)형 맵. 배치는 전부 새로 설계 [기획서 13절]
+ * 관문 회랑 (A안 이름 「무너진 왕도의 성문들」, 2장) — 짧고 빠른 관문(워프)형 맵. 배치는 전부 새로 설계 [기획서 13절]
  * 짧은 길 기준 40칸. 갈림길 2곳, 관문 4쌍(초록·황색 양방향 1쌍씩, 파랑 단방향 2개), 수문장 1.
  * 칸 번호(c·u·l 뒤 숫자) = 짧은 길로 왔을 때 출발점에서의 거리.
  * 좌표는 M1 임시값이며 M2 필드 화면에서 다시 배치합니다.
  */
 export const GATE_CORRIDOR: MapDef = {
   id: 'gate-corridor',
-  name: '관문 회랑',
+  name: '무너진 왕도의 성문들',
   baseGp: 30,
   attribute: 'none',
   start: 'c00',
@@ -124,7 +124,7 @@ const C_OUT = onRing(RC.cx, RC.cy, RC.r, 270);
 const GOAL_AT: Pt = [17, 15.5];
 
 /**
- * 세 고리 숲길 — 원작 맵들처럼 길이 고리 모양으로 갈라졌다 다시 만나는 맵. 배치는 전부 새로 설계 [기획서 13절]
+ * 세 고리 숲길 (A안 이름 「국경 숲 세 갈래 길」, 1장) — 원작 맵들처럼 길이 고리 모양으로 갈라졌다 다시 만나는 맵. 배치는 전부 새로 설계 [기획서 13절]
  * 짧은 길로 41걸음. 고리(갈림길) 3개, 관문 3개(초록·황색 양방향 1쌍씩, 파랑 단방향 1), 수문장 1.
  * - c00~c41: 출발에서 고리마다 짧은 쪽으로 간 길 (번호 = 출발점에서의 거리)
  * - aw: 고리 A 서쪽 긴 길, bn: 고리 B 북쪽 긴 길, cn: 고리 C 북동쪽 긴 길
@@ -132,7 +132,7 @@ const GOAL_AT: Pt = [17, 15.5];
  */
 export const RING_WOODS: MapDef = {
   id: 'ring-woods',
-  name: '세 고리 숲길',
+  name: '국경 숲 세 갈래 길',
   baseGp: 30,
   attribute: 'none',
   start: 'c00',

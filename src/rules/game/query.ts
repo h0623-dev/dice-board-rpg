@@ -52,7 +52,7 @@ export function unitLabel(s: GameState, u: UnitState): string {
 
 export function keeperLabel(k: KeeperOnBoard): string {
   const d = keeperDef(k.keeper);
-  return `수문장 ${d.name}(방어 ${d.defense})`;
+  return `그림자 군단 ${d.name}(방어 ${d.defense})`;
 }
 
 export function tileLabel(s: GameState, id: TileId): string {

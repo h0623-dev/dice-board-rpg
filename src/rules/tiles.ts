@@ -31,7 +31,7 @@ export type TileKind =
 
 export const TILE_NAMES: Record<TileKind, string> = {
   start: '출발',
-  goal: '도착',
+  goal: '첫 등불 탑', // 도착 칸 (테마 A안 이름)
   empty: '빈 칸',
   deco: '장식 칸',
   dash3: '질주 +3',
