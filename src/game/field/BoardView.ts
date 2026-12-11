@@ -1,10 +1,11 @@
 import { GameObjects, Input, Scene } from 'phaser';
 import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
-import { coverFit, fitWorldToImage, scrollToCenter, worldLayout, type Rect, type WorldLayout } from '../layout';
+import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
+import { DieView } from './Dice';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
-import { COLOR, PLAYER_COLORS, TILE_STYLE, personalName, text } from '../theme';
+import { COLOR, PLAYER_COLORS, TILE_STYLE, button, personalName, text } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
@@ -18,6 +19,8 @@ interface Token {
 /** 아래쪽 한 줄 알림 띠 높이 (FieldScene이 그림) */
 const TICKER_H = 40;
 const MINI = { w: 184, h: 116, pad: 9 };
+/** 판을 가까이 보는 배율 (원작·팬 리메이크처럼 발판 하나가 판 화면 너비의 약 1/7). 1 = 맵 전체를 멀리서 */
+export const NEAR_ZOOM = 1.45;
 /** 발판 아이콘을 세로로 누르는 비율 (1 = 똑바로 선 그림, 맵 눌림 0.62보다 덜 눌러 알아보기 쉽게) */
 const ICON_SQUASH = 0.78;
 
@@ -52,12 +55,15 @@ export class BoardView {
   private highlightTween: Phaser.Tweens.Tween | null = null;
   private tokens = new Map<string, Token>();
   private lastTiles = '';
+  /** 화면 px 단위 (배율이 들어간 world의 왼쪽 위) */
   private scroll = { x: 0, y: 0 };
+  /** world 배율. 칸 좌표(layout.pos)는 배율 1 기준이고 화면에는 zoom배로 보임 */
+  private zoom = NEAR_ZOOM;
   /** 카메라가 가운데로 가져갈 월드 점 (부드럽게 따라감) */
   private camTarget: { x: number; y: number } | null = null;
   private follow: GameObjects.Container | null = null;
   private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
-  private mini!: { dots: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number };
+  private mini!: { dots: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
   private clouds!: CloudShadows;
   private swirls: GameObjects.Graphics[] = [];
   /** 발밑 빛 고리를 둘 유닛 (지금 움직일 차례) */
@@ -93,7 +99,7 @@ export class BoardView {
     this.drawMinimap();
     this.setupInput();
     const start = this.layout.pos[map.start];
-    this.setScroll(scrollToCenter(start.x, start.y, this.view, this.layout));
+    this.setScroll(this.centerScroll(start.x, start.y));
     scene.events.on('update', this.update, this);
     scene.events.once('shutdown', () => scene.events.off('update', this.update, this));
   }
@@ -101,7 +107,12 @@ export class BoardView {
   /** 칸의 화면 좌표 (말풍선 위치 등) */
   pos(id: TileId): { x: number; y: number } {
     const p = this.layout.pos[id];
-    return { x: this.area.x - this.scroll.x + p.x, y: this.area.y - this.scroll.y + p.y };
+    return { x: this.area.x - this.scroll.x + p.x * this.zoom, y: this.area.y - this.scroll.y + p.y * this.zoom };
+  }
+
+  /** 지금 world 배율 (전투 무대는 이 값의 역수로 줄여 화면 크기 그대로) */
+  get zoomLevel(): number {
+    return this.zoom;
   }
 
   /** 칸의 월드 좌표 */
@@ -113,16 +124,35 @@ export class BoardView {
 
   private setScroll(s: { x: number; y: number }): void {
     this.scroll = s;
-    this.world.setPosition(Math.round(this.area.x - s.x), Math.round(this.area.y - s.y));
+    this.world.setPosition(Math.round(this.area.x - s.x), Math.round(this.area.y - s.y)).setScale(this.zoom);
     const m = this.mini;
-    if (m) m.frame.setPosition(m.x + s.x * m.s, m.y + s.y * m.s);
+    if (m) m.frame.setPosition(m.x + (s.x / this.zoom) * m.s, m.y + (s.y / this.zoom) * m.s).setSize((this.view.w / this.zoom) * m.s, (this.view.h / this.zoom) * m.s);
+  }
+
+  /** 배율이 들어간 맵 크기 안에서 scroll을 묶음 (맵 밖은 안 보이게) */
+  private clampS(x: number, y: number): { x: number; y: number } {
+    return clampScroll(x, y, this.view, { width: this.layout.width * this.zoom, height: this.layout.height * this.zoom });
+  }
+
+  /** 월드 점(배율 1 좌표)을 화면 가운데에 두는 scroll */
+  private centerScroll(x: number, y: number): { x: number; y: number } {
+    return this.clampS(x * this.zoom - this.view.w / 2, y * this.zoom - this.view.h / 2);
+  }
+
+  /** 가까이 ↔ 전체 보기. 지금 화면 가운데를 유지 */
+  setZoom(z: number): void {
+    const cx = (this.scroll.x + this.view.w / 2) / this.zoom;
+    const cy = (this.scroll.y + this.view.h / 2) / this.zoom;
+    this.zoom = z;
+    this.setScroll(this.centerScroll(cx, cy));
+    this.mini?.zoomBtn && ((this.mini.zoomBtn.getAt(1) as GameObjects.Text).setText(z > 1 ? '전체 보기' : '가까이'));
   }
 
   /** 월드 점을 화면 가운데로 (부드럽게). instant면 바로 */
   focusWorld(x: number, y: number, instant = false): void {
     this.follow = null;
     this.camTarget = { x, y };
-    if (instant) this.setScroll(scrollToCenter(x, y, this.view, this.layout));
+    if (instant) this.setScroll(this.centerScroll(x, y));
   }
 
   focusTile(id: TileId, instant = false): void {
@@ -132,8 +162,8 @@ export class BoardView {
 
   /** 맵 밖이 보이지 않는 범위에서 이 점에 가장 가까운 화면 가운데 (전투 무대 위치) */
   stageCenter(x: number, y: number): { x: number; y: number } {
-    const s = scrollToCenter(x, y, this.view, this.layout);
-    return { x: s.x + this.view.w / 2, y: s.y + this.view.h / 2 };
+    const s = this.centerScroll(x, y);
+    return { x: (s.x + this.view.w / 2) / this.zoom, y: (s.y + this.view.h / 2) / this.zoom };
   }
 
   private update(time: number, delta: number): void {
@@ -141,7 +171,7 @@ export class BoardView {
     if (this.drag.moved) return;
     const target = this.follow ? { x: this.follow.x, y: this.follow.y - this.layout.unit * 0.4 } : this.camTarget;
     if (!target) return;
-    const want = scrollToCenter(target.x, target.y, this.view, this.layout);
+    const want = this.centerScroll(target.x, target.y);
     const [dx, dy] = [want.x - this.scroll.x, want.y - this.scroll.y];
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
       if (!this.follow) this.camTarget = null;
@@ -209,7 +239,7 @@ export class BoardView {
       d.moved = true;
       this.follow = null;
       this.camTarget = null;
-      this.setScroll(scrollToCenter(d.sx - (p.x - d.px) + this.view.w / 2, d.sy - (p.y - d.py) + this.view.h / 2, this.view, this.layout));
+      this.setScroll(this.clampS(d.sx - (p.x - d.px), d.sy - (p.y - d.py)));
     });
     input.on('pointerup', () => {
       this.drag.down = false;
@@ -293,13 +323,21 @@ export class BoardView {
       .setOrigin(0)
       .setStrokeStyle(2, 0xffffff, 0.9)
       .setDepth(302);
-    this.mini = { dots, frame, parts: [bg, g, dots, frame], s, x, y };
+    // 가까이 ↔ 전체 보기 (전체 지도 바로 위)
+    const zoomBtn = button(this.scene, bx, by - 52, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1 ? 1 : NEAR_ZOOM), {
+      w: 112,
+      h: 44,
+      size: 16,
+      align: 'center',
+      color: COLOR.subtle,
+    }).setDepth(300);
+    this.mini = { dots, frame, parts: [bg, g, dots, frame, zoomBtn], s, x, y, zoomBtn };
     bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - y) / s));
   }
 
   /** 전투 무대가 열려 있는 동안은 전체 지도를 숨김 (주사위를 가리지 않게) */
   setMinimapVisible(v: boolean): void {
-    for (const p of this.mini.parts) (p as GameObjects.Graphics).setVisible(v);
+    for (const p of this.mini.parts) (p as GameObjects.Container).setVisible(v);
   }
 
   private drawMiniUnits(s: GameState): void {
@@ -559,6 +597,42 @@ export class BoardView {
 
   private tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
     return new Promise((resolve) => this.scene.tweens.add({ ...config, onComplete: () => resolve() }));
+  }
+
+  /**
+   * 이동 주사위: 움직일 말 옆 땅 위에 주사위(4면체·6면체)가 1로 놓였다가 그 자리에서 굴러 멈추고, 위에 칸 수가 뜸.
+   * 끝나면 주사위는 천천히 사라지고(기다리지 않음) 말이 움직이기 시작 (docs/reference-analysis.md 2-1절)
+   */
+  async rollMoveDice(unitId: string, dice: number[], sides: number, steps: number | null, speed: number): Promise<void> {
+    const tok = this.tokens.get(unitId);
+    if (!tok || dice.length === 0) return;
+    const u = this.layout.unit;
+    const S = u * 0.5;
+    const gap = S * 1.25;
+    const x0 = tok.c.x + u * 0.62 + S / 2;
+    const y0 = tok.c.y - S * 0.35;
+    const views = dice.map((_, i) => {
+      const d = new DieView(this.scene, x0 + i * gap, y0 + (i % 2) * S * 0.3, S, sides).setScale(0);
+      this.stageLayer.add(d);
+      this.scene.tweens.add({ targets: d, scale: 1, duration: 160 / speed, delay: (i * 60) / speed, ease: 'Back.easeOut' });
+      return d;
+    });
+    await this.pause(240 / speed);
+    await Promise.all(views.map((d, i) => this.pause((i * 90) / speed).then(() => d.tumble(dice[i], 620 / speed, S * 1.1))));
+    const parts: GameObjects.GameObject[] = [...views];
+    if (steps !== null) {
+      const cx = x0 + ((dice.length - 1) * gap) / 2;
+      const tag = text(this.scene, cx, y0 - S * 1.15, `${steps}칸`, 26, '#ffffff', { fontStyle: 'bold', stroke: '#1d3b12', strokeThickness: 6 }).setOrigin(0.5).setScale(0.4);
+      this.stageLayer.add(tag);
+      parts.push(tag);
+      this.scene.tweens.add({ targets: tag, scale: 1, duration: 200 / speed, ease: 'Back.easeOut' });
+    }
+    await this.pause(520 / speed);
+    this.scene.tweens.add({ targets: parts, alpha: 0, duration: 380 / speed, delay: 300 / speed, onComplete: () => parts.forEach((p) => p.destroy()) });
+  }
+
+  private pause(ms: number): Promise<void> {
+    return new Promise((r) => this.scene.time.delayedCall(ms, r));
   }
 
   // ─── 강조 ─────────────────────────────────────────

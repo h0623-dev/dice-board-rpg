@@ -32,8 +32,10 @@ import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
 import { BattleStage, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
+import { DieView } from './field/Dice';
 import { SidePanel, type MenuButton, type MenuGroup } from './field/SidePanel';
 import { chessmanFace } from './portrait';
+import { sfx } from './sfx';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, text } from './theme';
 
 export interface FieldData {
@@ -83,6 +85,9 @@ export class FieldScene extends Scene {
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
   private gameOver: GameObjects.Container | null = null;
+  /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
+  private rollBtn!: GameObjects.Container;
+  private rollAction: Action | null = null;
 
   constructor() {
     super('field');
@@ -113,6 +118,7 @@ export class FieldScene extends Scene {
     this.board.onTileHover = (id, x, y) => this.showTileTip(id, x, y, false);
     this.drawTopBar();
     this.drawTicker();
+    this.drawRollButton();
     this.panel = new SidePanel(this, PANEL);
     this.overlay = new BattleStage(this, this.board);
     this.tip = text(this, 0, 0, '', 16, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
@@ -128,6 +134,9 @@ export class FieldScene extends Scene {
     button(this, 8, 8, '◀ 처음', () => this.scene.start('title'), { w: 92, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 110, 32, this.state.map.name, 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5);
     this.turnPill = this.add.container(236, 8);
+    const sound = button(this, BOARD.x + BOARD.w - 296, 8, sfx.enabled ? '소리 켬' : '소리 끔', () => {
+      (sound.getAt(1) as GameObjects.Text).setText(sfx.toggle() ? '소리 켬' : '소리 끔');
+    }, { w: 94, h: 48, color: COLOR.subtle, align: 'center', size: 17 });
     button(this, BOARD.x + BOARD.w - 196, 8, '기록', () => this.showLog(), { w: 90, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     const speedBtn = button(this, BOARD.x + BOARD.w - 100, 8, '속도 ×1', () => {
       this.speed = this.speed === 1 ? 3 : 1;
@@ -143,6 +152,50 @@ export class FieldScene extends Scene {
     const color = now === null ? 0x6b5a1e : PLAYER_COLORS[now % PLAYER_COLORS.length];
     const t = text(this, 16, 24, label, 20, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5);
     this.turnPill.add([this.add.rectangle(0, 0, t.width + 32, 48, color).setOrigin(0).setStrokeStyle(2, COLOR.outline), t]);
+  }
+
+  /**
+   * 판 오른쪽 아래 둥근 굴리기 단추 (팬 리메이크 영상처럼 판 안에서 바로 굴림). 누르면 지금 카메라가 비추는 유닛을 굴림.
+   * 유닛이 여럿이면 오른쪽 목록에서 고를 수도 있음
+   */
+  private drawRollButton(): void {
+    const [x, y] = [BOARD.x + BOARD.w - 74, BOARD.y + BOARD.h - 40 - 70];
+    const ring = this.add.circle(0, 0, 58, 0xffd166, 0.35);
+    const disc = this.add.circle(0, 0, 50, 0xe09f1f).setStrokeStyle(4, 0xfff1c1);
+    const die = new DieView(this, 0, -12, 34, 6);
+    this.add.existing(die);
+    const label = text(this, 0, 28, '굴리기', 18, '#2a1a06', { fontStyle: 'bold' }).setOrigin(0.5);
+    const who = text(this, 0, -76, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#0e141dcc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
+    this.rollBtn = this.add.container(x, y, [ring, disc, die, label, who]).setDepth(310).setVisible(false);
+    disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      const a = this.rollAction;
+      if (!a || this.busy) return;
+      this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
+      this.act(a);
+    });
+    this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
+  }
+
+  private updateRollButton(a: Action | null, unitLabel: string): void {
+    this.rollAction = a;
+    this.rollBtn.setVisible(a !== null);
+    (this.rollBtn.getAt(4) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
+  }
+
+  /** 차례 시작 배너: 판 가운데에 띠가 펼쳐지고 「○○의 차례!」가 튀어나왔다 사라짐 */
+  private turnBanner(pid: number): Promise<void> {
+    const color = PLAYER_COLORS[pid % PLAYER_COLORS.length];
+    const hex = '#' + (color & 0xffffff).toString(16).padStart(6, '0');
+    const [cx, cy] = [BOARD.x + BOARD.w / 2, BOARD.y + (BOARD.h - 40) * 0.42];
+    const band = this.add.rectangle(0, 0, BOARD.w - 4, 92, 0x0e141d, 0.8);
+    const lines = [-46, 46].map((dy) => this.add.rectangle(0, dy, BOARD.w - 4, 5, color));
+    const sub = text(this, 0, -24, `${this.state.turn.number}턴`, 17, '#cfd8e3', { fontStyle: 'bold' }).setOrigin(0.5);
+    const big = text(this, 0, 12, `${this.state.players[pid].name}의 차례!`, 42, '#ffffff', { fontStyle: 'bold', stroke: hex, strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
+    const c = this.add.container(cx, cy, [band, ...lines, sub, big]).setDepth(320).setScale(1, 0);
+    this.tweens.add({ targets: c, scaleY: 1, duration: 150 / this.speed, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 260 / this.speed, delay: 90 / this.speed, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: c, alpha: 0, scaleY: 0.2, duration: 220 / this.speed, delay: 900 / this.speed, onComplete: () => c.destroy() });
+    return new Promise((r) => this.time.delayedCall(760 / this.speed, r));
   }
 
   /** 판 아래 한 줄: 가장 최근 일 */
@@ -249,6 +302,7 @@ export class FieldScene extends Scene {
     const view = human && !this.busy ? this.humanMenu() : this.waitingMenu(who);
     this.renderPanel(view);
     this.drawTurnPill();
+    this.syncRollButton(human);
     this.board.highlight(view.highlight);
     this.tileChoice = view.tileChoice;
     this.focusPending();
@@ -256,6 +310,16 @@ export class FieldScene extends Scene {
 
     if (s.pending.kind === 'over') this.showGameOver();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => this.step(botAction(this.state)));
+  }
+
+  /** 사람 차례 시작이면 둥근 굴리기 단추에 굴릴 유닛을 정함 (카메라가 비추는 첫 유닛) */
+  private syncRollButton(human: boolean): void {
+    const s = this.state;
+    if (!human || this.busy || this.submenu || s.pending.kind !== 'turn') return this.updateRollButton(null, '');
+    const rolls = legalActions(s).filter((a): a is Extract<Action, { type: 'roll' }> => a.type === 'roll');
+    if (rolls.length === 0) return this.updateRollButton(null, '');
+    const u = unitById(s, rolls[0].unit);
+    this.updateRollButton(rolls[0], rolls.length > 1 || u.jail ? `${this.shortUnit(u)}${u.jail ? ' 탈출' : ''}` : '');
   }
 
   /** 지금 움직일 유닛 쪽으로 카메라를 옮김 (같은 대기 상태에서는 다시 옮기지 않아 끌어서 둘러보기를 방해하지 않음) */
@@ -300,6 +364,7 @@ export class FieldScene extends Scene {
   private async step(a: Action): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    this.updateRollButton(null, '');
     this.tileChoice = null;
     this.board.highlight([]);
     const before = this.state;
@@ -324,13 +389,21 @@ export class FieldScene extends Scene {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms / this.speed, r));
     for (const e of events) {
       if (e.unit && e.tile && e.type !== 'battle-start') await this.board.moveUnit(e.unit, e.tile, before, after, this.speed);
-      this.log(e);
+      // 전투 굴림 결과 글은 주사위가 다 멈춘 뒤에 (아래 한 줄이 결과를 미리 알려 주지 않게)
+      if (!(e.type === 'battle-roll' && e.roll && this.overlay.open)) this.log(e);
       switch (e.type) {
         case 'turn':
-          await wait(260);
+          this.drawTurnPill();
+          if (e.player !== undefined) await this.turnBanner(e.player);
+          else await wait(260);
           break;
         case 'move-roll':
-          await wait(420);
+          if (e.unit && e.dice?.length) await this.board.rollMoveDice(e.unit, e.dice, e.sides ?? 6, e.steps ?? null, this.speed);
+          else await wait(420);
+          break;
+        case 'jail':
+          if (e.unit && e.dice?.length) await this.board.rollMoveDice(e.unit, e.dice, 6, null, this.speed);
+          else await wait(110);
           break;
         case 'battle-start':
           if (e.target && e.unit) {
@@ -342,6 +415,7 @@ export class FieldScene extends Scene {
           if (!this.overlay.open) break;
           if (e.roll) {
             await this.overlay.roll(e.roll, this.speed);
+            this.log(e);
             await wait(700);
           } else {
             this.overlay.say(e.text);

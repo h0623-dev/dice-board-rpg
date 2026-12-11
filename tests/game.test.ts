@@ -198,6 +198,13 @@ describe('이동', () => {
     expect(unit(green, 'p0u0').tile).toBe('t2'); // 앞쪽 관문에 멈추면 뒤로 돌아감
   });
 
+  it('이동 주사위 이벤트에 면 수가 실림 (이동 1 → 6면체 1개, 이동 2 → 4면체 2개)', () => {
+    const one = play(newGame(line(['start', ...Array<TileKind>(8).fill('empty'), 'goal'])), { type: 'roll', unit: 'p0u0' }, [3]).ev.find((e) => e.type === 'move-roll')!;
+    expect(one).toMatchObject({ dice: [3], sides: 6, steps: 3 });
+    const two = play(newGame(line(['start', ...Array<TileKind>(8).fill('empty'), 'goal']), [[solo('kay')], [solo('belk')]]), { type: 'roll', unit: 'p0u0' }, [2, 4]).ev.find((e) => e.type === 'move-roll')!;
+    expect(two).toMatchObject({ dice: [2, 4], sides: 4, steps: 6 });
+  });
+
   it('감옥: 3턴 갇히고, 같은 눈 2개면 탈출해 바로 이동', () => {
     let s = roll(newGame(line(['start', 'empty', 'jail', ...Array<TileKind>(6).fill('empty'), 'goal'])), 'p0u0', [2]);
     expect(unit(s, 'p0u0').jail).toBe(3);

@@ -1,9 +1,11 @@
 import { GameObjects, Scene } from 'phaser';
-import type { BattleRoll, SideRoll } from '../../rules';
+import { judgeBattle, type BattleRoll, type SideRoll } from '../../rules';
 import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
+import { sfx } from '../sfx';
 import { COLOR, fitText, text } from '../theme';
 import type { BoardView } from './BoardView';
+import { DieView } from './Dice';
 
 export interface Fighter {
   name: string;
@@ -22,29 +24,31 @@ const SIDE_X = 200;
 const PLATFORM_Y = -36;
 const PLATFORM_R = 88;
 const PILLAR = 64;
-const DIE = 40;
+const DIE = 42;
+/** 한 줄에 주사위 3개 (팬 리메이크 영상과 같은 배치) */
+const PER_ROW = 3;
+const DICE_Y = 152;
+const SCORE_Y = -198;
+const SCORE_X = 118;
 
-/** 주사위 눈 위치 (-1~1) */
-const PIPS: Record<number, [number, number][]> = {
-  1: [[0, 0]],
-  2: [[-1, -1], [1, 1]],
-  3: [[-1, -1], [0, 0], [1, 1]],
-  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-};
+/** 점수는 두 자리 (00부터) */
+const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
 
 /**
- * 맵 위 전투 무대 (원작처럼 판 위에서 싸움):
- * 싸우는 칸 근처로 카메라가 가고, 양쪽 발판이 솟아올라 팀원들이 서고, 가운데 VS, 위에 큰 최종값, 아래에서 주사위가 구름.
+ * 맵 위 전투 무대 (원작처럼 판 위에서 싸움, 연출 순서는 docs/reference-analysis.md 2-1절):
+ * 싸우는 칸 근처로 카메라가 가고, 양쪽 발판이 솟아올라 팀원들이 서고, 가운데 VS, 위에 양쪽 점수(00부터).
+ * 굴림: 모든 주사위가 1로 놓임 → 공격 쪽이 돌진 → 공격 쪽 주사위가 한 개씩 굴러 멈출 때마다 점수가 오름 → 방어 쪽 → 지력·속성 보정 → 승리·패배 도장.
  */
 export class BattleStage {
   private root: GameObjects.Container;
-  private totals!: GameObjects.Text;
+  private scores!: [GameObjects.Text, GameObjects.Text];
+  private stamps: GameObjects.Text[] = [];
   private message!: GameObjects.Text;
   private result!: GameObjects.Text;
-  private dice: GameObjects.Container[] = [];
+  private dice: DieView[] = [];
   private details: GameObjects.Text[] = [];
+  private boxes: [GameObjects.Container, GameObjects.Container] | null = null;
+  private lastRoll: BattleRoll | null = null;
   open = false;
 
   constructor(
@@ -60,34 +64,46 @@ export class BattleStage {
     this.root.removeAll(true);
     this.dice = [];
     this.details = [];
+    this.stamps = [];
+    this.lastRoll = null;
     const c = this.board.stageCenter(at.x, at.y);
     this.board.focusWorld(c.x, c.y);
     this.board.setMinimapVisible(false);
-    this.root.setPosition(c.x, c.y).setVisible(true).setAlpha(1);
+    // 판은 가까이 보기 배율로 커져 있으니 무대는 그만큼 줄여 화면 크기 그대로
+    this.root.setPosition(c.x, c.y).setScale(1 / this.board.zoomLevel).setVisible(true).setAlpha(1);
 
-    const dim = this.scene.add.rectangle(0, 0, this.board.area.w + 40, this.board.area.h + 40, 0x05080d, 0.42).setInteractive();
+    const dim = this.scene.add.rectangle(0, 0, this.board.area.w + 40, this.board.area.h + 40, 0x05080d, 0.58).setInteractive();
     this.root.add(dim);
     this.root.add(fitText(text(this.scene, 0, -262, title, 19, COLOR.gold, { fontStyle: 'bold', backgroundColor: '#0e141dcc', padding: { x: 10, y: 4 } }).setOrigin(0.5), this.board.area.w - 60));
-    this.root.add(text(this.scene, 0, -224, '전 투', 26, '#ffd6a5', { fontStyle: 'bold', stroke: '#3a0a06', strokeThickness: 6 }).setOrigin(0.5));
-    this.totals = text(this.scene, 0, -168, '? : ?', 66, COLOR.gold, { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 8 }).setOrigin(0.5);
-    this.root.add(this.totals);
+    const head = text(this.scene, 0, SCORE_Y - 30, '전 투', 26, '#ffe1a8', { fontStyle: 'bold', stroke: '#5a1206', strokeThickness: 7 }).setOrigin(0.5).setScale(0.3);
+    this.root.add(head);
+    this.scene.tweens.add({ targets: head, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    // 양쪽 점수: 둥근 받침 위 두 자리 숫자
+    this.scores = [-1, 1].map((sgn) => {
+      const x = sgn * SCORE_X;
+      this.root.add(this.scene.add.circle(x, SCORE_Y, 42, 0x0e141d, 0.78).setStrokeStyle(3, sgn < 0 ? attacker.color : defender.color));
+      const t = text(this.scene, x, SCORE_Y, '00', 52, '#ffffff', { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 8 }).setOrigin(0.5);
+      this.root.add(t);
+      return t;
+    }) as [GameObjects.Text, GameObjects.Text];
+    this.root.add(text(this.scene, 0, SCORE_Y + 8, ':', 42, COLOR.gold, { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 6 }).setOrigin(0.5));
 
-    this.platform(attacker, -SIDE_X, '공격', 0);
-    this.platform(defender, SIDE_X, '방어', 120);
+    this.boxes = [this.platform(attacker, -SIDE_X, '공격', 0), this.platform(defender, SIDE_X, '방어', 120)];
 
     const vs = text(this.scene, 0, PLATFORM_Y - 10, 'VS', 54, '#ff5a5f', { fontStyle: 'bold italic', stroke: '#2a0a06', strokeThickness: 7 }).setOrigin(0.5).setScale(0.2);
     this.root.add(vs);
     this.scene.tweens.add({ targets: vs, scale: 1, duration: 260, delay: 260, ease: 'Back.easeOut' });
 
     this.message = text(this.scene, 0, 44, '', 16, COLOR.ink, { align: 'center', wordWrap: { width: 150, useAdvancedWrap: true } }).setOrigin(0.5, 0);
-    this.result = text(this.scene, 0, 270, '', 21, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#0e141dcc', padding: { x: 12, y: 6 }, wordWrap: { width: 620, useAdvancedWrap: true } }).setOrigin(0.5);
+    // 결과 글은 양쪽 주사위 사이 가운데 (아래 줄 설명과 겹치지 않게)
+    this.result = text(this.scene, 0, DICE_Y + 40, '', 19, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#0e141dcc', padding: { x: 10, y: 6 }, wordWrap: { width: 230, useAdvancedWrap: true } }).setOrigin(0.5);
     this.result.setVisible(false);
     this.root.add([this.message, this.result]);
     this.open = true;
   }
 
   /** 솟아오르는 발판 + 그 위에 선 팀원(또는 수문장) + 이름띠 */
-  private platform(f: Fighter, x: number, role: string, delay: number): void {
+  private platform(f: Fighter, x: number, role: string, delay: number): GameObjects.Container {
     const box = this.scene.add.container(x, 0);
     const g = this.scene.add.graphics();
     const ry = PLATFORM_R * 0.62;
@@ -108,6 +124,7 @@ export class BattleStage {
     this.root.add(box);
     box.setAlpha(0).setY(70);
     this.scene.tweens.add({ targets: box, y: 0, alpha: 1, duration: 320, delay, ease: 'Back.easeOut' });
+    return box;
   }
 
   private fighters(f: Fighter): GameObjects.GameObject[] {
@@ -145,29 +162,87 @@ export class BattleStage {
     return out;
   }
 
-  /** 주사위 눈이 잠깐 돌다가 멈춘 뒤 최종값 표시 */
+  /**
+   * 굴림 연출: 모든 주사위가 1로 놓임 → 공격 쪽 돌진 → 공격 쪽 주사위 한 개씩 → 방어 쪽 한 개씩 (멈출 때마다 점수가 오름)
+   * → 지력·속성·고정 보정으로 최종값. speed는 진행 속도 배율
+   */
   async roll(r: BattleRoll, speed: number): Promise<void> {
     this.clearDice();
-    this.drawDice(r.attacker, -SIDE_X, true);
-    this.drawDice(r.defender, SIDE_X, true);
-    const flips = Math.max(3, Math.round(9 / speed));
-    for (let i = 0; i < flips; i++) {
-      for (const d of this.dice) {
-        d.setData('face', 1 + Math.floor(Math.random() * 6));
-        this.paintDie(d, d.getData('face') as number, false);
-        d.setAngle(Math.random() * 24 - 12);
+    this.lastRoll = r;
+    this.setScore(0, 0, false);
+    this.setScore(1, 0, false);
+    const sides = [r.attacker, r.defender] as const;
+    const views = sides.map((side, i) => this.layDice(side, i === 0 ? -SIDE_X : SIDE_X));
+    await this.wait(260 / speed);
+    await this.charge(speed);
+    for (let i = 0; i < 2; i++) {
+      let sum = 0;
+      for (const [k, d] of views[i].entries()) {
+        await d.tumble(sides[i].dice[k], 560 / speed, DIE * 0.6);
+        sum += sides[i].dice[k];
+        this.setScore(i, sum, true);
+        await this.wait(90 / speed);
       }
-      await this.wait(60);
+      await this.bonus(i, sides[i], sum, speed);
     }
-    this.update(r);
+    this.drawDetails(r);
   }
 
+  /** 카드로 바뀐 결과를 바로 보여 줌 (주사위 다시 그림, 점수는 최종값) */
   update(r: BattleRoll): void {
     this.clearDice();
-    this.drawDice(r.attacker, -SIDE_X, false);
-    this.drawDice(r.defender, SIDE_X, false);
-    this.totals.setText(`${r.attacker.total} : ${r.defender.total}`);
-    this.scene.tweens.add({ targets: this.totals, scale: { from: 1.25, to: 1 }, duration: 220, ease: 'Back.easeOut' });
+    this.lastRoll = r;
+    [r.attacker, r.defender].forEach((side, i) => {
+      this.layDice(side, i === 0 ? -SIDE_X : SIDE_X).forEach((d, k) => d.face(side.dice[k], side.removed.includes(k)));
+      this.setScore(i, side.total, true);
+    });
+    this.drawDetails(r);
+  }
+
+  private setScore(i: number, v: number, pop: boolean): void {
+    const t = this.scores[i];
+    t.setText(pad2(v));
+    if (!pop) return;
+    this.scene.tweens.add({ targets: t, scale: { from: 1.35, to: 1 }, duration: 200, ease: 'Back.easeOut' });
+  }
+
+  /** 주사위 합에 지력·속성·더하기를 붙여 최종값으로 (고정이면 고정값). 붙는 만큼 작은 글자가 점수 옆에 떠오름 */
+  private async bonus(i: number, side: SideRoll, sum: number, speed: number): Promise<void> {
+    const parts: string[] = [];
+    if (side.fixed !== null) parts.push(`고정 ${side.fixed}`);
+    else {
+      if (side.intellect) parts.push(`지력 +${side.intellect}`);
+      if (side.attribute) parts.push(`속성 ${side.attribute > 0 ? '+' : ''}${side.attribute}`);
+      if (side.flat) parts.push(`+${side.flat}`);
+    }
+    if (side.total === sum && parts.length === 0) return;
+    const x = (i === 0 ? -1 : 1) * (SCORE_X + 70);
+    const tag = text(this.scene, x, SCORE_Y - 10, parts.join('\n'), 17, '#8fd3ff', { fontStyle: 'bold', align: i === 0 ? 'right' : 'left', stroke: '#0e141d', strokeThickness: 4 }).setOrigin(i === 0 ? 1 : 0, 0.5).setAlpha(0);
+    this.root.add(tag);
+    this.details.push(tag);
+    this.scene.tweens.add({ targets: tag, alpha: 1, y: SCORE_Y - 22, duration: 220 / speed });
+    await this.wait(320 / speed);
+    this.setScore(i, side.total, true);
+    await this.wait(260 / speed);
+  }
+
+  /** 공격 쪽 발판이 방어 쪽으로 돌진했다 돌아옴 (방어 쪽이 흔들리고 번쩍) */
+  private async charge(speed: number): Promise<void> {
+    if (!this.boxes) return;
+    const [att, def] = this.boxes;
+    sfx.whoosh(this.scene);
+    await new Promise<void>((resolve) =>
+      this.scene.tweens.add({ targets: att, x: att.x + SIDE_X * 0.55, duration: 170 / speed, ease: 'Quad.easeIn', yoyo: true, hold: 60 / speed, onYoyo: () => this.hit(def, speed), onComplete: () => resolve() }),
+    );
+  }
+
+  private hit(def: GameObjects.Container, speed: number): void {
+    sfx.clack(this.scene, 1);
+    const x0 = def.x;
+    this.scene.tweens.add({ targets: def, x: x0 + 10, duration: 40 / speed, yoyo: true, repeat: 2, onComplete: () => def.setX(x0) });
+    const flash = this.scene.add.circle(def.x, PLATFORM_Y - 50, 70, 0xffffff, 0.8);
+    this.root.add(flash);
+    this.scene.tweens.add({ targets: flash, alpha: 0, scale: 1.6, duration: 260 / speed, onComplete: () => flash.destroy() });
   }
 
   private clearDice(): void {
@@ -176,54 +251,60 @@ export class BattleStage {
     this.details = [];
   }
 
-  private drawDice(side: SideRoll, cx: number, rolling: boolean): void {
-    const gap = 8;
-    const perRow = 5;
-    const y0 = 150;
-    side.dice.forEach((v, i) => {
-      const row = Math.floor(i / perRow);
-      const inRow = Math.min(perRow, side.dice.length - row * perRow);
-      const x = cx + ((i % perRow) - (inRow - 1) / 2) * (DIE + gap);
-      const removed = !rolling && side.removed.includes(i);
-      const d = this.scene.add.container(x, y0 + row * (DIE + gap)).setAlpha(removed ? 0.3 : 1);
-      this.paintDie(d, v, removed);
+  /** 발판 아래에 주사위를 1로 놓음 (한 줄 3개) */
+  private layDice(side: SideRoll, cx: number): DieView[] {
+    const gap = 10;
+    const out = side.dice.map((_, i) => {
+      const row = Math.floor(i / PER_ROW);
+      const inRow = Math.min(PER_ROW, side.dice.length - row * PER_ROW);
+      const x = cx + ((i % PER_ROW) - (inRow - 1) / 2) * (DIE + gap);
+      const d = new DieView(this.scene, x, DICE_Y + row * (DIE + gap + 4), DIE, 6);
       this.root.add(d);
-      this.dice.push(d);
+      return d;
     });
-    if (rolling) return;
-    const parts = [`주사위 ${side.dice.filter((_, i) => !side.removed.includes(i)).reduce((a, b) => a + b, 0)}`];
-    if (side.intellect) parts.push(`지력 ${side.intellect}`);
-    if (side.attribute) parts.push(`속성 ${side.attribute > 0 ? '+' : ''}${side.attribute}`);
-    if (side.flat) parts.push(`+${side.flat}`);
-    if (side.fixed !== null) parts.splice(0, parts.length, `고정 ${side.fixed}`);
-    const rows = Math.ceil(side.dice.length / perRow);
-    const detail = text(this.scene, cx, y0 + rows * (DIE + gap) - 18, parts.join(' · '), 16, '#e8eef5', { backgroundColor: '#0e141daa', padding: { x: 6, y: 2 } }).setOrigin(0.5, 0);
-    this.root.add(detail);
-    this.details.push(detail);
+    this.dice.push(...out);
+    return out;
   }
 
-  /** 하얀 주사위에 눈 (1은 빨간 큰 눈) */
-  private paintDie(d: GameObjects.Container, v: number, removed: boolean): void {
-    d.removeAll(true);
-    const g = this.scene.add.graphics();
-    g.fillStyle(0x000000, 0.3).fillRoundedRect(-DIE / 2 + 3, -DIE / 2 + 4, DIE, DIE, 8);
-    g.fillStyle(0xf8f4ea, 1).fillRoundedRect(-DIE / 2, -DIE / 2, DIE, DIE, 8);
-    g.lineStyle(2, 0x1a1416, 1).strokeRoundedRect(-DIE / 2, -DIE / 2, DIE, DIE, 8);
-    const face = Math.min(6, Math.max(1, v));
-    for (const [px, py] of PIPS[face]) {
-      g.fillStyle(face === 1 ? 0xd62839 : 0x1a1416, 1).fillCircle(px * DIE * 0.27, py * DIE * 0.27, face === 1 ? 6.5 : 4.2);
-    }
-    d.add(g);
-    if (v > 6) d.add(text(this.scene, 0, 0, String(v), 18, '#1a1416', { fontStyle: 'bold' }).setOrigin(0.5));
-    if (removed) d.add(this.scene.add.line(0, 0, -DIE / 2, DIE / 2, DIE / 2, -DIE / 2, 0xd62839).setLineWidth(3));
+  /** 주사위 아래 한 줄: 주사위 합 · 지력 · 속성 */
+  private drawDetails(r: BattleRoll): void {
+    [r.attacker, r.defender].forEach((side, i) => {
+      const parts = [`주사위 ${side.dice.filter((_, k) => !side.removed.includes(k)).reduce((a, b) => a + b, 0)}`];
+      if (side.intellect) parts.push(`지력 ${side.intellect}`);
+      if (side.attribute) parts.push(`속성 ${side.attribute > 0 ? '+' : ''}${side.attribute}`);
+      if (side.flat) parts.push(`+${side.flat}`);
+      if (side.fixed !== null) parts.splice(0, parts.length, `고정 ${side.fixed}`);
+      const rows = Math.ceil(side.dice.length / PER_ROW);
+      const detail = text(this.scene, i === 0 ? -SIDE_X : SIDE_X, DICE_Y + rows * (DIE + 14) - 16, parts.join(' · '), 16, '#e8eef5', { backgroundColor: '#0e141daa', padding: { x: 6, y: 2 } }).setOrigin(0.5, 0);
+      this.root.add(detail);
+      this.details.push(detail);
+    });
   }
 
   say(value: string): void {
     this.message.setText(value);
   }
 
+  /** 결과 글 + 점수 아래 승리·패배 도장 (무효·동귀어진은 양쪽 같은 도장) */
   finish(value: string): void {
     this.result.setText(value).setVisible(true);
+    if (!this.lastRoll || this.stamps.length) return;
+    const out = judgeBattle(this.lastRoll);
+    const words: [string, string] | null =
+      out.kind === 'win' ? (out.winner === 'attacker' ? ['승리', '패배'] : ['패배', '승리']) : out.kind === 'void' ? ['무효', '무효'] : out.kind === 'mutual-ruin' ? ['동귀어진', '동귀어진'] : null;
+    if (!words) return;
+    sfx.stamp(this.scene);
+    words.forEach((w, i) => {
+      const win = w === '승리';
+      const t = text(this.scene, (i === 0 ? -1 : 1) * SCORE_X, SCORE_Y + 56, w, win ? 32 : 26, win ? '#ffe066' : '#ff9aa2', { fontStyle: 'bold', stroke: win ? '#5a3a00' : '#4a0a14', strokeThickness: 7 })
+        .setOrigin(0.5)
+        .setScale(2.2)
+        .setAlpha(0)
+        .setAngle(i === 0 ? -8 : 8);
+      this.root.add(t);
+      this.stamps.push(t);
+      this.scene.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 220, delay: i * 90, ease: 'Back.easeOut' });
+    });
   }
 
   close(): void {

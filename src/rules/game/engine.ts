@@ -449,6 +449,8 @@ function rollMove(ctx: Ctx, unitId: string): void {
     type: 'move-roll',
     unit: u.id,
     dice: roll.dice,
+    sides: roll.sides,
+    steps: roll.total,
     text: `${unitLabel(s, u)} 이동 주사위 ${roll.sides}면 [${roll.dice.join(', ')}]${luck}${extra ? ' ' + extra : ''} → ${roll.total}칸`,
   });
   startMotion(ctx, u, roll.total, true);

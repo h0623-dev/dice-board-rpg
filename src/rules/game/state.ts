@@ -179,6 +179,10 @@ export interface GameEvent {
   unit?: string;
   tile?: TileId;
   dice?: number[];
+  /** move-roll: 이동 주사위 면 수 (4 = 4면체, 6 = 6면체). 화면이 맵 위에 그 모양으로 굴림 */
+  sides?: number;
+  /** move-roll: 결국 움직일 칸 수 (운·어빌리티 보정 포함) */
+  steps?: number;
   roll?: BattleRoll;
   /** battle-start: 공격받는 쪽 */
   target?: Target;
