@@ -64,6 +64,10 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     const preferred = ['chessman-card-ragen', 'chessman-card-mirel'];
     return cards.filter((c) => preferred.includes(c.id)).map((c) => c.path);
   }
+  if (e.kind === 'ui-texture' || e.kind === 'ui-part') {
+    // A안 화면 시안 2장으로 장식 모양·색을 맞춤
+    return ['art/concepts/theme-a-screen.png', 'art/concepts/theme-a-battle.png'].filter((r) => fileExists(root, r));
+  }
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
     const guide = `art/refs/maps/${e.id.replace(/^map-bg-/, '')}-layout.png`;
@@ -127,6 +131,12 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
   } else if (e.kind === 'theme-concept' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임의 체스맨 카드 일러스트야. 애니메이션풍 선·셀 채색·인물 비례(6~7등신)·색감만 맞추고, 인물은 따라 그리지 말고 manifest prompt의 장면을 그려. 게임 테마 시안이라 글자는 넣지 마 (화면 예시의 글자 자리는 빈 띠나 도형으로).`,
+    );
+  } else if ((e.kind === 'ui-texture' || e.kind === 'ui-part') && refs.length) {
+    lines.push(
+      e.kind === 'ui-texture'
+        ? `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임 화면 시안이야. 그 안의 가죽·양피지 질감과 색을 맞춰서, manifest prompt의 바탕 질감 한 장만 그려. 화면 시안 자체·인물·글자·단추는 그리지 마. 위아래·좌우 끝이 이어 붙여도 이음매가 안 보이게 (seamless tile), 평평하게 정면에서, 큰 얼룩이나 한쪽만 밝은 빛 없이 고르게.`
+        : `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임 화면 시안이야. 그 안의 장식 부품과 같은 화풍·색·광택으로, manifest prompt의 부품 하나만 정면에 가깝게 그려. 배경은 반드시 투명(알파 채널), 그림자·바닥·글자·숫자 없이.`,
     );
   } else if (e.kind === 'chessman-ref' && refs.length) {
     lines.push(`- 첨부한 그림(${refs[0].split('/').pop()})은 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 전신 정면 A자 자세 기준 그림을 그려.`);

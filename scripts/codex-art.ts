@@ -156,6 +156,7 @@ async function toWebp(id: string): Promise<string> {
   await refToJpeg(id);
   await fitPiece(id);
   await fitCard(id);
+  await fitUi(id);
   return entry(readManifest(root), id).path;
 }
 
@@ -174,6 +175,42 @@ async function fitCard(id: string): Promise<void> {
   if (next !== e.path) unlinkSync(src);
   e.path = next;
   e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} ${meta.format} → ${w}x${h} webp`;
+  writeManifest(root, m);
+}
+
+/**
+ * 화면 장식 그림: ui-texture(이어 붙이는 바탕) → manifest size로 잘라 webp,
+ * ui-part(단추·인장·띠) → 투명 여백을 자르고 size 상자 안에 가운데(여백 3%), 투명 webp. 투명 배경이 아니면 revise
+ */
+async function fitUi(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if ((e.kind !== 'ui-texture' && e.kind !== 'ui-part') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  const [w, h] = String(e.size ?? '512x512').split('x').map(Number);
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  const next = e.path.replace(/\.png$/, '.webp');
+  if (e.kind === 'ui-texture') {
+    await sharp(src).resize(w, h, { fit: 'cover' }).webp({ quality: 86 }).toFile(join(root, next));
+  } else {
+    if (!meta.hasAlpha) {
+      e.notes = `${e.notes ?? ''} / 주의: 투명 배경이 아님 (다시 그려야 함)`;
+      e.status = 'revise';
+      writeManifest(root, m);
+      return;
+    }
+    const trimmed = await sharp(src).trim().png().toBuffer({ resolveWithObject: true });
+    const s = Math.min((w * 0.94) / trimmed.info.width, (h * 0.94) / trimmed.info.height);
+    const [bw, bh] = [Math.round(trimmed.info.width * s), Math.round(trimmed.info.height * s)];
+    const body = await sharp(trimmed.data).resize(bw, bh).png().toBuffer();
+    await sharp({ create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: body, left: Math.round((w - bw) / 2), top: Math.round((h - bh) / 2) }])
+      .webp({ quality: 90, alphaQuality: 100 })
+      .toFile(join(root, next));
+  }
+  unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} → ${w}x${h} webp`;
   writeManifest(root, m);
 }
 

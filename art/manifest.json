@@ -3281,6 +3281,96 @@
       "generatedAt": "2026-12-11",
       "finalPrompt": "Precise local edit of image 1, art/concepts/theme-a-cast.png, the original 1536 × 1024 full-bleed opaque Lantern War Chronicle cast lineup. Use image 1 as the canvas. Preserve the exact arrangement, crop, identities, faces, costumes, poses, palette, map and four swallowtail banners (crimson sword, blue chalice, green staff, gold disk), cobbles, lighting, and existing wall and staff lanterns. The lineup in order is the lantern knight, shadow lord, lantern prophetess, white-night saint, fortress duke, alchemist, grey pilgrim and dreamwalker. Preserve the untouched artwork as closely as possible.\n\nCorrect the far-left knight's right armored hand (on the viewer's left, around x=78 y=620 at the original resolution) and the adjacent sword grip where the fiery sword currently floats beside the leg. Make the same hand close around a clearly visible short hilt, four naturally curled armored fingers and one opposed thumb, all connected to the existing wrist. The continuous hilt runs through the closed grasp and meets a distinct gold crossguard at the base of the down-pointing blade. The crossguard sits between the gripping hand and the blade; show the hilt segment between the fingers and the guard, with no visual gap. Keep the blade's orange fire, down-pointing angle, length and location as close to the source as possible. Keep blades and flames clear of the arm. Confine revisions to this grip and immediate hilt, plus localized anatomy or attachment repairs only where an existing visible hand or held object clearly needs correction. Preserve natural occlusion. Each hand has four fingers and one thumb, natural proportions and joints and a continuous arm. The prophetess visibly grips the chalice stem, the duke grips the shield handle, the alchemist grips the bottle neck and the pilgrim grips his staff. Preserve the lanterns hanging by physically connected metal rings from their existing brackets and the pilgrim's staff.\n\nSupporting references, in order after the edit target: art/concepts/theme-4-keyart.png for gothic adventurer mood and amber lantern magic, art/concepts/theme-2-screen.png for tactile banner and medieval decoration, assets/images/chessmen/cards/mirel.webp for clean anime lines and cel shading with soft highlights only. Keep the first image's existing visual style, with expressive anime faces, six-to-seven-head proportions, moderate saturation, warm upper-left light and cool shadows. Use only the existing cast and composition. Full bleed, 1536 × 1024 landscape, no outer frame, lettering, numbers, nameplates, logo, signature, watermark, chibi forms, existing game characters or gore.\n\nMake a tiny localized anatomy correction to the attached edited 1536 × 1024 illustration. Edit only the far-right dreamwalker's outward raised bare hand at the right edge, around original pixel x=1486 y=544 (the hand extended toward the stone pillar, not the hand at her waist). Keep the existing sleeve, connected wrist, wrist angle, position, warm illumination and the same scale of the hand. Redraw the handful of pixels occupied by the fingers into a natural, relaxed open palm seen in three-quarter view. Give the silhouette four clearly distinguishable fingertips in a soft upward fan, with the middle finger longest and the little finger shortest, and one shorter opposed thumb clearly separated below by a gentle V-shaped web where it joins the palm. Five digits total, each arising individually from the palm, naturally proportioned, with relaxed subtle bends. Avoid stacked, branching or hooked fingers. Keep the reconstruction small enough to fit the current negative space. The existing waist-level hand, face and the rest of her look are locked. Preserve the entire scene outside that one little hand, including the corrected silver gauntlet physically holding the downward fiery sword on the far left, all faces, bodies, palette, framing, lanterns and ornaments. No text or borders. Return the whole opaque 1536 × 1024 image.",
       "tool": "image_gen"
+    },
+    {
+      "id": "ui-leather",
+      "path": "assets/images/ui/leather.png",
+      "kind": "ui-texture",
+      "style": "B",
+      "size": "512x512",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Seamless tileable texture of dark brown tooled leather for a fantasy war-chronicle game interface (A theme 'Lantern War Chronicle'). Deep chocolate brown (#3b2618 to #2a1a10), fine natural leather grain, subtle worn scratches, very low contrast so text on top stays readable. Flat, evenly lit, no seams, no stitching lines, no borders, no objects.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark"
+      ],
+      "notes": "위 줄·플레이어 칩 줄·메뉴 바탕 (A안 화면 장식, docs/game-design.md 18절). 이어 붙여 씀"
+    },
+    {
+      "id": "ui-parchment",
+      "path": "assets/images/ui/parchment.png",
+      "kind": "ui-texture",
+      "style": "B",
+      "size": "512x512",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Seamless tileable texture of aged parchment paper for a fantasy war-chronicle game interface. Warm faded beige (#e8d9b5 to #d9c59a), soft fibers and faint mottled stains, very low contrast so dark text on top stays readable. Flat, evenly lit, no seams, no burnt edges, no writing, no map lines, no borders, no objects.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark"
+      ],
+      "notes": "아래 엄지 자리(내 체스맨·손패·단추) 바탕 (A안 화면 장식). 이어 붙여 씀"
+    },
+    {
+      "id": "ui-drum",
+      "path": "assets/images/ui/drum.png",
+      "kind": "ui-part",
+      "style": "B",
+      "size": "384x384",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Game UI button: a small round war drum seen from slightly above (three-quarter top view), red leather drum shell with gold rope lacing in a zigzag pattern, brass rim, pale cream drumhead on top that is completely plain and empty (the game will place a die on it), two small red tassels hanging at the sides. Centered, clean anime game-UI rendering with crisp outlines, transparent background.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark"
+      ],
+      "notes": "판 오른쪽 아래·전투 VS 아래 굴리기 단추 (A안 「전쟁 북」). 북 위 흰 주사위는 코드가 얹음"
+    },
+    {
+      "id": "ui-seal",
+      "path": "assets/images/ui/seal.png",
+      "kind": "ui-part",
+      "style": "B",
+      "size": "256x256",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Game UI emblem: a single round wax seal stamp with irregular wavy melted edges and a raised rim, made of pale ivory-white wax (so the game can tint it any color), the center is a smooth plain recessed disk with no emblem, no letters. Soft glossy highlights, crisp anime game-UI rendering, front view, transparent background.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 승리·패배 표시 밀랍 인장 (A안). 흰 밀랍이라 코드가 기사단 색으로 물들이고 가운데에 「승리」「패배」 글자를 얹음"
+    },
+    {
+      "id": "ui-ribbon",
+      "path": "assets/images/ui/ribbon.png",
+      "kind": "ui-part",
+      "style": "B",
+      "size": "1024x256",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Game UI element: a long horizontal cloth war banner ribbon, plain pale ivory-white cloth (so the game can tint it any color) with a thin gold embroidered edge trim, both ends folded back with swallow-tail notched tips, gentle waves. The middle is wide and empty for a title. Front view, crisp anime game-UI rendering, transparent background.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark"
+      ],
+      "notes": "차례 시작 배너 「○○, 진군!」 군기 띠 (A안). 흰 천이라 코드가 플레이어 색으로 물들임"
     }
   ]
 }
