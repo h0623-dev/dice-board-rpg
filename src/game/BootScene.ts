@@ -25,6 +25,9 @@ export class BootScene extends Scene {
     this.load.on('progress', (v: number) => this.registry.set(ASSETS_PROGRESS, v));
     this.load.once('complete', () => this.registry.set(ASSETS_READY, true));
     const queued = preloadAssets(this.load, (id) => this.textures.exists(id));
+    // 한꺼번에 요청: Phaser는 동시 요청 수(기본 32)를 넘는 파일을 화면이 그려질 때만 꺼내므로,
+    // 그리기가 멈추면(앱 전환·가려진 창) 받기도 멈춤. 모두 바로 보내면 끝까지 이벤트로 진행 (GitHub Pages는 HTTP/2)
+    this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, queued);
     this.scene.launch('title');
     if (queued === 0) this.registry.set(ASSETS_READY, true);
     else this.load.start();
