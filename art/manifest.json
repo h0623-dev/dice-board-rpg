@@ -3101,7 +3101,7 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Vertical smartphone game screen mockup (portrait) for an original gothic lantern fantasy dice board game. Top: a charcoal header bar with wrought-iron ornament trim and four small lantern-shaped player badges glowing in different colors. Middle (largest area): a three-quarter top-down foggy cobblestone city with hexagonal stone tiles lit by street lamps, small anime figures on some tiles, darker fog around the edges, and a round brass lantern roll button at the lower right. Bottom third: a charcoal and dark teal panel with iron-framed hero portraits, a row of five item cards and two wide dark teal buttons with orange glow. All labels are blank bars, no readable text.",
       "avoid": [
         "text",
@@ -3113,7 +3113,10 @@
         "existing game characters",
         "gore"
       ],
-      "notes": "테마 기획안 4「그림자 등불」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+      "notes": "테마 기획안 4「그림자 등불」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: ui-mockup\nAsset type: A single full-bleed smartphone gameplay screen concept illustration for an original gothic lantern fantasy dice board RPG, opaque PNG, portrait 1024 × 1536 (2:3).\nReferences: The attached Ragen and Mirel chessman cards show the desired clean anime linework, crisp cel shading with soft highlights, expressive large eyes, color handling, and natural 6–7-head figure proportions. Draw wholly original characters with different faces, hairstyles, outfits, and silhouettes. Use the same illustrated anime fantasy treatment for environments, props, and portraits, with warm upper-left light, cool blue shadows, and moderately vivid color.\nComposition: The screen fills the canvas edge to edge. At the top, a shallow flat charcoal header with restrained wrought-iron ornament contained within the header strip, and exactly four small lantern-shaped player badges each glowing in a different color. The middle is the largest area, a three-quarter top-down view of a foggy gothic cobblestone city with a readable route of large hexagonal stone board tiles lit by street lamps and several small full-body original anime figures on the tiles. Dark fog gathers near the city edges. Place one round brass lantern roll button at the lower right of the map. Use orange lantern glow, charcoal masonry, and cool dark teal fog. The bottom third is a charcoal and dark teal gameplay panel with small hero portraits in local iron surrounds, one row of exactly five item cards with pictorial object icons, and two wide dark teal buttons side by side with a subtle orange glow. Keep button faces and labels empty, with an occasional plain solid strip or simple geometric placeholder if needed.\nConstraints: No outer border, frame, phone bezel, card edge decoration, rank ornaments, names, text of any kind, letters, numbers, fake writing, runes, logos, watermarks, signatures, brand identifiers, existing game characters or recognizable existing media designs, chibi proportions, or gore. If a die is depicted, use round pips only.\n\nRefine the attached draft while retaining its clear screen layout, painted city, hexagonal route and character positions. Remove the continuous horizontal metallic trim and corner flourishes along the bottom edge, and any outer or perimeter frame. The plain charcoal background of the lower control panel should extend directly to the left, right, and bottom canvas edges. Keep the iron surrounds confined to the individual hero portraits, and the wrought iron detail confined to the charcoal top bar. Simplify the five item tiles to flat charcoal or dark teal surfaces with distinct object illustrations and no rims or corner metalwork. Make the two empty buttons simple dark teal shapes with a soft outer orange glow and no metal rim. Replace the die in the lower-right roll button with a clean glowing lantern pictogram centered in the round brass disc. Maintain a portrait 1024 × 1536 canvas. No visible text or glyphs anywhere.",
+      "tool": "image_gen"
     },
     {
       "id": "theme-5-keyart",
@@ -3122,7 +3125,7 @@
       "style": "B",
       "size": "1536x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Key art for an original bright traveling-festival fantasy theme. A huge colorful festival ground in a meadow: red and yellow striped tents, a carousel, hot-air balloons, string flags and fireworks in a clear blue sky. A racecourse of hexagonal stone tiles winds through the whole festival toward a big main stage with a golden bell. A young contestant summoner in a festival jacket flips a glowing card, and six original anime performers burst out: a sword juggler, a fire sword dancer, a strongman carrying a tent pole, a grand magician in a top hat, a balloon pilot girl, and a girl popping out of a magic box. An escaped circus lion and a clockwork parade giant puppet block parts of the course. Confetti and a large white six-sided die tumble in the air.",
       "avoid": [
         "text",
@@ -3134,7 +3137,10 @@
         "existing game characters",
         "gore"
       ],
-      "notes": "테마 기획안 5「떠도는 축제단」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+      "notes": "테마 기획안 5「떠도는 축제단」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: stylized-concept\nAsset type: A single opaque, full-bleed promotional key art illustration for an original bright traveling-festival fantasy dice-board RPG theme. Landscape 1536 × 1024, 3:2.\nStyle references: Image 1 (Ragen) and Image 2 (Mirel) are original project chessman cards. Match only their clean anime linework, precise cel shading with soft highlights, vivid controlled color, expressive eyes, and natural six-to-seven-head figure proportions. Invent fresh faces, hair, clothes, silhouettes, and poses for the entire cast. Render the environment and props in the same anime fantasy game style, with warm sunlight from the upper left and cool blue shadows. Keep skin and metal materials readable.\nScene: A sprawling colorful traveling fair in a sunlit green meadow, with red-and-yellow striped tents, a carousel, hot-air balloons, fluttering strings of triangular pennants, and fireworks visible high in a clear blue sky. A racecourse of clear individual hexagonal stone tiles winds through the whole festival and leads the eye to a large main stage with a prominent golden bell. An escaped circus lion and a giant clockwork parade puppet each block a different part of the course. Confetti and a large white six-sided die with black circular pips tumble visibly in the air.\nCharacters and composition: Show one young contestant summoner in a distinctive festival jacket flipping a glowing unlettered card. Use the arc of light from the card to connect six distinct original anime performers bursting out around the summoner in an energetic fan: a sword juggler with airborne blades, a fire sword dancer tracing a flame arc, a strongman carrying a tent pole, an elegant grand magician in a top hat, a balloon pilot girl in aviator gear, and a girl visibly popping out of a magic box. Give all six performers distinct readable silhouettes and room to see their props. Compose a wide scene with the summoning in the foreground and the readable course, obstacles, and stage across the middle distance. Keep the fireworks and balloons high enough to leave the main action clear.\nConstraints: No text, letters, numbers, signage with writing, pseudo-text, glyphs, logos, watermarks, signatures, real brand identifiers, existing game or media characters, chibi proportions, or gore. Any potential lettering areas must be plain blank bands or simple shapes. No outer frame, border, card trim, rank ornament, title area, or interface overlay. The card stays blank except for a simple glow or abstract geometry. Die faces show round pips only.",
+      "tool": "image_gen"
     },
     {
       "id": "theme-5-screen",
@@ -3143,7 +3149,7 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Vertical smartphone game screen mockup (portrait) for an original bright festival fantasy dice board game. Top: a cream header bar with red and yellow tent stripes, bunting flags, and four small ticket-shaped player badges. Middle (largest area): a three-quarter top-down festival ground with a winding path of hexagonal stone tiles between striped tents and a carousel, small anime performer figures on some tiles, and a round festival-drum roll button at the lower right. Bottom third: a cream panel with striped edges, two hero portrait frames, a row of five ticket-shaped item cards and two wide red buttons. All labels are blank bars, no readable text.",
       "avoid": [
         "text",
@@ -3155,7 +3161,10 @@
         "existing game characters",
         "gore"
       ],
-      "notes": "테마 기획안 5「떠도는 축제단」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+      "notes": "테마 기획안 5「떠도는 축제단」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: ui-mockup\nCreate one opaque 1024 × 1536, 2:3 portrait, full-bleed smartphone gameplay screen concept for an original bright traveling-festival fantasy dice board game. The artwork itself is the screen, with no enclosing device, bezel, outer outline, margin, or border.\nThe attached project cards, Ragen and Mirel, are style references only. Match their clean anime contours, decisive cel shading with soft highlights, expressive eyes, clear saturated local colors, and natural six-to-seven-head proportions for full-body characters. Design all-new festival performers and hero portraits with different faces, hair, costumes and props. Follow these exact designs for the two bottom hero portraits. Left hero: a dark-skinned young woman acrobat with a short black curly bob, emerald sleeveless embroidered circus vest and small gold hoop earrings. Right hero: a tan young man festival drummer with close-cropped dark hair, a pale yellow shirt, plum suspenders and a single drumstick over his shoulder. Give them two neighboring portrait slots, with the five item tickets in their own aligned row below the portraits. Throughout the screen omit armor, red scarves, white hoods, blue capes and magic staffs. Use the same polished anime fantasy art direction for the board, props, and environment, with warm upper-left sunlight, blue-toned shadows and clear materials.\nTop: a shallow cream header with cheerful red and yellow tent stripes and triangular bunting, plus exactly four small side-by-side ticket-shaped player badges. Each badge uses a purely geometric colored blank area.\nMiddle, the largest area: a lively festival ground seen from a high three-quarter angle. A continuous winding track made of clearly recognizable individual hexagonal stone tiles leads between striped tents and a charming carousel. A few small full-body anime festival performers stand directly on individual tiles, their full figure proportions intact and their silhouettes easy to read. Use circles, diamonds and sunbursts as special tile markings. Omit clovers and playing-card suits. Place a round red festival-drum roll button with rope lacing at the lower right over the map, with a simple dice icon using round pips only.\nBottom third: an edge-to-edge cream control panel with short red-and-yellow striped accents contained in the panel, two distinct hero portrait slots integrated into the background without ornate card borders, one row of exactly five ticket-shaped item cards, and two wide solid red buttons at the bottom. Represent every label with an empty solid band or plain geometric shape. Leave the red buttons blank. Keep the layout readable, clean and playful in cream, warm red, golden yellow, and meadow green.\nNo text at all: no letters, numbers, typography, pseudo-writing, glyphs, signage with writing, signatures, logos, watermarks or real brands. No outer border, ornamental card trim, rank insignia, character pedestals, chibi proportions, existing game characters or gore.",
+      "tool": "image_gen"
     }
   ]
 }
