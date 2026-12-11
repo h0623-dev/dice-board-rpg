@@ -1,6 +1,7 @@
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, IMAGE_TOTAL, assetId } from './assets';
 import type { FieldData } from './FieldScene';
+import { leather, parchment, studs } from './chrome';
 import { COLOR, button, text } from './theme';
 import { sampleConfig } from '../rules';
 
@@ -12,22 +13,29 @@ export class TitleScene extends Scene {
 
   create(): void {
     const { width, height } = this.scale;
+    leather(this, 0, 0, width, height);
     if (this.textures.exists(assetId.keyArt)) {
       const img = this.add.image(width / 2, height / 2, assetId.keyArt);
       img.setScale(Math.max(width / img.width, height / img.height));
-      this.add.rectangle(0, 0, width, height, 0x0e141d, 0.45).setOrigin(0);
+      this.add.rectangle(0, 0, width, height, 0x1a1009, 0.45).setOrigin(0);
     }
     // 세로 화면: 제목은 위 1/4, 단추는 엄지가 닿는 아래쪽
     const titleY = Math.round(height * 0.2);
-    text(this, width / 2, titleY - 36, '다이스 소환사', 64, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
-    text(this, width / 2, titleY + 30, '(가제)', 24, COLOR.muted).setOrigin(0.5);
-    text(this, width / 2, titleY + 80, `맵 「${sampleConfig(0).map.name}」 · 샘플 체스맨 4인 대전`, 21, COLOR.muted).setOrigin(0.5);
+    // 양피지 연대기 판 위에 제목
+    const [pw, ph] = [width - 80, 250];
+    parchment(this, 40, titleY - 110, pw, ph);
+    this.add.rectangle(40, titleY - 110, pw, ph).setOrigin(0).setStrokeStyle(4, COLOR.brass);
+    studs(this, 40, titleY - 110, pw, ph, 14, 6);
+    text(this, width / 2, titleY - 62, '등불 전쟁 연대기', 26, COLOR.paperAccent, { fontStyle: 'bold' }).setOrigin(0.5);
+    text(this, width / 2, titleY - 6, '다이스 소환사', 64, COLOR.paperInk, { fontStyle: 'bold' }).setOrigin(0.5);
+    text(this, width / 2, titleY + 50, '(가제)', 22, COLOR.paperMuted).setOrigin(0.5);
+    text(this, width / 2, titleY + 104, `맵 「${sampleConfig(0).map.name}」 · 샘플 체스맨 4인 대전`, 20, COLOR.paperMuted).setOrigin(0.5);
 
     const modes: [string, () => void, number][] = [
       ['봇 3명과 대전', () => this.scene.start('field', { humans: [0] } satisfies FieldData), COLOR.button],
       ['한 기기에서 4인 (번갈아)', () => this.scene.start('field', { humans: [0, 1, 2, 3] } satisfies FieldData), COLOR.subtle],
       ['봇끼리 구경', () => this.scene.start('field', { humans: [] } satisfies FieldData), COLOR.subtle],
-      ['체스맨 도감', () => this.scene.start('collection'), 0x6a4c93],
+      ['체스맨 도감', () => this.scene.start('collection'), 0x2f4a6e],
     ];
     const btnY = height - 150 - modes.length * 92;
     modes.forEach(([label, go, color], i) => {
@@ -48,7 +56,7 @@ export class TitleScene extends Scene {
 
     const art = ASSET_URLS.size === 0 ? '아직 그림 파일이 없어 모든 그림을 임시 도형으로 표시합니다' : `그림 ${ASSET_URLS.size}/${IMAGE_TOTAL}개 적용 · 나머지는 임시 도형`;
     const status = text(this, width / 2, height - 70, art, 17, COLOR.muted).setOrigin(0.5);
-    text(this, width / 2, height - 40, 'Codex 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#6f7f94').setOrigin(0.5);
+    text(this, width / 2, height - 40, '새 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#9c8664').setOrigin(0.5);
     // 그림을 뒤에서 받는 동안은 아래 줄에 진행률
     this.watchAssets((p) => status.setText(`그림 받는 중… ${Math.round(p * 100)}%`), () => status.setText(art));
   }
@@ -78,9 +86,9 @@ export class TitleScene extends Scene {
     if (this.registry.get(ASSETS_READY)) return go();
     const { width, height } = this.scale;
     // 덮개가 눌림을 받아 다른 버튼이 두 번 눌리지 않게
-    this.add.rectangle(0, 0, width, height, 0x0e141d, 0.82).setOrigin(0).setInteractive().setDepth(50);
+    this.add.rectangle(0, 0, width, height, 0x1a1009, 0.82).setOrigin(0).setInteractive().setDepth(50);
     const [bw, bh] = [width - 160, 14];
-    this.add.rectangle(width / 2 - bw / 2, height / 2 + 30, bw, bh, 0x2a3546).setOrigin(0, 0.5).setDepth(51);
+    this.add.rectangle(width / 2 - bw / 2, height / 2 + 30, bw, bh, 0x4a3726).setOrigin(0, 0.5).setDepth(51);
     const bar = this.add.rectangle(width / 2 - bw / 2, height / 2 + 30, 0, bh, COLOR.goldN).setOrigin(0, 0.5).setDepth(52);
     const label = text(this, width / 2, height / 2 - 14, '', 24, COLOR.ink).setOrigin(0.5).setDepth(52);
     this.watchAssets(

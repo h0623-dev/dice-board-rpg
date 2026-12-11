@@ -38,6 +38,7 @@ import { PlayerBar } from './field/PlayerBar';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { sfx } from './sfx';
+import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, text } from './theme';
 
 export interface FieldData {
@@ -128,7 +129,7 @@ export class FieldScene extends Scene {
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
-    this.tip = text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
+    this.tip = text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
 
     for (const e of events) this.log(e);
     this.board.sync(state);
@@ -140,7 +141,11 @@ export class FieldScene extends Scene {
   /** 맨 위: ◀ (처음으로) · 가운데 차례 표시 · ☰ 메뉴 (소리, 속도, 기록). 단추는 엄지로 누르기 좋게 48px */
   private drawTopBar(): void {
     const W = this.scale.width;
-    this.add.rectangle(0, 0, W, this.L.top.h, COLOR.panelDark).setOrigin(0);
+    // 가죽 바탕 (위 줄 + 플레이어 깃발 줄), 아래 끝에 놋쇠 줄
+    const topH = this.L.players.y + this.L.players.h;
+    leather(this, 0, 0, W, topH);
+    this.add.rectangle(0, topH - 3, W, 3, COLOR.brass).setOrigin(0);
+    this.add.rectangle(0, this.L.top.h - 1, W, 1, COLOR.outline, 0.6).setOrigin(0);
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
@@ -155,7 +160,7 @@ export class FieldScene extends Scene {
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
-    const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x10161f).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
     const msg = text(this, W / 2, H / 2 - 60, '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
     c.add(button(this, W / 2 - 250, H / 2 + 10, '처음으로', () => this.scene.start('title'), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
@@ -197,9 +202,12 @@ export class FieldScene extends Scene {
     const s = this.state;
     const now = s.pending.kind === 'over' ? null : currentPlayer(s);
     const label = now === null ? '게임 끝' : `${s.turn.number}턴 · ${s.players[now].name}의 차례`;
-    const color = now === null ? 0x6b5a1e : PLAYER_COLORS[now % PLAYER_COLORS.length];
-    const t = fitText(text(this, 0, 24, label, 20, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5), this.scale.width - 200);
-    this.turnPill.add([this.add.rectangle(0, 24, t.width + 32, 48, color).setStrokeStyle(2, COLOR.outline), t]);
+    const color = now === null ? COLOR.brass : PLAYER_COLORS[now % PLAYER_COLORS.length];
+    // 양피지 이름판 + 왼쪽에 그 플레이어 깃발 색
+    const t = fitText(text(this, 10, 24, label, 20, COLOR.paperInk, { fontStyle: 'bold' }).setOrigin(0.5), this.scale.width - 230);
+    const w = t.width + 56;
+    const plate = parchment(this, -w / 2, 2, w, 44);
+    this.turnPill.add([plate, this.add.rectangle(-w / 2, 2, w, 44).setOrigin(0).setStrokeStyle(2, COLOR.brass), this.add.rectangle(-w / 2 + 6, 8, 14, 32, color).setOrigin(0).setStrokeStyle(1, COLOR.outline), t]);
   }
 
   /**
@@ -208,13 +216,14 @@ export class FieldScene extends Scene {
    */
   private drawRollButton(): void {
     const [x, y] = [this.BOARD.x + this.BOARD.w - 74, this.BOARD.y + this.BOARD.h - 40 - 70];
-    const ring = this.add.circle(0, 0, 58, 0xffd166, 0.35);
-    const disc = this.add.circle(0, 0, 50, 0xe09f1f).setStrokeStyle(4, 0xfff1c1);
-    const die = new DieView(this, 0, -12, 34, 6);
+    // 전쟁 북: 북 위에 흰 주사위, 아래에 「굴리기」
+    const ring = this.add.circle(0, 0, 60, 0xffd166, 0.3);
+    const { parts, hit: disc } = drum(this, 48);
+    const die = new DieView(this, 0, -14, 32, 6);
     this.add.existing(die);
-    const label = text(this, 0, 28, '굴리기', 18, '#2a1a06', { fontStyle: 'bold' }).setOrigin(0.5);
-    const who = text(this, 0, -76, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#0e141dcc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
-    this.rollBtn = this.add.container(x, y, [ring, disc, die, label, who]).setDepth(310).setVisible(false);
+    const label = text(this, 0, 50, '굴리기', 18, COLOR.ink, { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 5 }).setOrigin(0.5);
+    const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
+    this.rollBtn = this.add.container(x, y, [ring, ...parts, die, label, who]).setDepth(310).setVisible(false);
     disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
       const a = this.rollAction;
       if (!a || this.busy) return;
@@ -227,19 +236,18 @@ export class FieldScene extends Scene {
   private updateRollButton(a: Action | null, unitLabel: string): void {
     this.rollAction = a;
     this.rollBtn.setVisible(a !== null);
-    (this.rollBtn.getAt(4) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
+    (this.rollBtn.getAt(this.rollBtn.length - 1) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
   }
 
-  /** 차례 시작 배너: 판 가운데에 띠가 펼쳐지고 「○○의 차례!」가 튀어나왔다 사라짐 */
+  /** 차례 시작 배너: 판 가운데에 그 플레이어 색 군기 띠가 펼쳐지고 「○○, 진군!」이 튀어나왔다 사라짐 */
   private turnBanner(pid: number): Promise<void> {
     const color = PLAYER_COLORS[pid % PLAYER_COLORS.length];
-    const hex = '#' + (color & 0xffffff).toString(16).padStart(6, '0');
     const [cx, cy] = [this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + (this.BOARD.h - 40) * 0.42];
-    const band = this.add.rectangle(0, 0, this.BOARD.w - 4, 92, 0x0e141d, 0.8);
-    const lines = [-46, 46].map((dy) => this.add.rectangle(0, dy, this.BOARD.w - 4, 5, color));
-    const sub = text(this, 0, -24, `${this.state.turn.number}턴`, 17, '#cfd8e3', { fontStyle: 'bold' }).setOrigin(0.5);
-    const big = text(this, 0, 12, `${this.state.players[pid].name}의 차례!`, 42, '#ffffff', { fontStyle: 'bold', stroke: hex, strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
-    const c = this.add.container(cx, cy, [band, ...lines, sub, big]).setDepth(320).setScale(1, 0);
+    const band = ribbon(this, this.BOARD.w - 20, 112, color);
+    const order = orderName(pid);
+    const sub = text(this, 0, -28, `${this.state.turn.number}턴${order ? ` · ${order}` : ''}`, 18, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
+    const big = text(this, 0, 12, `${this.state.players[pid].name}, 진군!`, 42, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
+    const c = this.add.container(cx, cy, [band, sub, big]).setDepth(320).setScale(1, 0);
     this.tweens.add({ targets: c, scaleY: 1, duration: 150 / this.speed, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 260 / this.speed, delay: 90 / this.speed, ease: 'Back.easeOut' });
     this.tweens.add({ targets: c, alpha: 0, scaleY: 0.2, duration: 220 / this.speed, delay: 900 / this.speed, onComplete: () => c.destroy() });
@@ -248,7 +256,9 @@ export class FieldScene extends Scene {
 
   /** 판 아래 한 줄: 가장 최근 일 */
   private drawTicker(): void {
-    this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, 0x0e141d, 0.82).setOrigin(0).setDepth(400);
+    // 가죽 띠 위에 연대기 한 줄
+    this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9).setOrigin(0).setDepth(400);
+    this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 2, COLOR.brass).setOrigin(0).setDepth(400);
     this.ticker = text(this, this.BOARD.x + 14, this.BOARD.y + this.BOARD.h - 19, '', 19).setOrigin(0, 0.5).setDepth(401);
   }
 
@@ -262,7 +272,7 @@ export class FieldScene extends Scene {
 
   private showLog(): void {
     const lines = this.logLines.slice(-24);
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, this.BOARD.w, this.BOARD.h, 0x0e141d, 0.95).setOrigin(0)];
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, this.BOARD.w, this.BOARD.h, 0x1a1009, 0.95).setOrigin(0)];
     parts.push(text(this, 20, 16, '진행 기록 (누르면 닫힘)', 18, COLOR.gold));
     lines.forEach((l, i) => parts.push(fitText(text(this, 20, 50 + i * 24, l.text, 16, l.color), this.BOARD.w - 40)));
     this.openPopup(this.add.container(this.BOARD.x, this.BOARD.y, parts), parts[0] as GameObjects.Rectangle);
@@ -307,7 +317,7 @@ export class FieldScene extends Scene {
     const h = 120 + u.members.length * 96;
     const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + (this.BOARD.h - h) / 2];
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
-    const parts: GameObjects.GameObject[] = [shade, this.add.rectangle(0, 0, w, h, 0x10161f).setOrigin(0).setStrokeStyle(3, color)];
+    const parts: GameObjects.GameObject[] = [shade, this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color)];
     parts.push(text(this, 20, 18, `${unitLabel(s, u)} · ${u.tile}`, 22, COLOR.ink, { fontStyle: 'bold' }));
     const effects = u.effects.map((e) => `${effectLabel(e)} ${e.turns}턴`).join(', ');
     parts.push(fitText(text(this, 20, 52, `${u.jail ? `감옥 ${u.jail}턴 · ` : ''}${effects ? `효과: ${effects}` : '지속 효과 없음'}`, 16, COLOR.muted), w - 40));
@@ -329,7 +339,7 @@ export class FieldScene extends Scene {
   }
 
   private toast(value: string): void {
-    const t = text(this, this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + 24, value, 18, COLOR.ink, { backgroundColor: '#0e141d', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
+    const t = text(this, this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + 24, value, 18, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
     this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 300, onComplete: () => t.destroy() });
@@ -663,7 +673,7 @@ export class FieldScene extends Scene {
     const s = this.state;
     const cx = this.BOARD.x + this.BOARD.w / 2;
     const cy = this.BOARD.y + this.BOARD.h / 2;
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, 380, 0x10161f, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, 380, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     parts.push(text(this, 0, -150, '게임 끝', 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
     (s.ranking ?? []).forEach((pid, i) => {
       const p = s.players[pid];

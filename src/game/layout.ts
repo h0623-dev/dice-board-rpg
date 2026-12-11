@@ -104,7 +104,7 @@ export interface PortraitLayout {
 }
 
 export const TOP_H = 64;
-export const PLAYER_ROW_H = 62;
+export const PLAYER_ROW_H = 66;
 export const DOCK_H = 440;
 
 /** 세로 화면을 위에서부터 나눔. 남는 높이는 모두 판에 */

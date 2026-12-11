@@ -11,7 +11,7 @@ const game = new Game({
   parent: 'app',
   width: GAME_W,
   height: gameHeight(window.innerWidth, window.innerHeight),
-  backgroundColor: '#16202e',
+  backgroundColor: '#1c130c',
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
   scene: [BootScene, TitleScene, FieldScene, CollectionScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)

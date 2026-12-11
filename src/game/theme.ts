@@ -3,23 +3,35 @@ import type { Attribute, Slot, Stat, TileKind } from '../rules';
 
 export const FONT = '"IBM Plex Sans KR", "Malgun Gothic", sans-serif';
 
+/** 테마 A안 「등불 전쟁 연대기」: 짙은 가죽 + 바랜 양피지 + 놋쇠 (docs/game-design.md 18절) */
 export const COLOR = {
-  bg: 0x16202e,
-  panel: 0x1e2a3a,
-  panelDark: 0x141c28,
-  line: 0x3a4a60,
-  outline: 0x0e141d,
-  button: 0x2f6fd6,
-  buttonHover: 0x4a86e8,
-  subtle: 0x3a4a60,
-  subtleHover: 0x4d6080,
-  ink: '#f4f1ea',
-  muted: '#9fb0c4',
+  bg: 0x1c130c,
+  /** 가죽 */
+  panel: 0x3b2618,
+  panelDark: 0x24170e,
+  line: 0x8a6a3a,
+  outline: 0x140c06,
+  /** 붉은 가죽 단추 (주 행동) */
+  button: 0x8c2f24,
+  buttonHover: 0xa63a2d,
+  /** 갈색 가죽 단추 */
+  subtle: 0x5a3a22,
+  subtleHover: 0x6e4a2c,
+  ink: '#f6ecd6',
+  muted: '#cdb68c',
   gold: '#e9c46a',
   goldN: 0xe9c46a,
+  brass: 0xc9a24a,
+  /** 양피지와 그 위 글자 */
+  paper: 0xe8d9b5,
+  paperDark: 0xd8c497,
+  paperInk: '#3a2414',
+  paperMuted: '#6e5236',
+  paperAccent: '#8c2f24',
 };
 
-export const PLAYER_COLORS = [0xe76f51, 0x2a9d8f, 0x6c8ef5, 0xe9c46a, 0xb279d6, 0x8ac926, 0xff8fab, 0x9aa5b1];
+/** 자리별 깃발 색: 0~3번은 네 등불 기사단(검 진홍 · 성배 파랑 · 지팡이 초록 · 원반 금색), 4~7번은 그 밖의 깃발 */
+export const PLAYER_COLORS = [0xc8373a, 0x2f6fd6, 0x3c9a4a, 0xd8a531, 0x7b4bb5, 0x1f8a8a, 0xd9772b, 0x8a8f98];
 
 /** art/STYLE_GUIDE.md 3절 속성 색 */
 export const ATTR_COLORS: Record<Attribute, number> = { sword: 0xc8373a, cup: 0x2f6fd6, wand: 0x3c9a4a, disk: 0xd8a531, none: 0x8a8f98 };
@@ -80,11 +92,17 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
   const w = o.w ?? 200;
   const h = o.h ?? 52;
   const color = o.color ?? COLOR.button;
-  const bg = scene.add.rectangle(0, 0, w, h, color).setOrigin(0).setStrokeStyle(1, COLOR.outline);
+  // 가죽 띠 단추: 놋쇠 테두리, 넓으면 양쪽 끝에 놋쇠 버클
+  const bg = scene.add.rectangle(0, 0, w, h, color).setOrigin(0).setStrokeStyle(2, COLOR.brass);
+  const parts: GameObjects.GameObject[] = [bg, scene.add.rectangle(3, h - 5, w - 6, 3, 0x000000, 0.22).setOrigin(0)];
+  const buckles = w >= 150;
+  if (buckles) for (const bx of [7, w - 17]) parts.push(scene.add.rectangle(bx, h / 2 - 9, 10, 18).setOrigin(0).setStrokeStyle(3, COLOR.brass));
   const center = o.align === 'center';
-  const t = text(scene, center ? w / 2 : 14, h / 2, label, o.size ?? 20).setOrigin(center ? 0.5 : 0, 0.5);
-  fitText(t, w - (center ? 10 : 24));
-  const c = scene.add.container(x, y, [bg, t]);
+  const pad = buckles ? 24 : 14;
+  const t = text(scene, center ? w / 2 : pad, h / 2, label, o.size ?? 20, COLOR.ink, { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(center ? 0.5 : 0, 0.5);
+  fitText(t, w - (center ? (buckles ? 44 : 10) : pad + 10));
+  parts.push(t);
+  const c = scene.add.container(x, y, parts);
   if (o.disabled) return c.setAlpha(0.4);
   bg.setInteractive({ useHandCursor: true });
   bg.on('pointerover', () => bg.setFillStyle(o.hover ?? (color === COLOR.subtle ? COLOR.subtleHover : COLOR.buttonHover)));

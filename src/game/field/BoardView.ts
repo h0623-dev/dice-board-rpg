@@ -339,7 +339,7 @@ export class BoardView {
     const [bx, by] = [this.view.x + 8, this.view.y + this.view.h - MINI.h - 8];
     const x = bx + MINI.pad + (MINI.w - MINI.pad * 2 - width * s) / 2;
     const y = by + MINI.pad + (MINI.h - MINI.pad * 2 - height * s) / 2;
-    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x0e141d, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(300).setInteractive();
+    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(300).setInteractive();
     const g = this.scene.add.graphics().setDepth(300);
     g.lineStyle(3, 0xe8dcc0, 0.8);
     for (const t of this.map.tiles) {
@@ -380,7 +380,7 @@ export class BoardView {
     m.dots.clear();
     for (const u of s.units) {
       const p = this.layout.pos[u.tile];
-      m.dots.fillStyle(PLAYER_COLORS[u.owner % PLAYER_COLORS.length], 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x0e141d, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
+      m.dots.fillStyle(PLAYER_COLORS[u.owner % PLAYER_COLORS.length], 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x1a1009, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
     }
   }
 
@@ -405,7 +405,7 @@ export class BoardView {
     const top = this.hexPoints(cx, cy, r);
     const lower = [top[0], top[1], top[2], top[3]];
     const side = [...lower, ...lower.map((p) => ({ x: p.x, y: p.y + thick })).reverse()];
-    g.fillStyle(0x0e141d, 0.35).fillPoints(this.hexPoints(cx + 3, cy, r * 1.02, thick + 4), true);
+    g.fillStyle(0x1a1009, 0.35).fillPoints(this.hexPoints(cx + 3, cy, r * 1.02, thick + 4), true);
     g.fillStyle(shade(color, 0.5), 1).fillPoints(side, true);
     g.lineStyle(2, 0x2a1d10, 1).strokePoints(side, true);
     g.fillStyle(color, 1).fillPoints(top, true);

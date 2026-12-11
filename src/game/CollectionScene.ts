@@ -120,7 +120,7 @@ export class CollectionScene extends Scene {
     const pw = width - 24;
     const ph = Math.min(height - 40, 1220);
     const [px, py] = [12, (height - ph) / 2];
-    parts.push(this.add.rectangle(px, py, pw, ph, 0x10161f).setOrigin(0).setStrokeStyle(3, c.tier === 'hero' ? COLOR.goldN : COLOR.line).setInteractive());
+    parts.push(this.add.rectangle(px, py, pw, ph, 0x24170e).setOrigin(0).setStrokeStyle(3, c.tier === 'hero' ? COLOR.goldN : COLOR.line).setInteractive());
 
     // 카드 일러스트 (3:4) 왼쪽 + 이름·등급 오른쪽
     const [aw, ah] = [300, 400];
@@ -150,7 +150,7 @@ export class CollectionScene extends Scene {
     ];
     for (const [label, v, note] of stats) {
       parts.push(text(this, x, y, label, 20, COLOR.muted));
-      for (let i = 0; i < 6; i++) parts.push(this.add.rectangle(x + 64 + i * 30, y + 4, 24, 22, i < v ? ATTR_COLORS[c.attribute] : 0x2a3546).setOrigin(0));
+      for (let i = 0; i < 6; i++) parts.push(this.add.rectangle(x + 64 + i * 30, y + 4, 24, 22, i < v ? ATTR_COLORS[c.attribute] : 0x4a3726).setOrigin(0));
       parts.push(text(this, x + 254, y, String(v), 20, COLOR.ink, { fontStyle: 'bold' }));
       parts.push(fitText(text(this, x + 284, y + 2, note, 16, COLOR.muted), pw - 320));
       y += 44;

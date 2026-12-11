@@ -3,6 +3,7 @@ import { judgeBattle, type BattleRoll, type SideRoll } from '../../rules';
 import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
+import { drum, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, text } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
@@ -47,7 +48,9 @@ const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
 export class BattleStage {
   private root: GameObjects.Container;
   private scores!: [GameObjects.Text, GameObjects.Text];
-  private stamps: GameObjects.Text[] = [];
+  private stamps: GameObjects.GameObject[] = [];
+  /** 공격·방어 쪽 깃발 색 (승패 밀랍 인장 색) */
+  private sideColors: [number, number] = [COLOR.button, COLOR.button];
   private message!: GameObjects.Text;
   private result!: GameObjects.Text;
   private dice: DieView[] = [];
@@ -74,6 +77,7 @@ export class BattleStage {
     this.dice = [];
     this.details = [];
     this.stamps = [];
+    this.sideColors = [attacker.color, defender.color];
     this.lastRoll = null;
     this.manual = attacker.human;
     const c = this.board.stageCenter(at.x, at.y);
@@ -82,16 +86,19 @@ export class BattleStage {
     // 판은 가까이 보기 배율로 커져 있으니 무대는 그만큼 줄여 화면 크기 그대로
     this.root.setPosition(c.x, c.y).setScale(1 / this.board.zoomLevel).setVisible(true).setAlpha(1);
 
-    const dim = this.scene.add.rectangle(0, 0, this.board.area.w * 2, this.board.area.h * 2, 0x05080d, 0.58).setInteractive();
+    const dim = this.scene.add.rectangle(0, 0, this.board.area.w * 2, this.board.area.h * 2, 0x0d0805, 0.58).setInteractive();
     this.root.add(dim);
-    this.root.add(fitText(text(this.scene, 0, -262, title, 19, COLOR.gold, { fontStyle: 'bold', backgroundColor: '#0e141dcc', padding: { x: 10, y: 4 } }).setOrigin(0.5), this.board.area.w - 60));
+    // 위 제목줄: 붉은 군기 띠 위 연대기 문장
+    this.root.add(ribbon(this.scene, Math.min(this.board.area.w - 20, 640), 46, 0x8c2f24).setPosition(0, -262));
+    this.root.add(fitText(text(this.scene, 0, -262, title, 19, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5), Math.min(this.board.area.w - 20, 640) - 90));
     const head = text(this.scene, 0, SCORE_Y - 30, '전 투', 26, '#ffe1a8', { fontStyle: 'bold', stroke: '#5a1206', strokeThickness: 7 }).setOrigin(0.5).setScale(0.3);
     this.root.add(head);
     this.scene.tweens.add({ targets: head, scale: 1, duration: 300, ease: 'Back.easeOut' });
     // 양쪽 점수: 둥근 받침 위 두 자리 숫자
     this.scores = [-1, 1].map((sgn) => {
       const x = sgn * SCORE_X;
-      this.root.add(this.scene.add.circle(x, SCORE_Y, 42, 0x0e141d, 0.78).setStrokeStyle(3, sgn < 0 ? attacker.color : defender.color));
+      this.root.add(this.scene.add.circle(x, SCORE_Y, 42, 0x24170e, 0.86).setStrokeStyle(4, sgn < 0 ? attacker.color : defender.color));
+      this.root.add(this.scene.add.circle(x, SCORE_Y, 47).setStrokeStyle(2, COLOR.brass));
       const t = text(this.scene, x, SCORE_Y, '00', 52, '#ffffff', { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 8 }).setOrigin(0.5);
       this.root.add(t);
       return t;
@@ -105,9 +112,9 @@ export class BattleStage {
     this.scene.tweens.add({ targets: vs, scale: 1, duration: 260, delay: 260, ease: 'Back.easeOut' });
 
     this.rollBtn = this.makeRollButton();
-    this.message = text(this.scene, 0, ROLL_Y + 50, '', 16, COLOR.ink, { align: 'center', backgroundColor: '#0e141dcc', padding: { x: 8, y: 4 }, wordWrap: { width: 220, useAdvancedWrap: true } }).setOrigin(0.5, 0).setVisible(false);
+    this.message = text(this.scene, 0, ROLL_Y + 50, '', 16, COLOR.ink, { align: 'center', backgroundColor: '#1c120acc', padding: { x: 8, y: 4 }, wordWrap: { width: 220, useAdvancedWrap: true } }).setOrigin(0.5, 0).setVisible(false);
     // 결과 글은 양쪽 주사위 사이 가운데 (아래 줄 설명과 겹치지 않게)
-    this.result = text(this.scene, 0, DICE_Y + 40, '', 19, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#0e141dcc', padding: { x: 10, y: 6 }, wordWrap: { width: 230, useAdvancedWrap: true } }).setOrigin(0.5);
+    this.result = text(this.scene, 0, DICE_Y + 40, '', 19, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#1c120acc', padding: { x: 10, y: 6 }, wordWrap: { width: 230, useAdvancedWrap: true } }).setOrigin(0.5);
     this.result.setVisible(false);
     this.root.add([this.message, this.result]);
     this.open = true;
@@ -169,7 +176,7 @@ export class BattleStage {
     }
     const face = faceTexture(this.scene, id);
     const r = h * 0.28;
-    const out: GameObjects.GameObject[] = [this.scene.add.circle(x, y - h * 0.45, r + 3, 0x0e141d)];
+    const out: GameObjects.GameObject[] = [this.scene.add.circle(x, y - h * 0.45, r + 3, 0x1a1009)];
     if (face) out.push(this.scene.add.image(x, y - h * 0.45, face).setDisplaySize(r * 2, r * 2).setAlpha(alpha));
     return out;
   }
@@ -219,11 +226,12 @@ export class BattleStage {
 
   /** VS 아래 둥근 굴리기 단추 (처음엔 숨김) */
   private makeRollButton(): { box: GameObjects.Container; disc: GameObjects.Arc } {
-    const ring = this.scene.add.circle(0, 0, 44, 0xffd166, 0.35);
-    const disc = this.scene.add.circle(0, 0, 38, 0xe09f1f).setStrokeStyle(4, 0xfff1c1);
-    const die = new DieView(this.scene, 0, -9, 26, 6);
-    const label = text(this.scene, 0, 21, '굴리기', 15, '#2a1a06', { fontStyle: 'bold' }).setOrigin(0.5);
-    const box = this.scene.add.container(0, ROLL_Y, [ring, disc, die, label]).setVisible(false);
+    // 전쟁 북 위에 흰 주사위 (테마 A안)
+    const ring = this.scene.add.circle(0, 0, 46, 0xffd166, 0.3);
+    const { parts, hit: disc } = drum(this.scene, 36);
+    const die = new DieView(this.scene, 0, -11, 24, 6);
+    const label = text(this.scene, 0, 38, '굴리기', 16, COLOR.ink, { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
+    const box = this.scene.add.container(0, ROLL_Y, [ring, ...parts, die, label]).setVisible(false);
     this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
     this.root.add(box);
     return { box, disc };
@@ -334,7 +342,7 @@ export class BattleStage {
       if (side.flat) parts.push(`+${side.flat}`);
       if (side.fixed !== null) parts.splice(0, parts.length, `고정 ${side.fixed}`);
       const rows = Math.ceil(side.dice.length / PER_ROW);
-      const detail = text(this.scene, i === 0 ? -SIDE_X : SIDE_X, DICE_Y + rows * (DIE + 14) - 16, parts.join(' · '), 16, '#e8eef5', { backgroundColor: '#0e141daa', padding: { x: 6, y: 2 } }).setOrigin(0.5, 0);
+      const detail = text(this.scene, i === 0 ? -SIDE_X : SIDE_X, DICE_Y + rows * (DIE + 14) - 16, parts.join(' · '), 16, '#e8eef5', { backgroundColor: '#1c120aaa', padding: { x: 6, y: 2 } }).setOrigin(0.5, 0);
       this.root.add(detail);
       this.details.push(detail);
     });
@@ -356,9 +364,10 @@ export class BattleStage {
     // 진 쪽(동귀어진은 양쪽) 캐릭터가 흰 빛으로 사라짐
     words.forEach((w, i) => (w === '패배' || w === '동귀어진') && this.scene.time.delayedCall(260, () => this.vanish(i)));
     words.forEach((w, i) => {
+      // 밀랍 인장: 이긴 쪽은 그 깃발 색, 진 쪽은 잿빛
       const win = w === '승리';
-      const t = text(this.scene, (i === 0 ? -1 : 1) * SCORE_X, SCORE_Y + 56, w, win ? 32 : 26, win ? '#ffe066' : '#ff9aa2', { fontStyle: 'bold', stroke: win ? '#5a3a00' : '#4a0a14', strokeThickness: 7 })
-        .setOrigin(0.5)
+      const color = win ? this.sideColors[i] : 0x5d5550;
+      const t = waxSeal(this.scene, (i === 0 ? -1 : 1) * SCORE_X, SCORE_Y + 66, win ? 84 : 72, color, w, w.length > 2 ? 17 : win ? 26 : 22)
         .setScale(2.2)
         .setAlpha(0)
         .setAngle(i === 0 ? -8 : 8);
