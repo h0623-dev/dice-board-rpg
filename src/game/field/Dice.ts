@@ -164,12 +164,13 @@ export class DieView extends GameObjects.Container {
 
   /**
    * 그 자리에서 튀어 오르며 굴러 value로 멈춤. ms = 굴러가는 시간 (속도 반영해서 넘김).
-   * 두 번 튀고, 한 바퀴 돌고, 면이 바뀌다가 마지막에 정면으로 멈추며 살짝 눌림 + 딱 소리
+   * 두 번 튀고, 한 바퀴 돌고, 면이 바뀌다가 마지막에 정면으로 멈추며 살짝 눌림 + 딱 소리.
+   * sound = false면 굴러가는 달그락 소리를 내지 않음 (여러 개를 함께 굴릴 때 하나만 소리 내게). 멈출 때 딱 소리는 항상
    */
-  tumble(value: number, ms: number, hop = this.size * 0.9): Promise<void> {
+  tumble(value: number, ms: number, hop = this.size * 0.9, sound = true): Promise<void> {
     const baseY = this.y;
     const spin = Math.random() < 0.5 ? -1 : 1;
-    const turns = 6;
+    const turns = Math.max(6, Math.round(ms / 110));
     let seg = -1;
     let fa = rand(this.sides);
     let fb = rand(this.sides);
@@ -177,7 +178,7 @@ export class DieView extends GameObjects.Container {
     this.setAlpha(1);
     this.num?.destroy();
     this.num = null;
-    sfx.rattle(this.scene, ms * 0.75);
+    if (sound) sfx.rattle(this.scene, ms * 0.75);
     return new Promise((resolve) => {
       this.scene.tweens.addCounter({
         from: 0,
@@ -187,7 +188,7 @@ export class DieView extends GameObjects.Container {
           const t = tw.getValue() ?? 0;
           this.y = baseY - hop * Math.abs(Math.sin(Math.PI * 2 * t)) * (1 - t);
           this.rotation = spin * Math.PI * 2 * (1 - Math.pow(1 - t, 3));
-          if (!landed && t > 0.5) {
+          if (sound && !landed && t > 0.5) {
             landed = true;
             sfx.clack(this.scene, 0.6);
           }
