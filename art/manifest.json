@@ -1785,7 +1785,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A small swarm of five or six ash-gray moth-like insects made of drifting cinders, flying close together as one compact cluster, wings like burnt paper with glowing ember edges, tiny orange eyes. Full-body original keeper monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns). Same anime game art style as the attached chessman pieces: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -1803,9 +1803,11 @@
         "cast shadow",
         "pedestal"
       ],
-      "notes": "그림자 군단 「재 날벌레 떼」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀)",
+      "notes": "그림자 군단 「재 날벌레 떼」 (테마 A안, 2026-12-11 새로 그림. 예전 그림 위에 덮어씀) / 원본 1254x1254 → 최종 384x384 투명 WebP / 원본 384x384 → 384x384 투명 webp (인물 300x323)",
       "tool": "image_gen",
-      "replace": true
+      "replace": true,
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one original full-body keeper sprite for a fantasy dice board game, on a square canvas intended for 384×384. The two attached sprites, ragen.webp and mirel.webp, are style references only. Match their precise line weight, crisp dark brown outlines and finer interior lines, anime game cel shading with soft selective highlights, color richness, contrast, and clarity at board scale. Use a warm upper-left key light, cooler shadows and a clear cool rim light. Draw no humans, costumes, handheld objects, or lanterns.\n\nThe entire keeper is a small swarm of exactly five or six ash-gray moth-like insects made of drifting cinders, flying close together as one compact cluster on guard, turned three-quarters to the left. All insects have complete distinguishable full bodies with clear heads, tiny orange eyes, naturally attached antennae, folded insect legs and wings that meet their own thorax. Their wing shapes look like burnt paper with glowing ember edges. A few restrained cinders can remain close to the wings. Give the compact cluster one strong silhouette, with clear ash-gray midtones instead of pure black so it reads on a bright green map. Menacing but not gory. Keep this fully original.\n\nUse genuine transparent RGBA alpha behind and between the insects, with no ground, floor, cast or contact shadow, pedestal, base, backdrop or checkerboard. Keep the entire cluster in frame, centered, with the lowest point of the body about 8 percent above the bottom edge. No text, numbers, logo, watermark, signature, frame, border, chibi proportions, existing game characters or monsters, gore or blood."
     },
     {
       "id": "keeper-cave-bat",
