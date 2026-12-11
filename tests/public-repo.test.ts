@@ -27,7 +27,7 @@ describe('공개 저장소 안전', () => {
   });
 
   it('그림 목록과 문서에 내 컴퓨터 경로가 없다', () => {
-    for (const f of ['art/manifest.json', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'art/STYLE_GUIDE.md', 'docs/game-design.md']) {
+    for (const f of ['art/manifest.json', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'art/STYLE_GUIDE.md', 'docs/game-design.md', 'docs/handoff.md']) {
       expect(readFileSync(f, 'utf8'), f).not.toMatch(HOME_PATH);
     }
   });
