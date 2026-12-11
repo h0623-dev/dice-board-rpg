@@ -4,7 +4,7 @@ import { assetId } from '../assets';
 import type { Rect } from '../layout';
 import { parchment } from '../chrome';
 import { chessmanFace } from '../portrait';
-import { COLOR, PLAYER_COLORS, SLOT_SHORT, button, fitText, personalName, text } from '../theme';
+import { COLOR, PLAYER_COLORS, SLOT_SHORT, button, fitText, hex, mix, personalName, text } from '../theme';
 
 export interface MenuButton {
   label: string;
@@ -31,8 +31,10 @@ export interface DockModel {
   onUnit: (unitId: string) => void;
 }
 
-const TIMING_COLOR = { turn: 0x3c6b4a, 'pre-battle': 0x2f4a7a, 'post-battle': 0x8c2f24 };
+/** 카드 때 색 (타이틀 단추처럼 밝게): 턴 초록, 전투 전 파랑, 전투 후 빨강 */
+const TIMING_COLOR = { turn: 0x2f8a4a, 'pre-battle': 0x2f6fd6, 'post-battle': 0xc8373a };
 const CARD = { w: 80, h: 108 };
+const TIMING_NAME = { turn: '턴', 'pre-battle': '전투 전', 'post-battle': '전투 후' };
 
 /**
  * 세로 화면 아래 (엄지가 닿는 곳): 내 체스맨(누르면 상세) → 손패 → 안내 → 행동 단추.
@@ -133,22 +135,51 @@ export class Dock {
     });
   }
 
+  /**
+   * 손패 카드 (단추와 같은 둥근 게임 느낌): 때(턴·전투 전·전투 후) 색 테두리, 위쪽 밝은 띠,
+   * 가운데 그림 창(그림이 없으면 이름), 아래 때 이름표. 지금 쓸 수 있으면 금빛 테두리로 빛남
+   */
   private renderCard(id: ItemId, x: number, y: number, playable: boolean, onTap: () => void): void {
+    const sc = this.scene;
     const def = item(id);
     const { w: cw, h: ch } = CARD;
-    const key = assetId.item(id);
+    const base = TIMING_COLOR[def.timing];
+    const edge = mix(base, 0x000000, 0.6);
     const parts: GameObjects.GameObject[] = [];
-    if (this.scene.textures.exists(key)) {
-      parts.push(this.scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(cw, ch));
+    const g = sc.add.graphics();
+    if (playable) g.fillStyle(COLOR.goldN, 0.55).fillRoundedRect(-5, -5, cw + 10, ch + 10, 15);
+    g.fillStyle(0x000000, 0.35).fillRoundedRect(1, 4, cw, ch, 12);
+    g.fillStyle(playable ? COLOR.goldN : edge, 1).fillRoundedRect(-2, -2, cw + 4, ch + 4, 13);
+    g.fillStyle(base, 1).fillRoundedRect(1, 1, cw - 2, ch - 2, 11);
+    g.fillStyle(mix(base, 0xffffff, 0.3), 1).fillRoundedRect(3, 3, cw - 6, 22, { tl: 9, tr: 9, bl: 4, br: 4 });
+    // 그림 창
+    const win = { x: 6, y: 8, w: cw - 12, h: ch - 36 };
+    g.fillStyle(mix(base, 0x000000, 0.45), 1).fillRoundedRect(win.x - 1, win.y - 1, win.w + 2, win.h + 2, 7);
+    parts.push(g);
+    const key = assetId.item(id);
+    if (sc.textures.exists(key)) {
+      const img = sc.add.image(win.x, win.y, key).setOrigin(0);
+      const scale = win.w / img.width;
+      // 그림 위쪽 30% 자리부터 창 높이만큼 (자른 만큼 위로 올림)
+      const cropY = Math.max(0, (img.height - win.h / scale) * 0.3);
+      img.setScale(scale).setCrop(0, cropY, img.width, win.h / scale);
+      img.y = win.y - cropY * scale;
+      parts.push(img);
     } else {
-      parts.push(this.scene.add.rectangle(0, 0, cw, ch, TIMING_COLOR[def.timing]).setOrigin(0));
-      parts.push(text(this.scene, cw / 2, ch / 2 - 8, def.name, 17, '#ffffff', { align: 'center', wordWrap: { width: cw - 8, useAdvancedWrap: true } }).setOrigin(0.5));
-      parts.push(text(this.scene, cw / 2, ch - 10, def.timing === 'turn' ? '턴' : def.timing === 'pre-battle' ? '전투 전' : '전투 후', 15, '#d8d8d8').setOrigin(0.5));
+      parts.push(text(sc, cw / 2, win.y + win.h / 2, def.name, 17, '#ffffff', { fontStyle: '800', align: 'center', stroke: hex(edge), strokeThickness: 3, wordWrap: { width: win.w - 2, useAdvancedWrap: true } }).setOrigin(0.5));
     }
-    const frame = this.scene.add.rectangle(0, 0, cw, ch).setOrigin(0).setStrokeStyle(playable ? 4 : 2, playable ? COLOR.goldN : 0x5a3a22);
-    parts.push(frame);
-    frame.setInteractive({ useHandCursor: true }).on('pointerdown', onTap);
-    this.add(this.scene.add.container(x, y, parts).setAlpha(playable ? 1 : 0.75));
+    // 아래 띠: 그림이 있으면 이름, 없으면 때
+    const label = sc.textures.exists(key) ? def.name : TIMING_NAME[def.timing];
+    parts.push(fitText(text(sc, cw / 2, ch - 13, label, 15, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 3 }).setOrigin(0.5), cw - 8, 12));
+    const hit = sc.add.rectangle(0, 0, cw, ch, 0x000000, 0).setOrigin(0);
+    parts.push(hit);
+    const c = sc.add.container(x, y, parts).setAlpha(playable ? 1 : 0.7);
+    hit.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+      c.y = y + 2;
+      sc.time.delayedCall(110, () => (c.y = y));
+      onTap();
+    });
+    this.add(c);
   }
 
   private add(o: GameObjects.GameObject): void {
