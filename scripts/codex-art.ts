@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Codex로 manifest 그림 그리기 (PC에 설치된 Codex 앱의 codex.exe를 불러 씀, ChatGPT 로그인 그대로 사용)
+// Codex로 manifest 그림 그리기 (PC는 Codex 앱의 codex.exe, 클라우드는 npm으로 설치한 codex를 불러 씀, ChatGPT 로그인 사용)
 //   npm run codex-art -- list                           그릴 차례인 항목과 기다리는 항목
 //   npm run codex-art -- chessman-card-belk ...         지정한 항목만
 //   npm run codex-art -- --all [--kind chessman-card]   그릴 차례인 것 모두 (한 장씩 차례로)
@@ -159,11 +159,11 @@ async function toWebp(id: string): Promise<string> {
   return entry(readManifest(root), id).path;
 }
 
-/** 카드 일러스트 → manifest size(576×768) webp. 이미 webp여도 크면 다시 줄임 (같은 이름, manifest 경로 갱신) */
+/** 카드 일러스트·아이템 카드 → manifest size(체스맨 576×768, 아이템 512×768) webp. 이미 webp여도 크면 다시 줄임 (같은 이름, manifest 경로 갱신) */
 async function fitCard(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if (e.kind !== 'chessman-card' || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'chessman-card' && e.kind !== 'item-card') || !fileExists(root, e.path)) return;
   const [w, h] = String(e.size ?? '576x768').split('x').map(Number);
   const src = join(root, e.path);
   const meta = await sharp(src).metadata();
