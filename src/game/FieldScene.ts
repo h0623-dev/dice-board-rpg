@@ -389,8 +389,9 @@ export class FieldScene extends Scene {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms / this.speed, r));
     for (const e of events) {
       if (e.unit && e.tile && e.type !== 'battle-start') await this.board.moveUnit(e.unit, e.tile, before, after, this.speed);
-      // 전투 굴림 결과 글은 주사위가 다 멈춘 뒤에 (아래 한 줄이 결과를 미리 알려 주지 않게)
-      if (!(e.type === 'battle-roll' && e.roll && this.overlay.open)) this.log(e);
+      // 주사위 결과 글(이동·감옥 탈출·전투)은 주사위가 다 멈춘 뒤에 (아래 한 줄이 결과를 미리 알려 주지 않게)
+      const mapDice = (e.type === 'move-roll' || e.type === 'jail') && !!e.unit && !!e.dice?.length;
+      if (!mapDice && !(e.type === 'battle-roll' && e.roll && this.overlay.open)) this.log(e);
       switch (e.type) {
         case 'turn':
           this.drawTurnPill();
@@ -398,12 +399,16 @@ export class FieldScene extends Scene {
           else await wait(260);
           break;
         case 'move-roll':
-          if (e.unit && e.dice?.length) await this.board.rollMoveDice(e.unit, e.dice, e.sides ?? 6, e.steps ?? null, this.speed);
-          else await wait(420);
+          if (mapDice) {
+            await this.board.rollMoveDice(e.unit!, e.dice!, e.sides ?? 6, e.steps ?? null, this.speed);
+            this.log(e);
+          } else await wait(420);
           break;
         case 'jail':
-          if (e.unit && e.dice?.length) await this.board.rollMoveDice(e.unit, e.dice, 6, null, this.speed);
-          else await wait(110);
+          if (mapDice) {
+            await this.board.rollMoveDice(e.unit!, e.dice!, 6, null, this.speed);
+            this.log(e);
+          } else await wait(110);
           break;
         case 'battle-start':
           if (e.target && e.unit) {
