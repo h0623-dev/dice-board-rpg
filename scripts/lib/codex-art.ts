@@ -20,6 +20,12 @@ export function finishedCards(root: string, m: Manifest): ManifestEntry[] {
 
 /** 화풍을 맞추려고 함께 보낼 참고 그림 (저장소 기준 경로) */
 export function referencesFor(root: string, m: Manifest, e: ManifestEntry): string[] {
+  // 다시 그리기(revise)면 고칠 원본을 맨 앞에
+  const base = baseReferences(root, m, e);
+  return e.status === 'revise' && fileExists(root, e.path) && !base.includes(e.path) ? [e.path, ...base] : base;
+}
+
+function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
   const cards = finishedCards(root, m);
   if (e.kind === 'chessman-card') {
     // 남자·여자 한 장씩 있으면 좋음: 라겐·미렐을 먼저, 없으면 앞에서 두 장
@@ -86,7 +92,13 @@ export function pendingCodexArt(root: string, m: Manifest, kinds?: readonly stri
 
 /** codex exec에 줄 지시문 */
 export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
+  refs = [...refs];
   const lines = [`art/manifest.json의 ${e.id} 항목 하나만 AGENTS.md의 아트 작업 절차대로 처리해 줘.`, ''];
+  const revising = e.status === 'revise' && refs[0] === e.path;
+  if (revising) {
+    lines.push(`- 다시 그리기야. 첨부한 첫 그림(${e.path.split('/').pop()})이 고칠 원본이야. manifest 항목 notes의 「고칠 점」만 고치고 구도·인물·색은 그대로 둬. 원본을 바탕으로 편집해. 나머지 첨부 그림은 화풍 참고용이야.`);
+    refs = refs.slice(1);
+  }
   if (e.kind === 'chessman-card' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임에서 이미 완성된 체스맨 카드 일러스트야. 화풍(애니메이션풍 깔끔한 선, 셀 채색, 색감, 허리 위 구도, 인물 크기, 단색 그라데이션 배경과 반짝임)을 똑같이 맞춰 줘. 첨부 그림의 인물을 따라 그리지 말고 manifest 항목 prompt에 적힌 인물을 그려.`,
@@ -120,6 +132,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(`- 첨부한 그림(${refs[0].split('/').pop()})은 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색을 똑같이 맞춰서, manifest prompt대로 전신 정면 A자 자세 기준 그림을 그려.`);
   }
   lines.push(
+    '- 인체·소품 검수 (반드시): 다 그린 뒤 인물마다 손·얼굴·들고 있는 물건을 크게 확대해서 확인해. 손가락은 다섯 개, 길이와 마디가 자연스럽고 갈고리처럼 꺾이거나 지나치게 길면 안 돼. 모든 손은 그 인물의 팔에 이어져야 하고, 주인 없는 손이나 남는 손이 있으면 안 돼. 들고 있는 물건(검·지팡이·총·병·책)은 그 손이 실제로 쥐고 있어야 하고, 팔이 물건을 뚫고 지나가면 안 돼. 등불은 한 손이 손잡이 고리를 쥐고 아래로 매달리거나, 벽 걸이 쇠막대 끝의 고리·사슬에 매달리거나, 받침 기둥 위에 얹혀야 해. 공중에 떠 있거나 걸이와 떨어져 있으면 안 돼. 틀린 곳이 있으면 그 부분을 편집해서 고치고 다시 확인해 (최대 3번). 그래도 남은 문제는 마무리 보고에 적어.',
     `- 크기는 ${e.size ?? 'manifest의 size'}에 가깝게, 글자·테두리 없이.${e.transparent ? ' 투명 배경을 유지해.' : ''}`,
     `- built-in image_gen 도구로 만들고, 결과를 항목의 path(${e.path})에 저장해. 확장자에 맞는 형식으로 저장하기 어려우면 PNG로 저장하고 path의 확장자를 .png로 바꿔.`,
     `- manifest 항목을 갱신해: status generated, generatedAt 오늘 날짜, finalPrompt, tool image_gen, 실제 크기가 다르면 notes에 적기. producer는 바꾸지 마.`,
