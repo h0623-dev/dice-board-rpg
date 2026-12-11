@@ -13,12 +13,12 @@
     "sim": "vite-node scripts/simulate.ts",
     "tripo": "vite-node scripts/tripo.ts",
     "codex-art": "vite-node scripts/codex-art.ts",
-    "map-guide": "vite-node scripts/map-guide.ts"
+    "map-guide": "vite-node scripts/map-guide.ts",
+    "font-chars": "vite-node scripts/font-chars.ts"
   },
   "dependencies": {
-    "@fontsource/black-han-sans": "^5.3.1",
-    "@fontsource/do-hyeon": "^5.3.1",
-    "phaser": "^3.80.1"
+    "phaser": "^3.80.1",
+    "pretendard": "^1.3.9"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",

@@ -1,7 +1,8 @@
 import { GameObjects, Scene, type Types } from 'phaser';
 import type { Attribute, Slot, Stat, TileKind } from '../rules';
+import { FONT_FAMILY } from './fonts';
 
-export const FONT = '"IBM Plex Sans KR", "Malgun Gothic", sans-serif';
+export const FONT = FONT_FAMILY;
 
 /** 테마 A안 「등불 전쟁 연대기」: 짙은 가죽 + 바랜 양피지 + 놋쇠 (docs/game-design.md 18절) */
 export const COLOR = {

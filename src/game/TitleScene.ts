@@ -2,8 +2,8 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { GAME_FONT, loadFonts } from './fonts';
-import { COLOR, button, text } from './theme';
+import { loadFonts } from './fonts';
+import { COLOR, FONT, button, text } from './theme';
 
 const TITLE = '다이스 소환사';
 const SUBTITLE = '등불 전쟁 연대기';
@@ -35,7 +35,7 @@ export class TitleScene extends Scene {
       img.setScale(Math.max(width / img.width, height / img.height));
     }
     // 글꼴을 받은 뒤 그림 (받기 전에 그리면 기본 글꼴로 굳음)
-    void loadFonts(Object.values(MENU).flat().join('') + TITLE + SUBTITLE + '그림 받는 중…0123456789%전체 화면').then(() => {
+    void loadFonts().then(() => {
       if (!this.scene.isActive()) return;
       this.menu();
       this.fullscreenButton();
@@ -53,10 +53,10 @@ export class TitleScene extends Scene {
   }
 
   /** 게임 로고: 글자마다 금빛 위아래 색 + 굵은 테두리 + 그림자 */
-  private logo(y: number, font: string, size: number): void {
+  private logo(y: number, size: number): void {
     const { width } = this.scale;
     const t = this.add
-      .text(width / 2, y, TITLE, { fontFamily: font, fontSize: `${size}px`, color: '#ffe08a', stroke: '#3a1a08', strokeThickness: Math.round(size / 8), resolution: 2 })
+      .text(width / 2, y, TITLE, { fontFamily: FONT, fontStyle: '900', fontSize: `${size}px`, color: '#ffe08a', stroke: '#3a1a08', strokeThickness: Math.round(size / 8), resolution: 2 })
       .setOrigin(0.5)
       .setShadow(0, 6, '#000000', 10, true, true);
     const g = t.context.createLinearGradient(0, 0, 0, t.height / 2);
@@ -71,13 +71,13 @@ export class TitleScene extends Scene {
     const { width, height } = this.scale;
     const m = MENU;
     const top = Math.round(height * 0.1);
-    this.logo(top + 20, GAME_FONT.heavy, 104);
-    text(this, width / 2, top + 100, SUBTITLE, 28, '#ffffff', { fontFamily: GAME_FONT.menu, stroke: '#2a1206', strokeThickness: 6 }).setOrigin(0.5);
+    this.logo(top + 20, 100);
+    text(this, width / 2, top + 100, SUBTITLE, 28, '#ffffff', { fontStyle: '700', stroke: '#2a1206', strokeThickness: 6 }).setOrigin(0.5);
     const go = this.modes();
     const by = height - 400;
     pill(this, 100, by, 520, 120, 0xf0a020, 0xffd257);
-    text(this, width / 2, by + 50, m.labels[0], 50, '#ffffff', { fontFamily: GAME_FONT.heavy, stroke: '#6a2c00', strokeThickness: 8 }).setOrigin(0.5);
-    text(this, width / 2, by + 95, m.subs[0], 20, '#5a2600', { fontFamily: GAME_FONT.menu }).setOrigin(0.5);
+    text(this, width / 2, by + 50, m.labels[0], 50, '#ffffff', { fontStyle: '900', stroke: '#6a2c00', strokeThickness: 8 }).setOrigin(0.5);
+    text(this, width / 2, by + 95, m.subs[0], 20, '#5a2600', { fontStyle: '600' }).setOrigin(0.5);
     this.hit(100, by, 520, 120, go[0]);
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
@@ -88,8 +88,8 @@ export class TitleScene extends Scene {
       const x = 100 + i * 180;
       const y = by + 150;
       pill(this, x, y, 160, 120, colors[i][0], colors[i][1], 22);
-      text(this, x + 80, y + 48, m.labels[k], 30, '#ffffff', { fontFamily: GAME_FONT.menu, stroke: '#1a1030', strokeThickness: 6 }).setOrigin(0.5);
-      text(this, x + 80, y + 88, m.subs[k], 17, '#ffffffdd', { fontFamily: GAME_FONT.menu }).setOrigin(0.5);
+      text(this, x + 80, y + 48, m.labels[k], 30, '#ffffff', { fontStyle: '700', stroke: '#1a1030', strokeThickness: 6 }).setOrigin(0.5);
+      text(this, x + 80, y + 88, m.subs[k], 17, '#ffffffdd', { fontStyle: '600' }).setOrigin(0.5);
       this.hit(x, y, 160, 120, go[k]);
     });
   }
@@ -123,7 +123,7 @@ export class TitleScene extends Scene {
     const { width, height } = this.scale;
     if (this.registry.get(ASSETS_READY)) return;
     const bg = this.add.rectangle(0, height - 56, width, 56, 0x1a1009, 0.7).setOrigin(0);
-    const t = text(this, width / 2, height - 28, '', 18, COLOR.muted, { fontFamily: GAME_FONT.menu }).setOrigin(0.5);
+    const t = text(this, width / 2, height - 28, '', 18, COLOR.muted, { fontStyle: '600' }).setOrigin(0.5);
     this.watchAssets(
       (p) => t.setText(`그림 받는 중… ${Math.round(p * 100)}%`),
       () => {

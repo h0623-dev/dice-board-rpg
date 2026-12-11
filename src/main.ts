@@ -3,7 +3,11 @@ import { BootScene } from './game/BootScene';
 import { CollectionScene } from './game/CollectionScene';
 import { FieldScene } from './game/FieldScene';
 import { TitleScene } from './game/TitleScene';
+import { loadFonts } from './game/fonts';
 import { GAME_W, gameHeight } from './game/layout';
+
+// 화면 글꼴(Pretendard) 글자를 게임 코드가 뜨는 동안 미리 받기 시작
+void loadFonts();
 
 // 휴대폰 세로 화면 기준: 너비 720, 높이는 폰 비율에 맞춰 1280~1600 (길쭉한 폰은 판이 길어짐)
 const game = new Game({
