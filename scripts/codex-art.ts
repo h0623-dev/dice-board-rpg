@@ -102,11 +102,11 @@ async function refToJpeg(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
-/** 맵 배경 PNG → manifest 크기(1536×1024) webp. 비율이 다르면 가운데 기준으로 잘라 배치 안내도와 좌표를 맞춤 */
+/** 맵 배경·타이틀 키 아트 PNG → manifest 크기 webp. 비율이 다르면 가운데 기준으로 잘라 배치 안내도와 좌표를 맞춤 */
 async function mapToWebp(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if (e.kind !== 'map-bg' || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'map-bg' && e.kind !== 'key-art') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
   const [w, h] = String(e.size ?? '1536x1024').split('x').map(Number);
   const src = join(root, e.path);
   const next = e.path.replace(/\.png$/, '.webp');

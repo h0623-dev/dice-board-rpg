@@ -68,6 +68,10 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // A안 화면 시안 2장으로 장식 모양·색을 맞춤
     return ['art/concepts/theme-a-screen.png', 'art/concepts/theme-a-battle.png'].filter((r) => fileExists(root, r));
   }
+  if (e.kind === 'key-art' && Array.isArray(e.references)) {
+    // 타이틀 키 아트: 앞선 테마 시안 + 등장인물 카드 (인물 얼굴·옷을 맞춤)
+    return (e.references as string[]).filter((r) => fileExists(root, r));
+  }
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
     const guide = `art/refs/maps/${e.id.replace(/^map-bg-/, '')}-layout.png`;
@@ -127,6 +131,10 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
       `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리고, 갈색 띠 자리에는 띠 폭 그대로 밝은 흙길(작은 자갈 섞인)을 그려. 그 길 위에는 나무·바위·건물·물을 두지 마. 안내도의 점·바탕색 자체와 육각형 발판은 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
     );
     if (refs[1]) lines.push(`- 두 번째 첨부 그림(${refs[1].split('/').pop()})은 사용자가 고른 이 게임의 맵 화풍이야. 진한 색·또렷한 외곽선·셀 채색·높은 시점·가장자리 절벽처럼 화풍과 밝기만 맞추고, 지형·건물·배치는 베끼지 말고 manifest prompt대로 새로 그려.`);
+  } else if (e.kind === 'key-art' && refs.length) {
+    lines.push(
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 첫 그림은 사용자가 고른 테마 시안이고, 나머지는 등장인물의 체스맨 카드야. 테마 시안에서는 분위기·빛·색만 가져오고, 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
+    );
   } else if (e.kind === 'theme-concept' && refs.length && Array.isArray(e.references)) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 앞서 만든 테마 시안과 체스맨 카드야. manifest 항목 notes에 적힌 대로 어떤 그림에서 무엇(화면 장식 / 인물 분위기 / 화풍)을 가져올지 따르고, 그림을 그대로 베끼지 말고 manifest prompt의 장면을 새로 그려. 게임 테마 시안이라 글자는 넣지 마 (화면 예시의 글자 자리는 빈 띠나 도형으로).`,

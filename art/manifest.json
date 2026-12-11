@@ -3413,6 +3413,41 @@
       "generatedAt": "2026-12-11",
       "finalPrompt": "Use case: ui-mockup. Create one isolated raster game UI asset, a long horizontal cloth war banner ribbon, viewed straight-on. The two supplied images are style references only: match the hand-painted anime fantasy UI treatment of the fabric banners at the top of theme-a-screen.png and the upper red cloth banner in theme-a-battle.png, with crisp contours, cel shading, soft satin highlights, and restrained material sheen. Use plain pale ivory-white cloth overall for later in-game tinting, with warm upper-left lighting and subtly cool neutral shading inside the folds. No gold trim, embroidery, border, edging, frame, or outline stroke. Render a continuous length of cloth with both ends folded back and each end finishing in a visibly V-notched swallowtail tip. Give it gentle horizontal waves and keep its long broad middle empty and relatively smooth so that a title can be rendered there in game. Only this one ribbon, with no pole or attachments. Target 1024 × 256, a 4:1 wide asset, centered and fully visible from tip to tip. If the tool requires a taller canvas, keep the ribbon silhouette itself approximately 4.2:1 wide to high in the central strip, leaving fully transparent space above and below for the final crop. Keep clear margins around the complete silhouette. Output a real transparent background with an alpha channel. No cast shadow, ground, floor, backdrop, surrounding glow, characters, faces, hands, props, symbols, writing, text, letters, numbers, logos, watermark, or signature.\n\nImage edit prompt:\nEdit this single isolated game UI ribbon. Preserve its warm pale ivory-white cloth, hand-painted anime UI rendering, soft satin gloss, upper-left highlights, cool-neutral fold shading, straight-on view, wide smooth blank center, and two folded-back V-notched swallowtail ends. Increase the vertical height of the entire cloth silhouette substantially, by approximately 65 to 75 percent at the same width, so its opaque tip-to-tip width is about 4.5 times its opaque height. For example, on a 3:1 landscape canvas the fully visible ribbon should occupy about 96% of the canvas width and 64% of the canvas height. Do not add any edging, sewn trim, embroidery, border, outlines, hardware, ornament, text, letters, numbers, logos, signatures, people, other objects, ground, or cast shadow. Keep only the connected fabric silhouette, with clean smooth alpha edges and every pixel outside that silhouette fully transparent. Remove all detached specks and colored matte fringe. Return a genuine RGBA cutout. The final asset will be framed in a 1024 × 256 PNG.",
       "tool": "image_gen"
+    },
+    {
+      "id": "title-keyart",
+      "path": "assets/images/title/keyart.png",
+      "kind": "key-art",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/concepts/theme-a-keyart.png",
+        "assets/images/chessmen/cards/rokan.webp",
+        "assets/images/chessmen/cards/bardos.webp",
+        "assets/images/chessmen/cards/serin.webp",
+        "assets/images/chessmen/cards/ragen.webp"
+      ],
+      "prompt": "Vertical portrait title-screen key art for a fantasy dice board game called the Lantern War Chronicle, in the same anime game art style as the attached chessman cards: clean dark-brown outlines, cel shading, glowing light effects, 6-7 head-tall proportions. Scene at dusk in a ruined gothic kingdom: the first lantern knight Rokan (red-brown hair, silver plate armor, red scarf and cape) stands in front, holding a lantern-flame sword raised in his right hand with a firm grip, warm golden light around him; at his side the lantern prophetess Serin and the black duelist Ragen, as in their cards. Behind them, huge and half dissolved in purple-gray fog, the shadow lord Bardos (long silver-gray hair, black spiked armor, crimson-lined cape) looms with glowing eyes, with faint shadow-legion silhouettes in the fog. Far behind on a hill, one tall slender tower with a golden light at its top (the first lantern tower) and four knight-order banners in crimson, blue, green and gold. Lit iron lanterns hang from posts or brackets, never floating. Composition for a phone title screen: keep every face and the sword inside the middle band from 30% to 62% of the height and inside the central 65% of the width (the sides get cropped on tall phones). The top 30% is sky, tower and banners with no faces (a title plate covers it). The bottom 38% is a calmer, darker foreground of fog, rubble, an old war map on a stone table and glowing embers with no faces (menu buttons cover it).",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "title",
+        "watermark",
+        "frame",
+        "border",
+        "chibi proportions",
+        "existing game characters",
+        "gore",
+        "blood",
+        "floating lanterns",
+        "extra fingers",
+        "faces in the top or bottom area"
+      ],
+      "notes": "타이틀 화면 키 아트 (테마 A안, 2026-12-11 사용자 요청). 참고: theme-a-keyart(분위기), 로칸·바르도스·세린·라겐 카드(인물). 화면 위 양피지 제목판·아래 단추 자리를 비운 세로 구도. 끝나면 1024x1536 webp"
     }
   ]
 }
