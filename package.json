@@ -16,6 +16,10 @@
     "map-guide": "vite-node scripts/map-guide.ts"
   },
   "dependencies": {
+    "@fontsource/black-han-sans": "^5.3.1",
+    "@fontsource/do-hyeon": "^5.3.1",
+    "@fontsource/jua": "^5.3.1",
+    "@fontsource/nanum-myeongjo": "^5.3.1",
     "phaser": "^3.80.1"
   },
   "devDependencies": {
