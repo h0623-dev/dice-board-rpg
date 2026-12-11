@@ -10,7 +10,7 @@ export const MAX_MOVE_DICE = 4;
 export type Luck = 'high' | 'low' | null;
 
 export interface MoveOptions {
-  /** 이동 A(+2)·B(+1), 질풍 장화(+1) 등 */
+  /** 이동 A(+2)·B(+1), 전령의 군화(+1) 등 */
   extraDice?: number;
   /** 이동 C·D(+4) 등 */
   flatBonus?: number;

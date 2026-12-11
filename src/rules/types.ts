@@ -27,27 +27,27 @@ export type UniqueAbilityId =
 
 /** 아이템 카드 21종 [원작 효과, 이름 새로] */
 export type ItemId =
-  | 'feather-leap' // 도약의 깃털 (날개)
-  | 'step-tune' // 발걸음 조율 (4칸 전후진)
-  | 'gale-boots' // 질풍 장화 (여신의 신발)
-  | 'odd-brand' // 홀수 낙인 (홀수 저주)
-  | 'even-brand' // 짝수 낙인 (짝수 저주)
-  | 'deny' // 시치미 (오리발)
-  | 'swap' // 뒤바꿈 (체인지)
-  | 'mutual-ruin' // 동귀어진 (자폭)
-  | 'charge-25' // 마력 충전 +25
-  | 'charge-50' // 마력 충전 +50
-  | 'disrupt-25' // 마력 교란 −25
-  | 'disrupt-50' // 마력 교란 −50
-  | 'mirror-spear' // 거울 창 (발키리의 창)
-  | 'sage-ring' // 현자의 반지 (지혜의 반지)
-  | 'collapse' // 대붕괴 (아마게돈)
-  | 'truce-flag' // 휴전 깃발 (비둘기)
-  | 'curse-seal' // 저주 인장 (신의 저주)
-  | 'trap-bomb' // 함정 폭탄 (왕폭탄)
-  | 'summon-a' // 상급 소환장 (키퍼 A)
-  | 'summon-b' // 중급 소환장 (키퍼 B)
-  | 'summon-c'; // 하급 소환장 (키퍼 C)
+  | 'feather-leap' // 강행군 (날개)
+  | 'step-tune' // 진형 정비 (4칸 전후진)
+  | 'gale-boots' // 전령의 군화 (여신의 신발)
+  | 'odd-brand' // 홀수 저격 (홀수 저주)
+  | 'even-brand' // 짝수 저격 (짝수 저주)
+  | 'deny' // 방패벽 (오리발)
+  | 'swap' // 진지 교대 (체인지)
+  | 'mutual-ruin' // 결사 돌격 (자폭)
+  | 'charge-25' // 등불 기름 +25
+  | 'charge-50' // 등불 기름 +50
+  | 'disrupt-25' // 연막 −25
+  | 'disrupt-50' // 연막 −50
+  | 'mirror-spear' // 노획한 창 (발키리의 창)
+  | 'sage-ring' // 참모의 지휘봉 (지혜의 반지)
+  | 'collapse' // 보급로 차단 (아마게돈)
+  | 'truce-flag' // 정전 나팔 (비둘기)
+  | 'curse-seal' // 그림자 표식 (신의 저주)
+  | 'trap-bomb' // 매설 화약 (왕폭탄)
+  | 'summon-a' // 상급 소집령 (키퍼 A)
+  | 'summon-b' // 중급 소집령 (키퍼 B)
+  | 'summon-c'; // 하급 소집령 (키퍼 C)
 
 export type AbilityRef =
   | { kind: 'general'; stat: Stat; grade: Grade }

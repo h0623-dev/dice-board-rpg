@@ -56,7 +56,7 @@ export interface PlayerState {
   /** 팀전에서 같은 편끼리 같은 값. 개인전이면 자기 번호 */
   alliance: number;
   hand: ItemId[];
-  /** 현자의 반지 사용 횟수 */
+  /** 참모의 지휘봉 사용 횟수 */
   sageRings: number;
   effects: PlayerEffect[];
   battleWins: number;
@@ -135,7 +135,7 @@ export interface GameState {
   units: UnitState[];
   keepers: KeeperOnBoard[];
   bombs: TileId[];
-  /** 저주 인장으로 바뀐 칸 */
+  /** 그림자 표식으로 바뀐 칸 */
   overrides: Record<TileId, TileKind>;
   /** 수수께끼 칸이 처음 밟혀 정해진 효과 */
   mysteries: Record<TileId, TileKind>;

@@ -23,7 +23,7 @@ export interface Combatant {
   flatBonus: number;
   /** 불괴의 성벽·파쇄 일격(24), 흑철의 위엄(30/18) */
   fixedTotal: number | null;
-  /** 거울 창 사용 */
+  /** 노획한 창 사용 */
   mirrorSpear: boolean;
   isKeeper: boolean;
 }
@@ -72,7 +72,7 @@ export function combatantFromKeeper(k: KeeperDef): Combatant {
 
 /**
  * 양측이 굴릴 주사위 수 (최소 1).
- * 거울 창 [원작]: 상대 주사위 수의 절반(내림)을 추가. 양측 모두 쓰면 공격 측이 먼저 계산.
+ * 노획한 창 [원작]: 상대 주사위 수의 절반(내림)을 추가. 양측 모두 쓰면 공격 측이 먼저 계산.
  */
 export function battleDiceCounts(a: Combatant, d: Combatant): Record<Side, number> {
   let attacker = Math.max(1, a.dice + a.extraDice);
@@ -179,19 +179,19 @@ export function applyPostCard(roll: BattleRoll, by: Side, card: PostCard): CardR
       r.attacker.total = r.defender.total;
       r.defender.total = t;
       r.swapped = !r.swapped;
-      return { roll: r, applied: true, note: `뒤바꿈: ${r.attacker.total} : ${r.defender.total}` };
+      return { roll: r, applied: true, note: `진지 교대: ${r.attacker.total} : ${r.defender.total}` };
     }
     case 'deny': {
       if (opp.total > me.total) {
         r.voided = true;
-        return { roll: r, applied: true, note: '시치미: 상대가 높아 전투 무효' };
+        return { roll: r, applied: true, note: '방패벽: 상대가 높아 전투 무효' };
       }
-      return { roll: r, applied: false, note: '시치미: 상대가 높지 않아 효과 없음' };
+      return { roll: r, applied: false, note: '방패벽: 상대가 높지 않아 효과 없음' };
     }
     case 'odd-brand':
     case 'even-brand': {
       const wantOdd = card === 'odd-brand';
-      const label = wantOdd ? '홀수 낙인' : '짝수 낙인';
+      const label = wantOdd ? '홀수 저격' : '짝수 저격';
       // [제안] 고정값(불괴의 성벽 등)에는 낙인이 통하지 않음
       if (opp.fixed !== null) return { roll: r, applied: false, note: `${label}: 상대 최종값이 고정이라 효과 없음` };
       const isOdd = Math.abs(opp.total) % 2 === 1;
@@ -207,7 +207,7 @@ export function applyPostCard(roll: BattleRoll, by: Side, card: PostCard): CardR
     }
     case 'mutual-ruin': {
       r.mutualRuin = true;
-      return { roll: r, applied: true, note: '동귀어진: 양쪽 모두 출발점으로' };
+      return { roll: r, applied: true, note: '결사 돌격: 양쪽 모두 출발점으로' };
     }
   }
   throw new Error(`알 수 없는 카드: ${String(card)}`);

@@ -143,7 +143,7 @@ function endTurn(ctx: Ctx): void {
   const pid = currentPlayer(s);
   tickEffects(ctx, pid, 'end');
   for (const id of s.turn.jailedAtStart) {
-    // 저주 인장으로 풀려난 뒤 합류해 사라졌을 수 있음
+    // 그림자 표식으로 풀려난 뒤 합류해 사라졌을 수 있음
     const u = s.units.find((x) => x.id === id);
     if (u && u.jail > 0) u.jail -= 1;
   }
@@ -470,7 +470,7 @@ function chooseBranch(ctx: Ctx, tileId: TileId): void {
   advance(ctx);
 }
 
-/** 약탈자: 이동 중 처음 만난 팀 (휴전 깃발 무시) [원작] */
+/** 약탈자: 이동 중 처음 만난 팀 (정전 나팔 무시) [원작] */
 function raidTargets(s: GameState, u: UnitState): UnitState[] {
   if (u.tile === s.map.start) return [];
   return unitsAt(s, u.tile).filter((o) => o.id !== u.id && !allied(s, o.owner, u.owner));
@@ -552,7 +552,7 @@ function settle(ctx: Ctx, u: UnitState, withTileEffect: boolean): void {
   if (bomb >= 0) {
     s.bombs.splice(bomb, 1);
     sendToStart(ctx, u);
-    emit(ctx, { type: 'tile', unit: u.id, tile: u.tile, text: `💥 함정 폭탄! ${unitLabel(s, u)} 출발점으로` });
+    emit(ctx, { type: 'tile', unit: u.id, tile: u.tile, text: `💥 매설 화약! ${unitLabel(s, u)} 출발점으로` });
     return afterResolution(ctx);
   }
   if (withTileEffect && applyTileEffect(ctx, u, kindAt(s, u.tile))) return;
@@ -810,7 +810,7 @@ function continueBattle(ctx: Ctx): void {
       case 'judge': {
         const out = judgeBattle(b.roll!);
         if (out.kind === 'tie') {
-          // 동점이면 다시 굴림, 거울 창 효과는 사라짐 [원작 + 제안]
+          // 동점이면 다시 굴림, 노획한 창 효과는 사라짐 [원작 + 제안]
           emit(ctx, { type: 'battle-roll', text: `동점 ${b.roll!.attacker.total} : ${b.roll!.defender.total} → 다시 굴림` });
           b.mirror = { attacker: false, defender: false };
           b.stage = 'roll';
@@ -933,7 +933,7 @@ function resolveBattle(ctx: Ctx, out: BattleOutcome): void {
       sendToStart(ctx, att);
       if (defU) sendToStart(ctx, defU);
       else removeKeeper(ctx, defK!.id);
-      emit(ctx, { type: 'battle-result', text: `동귀어진: ${unitLabel(s, att)}${defU ? `, ${dName}` : ''} 출발점으로${defK ? ` (${dName} 사라짐)` : ''}` });
+      emit(ctx, { type: 'battle-result', text: `결사 돌격: ${unitLabel(s, att)}${defU ? `, ${dName}` : ''} 출발점으로${defK ? ` (${dName} 사라짐)` : ''}` });
       break;
     case 'tie':
       throw new Error('동점은 판정 전에 처리됩니다');

@@ -43,7 +43,7 @@ describe('전투 판정', () => {
     expect(judgeBattle(roll)).toEqual({ kind: 'win', winner: 'attacker', loser: 'defender', diff: 3, loserToStart: false });
   });
 
-  it('짝수 낙인: 상대 최종값이 짝수면 마지막 주사위를 지운다', () => {
+  it('짝수 저격: 상대 최종값이 짝수면 마지막 주사위를 지운다', () => {
     const roll = buildBattleRoll(attacker, defender, 'sword', [5, 2, 6], [4, 3, 5, 1]);
     const r = applyPostCard(roll, 'defender', 'even-brand');
     expect(r.applied).toBe(true);
@@ -54,7 +54,7 @@ describe('전투 판정', () => {
     expect(roll.attacker.total).toBe(16);
   });
 
-  it('홀수 낙인은 상대가 짝수면 효과 없이 소모된다', () => {
+  it('홀수 저격은 상대가 짝수면 효과 없이 소모된다', () => {
     const roll = buildBattleRoll(attacker, defender, 'sword', [5, 2, 6], [4, 3, 5, 1]);
     const r = applyPostCard(roll, 'defender', 'odd-brand');
     expect(r.applied).toBe(false);
@@ -62,17 +62,17 @@ describe('전투 판정', () => {
     expect(r.roll.attacker.total).toBe(16);
   });
 
-  it('뒤바꿈은 양측 최종값을 교환한다', () => {
+  it('진지 교대는 양측 최종값을 교환한다', () => {
     const roll = buildBattleRoll(attacker, defender, 'sword', [5, 2, 6], [4, 3, 5, 1]);
     const r = applyPostCard(roll, 'defender', 'swap');
     expect([r.roll.attacker.total, r.roll.defender.total]).toEqual([13, 16]);
     expect(r.roll.swapped).toBe(true);
-    // 응수로 다시 뒤바꿈
+    // 응수로 다시 진지 교대
     const back = applyPostCard(r.roll, 'attacker', 'swap');
     expect([back.roll.attacker.total, back.roll.defender.total]).toEqual([16, 13]);
   });
 
-  it('시치미는 상대가 높을 때만 전투를 무효로 한다', () => {
+  it('방패벽은 상대가 높을 때만 전투를 무효로 한다', () => {
     const roll = buildBattleRoll(attacker, defender, 'sword', [5, 2, 6], [4, 3, 5, 1]);
     expect(applyPostCard(roll, 'attacker', 'deny').applied).toBe(false);
     const r = applyPostCard(roll, 'defender', 'deny');
@@ -81,7 +81,7 @@ describe('전투 판정', () => {
     expect(() => applyPostCard(r.roll, 'attacker', 'swap')).toThrow();
   });
 
-  it('동귀어진은 양쪽 모두 출발점', () => {
+  it('결사 돌격은 양쪽 모두 출발점', () => {
     const roll = buildBattleRoll(attacker, defender, 'sword', [5, 2, 6], [4, 3, 5, 1]);
     expect(judgeBattle(applyPostCard(roll, 'defender', 'mutual-ruin').roll)).toEqual({ kind: 'mutual-ruin' });
   });
@@ -112,7 +112,7 @@ describe('전투 판정', () => {
     expect(solo.intellect).toBe(0);
   });
 
-  it('거울 창: 상대 주사위 절반(내림) 추가, 양측 사용 시 공격 측 먼저', () => {
+  it('노획한 창: 상대 주사위 절반(내림) 추가, 양측 사용 시 공격 측 먼저', () => {
     const a = combatantFromTeam(team('ragen'), 'attacker', { mirrorSpear: true });
     const d = combatantFromTeam(team('escar', 'graum'), 'defender');
     expect(battleDiceCounts(a, d)).toEqual({ attacker: 5, defender: 4 });

@@ -352,17 +352,17 @@ export class BattleStage {
     this.message.setText(value).setVisible(value !== '');
   }
 
-  /** 결과 글 + 점수 아래 승리·패배 도장 (무효·동귀어진은 양쪽 같은 도장) */
+  /** 결과 글 + 점수 아래 승리·패배 도장 (무효·결사 돌격은 양쪽 같은 도장) */
   finish(value: string): void {
     this.result.setText(value).setVisible(true);
     if (!this.lastRoll || this.stamps.length) return;
     const out = judgeBattle(this.lastRoll);
     const words: [string, string] | null =
-      out.kind === 'win' ? (out.winner === 'attacker' ? ['승리', '패배'] : ['패배', '승리']) : out.kind === 'void' ? ['무효', '무효'] : out.kind === 'mutual-ruin' ? ['동귀어진', '동귀어진'] : null;
+      out.kind === 'win' ? (out.winner === 'attacker' ? ['승리', '패배'] : ['패배', '승리']) : out.kind === 'void' ? ['무효', '무효'] : out.kind === 'mutual-ruin' ? ['결사 돌격', '결사 돌격'] : null;
     if (!words) return;
     sfx.stamp(this.scene);
-    // 진 쪽(동귀어진은 양쪽) 캐릭터가 흰 빛으로 사라짐
-    words.forEach((w, i) => (w === '패배' || w === '동귀어진') && this.scene.time.delayedCall(260, () => this.vanish(i)));
+    // 진 쪽(결사 돌격은 양쪽) 캐릭터가 흰 빛으로 사라짐
+    words.forEach((w, i) => (w === '패배' || w === '결사 돌격') && this.scene.time.delayedCall(260, () => this.vanish(i)));
     words.forEach((w, i) => {
       // 밀랍 인장: 이긴 쪽은 그 깃발 색, 진 쪽은 잿빛
       const win = w === '승리';

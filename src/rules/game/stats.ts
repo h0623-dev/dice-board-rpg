@@ -25,7 +25,7 @@ export class GameRng extends Rng {
   }
 }
 
-/** 대붕괴 [원작] 지력 외 스탯 반감(내림). 0이 되면 1 [제안] */
+/** 보급로 차단 [원작] 지력 외 스탯 반감(내림). 0이 되면 1 [제안] */
 const half = (x: number): number => Math.max(1, Math.floor(x / 2));
 
 export function hasPlayerEffect(p: PlayerState, type: PlayerState['effects'][number]['type']): boolean {
@@ -87,7 +87,7 @@ export function combatantForUnit(state: GameState, unit: UnitState, side: Side, 
     }
     if (e.type === 'fixed' && e.chessman === roller.chessman && e.role === role) fixedTotal = e.value;
   }
-  // 현자의 반지 [원작·개선] 솔로 공격 / 2인 방어 / 3인 지력 +1
+  // 참모의 지휘봉 [원작·개선] 솔로 공격 / 2인 방어 / 3인 지력 +1
   const rings = state.players[unit.owner].sageRings;
   if (rings > 0) {
     const n = unit.members.length;
@@ -108,7 +108,7 @@ export function moveOptionsForUnit(state: GameState, unit: UnitState): MoveOptio
       flatBonus += g.flat;
     }
   }
-  // 질풍 장화 [원작] 이동 주사위 +1
+  // 전령의 군화 [원작] 이동 주사위 +1
   if (hasPlayerEffect(state.players[unit.owner], 'gale-boots')) extraDice += 1;
   return { extraDice, flatBonus, luck: unit.luck, mapAttribute: state.attribute };
 }

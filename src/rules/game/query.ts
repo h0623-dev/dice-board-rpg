@@ -6,7 +6,7 @@ import { TILE_NAMES, type TileKind } from '../tiles';
 import type { ItemId } from '../types';
 import type { GameState, KeeperOnBoard, MemberState, UnitState } from './state';
 
-/** 저주 인장으로 바뀐 칸은 바뀐 종류로 */
+/** 그림자 표식으로 바뀐 칸은 바뀐 종류로 */
 export function kindAt(s: GameState, id: TileId): TileKind {
   return s.overrides[id] ?? tile(s.map, id).kind;
 }
@@ -74,7 +74,7 @@ export function playerDistance(s: GameState, player: number): number {
 }
 
 /**
- * 함정 폭탄·소환장을 놓을 수 있는 칸 [제안]
+ * 매설 화약·소집령을 놓을 수 있는 칸 [제안]
  * 앞 1~6칸 중 아무도 없고 수문장·폭탄이 없는 칸. 출발·도착·관문 칸은 제외.
  */
 export function placementTiles(s: GameState, u: UnitState): TileId[] {

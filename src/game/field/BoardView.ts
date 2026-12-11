@@ -386,7 +386,7 @@ export class BoardView {
 
   // ─── 상태 반영 ─────────────────────────────────────
 
-  /** 칸 종류(저주 인장 등), 수문장, 폭탄, 말을 상태에 맞게 다시 그림 */
+  /** 칸 종류(그림자 표식 등), 수문장, 폭탄, 말을 상태에 맞게 다시 그림 */
   sync(s: GameState): void {
     this.drawTiles(s);
     this.drawMarks(s);

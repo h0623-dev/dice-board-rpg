@@ -289,7 +289,7 @@ export class FieldScene extends Scene {
     if (warp) lines.push(`→ ${warp}로 이동`);
     const k = keeperAt(s, id);
     if (k) lines.push(keeperLabel(k));
-    if (s.bombs.includes(id)) lines.push('함정 폭탄');
+    if (s.bombs.includes(id)) lines.push('매설 화약');
     for (const u of unitsAt(s, id)) lines.push(`${unitLabel(s, u)}${u.jail ? ` (감옥 ${u.jail})` : ''}`);
     this.tip.setText(lines.join('\n')).setVisible(true).setData('sticky', sticky);
     this.tip.setPosition(Math.min(x + 20, this.BOARD.x + this.BOARD.w - this.tip.width - 4), Math.max(this.BOARD.y + 4, y - this.tip.height - 22));
@@ -602,7 +602,7 @@ export class FieldScene extends Scene {
         ];
         break;
       case 'battle-card':
-        view.hint = p.phase === 'pre' ? '전투 전 — 거울 창을 쓸까요?' : '굴림 결과를 보고 카드를 쓸까요?';
+        view.hint = p.phase === 'pre' ? '전투 전 — 노획한 창을 쓸까요?' : '굴림 결과를 보고 카드를 쓸까요?';
         for (const id of p.options) view.cards.set(id, () => this.act({ type: 'card', item: id }));
         view.groups = [
           {

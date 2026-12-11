@@ -306,7 +306,7 @@ describe('전투', () => {
     expect(r.s.players[1].hand).toEqual([]);
   });
 
-  it('거울 창은 굴림 전에 쓰고, 그 전투에서는 다른 카드를 못 쓴다', () => {
+  it('노획한 창은 굴림 전에 쓰고, 그 전투에서는 다른 카드를 못 쓴다', () => {
     const s0 = field();
     place(s0, 'p1u0', 5);
     s0.players[0].hand = ['mirror-spear', 'swap'];
@@ -315,7 +315,7 @@ describe('전투', () => {
     // 공격 3 + 방어 3의 절반 1 = 4개
     s = play(s, { type: 'card', item: 'mirror-spear' }, [1, 1, 1, 1, 6, 6, 6]).s;
     expect(s.players[0].hand).toEqual(['swap']);
-    expect(unit(s, 'p0u0').tile).toBe('t0'); // 4 : 18로 져도 뒤바꿈 기회 없음
+    expect(unit(s, 'p0u0').tile).toBe('t0'); // 4 : 18로 져도 진지 교대 기회 없음
   });
 
   it('동점이면 다시 굴린다', () => {
@@ -336,7 +336,7 @@ describe('전투', () => {
     expect(lost.keepers).toHaveLength(1);
   });
 
-  it('휴전 깃발이면 전투 없음, 결투장은 무조건 전투', () => {
+  it('정전 나팔이면 전투 없음, 결투장은 무조건 전투', () => {
     const s0 = field();
     place(s0, 'p1u0', 5);
     s0.players[1].effects.push({ type: 'truce', turns: 5, tick: 'start' });
@@ -349,7 +349,7 @@ describe('전투', () => {
     expect(unit(r.s, 'p1u0').tile).toBe('t0');
   });
 
-  it('문지기는 휴전 깃발도 무시, 약탈자는 지나가다 처음 만난 팀에서 멈춘다', () => {
+  it('문지기는 정전 나팔도 무시, 약탈자는 지나가다 처음 만난 팀에서 멈춘다', () => {
     const gk = field();
     place(gk, 'p1u0', 5);
     gk.players[1].effects.push({ type: 'truce', turns: 5, tick: 'start' });
@@ -426,7 +426,7 @@ describe('어빌리티', () => {
 describe('아이템 (자기 턴)', () => {
   const g = () => newGame(line(['start', 'empty', 'empty', 'luck', ...Array<TileKind>(20).fill('empty'), 'goal']));
 
-  it('도약의 깃털은 고른 만큼 전진, 아이템은 한 턴에 한 장', () => {
+  it('강행군은 고른 만큼 전진, 아이템은 한 턴에 한 장', () => {
     const s0 = g();
     s0.players[0].hand = ['feather-leap', 'gale-boots'];
     const s = play(s0, { type: 'item', item: 'feather-leap', unit: 'p0u0', steps: 9 }).s;
@@ -436,7 +436,7 @@ describe('아이템 (자기 턴)', () => {
     expect(() => applyAction(s, { type: 'item', item: 'gale-boots' })).toThrow('한 장');
   });
 
-  it('발걸음 조율로 뒤로 가면 그 칸 효과가 발동한다', () => {
+  it('진형 정비로 뒤로 가면 그 칸 효과가 발동한다', () => {
     const s0 = g();
     place(s0, 'p0u0', 5);
     s0.players[0].hand = ['step-tune'];
@@ -445,7 +445,7 @@ describe('아이템 (자기 턴)', () => {
     expect(unit(s, 'p0u0').luck).toBe('high');
   });
 
-  it('질풍 장화는 이동 주사위 +1, 현자의 반지는 솔로 공격 +1', () => {
+  it('전령의 군화는 이동 주사위 +1, 참모의 지휘봉은 솔로 공격 +1', () => {
     const s0 = g();
     s0.players[0].hand = ['gale-boots'];
     let s = play(s0, { type: 'item', item: 'gale-boots' }).s;
@@ -458,7 +458,7 @@ describe('아이템 (자기 턴)', () => {
     expect(combatantForUnit(s, unit(s, 'p1u0'), 'attacker', false, '').extraDice).toBe(1);
   });
 
-  it('마력 충전은 아군, 마력 교란은 나를 뺀 모두', () => {
+  it('등불 기름은 아군, 연막은 나를 뺀 모두', () => {
     const s0 = g();
     unit(s0, 'p1u0').members[0].gauge = 10;
     s0.players[0].hand = ['charge-50', 'disrupt-25'];
@@ -471,7 +471,7 @@ describe('아이템 (자기 턴)', () => {
     expect(unit(s, 'p0u0').members[0].gauge).toBe(57);
   });
 
-  it('대붕괴는 지력 외 스탯 반감, 사용자 3턴·다른 사람 2턴', () => {
+  it('보급로 차단은 지력 외 스탯 반감, 사용자 3턴·다른 사람 2턴', () => {
     const s0 = g();
     s0.players[0].hand = ['collapse'];
     const s = play(s0, { type: 'item', item: 'collapse' }).s;
@@ -481,7 +481,7 @@ describe('아이템 (자기 턴)', () => {
     expect(s.players[1].effects).toEqual([{ type: 'collapse', turns: 2, tick: 'end' }]);
   });
 
-  it('저주 인장을 감옥에서 쓰면 칸이 저주의 칸이 되고 감옥에서 풀린다', () => {
+  it('그림자 표식을 감옥에서 쓰면 칸이 저주의 칸이 되고 감옥에서 풀린다', () => {
     let s = newGame(line(['start', 'jail', ...Array<TileKind>(10).fill('empty'), 'goal']));
     s = roll(s, 'p0u0', [1]);
     s = roll(s, 'p1u0', [3]);
@@ -491,7 +491,7 @@ describe('아이템 (자기 턴)', () => {
     expect(unit(s, 'p0u0').jail).toBe(0);
   });
 
-  it('함정 폭탄은 멈춘 팀을 출발점으로, 소환장은 앞 빈 칸에 수문장', () => {
+  it('매설 화약은 멈춘 팀을 출발점으로, 소집령은 앞 빈 칸에 수문장', () => {
     let s = g();
     s.players[0].hand = ['trap-bomb', 'summon-c'];
     expect(placementTiles(s, unit(s, 'p0u0'))).toEqual(['t1', 't2', 't3', 't4', 't5', 't6']);

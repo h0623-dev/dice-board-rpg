@@ -194,7 +194,7 @@ describe('아이템·수문장·발판 데이터', () => {
     expect(full.hand).toHaveLength(MAX_HAND);
   });
 
-  it('수문장 15종, 소환장 등급별 방어 5·3·2', () => {
+  it('수문장 15종, 소집령 등급별 방어 5·3·2', () => {
     expect(KEEPERS).toHaveLength(15);
     expect(summonPool('A').map((k) => k.defense)).toEqual([5, 5]);
     expect(summonPool('B').every((k) => k.defense === 3)).toBe(true);
