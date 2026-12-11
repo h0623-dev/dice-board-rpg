@@ -1,26 +1,15 @@
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
-import { leather, ribbon, waxSeal } from './chrome';
+import { leather } from './chrome';
 import { GAME_FONT, loadFonts } from './fonts';
 import { COLOR, button, text } from './theme';
 
 const TITLE = '다이스 소환사';
 const SUBTITLE = '등불 전쟁 연대기';
 
-/** 타이틀 단추 이름 (안별) */
-const MENU = {
-  a: { labels: ['출정', '함께 출정', '전황 관전', '불씨 명부'], subs: ['봇 3명과 대전', '한 기기에서 4명이 번갈아', '봇끼리 싸우는 판 구경', '체스맨 도감'], seals: [] as string[] },
-  b: { labels: ['혼자 하기', '같이 하기', '구경하기', '도감'], subs: ['봇 3명과 대전', '한 기기 4명', '봇끼리', '체스맨'], seals: [] as string[] },
-  c: { labels: ['게임 시작', '여럿이 하기', '구경하기', '체스맨 도감'], subs: ['봇 3명과 대전', '한 기기에서 4명이 번갈아', '봇끼리 싸우는 판', '불씨 명부'], seals: ['검', '함', '눈', '책'] },
-};
-type TitleStyle = keyof typeof MENU;
-
-/** 주소 뒤 ?title=a|b|c 로 안을 바꿔 볼 수 있음 (기본 b) */
-function titleStyle(): TitleStyle {
-  const v = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('title') ?? '';
-  return v === 'a' || v === 'c' ? v : 'b';
-}
+/** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
+const MENU = { labels: ['혼자 하기', '같이 하기', '구경하기', '도감'], subs: ['봇 3명과 대전', '한 기기 4명', '봇끼리', '체스맨'] };
 
 /** 둥근 게임 단추 바탕: 진한 테두리, 아래 그림자, 위쪽 밝은 띠 */
 function pill(scene: Scene, x: number, y: number, w: number, h: number, base: number, light: number, r = 30): void {
@@ -46,10 +35,9 @@ export class TitleScene extends Scene {
       img.setScale(Math.max(width / img.width, height / img.height));
     }
     // 글꼴을 받은 뒤 그림 (받기 전에 그리면 기본 글꼴로 굳음)
-    const style = titleStyle();
-    void loadFonts(Object.values(MENU[style]).flat().join('') + TITLE + SUBTITLE + '그림 받는 중…0123456789%전체 화면').then(() => {
+    void loadFonts(Object.values(MENU).flat().join('') + TITLE + SUBTITLE + '그림 받는 중…0123456789%전체 화면').then(() => {
       if (!this.scene.isActive()) return;
-      (style === 'a' ? this.styleA : style === 'c' ? this.styleC : this.styleB).call(this);
+      this.menu();
       this.fullscreenButton();
       this.loadingLine();
     });
@@ -78,32 +66,10 @@ export class TitleScene extends Scene {
     t.setFill(g);
   }
 
-  /** 안 A 「연대기 리본」: 명조 로고, 붉은 리본 단추 4개 */
-  private styleA(): void {
+  /** 굵은 금빛 로고, 큰 시작 단추 + 아래 네모 단추 3개 */
+  private menu(): void {
     const { width, height } = this.scale;
-    const m = MENU.a;
-    const top = Math.round(height * 0.1);
-    const r = ribbon(this, 380, 46, 0x8c2f24);
-    r.setPosition(width / 2, top - 52);
-    text(this, width / 2, top - 52, SUBTITLE, 24, '#fbe7b5', { fontFamily: GAME_FONT.serif, fontStyle: '800', stroke: '#3a1408', strokeThickness: 4 }).setOrigin(0.5);
-    this.logo(top + 40, GAME_FONT.serif, 84);
-    const go = this.modes();
-    const colors = [0x9c2a22, 0x2f4f8a, 0x3a6b3a, 0x6b4a1e];
-    const y0 = height - 130 - 4 * 108;
-    m.labels.forEach((label, i) => {
-      const y = y0 + i * 108;
-      const rb = ribbon(this, 560, 88, colors[i]);
-      rb.setPosition(width / 2, y);
-      text(this, width / 2, y - 10, label, 32, '#fff1c9', { fontFamily: GAME_FONT.serif, fontStyle: '800', stroke: '#2a0e04', strokeThickness: 5 }).setOrigin(0.5);
-      text(this, width / 2, y + 19, m.subs[i], 16, '#f0d9a8', { fontFamily: GAME_FONT.menu, stroke: '#2a0e04', strokeThickness: 3 }).setOrigin(0.5);
-      this.hit(width / 2 - 280, y - 46, 560, 92, go[i]);
-    });
-  }
-
-  /** 안 B 「모바일 게임」: 굵은 금빛 로고, 큰 시작 단추 + 아래 네모 단추 3개 */
-  private styleB(): void {
-    const { width, height } = this.scale;
-    const m = MENU.b;
+    const m = MENU;
     const top = Math.round(height * 0.1);
     this.logo(top + 20, GAME_FONT.heavy, 104);
     text(this, width / 2, top + 100, SUBTITLE, 28, '#ffffff', { fontFamily: GAME_FONT.menu, stroke: '#2a1206', strokeThickness: 6 }).setOrigin(0.5);
@@ -125,31 +91,6 @@ export class TitleScene extends Scene {
       text(this, x + 80, y + 48, m.labels[k], 30, '#ffffff', { fontFamily: GAME_FONT.menu, stroke: '#1a1030', strokeThickness: 6 }).setOrigin(0.5);
       text(this, x + 80, y + 88, m.subs[k], 17, '#ffffffdd', { fontFamily: GAME_FONT.menu }).setOrigin(0.5);
       this.hit(x, y, 160, 120, go[k]);
-    });
-  }
-
-  /** 안 C 「밀랍 인장 장부」: 둥근 글꼴, 양피지 판 단추 + 왼쪽 밀랍 인장 */
-  private styleC(): void {
-    const { width, height } = this.scale;
-    const m = MENU.c;
-    const top = Math.round(height * 0.1);
-    this.logo(top + 20, GAME_FONT.round, 96);
-    text(this, width / 2, top + 96, SUBTITLE, 28, '#fff4dc', { fontFamily: GAME_FONT.round, stroke: '#3a1a08', strokeThickness: 6 }).setOrigin(0.5);
-    const go = this.modes();
-    const colors = [0x9c2a22, 0x2f4f8a, 0x3a6b3a, 0x6b4a1e];
-    const y0 = height - 120 - 4 * 104;
-    m.labels.forEach((label, i) => {
-      const y = y0 + i * 104;
-      const g = this.add.graphics();
-      g.fillStyle(0x000000, 0.35).fillRoundedRect(84, y + 6, 552, 88, 22);
-      g.fillStyle(COLOR.paper, 1).fillRoundedRect(80, y, 560, 88, 22);
-      g.fillStyle(COLOR.paperDark, 1).fillRoundedRect(80, y + 60, 560, 28, { tl: 0, tr: 0, bl: 22, br: 22 });
-      g.lineStyle(4, COLOR.brass, 1).strokeRoundedRect(80, y, 560, 88, 22);
-      waxSeal(this, 132, y + 44, 72, colors[i], m.seals[i], 28);
-      text(this, 190, y + 30, label, 34, COLOR.paperInk, { fontFamily: GAME_FONT.round }).setOrigin(0, 0.5);
-      text(this, 190, y + 66, m.subs[i], 18, COLOR.paperMuted, { fontFamily: GAME_FONT.menu }).setOrigin(0, 0.5);
-      text(this, 610, y + 44, '›', 44, COLOR.paperAccent, { fontFamily: GAME_FONT.heavy }).setOrigin(0.5);
-      this.hit(80, y, 560, 88, go[i]);
     });
   }
 

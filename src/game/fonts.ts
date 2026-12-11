@@ -4,28 +4,20 @@
  */
 import '@fontsource/black-han-sans/400.css';
 import '@fontsource/do-hyeon/400.css';
-import '@fontsource/jua/400.css';
-import '@fontsource/nanum-myeongjo/800.css';
 
 export const GAME_FONT = {
   /** 굵은 제목 (게임 로고·큰 단추) */
   heavy: '"Black Han Sans", "Malgun Gothic", sans-serif',
   /** 단추·안내 글 */
   menu: '"Do Hyeon", "Malgun Gothic", sans-serif',
-  /** 둥근 글꼴 */
-  round: '"Jua", "Malgun Gothic", sans-serif',
-  /** 연대기풍 명조 (굵기 800) */
-  serif: '"Nanum Myeongjo", "Batang", serif',
 };
 
 const FACES: [string, number][] = [
   ['Black Han Sans', 400],
   ['Do Hyeon', 400],
-  ['Jua', 400],
-  ['Nanum Myeongjo', 800],
 ];
 
-/** 주어진 글자들을 네 글꼴로 미리 받음. 느린 망에서는 최대 timeout ms만 기다리고 기본 글꼴로 그림 */
+/** 주어진 글자들을 두 글꼴로 미리 받음. 느린 망에서는 최대 timeout ms만 기다리고 기본 글꼴로 그림 */
 export function loadFonts(sample: string, timeout = 2500): Promise<void> {
   if (typeof document === 'undefined' || !document.fonts) return Promise.resolve();
   const all = Promise.all(FACES.map(([f, w]) => document.fonts.load(`${w} 32px "${f}"`, sample).catch(() => []))).then(() => undefined);
