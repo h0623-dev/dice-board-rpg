@@ -2242,12 +2242,12 @@
     },
     {
       "id": "item-card-deny",
-      "path": "assets/images/items/deny.png",
+      "path": "assets/images/items/deny.webp",
       "kind": "item-card",
       "style": "B",
       "size": "512x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Item card illustration with no people and no hands: a wall of three overlapping kite shields with gold trim, glowing, blocking a burst of dark purple shadow that splashes against them. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights.",
       "avoid": [
         "text",
@@ -2264,7 +2264,10 @@
         "hands",
         "dove"
       ],
-      "notes": "아이템 카드 「방패벽」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11)"
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Item card illustration with no people and no hands: a wall of three overlapping kite shields with gold trim, glowing, blocking a burst of dark purple shadow that splashes against them. One clear central object, large and bold, inside the middle of the image between 12% and 78% of the height, readable at a tiny thumbnail size. Simple soft background of a vivid crimson red with gentle light rays and a few sparkles, brighter in the center. Theme: a lantern kingdom at war with a shadow legion of fog and soot. Same anime game art style as the attached item card: clean dark outlines, cel shading, saturated colors, glowing highlights. Portrait 2:3, 512x768 opaque. Image 1 (swap.webp) is a style reference only. Match its line weight, warm upper-left gleam on gold, cool blue shadows and restrained magical glow. No goblets. Compose exactly three gold-edged blue enamel shields as ONE tight defensive formation, larger central shield in front, flanking shields partly behind, all tips visible. A compact splash of violet-black magical smoke strikes the upper left of the formation. Center the entire group at 45% canvas height, spanning about 88% of the width. Keep top 12% and bottom 22% clear red background. Original fantasy art. Avoid text, letters, numbers, logo, watermark, signature, frame, border, card border, chibi proportions, existing game characters, people, faces, hands, dove, UI, pedestal.",
+      "tool": "image_gen",
+      "notes": "아이템 카드 「방패벽」 (전투 후). 테마 A안 군사 이름에 맞춘 그림 (2026-12-11) / 원본 512x768 png → 512x768 webp"
     },
     {
       "id": "tile-icon-chest",
