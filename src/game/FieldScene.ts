@@ -400,13 +400,13 @@ export class FieldScene extends Scene {
           break;
         case 'move-roll':
           if (mapDice) {
-            await this.board.rollMoveDice(e.unit!, e.dice!, e.sides ?? 6, e.steps ?? null, this.speed);
+            await this.board.rollMoveDice(e.unit!, e.dice!, e.sides ?? 6, this.speed);
             this.log(e);
           } else await wait(420);
           break;
         case 'jail':
           if (mapDice) {
-            await this.board.rollMoveDice(e.unit!, e.dice!, 6, null, this.speed);
+            await this.board.rollMoveDice(e.unit!, e.dice!, 6, this.speed);
             this.log(e);
           } else await wait(110);
           break;
@@ -465,6 +465,7 @@ export class FieldScene extends Scene {
       keeper: null,
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
+      human: this.humans.has(u.owner),
     };
   }
 
@@ -472,7 +473,7 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `수문장 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute] };
+    return { name: `수문장 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────

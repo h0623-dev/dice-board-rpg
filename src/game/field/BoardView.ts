@@ -94,6 +94,8 @@ export class BoardView {
     this.stageLayer = scene.add.container();
     this.world.add([this.tileLayer, this.fxLayer, this.markLayer, this.pieceLayer, lightMotes(scene, this.layout.width, this.layout.height), this.stageLayer]);
     this.drawHitZones();
+    // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
+    this.world.bringToTop(this.stageLayer);
     vignette(scene, this.view.x, this.view.y, this.view.w, this.view.h).setDepth(4);
     scene.add.rectangle(area.x, area.y, area.w, area.h).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(5);
     this.drawMinimap();
@@ -600,10 +602,11 @@ export class BoardView {
   }
 
   /**
-   * 이동 주사위: 움직일 말 옆 땅 위에 주사위(4면체·6면체)가 1로 놓였다가 그 자리에서 굴러 멈추고, 위에 칸 수가 뜸.
-   * 끝나면 주사위는 천천히 사라지고(기다리지 않음) 말이 움직이기 시작 (docs/reference-analysis.md 2-1절)
+   * 이동 주사위: 움직일 말 옆 땅 위에 주사위(4면체·6면체)가 1로 놓였다가 그 자리에서 굴러 멈춤.
+   * 원작처럼 칸 수 글자는 따로 띄우지 않음 (주사위 눈과 아래 한 줄로 알 수 있음).
+   * 끝나면 주사위는 천천히 사라지고(기다리지 않음) 말이 움직이기 시작 (docs/reference-analysis.md 2-2절)
    */
-  async rollMoveDice(unitId: string, dice: number[], sides: number, steps: number | null, speed: number): Promise<void> {
+  async rollMoveDice(unitId: string, dice: number[], sides: number, speed: number): Promise<void> {
     const tok = this.tokens.get(unitId);
     if (!tok || dice.length === 0) return;
     const u = this.layout.unit;
@@ -619,16 +622,8 @@ export class BoardView {
     });
     await this.pause(240 / speed);
     await Promise.all(views.map((d, i) => this.pause((i * 90) / speed).then(() => d.tumble(dice[i], 620 / speed, S * 1.1))));
-    const parts: GameObjects.GameObject[] = [...views];
-    if (steps !== null) {
-      const cx = x0 + ((dice.length - 1) * gap) / 2;
-      const tag = text(this.scene, cx, y0 - S * 1.15, `${steps}칸`, 26, '#ffffff', { fontStyle: 'bold', stroke: '#1d3b12', strokeThickness: 6 }).setOrigin(0.5).setScale(0.4);
-      this.stageLayer.add(tag);
-      parts.push(tag);
-      this.scene.tweens.add({ targets: tag, scale: 1, duration: 200 / speed, ease: 'Back.easeOut' });
-    }
     await this.pause(520 / speed);
-    this.scene.tweens.add({ targets: parts, alpha: 0, duration: 380 / speed, delay: 300 / speed, onComplete: () => parts.forEach((p) => p.destroy()) });
+    this.scene.tweens.add({ targets: views, alpha: 0, duration: 380 / speed, delay: 300 / speed, onComplete: () => views.forEach((p) => p.destroy()) });
   }
 
   private pause(ms: number): Promise<void> {

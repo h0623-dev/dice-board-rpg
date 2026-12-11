@@ -18,6 +18,8 @@ export interface Fighter {
   /** 그림이 없을 때 쓸 이름과 속성 색 */
   short: string;
   attrColor: number;
+  /** 사람이 조작하는 쪽 (공격 쪽이 사람이면 VS 아래 굴리기 단추를 눌러야 굴림) */
+  human: boolean;
 }
 
 const SIDE_X = 200;
@@ -30,6 +32,8 @@ const PER_ROW = 3;
 const DICE_Y = 152;
 const SCORE_Y = -198;
 const SCORE_X = 118;
+/** VS 바로 아래 둥근 굴리기 단추 (원작 전투 화면과 같은 자리) */
+const ROLL_Y = 34;
 
 /** 점수는 두 자리 (00부터) */
 const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
@@ -37,7 +41,7 @@ const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
 /**
  * 맵 위 전투 무대 (원작처럼 판 위에서 싸움, 연출 순서는 원작 구동 화면 기준 — docs/reference-analysis.md 2-2절):
  * 싸우는 칸 근처로 카메라가 가고, 양쪽 발판이 솟아올라 팀원들이 서고, 가운데 VS, 위에 양쪽 점수(00부터).
- * 굴림: 모든 주사위가 1로 놓임 → 공격 쪽 캐릭터가 달려들어 벰 → 공격 쪽 주사위가 함께 구르다 왼쪽부터 하나씩 멈춤
+ * 굴림: 모든 주사위가 1로 놓임 → VS 아래 굴리기 단추를 누름(공격 쪽이 사람일 때, 아니면 저절로) → 공격 쪽 캐릭터가 달려들어 벰 → 공격 쪽 주사위가 함께 구르다 왼쪽부터 하나씩 멈춤
  * → 다 멈추면 점수가 보정까지 더한 최종값으로 한 번에 바뀜 → 방어 쪽도 같게 → 점수 아래 승리·패배, 진 쪽 캐릭터는 흰 빛으로 사라짐.
  */
 export class BattleStage {
@@ -51,6 +55,9 @@ export class BattleStage {
   /** 양쪽 발판 위 캐릭터 묶음 (공격 동작·사라짐에 씀. 발판은 제자리) */
   private crews: [GameObjects.Container, GameObjects.Container] | null = null;
   private lastRoll: BattleRoll | null = null;
+  /** 공격 쪽이 사람이면 단추를 눌러야 굴림, 아니면 잠깐 뒤 저절로 눌림 */
+  private manual = false;
+  private rollBtn: { box: GameObjects.Container; disc: GameObjects.Arc } | null = null;
   open = false;
 
   constructor(
@@ -68,6 +75,7 @@ export class BattleStage {
     this.details = [];
     this.stamps = [];
     this.lastRoll = null;
+    this.manual = attacker.human;
     const c = this.board.stageCenter(at.x, at.y);
     this.board.focusWorld(c.x, c.y);
     this.board.setMinimapVisible(false);
@@ -96,7 +104,8 @@ export class BattleStage {
     this.root.add(vs);
     this.scene.tweens.add({ targets: vs, scale: 1, duration: 260, delay: 260, ease: 'Back.easeOut' });
 
-    this.message = text(this.scene, 0, 44, '', 16, COLOR.ink, { align: 'center', wordWrap: { width: 150, useAdvancedWrap: true } }).setOrigin(0.5, 0);
+    this.rollBtn = this.makeRollButton();
+    this.message = text(this.scene, 0, ROLL_Y + 50, '', 16, COLOR.ink, { align: 'center', backgroundColor: '#0e141dcc', padding: { x: 8, y: 4 }, wordWrap: { width: 220, useAdvancedWrap: true } }).setOrigin(0.5, 0).setVisible(false);
     // 결과 글은 양쪽 주사위 사이 가운데 (아래 줄 설명과 겹치지 않게)
     this.result = text(this.scene, 0, DICE_Y + 40, '', 19, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#0e141dcc', padding: { x: 10, y: 6 }, wordWrap: { width: 230, useAdvancedWrap: true } }).setOrigin(0.5);
     this.result.setVisible(false);
@@ -178,6 +187,7 @@ export class BattleStage {
     const sides = [r.attacker, r.defender] as const;
     const views = sides.map((side, i) => this.layDice(side, i === 0 ? -SIDE_X : SIDE_X));
     await this.wait(300 / speed);
+    await this.pressRoll(speed);
     await this.attack(speed);
     await this.wait(200 / speed);
     for (let i = 0; i < 2; i++) {
@@ -205,6 +215,44 @@ export class BattleStage {
     t.setText(pad2(v));
     if (!pop) return;
     this.scene.tweens.add({ targets: t, scale: { from: 1.35, to: 1 }, duration: 200, ease: 'Back.easeOut' });
+  }
+
+  /** VS 아래 둥근 굴리기 단추 (처음엔 숨김) */
+  private makeRollButton(): { box: GameObjects.Container; disc: GameObjects.Arc } {
+    const ring = this.scene.add.circle(0, 0, 44, 0xffd166, 0.35);
+    const disc = this.scene.add.circle(0, 0, 38, 0xe09f1f).setStrokeStyle(4, 0xfff1c1);
+    const die = new DieView(this.scene, 0, -9, 26, 6);
+    const label = text(this.scene, 0, 21, '굴리기', 15, '#2a1a06', { fontStyle: 'bold' }).setOrigin(0.5);
+    const box = this.scene.add.container(0, ROLL_Y, [ring, disc, die, label]).setVisible(false);
+    this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
+    this.root.add(box);
+    return { box, disc };
+  }
+
+  /**
+   * 굴리기 단추: 공격 쪽이 사람이면 누를 때까지 기다리고, 아니면 잠깐 뒤 저절로 눌림 (원작은 이 단추를 눌러 굴림).
+   * 동점으로 다시 굴릴 때도 다시 누름
+   */
+  private pressRoll(speed: number): Promise<void> {
+    const btn = this.rollBtn;
+    if (!btn) return Promise.resolve();
+    btn.box.setVisible(true).setScale(0.4).setAlpha(1);
+    this.scene.tweens.add({ targets: btn.box, scale: 1, duration: 200 / speed, ease: 'Back.easeOut' });
+    return new Promise((resolve) => {
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        btn.disc.removeInteractive();
+        this.say('');
+        sfx.clack(this.scene, 0.7);
+        this.scene.tweens.add({ targets: btn.box, scale: 0.85, duration: 80, yoyo: true, onComplete: () => (btn.box.setVisible(false), resolve()) });
+      };
+      if (this.manual) {
+        this.say('굴리기 단추를 누르세요');
+        btn.disc.setInteractive({ useHandCursor: true }).once('pointerup', go);
+      } else this.scene.time.delayedCall(550 / speed, go);
+    });
   }
 
   /** 공격 쪽 캐릭터(발판은 제자리)가 방어 쪽으로 달려들어 베고 돌아옴. 벨 때 빛 줄기 + 방어 쪽 흔들림 */
@@ -293,7 +341,7 @@ export class BattleStage {
   }
 
   say(value: string): void {
-    this.message.setText(value);
+    this.message.setText(value).setVisible(value !== '');
   }
 
   /** 결과 글 + 점수 아래 승리·패배 도장 (무효·동귀어진은 양쪽 같은 도장) */
