@@ -3284,12 +3284,12 @@
     },
     {
       "id": "ui-leather",
-      "path": "assets/images/ui/leather.png",
+      "path": "assets/images/ui/leather.webp",
       "kind": "ui-texture",
       "style": "B",
       "size": "512x512",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Seamless tileable texture of dark brown tooled leather for a fantasy war-chronicle game interface (A theme 'Lantern War Chronicle'). Deep chocolate brown (#3b2618 to #2a1a10), fine natural leather grain, subtle worn scratches, very low contrast so text on top stays readable. Flat, evenly lit, no seams, no stitching lines, no borders, no objects.",
       "avoid": [
         "text",
@@ -3298,16 +3298,19 @@
         "logo",
         "watermark"
       ],
-      "notes": "위 줄·플레이어 칩 줄·메뉴 바탕 (A안 화면 장식, docs/game-design.md 18절). 이어 붙여 씀"
+      "notes": "위 줄·플레이어 칩 줄·메뉴 바탕 (A안 화면 장식, docs/game-design.md 18절). 이어 붙여 씀 / 원본 512x512 → 512x512 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one opaque square PNG game UI material tile, targeting 512 × 512 pixels. Make a seamless, tileable texture of dark brown tooled leather for the original fantasy dice-board RPG theme Lantern War Chronicle. The two attached screen concepts are references only for the color and tactile surface grain: sample the plain leather fields between ornaments in the top strip of theme-a-screen.png and the bottom panel of theme-a-battle.png. Match their warm, muted aged brown leather character and the clean, stylized painted rendering of the game's HD-remaster anime fantasy surfaces. Keep the entire tile within a very low-contrast deep chocolate palette around #3b2618 to #2a1a10 so overlaid text stays readable. Use fine, naturally irregular leather grain, tiny creases and faint worn hairline scratches. Keep the material matte, evenly exposed and strictly flat, viewed perpendicular to the surface. Fill the square edge to edge with the same leather surface. Match texture and tone across the top and bottom edges and across the left and right edges, including the corner junction, as a genuinely periodic texture for invisible joins in repeated rows and columns. No large mottles, broad scratches, gradients, vignette, directional highlights or cast shadows. No parchment inserts, stitching, embossing motifs, physical seams, borders, edge treatments, buttons, characters, props or game screen composition. No text, letters, numbers, logos, branding, watermarks or signatures.",
+      "tool": "image_gen"
     },
     {
       "id": "ui-parchment",
-      "path": "assets/images/ui/parchment.png",
+      "path": "assets/images/ui/parchment.webp",
       "kind": "ui-texture",
       "style": "B",
       "size": "512x512",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Seamless tileable texture of aged parchment paper for a fantasy war-chronicle game interface. Warm faded beige (#e8d9b5 to #d9c59a), soft fibers and faint mottled stains, very low contrast so dark text on top stays readable. Flat, evenly lit, no seams, no burnt edges, no writing, no map lines, no borders, no objects.",
       "avoid": [
         "text",
@@ -3316,7 +3319,10 @@
         "logo",
         "watermark"
       ],
-      "notes": "아래 엄지 자리(내 체스맨·손패·단추) 바탕 (A안 화면 장식). 이어 붙여 씀"
+      "notes": "아래 엄지 자리(내 체스맨·손패·단추) 바탕 (A안 화면 장식). 이어 붙여 씀 / 생성 원본 1254x1254, 최종 PNG 512x512 / 원본 512x512 → 512x512 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create one new game asset, a square 512 × 512 opaque parchment texture for a fantasy war-chronicle interface. Use the two attached concept screens as color and material references only: use the warm honey-beige interiors of the blank parchment panels, and take only the subtle organic surface variation of the nearby leather as a guide to texture scale. Fill the entire frame with one continuous pale aged parchment surface, viewed perfectly flat and straight on. The target palette is warm faded beige, centered near #e8d9b5 with subtle tan variation toward #d9c59a. Match the clean, hand-painted anime fantasy game treatment with delicate short paper fibers and extremely faint, finely scattered mottling. Keep contrast low enough for dark UI text to remain readable and lighting diffuse and uniform with no brighter side. Make it a true seamless repeating material in both axes. Fibers and tonal variation must continue across opposite boundaries, including all four corners, without a visible join in a 2 × 2 repeat. Keep the entire surface consistent from edge to edge. No large stains, gradients, spotlights, vignettes, shadows, paper edges, burnt or torn edges, folds, creases, stitching, map lines, panels, frames, borders, buttons, symbols, dice, characters, faces, limbs, lanterns, props, text, letters, numbers, logos, watermarks or signatures. Output a single flat square swatch with no mockup.\n\nRefine the attached opaque square parchment texture for use as a seamless game UI repeat tile. Preserve its delicate hand-painted paper fibers, flat-on view and extremely low contrast. Correct the faint join by making the outside edges genuinely periodic: the left and right edges and the top and bottom edges should have the same continuous local tones and grain, especially where four corners meet. Aim for the surface to look continuous when the tile is repeated at 512 × 512 pixels, with no horizontal or vertical brightness steps. Use evenly diffused light and subdued slightly faded warm honey beige around #e8d9b5 toward #d9c59a. Distribute all subtle grain uniformly across the tile, including the outermost pixels; avoid mottling broad enough to create any visible bands or lighter or darker corners. Return just one full-bleed square texture. No physical paper edges, framing, text, writing, marks, symbols, stains, motifs, objects, silhouettes or UI elements.",
+      "tool": "image_gen"
     },
     {
       "id": "ui-drum",
