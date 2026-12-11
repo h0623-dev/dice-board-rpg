@@ -133,7 +133,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     if (refs[1]) lines.push(`- 두 번째 첨부 그림(${refs[1].split('/').pop()})은 사용자가 고른 이 게임의 맵 화풍이야. 진한 색·또렷한 외곽선·셀 채색·높은 시점·가장자리 절벽처럼 화풍과 밝기만 맞추고, 지형·건물·배치는 베끼지 말고 manifest prompt대로 새로 그려.`);
   } else if (e.kind === 'key-art' && refs.length) {
     lines.push(
-      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 첫 그림은 사용자가 고른 테마 시안이고, 나머지는 등장인물의 체스맨 카드야. 테마 시안에서는 분위기·빛·색만 가져오고, 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
+      `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 체스맨 카드는 등장인물이야 (테마 시안이 함께 있으면 분위기·빛·색만 가져와). 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
     );
   } else if (e.kind === 'theme-concept' && refs.length && Array.isArray(e.references)) {
     lines.push(
