@@ -1,6 +1,6 @@
 import type { Attribute } from '../types';
 
-/** 수문장(몬스터). 움직이지 않고 방어만 한다 [원작 등급 구조, 이름 새로] */
+/** 수문장(몬스터) = 테마 A안의 「그림자 군단」. 움직이지 않고 방어만 한다 [원작 등급 구조, 이름 새로] */
 export interface KeeperDef {
   id: string;
   name: string;
@@ -11,21 +11,21 @@ export interface KeeperDef {
 }
 
 export const KEEPERS: readonly KeeperDef[] = [
-  { id: 'sting-wasp', name: '독침벌', grade: 'C', defense: 1, attribute: 'none' },
-  { id: 'cave-bat', name: '동굴박쥐', grade: 'C', defense: 1, attribute: 'none' },
-  { id: 'squishy', name: '물컹이', grade: 'C', defense: 1, attribute: 'none' },
-  { id: 'armor-bug', name: '갑옷벌레', grade: 'C', defense: 2, attribute: 'none' },
-  { id: 'wandering-dead', name: '떠도는 망자', grade: 'C', defense: 2, attribute: 'none' },
-  { id: 'skeleton', name: '해골 병사', grade: 'C', defense: 2, attribute: 'none' },
-  { id: 'rock-giant', name: '바위 거인', grade: 'B', defense: 3, attribute: 'none' },
-  { id: 'three-viper', name: '세 갈래 독사', grade: 'B', defense: 3, attribute: 'none' },
-  { id: 'bog-beast', name: '늪지 괴물', grade: 'B', defense: 3, attribute: 'none' },
-  { id: 'wisp', name: '홀림불', grade: 'B', defense: 3, attribute: 'cup' },
-  { id: 'abyss-knight', name: '심연 기사', grade: 'A', defense: 4, attribute: 'wand' },
+  { id: 'sting-wasp', name: '재 날벌레 떼', grade: 'C', defense: 1, attribute: 'none' },
+  { id: 'cave-bat', name: '종탑 박쥐 떼', grade: 'C', defense: 1, attribute: 'none' },
+  { id: 'squishy', name: '그을음 덩어리', grade: 'C', defense: 1, attribute: 'none' },
+  { id: 'armor-bug', name: '녹슨 투구벌레', grade: 'C', defense: 2, attribute: 'none' },
+  { id: 'wandering-dead', name: '꺼진 등불 망령', grade: 'C', defense: 2, attribute: 'none' },
+  { id: 'skeleton', name: '그림자 병졸', grade: 'C', defense: 2, attribute: 'none' },
+  { id: 'rock-giant', name: '종탑의 석상 괴물', grade: 'B', defense: 3, attribute: 'none' },
+  { id: 'three-viper', name: '안개 뱀', grade: 'B', defense: 3, attribute: 'none' },
+  { id: 'bog-beast', name: '그을린 손', grade: 'B', defense: 3, attribute: 'none' },
+  { id: 'wisp', name: '도깨비 등불', grade: 'B', defense: 3, attribute: 'cup' },
+  { id: 'abyss-knight', name: '그림자 성기사', grade: 'A', defense: 4, attribute: 'wand' },
   { id: 'shadow-hound', name: '그림자 사냥개', grade: 'A', defense: 4, attribute: 'none' },
-  { id: 'storm-caster', name: '폭풍 술사', grade: 'A', defense: 5, attribute: 'wand' },
-  { id: 'blade-wraith', name: '검귀', grade: 'A', defense: 5, attribute: 'sword' },
-  { id: 'ancient-colossus', name: '고대 기계 거인', grade: 'A', defense: 6, attribute: 'disk' },
+  { id: 'storm-caster', name: '안개 마술사', grade: 'A', defense: 5, attribute: 'wand' },
+  { id: 'blade-wraith', name: '그림자 장군', grade: 'A', defense: 5, attribute: 'sword' },
+  { id: 'ancient-colossus', name: '안개 용', grade: 'A', defense: 6, attribute: 'disk' },
 ];
 
 export function keeper(id: string): KeeperDef {
