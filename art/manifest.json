@@ -2925,6 +2925,216 @@
         "existing game characters"
       ],
       "notes": "모바일 웹 홈 화면 아이콘 (public/manifest.webmanifest). 가운데 80% 안에 주요 모양"
+    },
+    {
+      "id": "theme-1-keyart",
+      "path": "art/concepts/theme-1-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original fantasy summoning-academy theme. A floating academy city of white stone towers, libraries and greenhouses hovers above clouds at golden hour. In the foreground, a young apprentice summoner in a navy and gold academy cloak raises a glowing record card, and from swirling paper pages six original heroes step out: a red-haired duelist with a rapier, a young priestess with a chalice, an armored oath knight with a tall shield, a witch professor with a cat familiar, a wind messenger boy, and an old sage holding a huge book. Below them a winding path of hexagonal stone tiles leads into a glowing underground labyrinth gate. Floating book pages and a large white six-sided die tumble in the air.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 1「기록 학원 아르케아」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-1-screen",
+      "path": "art/concepts/theme-1-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Vertical smartphone game screen mockup (portrait) for an original fantasy dice board game with an academy theme. Top: a thin navy header bar with gold trim and four small rounded player badges shaped like student ID cards. Middle (largest area): a three-quarter top-down view of an academy greenhouse garden with a winding path of hexagonal stone tiles, small anime hero figures standing on a few tiles, and a round gold seal-stamp roll button at the lower right of the board. Bottom third: a parchment-textured panel with two character portrait cards, a row of five scroll-shaped item cards and two wide navy buttons. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 1「기록 학원 아르케아」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-2-keyart",
+      "path": "art/concepts/theme-2-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original epic war-chronicle fantasy theme. A vast ruined battlefield at dusk with four broken castles on the horizon, each flying a banner with a different emblem: a sword (crimson), a chalice (blue), a staff (green) and a disk (gold). On a hill in the center stands an empty stone throne lit by a beam of light. Before it, a summoner in a long hooded coat holds an open glowing chronicle book, and six original anime heroes rise from its pages: a sword king in heavy plate with a broken greatsword, a dark iron tyrant in black armor, a chalice queen in a blue gown, a fortress king holding a tower shield, a young prince in a pilgrim cloak, and a mysterious girl stepping out of a rift of light. A path of hexagonal stone tiles winds across the battlefield toward the throne.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 2「네 왕관 전쟁기」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-2-screen",
+      "path": "art/concepts/theme-2-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Vertical smartphone game screen mockup (portrait) for an original war-chronicle fantasy dice board game. Top: a dark brown leather header bar and four small war-banner shaped player badges in crimson, blue, green and gold. Middle (largest area): a three-quarter top-down war map painted like an old campaign table, with hexagonal stone tiles crossing a ruined castle gate area and small anime soldier figures on some tiles, plus a round war-drum roll button at the lower right. Bottom third: a faded parchment panel with two hero portrait frames, a row of five item cards and two wide leather-brown buttons. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 2「네 왕관 전쟁기」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-3-keyart",
+      "path": "art/concepts/theme-3-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original mystical star-pilgrimage fantasy theme. A deep indigo night sky full of constellations, with one great falling star streaking down toward a distant glowing crater temple (the star grave) on a mountain. A path of softly glowing hexagonal stepping stones made of starlight winds across a moonlit valley toward it. On the path, a pilgrim guide with a lantern leads six original anime heroes: a knight of the north star with a silver sword, a dawn shrine maiden with a chalice of light, a star witch weaving a barrier of constellation lines, a desert nomad rider, a monk in starry robes, and a girl made of starlight. Large tarot-like cards with sword, chalice, staff and disk symbols float in the sky like constellations.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 3「별무덤 순례」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-3-screen",
+      "path": "art/concepts/theme-3-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Vertical smartphone game screen mockup (portrait) for an original star-pilgrimage fantasy dice board game. Top: a deep indigo header bar with thin silver constellation lines and four small round player badges. Middle (largest area): a three-quarter top-down night valley with glowing hexagonal starlight stepping stones, small anime pilgrim figures on some tiles, and a round crystal-ball roll button glowing at the lower right. Bottom third: a dark indigo panel with silver star-line borders, two hero portrait frames, a row of five tarot-style item cards and two wide indigo buttons. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 3「별무덤 순례」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-4-keyart",
+      "path": "art/concepts/theme-4-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original gothic lantern fantasy theme, moody but not gory. A foggy gothic city at night with steep roofs, a cathedral and a tall clock tower; at the top of the city stands a dark lantern tower waiting to be lit. In the foreground street, a lantern summoner holds up a brass lantern whose orange flame releases six original anime heroes made of warm light: a knight with a burning sword, a gray-veiled nun, a witch drawing glowing barrier sigils, a silver-bullet hunter with a long rifle, an alchemist holding a flame in a glass bottle, and a dreamwalker girl. Shadowy hand-shaped fog creatures lurk at the edges. A path of street-lamp pedestals shaped like hexagonal stones leads up toward the tower.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 4「그림자 등불」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-4-screen",
+      "path": "art/concepts/theme-4-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Vertical smartphone game screen mockup (portrait) for an original gothic lantern fantasy dice board game. Top: a charcoal header bar with wrought-iron ornament trim and four small lantern-shaped player badges glowing in different colors. Middle (largest area): a three-quarter top-down foggy cobblestone city with hexagonal stone tiles lit by street lamps, small anime figures on some tiles, darker fog around the edges, and a round brass lantern roll button at the lower right. Bottom third: a charcoal and dark teal panel with iron-framed hero portraits, a row of five item cards and two wide dark teal buttons with orange glow. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 4「그림자 등불」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-5-keyart",
+      "path": "art/concepts/theme-5-keyart.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Key art for an original bright traveling-festival fantasy theme. A huge colorful festival ground in a meadow: red and yellow striped tents, a carousel, hot-air balloons, string flags and fireworks in a clear blue sky. A racecourse of hexagonal stone tiles winds through the whole festival toward a big main stage with a golden bell. A young contestant summoner in a festival jacket flips a glowing card, and six original anime performers burst out: a sword juggler, a fire sword dancer, a strongman carrying a tent pole, a grand magician in a top hat, a balloon pilot girl, and a girl popping out of a magic box. An escaped circus lion and a clockwork parade giant puppet block parts of the course. Confetti and a large white six-sided die tumble in the air.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 5「떠도는 축제단」 대표 장면 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
+    },
+    {
+      "id": "theme-5-screen",
+      "path": "art/concepts/theme-5-screen.png",
+      "kind": "theme-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "prompt": "Vertical smartphone game screen mockup (portrait) for an original bright festival fantasy dice board game. Top: a cream header bar with red and yellow tent stripes, bunting flags, and four small ticket-shaped player badges. Middle (largest area): a three-quarter top-down festival ground with a winding path of hexagonal stone tiles between striped tents and a carousel, small anime performer figures on some tiles, and a round festival-drum roll button at the lower right. Bottom third: a cream panel with striped edges, two hero portrait frames, a row of five ticket-shaped item cards and two wide red buttons. All labels are blank bars, no readable text.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "logo",
+        "watermark",
+        "chibi proportions",
+        "existing game characters",
+        "gore"
+      ],
+      "notes": "테마 기획안 5「떠도는 축제단」 휴대폰 화면 예시 (docs/theme-proposals.md, 게임에 싣지 않는 시안)"
     }
   ]
 }
