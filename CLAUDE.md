@@ -13,7 +13,7 @@
 
 - Claude: 기획 문서, 게임 코드, 테스트, 아트 요청서.
 - Codex: **이미지** (체스맨 카드 일러스트, 수문장, 아이템, 발판, 맵 배경, 체스맨 3D 변환용 기준 그림, 앱 아이콘). Claude는 PNG/JPG/WebP 아트나 일러스트 SVG를 코드로 직접 그리지 않습니다.
-- **Claude가 Codex를 직접 불러 그리게 합니다** (사용자 지시 2026-12-10 "CODEX로 그릴 수 있게 연결"): `npm run codex-art -- list | <id...> | --all [--kind ...]`. 사용자 PC에 설치된 Codex 앱의 `codex.exe`를 ChatGPT 로그인 그대로 써서 `codex exec`로 AGENTS.md 절차를 한 항목씩 실행합니다. 이미 만든 카드 일러스트를 참고 그림으로 함께 보내 화풍을 맞춥니다. 그림 1장에 몇 분 걸리고 사용자의 ChatGPT 사용량을 씁니다.
+- **Claude가 Codex를 직접 불러 그리게 합니다** (사용자 지시 2026-12-10 "CODEX로 그릴 수 있게 연결"): `npm run codex-art -- list | <id...> | --all [--kind ...]`. 사용자 PC에서는 Codex 앱의 `codex.exe`를, **클라우드 대화에서는 `npm i -g @openai/codex`로 설치한 `codex`를** ChatGPT 로그인으로 써서 `codex exec`로 AGENTS.md 절차를 한 항목씩 실행합니다 (클라우드 설정은 [docs/handoff.md](docs/handoff.md) 4-1절, 2026-12-11 연결 확인). 이미 만든 카드 일러스트를 참고 그림으로 함께 보내 화풍을 맞춥니다. 그림 1장에 몇 분 걸리고 사용자의 ChatGPT 사용량을 씁니다.
 - 화풍은 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 2절 **애니메이션풍** (사용자 지시 2026-12-10 "만화 애니메이션 같은 게임 캐릭터"). 처음 카드 8종은 Claude가 Hugging Face Z-Image Turbo로 만들었습니다 (`producer: "z-image"`, 시드 20261210).
 - **지금은 그림을 Codex로만 만듭니다** (사용자 결정 2026-12-10 "Tripo 3D는 나중에 활용하고 현재는 codex로만"). 필드 말 그림(`chessman-piece`)도 Codex가 2D로 그립니다 (카드 + 3D 기준 그림을 참고 그림으로).
 - Tripo: **체스맨 3D 모델 — 보류 (나중에).** 다시 쓸 때는 Codex 기준 그림 → `npm run tripo` → GLB → `tools/render-pieces.html`로 렌더해 말 그림을 바꿉니다. 절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절.
@@ -35,7 +35,7 @@
 ## 기술 스택 (확정)
 
 - TypeScript + Vite + Phaser 3 (브라우저, 데스크톱·모바일 공용). Node 22.
-- 화면: **모바일 가로 1280×720 기준** (Scale.FIT). 버튼 높이 44px 이상, 글자 15px 이상, 마우스 올리기(hover)에 기대지 않고 누르기로 동작. 모바일 웹(PWA) 먼저, 앱 포장은 나중 (사용자 결정 2026-12-10).
+- 화면: **휴대폰 세로 화면 기준** (사용자 결정 2026-12-11 「모바일 버전으로 새롭게 구축」, 세로 선택). 게임 크기 너비 720, 높이는 폰 비율에 맞춰 1280~1600 (Scale.FIT, `src/game/layout.ts`의 `gameHeight`·`portraitLayout`). 위에서부터 차례·메뉴 → 플레이어 칩 → 맵 판 → 아래 엄지 자리(내 체스맨·손패·행동 단추). 단추 높이 48px 이상, 글자 17px 이상 (720 너비는 폰에서 약 0.5배로 보이므로), 마우스 올리기(hover)에 기대지 않고 누르기로 동작. 모바일 웹(PWA) 먼저, 앱 포장은 나중 (사용자 결정 2026-12-10).
 - 게임 규칙은 렌더링과 분리된 순수 TS 모듈 `src/rules/` (시드 고정 난수, Vitest 테스트). 이 폴더에서는 Phaser·DOM을 import하지 않습니다.
 - 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node.js LTS(26.x, `C:\Program Files\nodejs`)가 설치돼 있어 로컬에서도 실행할 수 있습니다. 새로 연 셸에 PATH가 없으면 그 경로를 앞에 붙입니다.
 - 저장소: **공개** (사용자 지시 2026-12-10 "공개로 전환해서 개발"). 누구나 코드와 그림을 볼 수 있으므로 비밀 값·개인정보(실명, 개인 이메일, 로컬 경로의 사용자 이름)를 커밋하지 않습니다. 커밋 작성자는 GitHub noreply 주소.

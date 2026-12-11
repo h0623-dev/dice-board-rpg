@@ -21,7 +21,7 @@ describe('필드 배치 (비스듬히 본 큰 맵)', () => {
 
   it('세 고리 숲길은 휴대폰 판 영역보다 커서 카메라가 움직여야 한다 (원작처럼 큰 맵)', () => {
     const l = worldLayout(RING_WOODS);
-    expect(l.width).toBeGreaterThan(864 * 1.5);
+    expect(l.width).toBeGreaterThan(720 * 1.5);
     expect(l.height).toBeGreaterThan(600);
   });
 
@@ -86,5 +86,36 @@ describe('그림 찾기', () => {
       { '/assets/images/chessmen/pieces/ragen.png': '/built/ragen-abc.png' },
     );
     expect([...urls]).toEqual([['chessman-piece-ragen', '/built/ragen-abc.png']]);
+  });
+});
+
+describe('모바일 세로 화면 배치', () => {
+  it('휴대폰 비율로 게임 높이를 정하고, 가로 창은 기본 높이', async () => {
+    const { gameHeight, GAME_H_MIN, GAME_H_MAX } = await import('../src/game/layout');
+    expect(gameHeight(390, 844)).toBe(Math.round((720 * 844) / 390)); // 19.5:9 폰 → 1558
+    expect(gameHeight(360, 640)).toBe(GAME_H_MIN); // 16:9
+    expect(gameHeight(300, 900)).toBe(GAME_H_MAX); // 아주 길쭉해도 상한
+    expect(gameHeight(1920, 1080)).toBe(GAME_H_MIN); // PC 가로 창
+    expect(gameHeight(0, 0)).toBe(GAME_H_MIN);
+  });
+
+  it('위 → 플레이어 → 판 → 아래 단추 순으로 겹치지 않고 화면을 다 쓴다', async () => {
+    const { portraitLayout } = await import('../src/game/layout');
+    for (const [h, n] of [
+      [1280, 4],
+      [1558, 4],
+      [1280, 8],
+      [1280, 2],
+    ]) {
+      const l = portraitLayout(h, n);
+      expect(l.players.y).toBe(l.top.y + l.top.h);
+      expect(l.board.y).toBeGreaterThanOrEqual(l.players.y + l.players.h);
+      expect(l.board.y + l.board.h).toBe(l.dock.y);
+      expect(l.dock.y + l.dock.h).toBe(h);
+      // 판은 전투 무대(약 600×600)가 들어갈 만큼
+      expect(l.board.h).toBeGreaterThanOrEqual(640);
+      expect(l.board.w).toBe(720);
+      expect(l.playerCols * (n > 4 ? 2 : 1)).toBeGreaterThanOrEqual(n);
+    }
   });
 });

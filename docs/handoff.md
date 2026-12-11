@@ -94,11 +94,20 @@ PC 쪽 Claude의 기억(메모리) 파일은 클라우드에 따라오지 않으
 | 항목 | PC 대화 (지금까지) | 클라우드 대화 |
 | --- | --- | --- |
 | Node | Node 26 (`C:\Program Files\nodejs`, 셸 PATH를 직접 붙임) | 기본 Node 사용. 자동 검사는 Node 22 |
-| Codex로 그림 그리기 `npm run codex-art` | 됨 (PC에 설치된 Codex 앱의 `codex.exe` + ChatGPT 로그인) | **안 됨.** manifest에 요청을 쓰고 `codex-art` 라벨 이슈를 만든 뒤, 사용자에게 PC에서 `npm run codex-art -- <id>` 실행을 부탁합니다. `OPENAI_API_KEY` 시크릿이 있으면 GitHub Actions `codex-art.yml`도 가능 |
+| Codex로 그림 그리기 `npm run codex-art` | 됨 (PC에 설치된 Codex 앱의 `codex.exe` + ChatGPT 로그인) | **됨 (2026-12-11부터).** 아래 4-1절 |
 | Tripo 3D `npm run tripo` | 키는 사용자 PC의 `.env.local`에만 있음 (보류 중) | 안 됨. 쓰지 않음 |
 | 화면 확인 | 앱 안 브라우저로 `http://localhost:5173` 개발 서버를 열어 확인하고 사진을 보냄 | 브라우저 도구가 있으면 똑같이 합니다. 없으면 검사·빌드 통과 후 공개 사이트에서 사용자에게 확인을 부탁하고, 확인 못 한 것은 못 했다고 말합니다 |
 | `gh` 명령 | 로그인됨 (이슈, 자동 검사 결과 보기) | 없을 수 있음. 저장소 접근 방식은 클라우드 환경을 따릅니다 |
 | 올리기 | `main`에 바로 올림 (= 공개 배포) | 클라우드 대화는 보통 새 작업 갈래(브랜치)에서 일합니다. `main`에 합치는 순간 공개 배포이므로 사용자 확인을 받고 합칩니다 |
+
+### 4-1. 클라우드에서 Codex로 그림 그리기 (2026-12-11 설정, `item-card-swap`으로 확인)
+
+- 클라우드 환경 이름: **`dice-board-rpg`** (개인 환경). 새 대화는 이 환경을 골라 엽니다.
+  - 허용 주소: `chatgpt.com`, `auth.openai.com`, `api.openai.com`, `ab.chatgpt.com`, `files.oaiusercontent.com`, `cdn.openai.com`, `sdmntpr…oaiusercontent.com` 4곳(koreacentral, westus3, westus, denmarkeast).
+  - 그림 파일 주소(`sdmntpr<지역>.oaiusercontent.com`)는 지역마다 달라서 새 지역 주소가 막힐 수 있습니다. 막히면 그 주소를 환경에 추가합니다. 사용자가 환경 설정에서 `*.oaiusercontent.com`을 넣어 두면 가장 편합니다.
+  - 환경 준비 명령: `npm i -g @openai/codex` (새 컨테이너마다 자동 설치).
+- **로그인은 대화(컨테이너)마다 새로** 해야 합니다: `codex login --device-auth`를 뒤에서 돌리고, 화면에 나온 주소(https://auth.openai.com/codex/device)와 일회용 코드를 사용자에게 알려 줍니다. 코드는 15분 동안 유효합니다. 로그인 정보(`~/.codex/auth.json`)는 저장소에 넣지 않습니다.
+- 확인: `codex login status` → `Logged in using ChatGPT`. 그다음 `npm run codex-art -- <id>`는 PC와 똑같이 동작합니다.
 
 ## 5. 검사·확인 방법
 
@@ -128,7 +137,7 @@ window.rpump = async (n) => { for (let i = 0; i < n; i++) { const t = performanc
   - 이 시드의 첫 전투는 「도윤 바르도스 팀」(공격, 주사위 6·4·4·2·2 = 21)과 「보람 로칸 팀」(방어, 12)이 싸우고, 공격 쪽이 이깁니다.
 - 사람 한 명 게임: `{ humans: [0], seed: 3 }`. 첫 이동은 [2] → 2칸이고, 4면체 주사위를 쓰는 체스맨이 있습니다.
 - 사람 쪽 전투 단추를 시험하려면 전투가 열린 뒤 `f.overlay.manual = true`로 둡니다.
-- 화면 사진은 1280×720 크기로 맞춰 찍었습니다 (모바일 가로 기준 화면).
+- 화면 사진은 휴대폰 세로 크기(창 390×844, 게임 720×1558)로 찍습니다. 2026-12-11까지는 가로 1280×720이었습니다.
 - 소스를 고치면 페이지가 새로 읽히므로 도우미를 다시 정의해야 합니다.
 
 ## 6. 코드 지도 (자주 고친 곳)

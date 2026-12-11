@@ -7,11 +7,12 @@ import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 type Filter = 'all' | ChessmanDef['tier'];
 
-const COLS = 6;
-const CARD_W = 196;
-const CARD_H = 196;
+/** 세로 화면: 3열, 손가락으로 위아래로 밀어 봄 */
+const COLS = 3;
+const CARD_W = 222;
+const CARD_H = 250;
 const GAP = 12;
-const TOP = 84;
+const TOP = 140;
 
 /** 체스맨 도감: 18종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
 export class CollectionScene extends Scene {
@@ -19,6 +20,10 @@ export class CollectionScene extends Scene {
   private grid!: GameObjects.Container;
   private tabs!: GameObjects.Container;
   private detail: GameObjects.Container | null = null;
+  /** 목록 위아래 밀기 */
+  private scrollY = 0;
+  private maxScroll = 0;
+  private drag: { y: number; start: number; moved: boolean } | null = null;
 
   constructor() {
     super('collection');
@@ -26,12 +31,31 @@ export class CollectionScene extends Scene {
 
   create(): void {
     this.detail = null;
-    button(this, 16, 14, '◀ 처음', () => this.scene.start('title'), { w: 100, h: 52, color: COLOR.subtle, align: 'center', size: 19 });
-    text(this, 132, 40, `체스맨 도감 ${CHESSMEN.length}종`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5);
-    this.tabs = this.add.container(0, 0);
+    this.scrollY = 0;
     this.grid = this.add.container(0, 0);
+    // 머리 줄은 목록 위에 덮어 (밀어 올린 카드가 비쳐 보이지 않게)
+    this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    text(this, 138, 38, `체스맨 도감 ${CHESSMEN.length}종`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
+    this.tabs = this.add.container(0, 0).setDepth(11);
     this.drawTabs();
     this.drawGrid();
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!this.detail && p.y > TOP - 8) this.drag = { y: p.y, start: this.scrollY, moved: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
+      this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => !this.detail && this.setScroll(this.scrollY + dy));
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.grid.setY(-this.scrollY);
   }
 
   private drawTabs(): void {
@@ -45,8 +69,8 @@ export class CollectionScene extends Scene {
     tabs.forEach(([f, label], i) => {
       const count = f === 'all' ? CHESSMEN.length : CHESSMEN.filter((c) => c.tier === f).length;
       this.tabs.add(
-        button(this, 760 + i * 128, 14, `${label} ${count}`, () => ((this.filter = f), this.drawTabs(), this.drawGrid()), {
-          w: 120,
+        button(this, 12 + i * 176, 76, `${label} ${count}`, () => ((this.filter = f), this.drawTabs(), this.drawGrid()), {
+          w: 168,
           h: 52,
           size: 18,
           align: 'center',
@@ -65,47 +89,59 @@ export class CollectionScene extends Scene {
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
       this.grid.add(this.card(c, x, y));
     });
+    const rows = Math.ceil(list.length / COLS);
+    this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
+    this.setScroll(0);
   }
 
   private card(c: ChessmanDef, x: number, y: number): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
-    parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 124));
-    if (c.tier === 'hero') parts.push(this.add.rectangle(0, 0, CARD_W, 124).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
+    parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 170));
+    if (c.tier === 'hero') parts.push(this.add.rectangle(0, 0, CARD_W, 170).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
     parts.push(text(this, CARD_W - 36, 20, ATTRIBUTE_NAMES[c.attribute], 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
-    parts.push(fitText(text(this, 10, 132, c.name, 19, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
-    parts.push(text(this, 10, 160, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted));
+    parts.push(fitText(text(this, 10, 178, c.name, 19, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
+    parts.push(fitText(text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
     const frame = this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
-    frame.on('pointerdown', () => this.showDetail(c));
+    // 밀어서 넘기는 중이면 열지 않음
+    frame.on('pointerup', () => !this.drag?.moved && this.showDetail(c));
     parts.push(frame);
     return this.add.container(x, y, parts);
   }
 
+  /** 상세: 세로 카드 (위에 일러스트, 아래에 능력치·어빌리티·필드 말) */
   private showDetail(c: ChessmanDef): void {
     this.detail?.destroy();
     const { width, height } = this.scale;
     const parts: GameObjects.GameObject[] = [];
-    const shade = this.add.rectangle(0, 0, width, height, 0x000000, 0.65).setOrigin(0).setInteractive();
+    const shade = this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive();
     shade.on('pointerdown', () => this.closeDetail());
     parts.push(shade);
-    const [pw, ph] = [1000, 560];
-    const [px, py] = [(width - pw) / 2, (height - ph) / 2 + 10];
+    const pw = width - 24;
+    const ph = Math.min(height - 40, 1220);
+    const [px, py] = [12, (height - ph) / 2];
     parts.push(this.add.rectangle(px, py, pw, ph, 0x10161f).setOrigin(0).setStrokeStyle(3, c.tier === 'hero' ? COLOR.goldN : COLOR.line).setInteractive());
 
-    // 카드 일러스트 (3:4)
-    parts.push(...chessmanPortrait(this, c.id, px + 24, py + 24, 384, 512));
-    parts.push(this.add.rectangle(px + 24, py + 24, 384, 512).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[c.attribute]));
-    if (!this.textures.exists(assetId.card(c.id))) {
-      parts.push(text(this, px + 216, py + 516, '카드 일러스트 준비 중 (Codex)', 15, '#e8e8e8').setOrigin(0.5, 1));
-    }
+    // 카드 일러스트 (3:4) 왼쪽 + 이름·등급 오른쪽
+    const [aw, ah] = [300, 400];
+    parts.push(...chessmanPortrait(this, c.id, px + 20, py + 20, aw, ah));
+    parts.push(this.add.rectangle(px + 20, py + 20, aw, ah).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[c.attribute]));
+    if (!this.textures.exists(assetId.card(c.id))) parts.push(text(this, px + 20 + aw / 2, py + 20 + ah - 8, '카드 일러스트 준비 중', 15, '#e8e8e8').setOrigin(0.5, 1));
+    const rx = px + 20 + aw + 20;
+    const rw = pw - (rx - px) - 20;
+    parts.push(text(this, rx, py + 24, c.name, 30, COLOR.ink, { fontStyle: 'bold', wordWrap: { width: rw, useAdvancedWrap: true } }));
+    parts.push(text(this, rx, py + 120, `${rankLabel(c)}\n${ATTRIBUTE_NAMES[c.attribute]} 속성\n소환수치 ${costOf(c)}`, 20, COLOR.gold, { lineSpacing: 8 }));
+    // 필드 말 미리보기
+    parts.push(text(this, rx, py + 250, '필드 말', 17, COLOR.muted));
+    const piece = assetId.piece(c.id);
+    if (this.textures.exists(piece)) {
+      const img = this.add.image(rx + rw / 2, py + 20 + ah, piece).setOrigin(0.5, 1);
+      img.setScale(Math.min(140 / img.height, 1));
+      parts.push(img);
+    } else parts.push(text(this, rx, py + 280, '말 그림 준비 중', 16, '#6f7f94'));
 
-    const x = px + 436;
-    let y = py + 28;
-    parts.push(text(this, x, y, c.name, 34, COLOR.ink, { fontStyle: 'bold' }));
-    y += 52;
-    parts.push(text(this, x, y, `${rankLabel(c)} · ${ATTRIBUTE_NAMES[c.attribute]} 속성 · 소환수치 ${costOf(c)}`, 20, COLOR.gold));
-    y += 48;
-
+    let y = py + ah + 50;
+    const x = px + 24;
     const stats: [string, number, string][] = [
       ['이동', c.move, `주사위 ${moveDiceText(c)}`],
       ['공격', c.attack, `공격할 때 6면체 ${c.attack}개`],
@@ -115,28 +151,16 @@ export class CollectionScene extends Scene {
     for (const [label, v, note] of stats) {
       parts.push(text(this, x, y, label, 20, COLOR.muted));
       for (let i = 0; i < 6; i++) parts.push(this.add.rectangle(x + 64 + i * 30, y + 4, 24, 22, i < v ? ATTR_COLORS[c.attribute] : 0x2a3546).setOrigin(0));
-      parts.push(text(this, x + 260, y, String(v), 20, COLOR.ink, { fontStyle: 'bold' }));
-      parts.push(text(this, x + 290, y + 2, note, 16, COLOR.muted));
-      y += 40;
+      parts.push(text(this, x + 254, y, String(v), 20, COLOR.ink, { fontStyle: 'bold' }));
+      parts.push(fitText(text(this, x + 284, y + 2, note, 16, COLOR.muted), pw - 320));
+      y += 44;
     }
-    y += 12;
+    y += 16;
     const ab = abilityText(c);
     parts.push(text(this, x, y, `어빌리티 「${ab.name}」`, 22, '#8fd3ff', { fontStyle: 'bold' }));
-    y += 36;
-    parts.push(text(this, x, y, ab.summary, 18, COLOR.ink, { wordWrap: { width: 520, useAdvancedWrap: true } }));
-    y += 64;
-
-    // 필드 말 미리보기
-    parts.push(text(this, x, y, '필드 말', 18, COLOR.muted));
-    const piece = assetId.piece(c.id);
-    if (this.textures.exists(piece)) {
-      const img = this.add.image(x + 140, py + ph - 24, piece).setOrigin(0.5, 1);
-      img.setScale(Math.min(150 / img.height, 1));
-      parts.push(img);
-    } else {
-      parts.push(text(this, x, y + 30, '말 그림 준비 중 (Codex)', 16, '#6f7f94'));
-    }
-    parts.push(button(this, px + pw - 140, py + ph - 72, '닫기', () => this.closeDetail(), { w: 116, h: 52, color: COLOR.subtle, align: 'center' }));
+    y += 38;
+    parts.push(text(this, x, y, ab.summary, 18, COLOR.ink, { wordWrap: { width: pw - 48, useAdvancedWrap: true } }));
+    parts.push(button(this, px + 20, py + ph - 84, '닫기', () => this.closeDetail(), { w: pw - 40, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
     this.detail = this.add.container(0, 0, parts).setDepth(100);
   }
 

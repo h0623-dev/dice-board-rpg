@@ -21,6 +21,9 @@ const TICKER_H = 40;
 const MINI = { w: 184, h: 116, pad: 9 };
 /** 판을 가까이 보는 배율 (원작·팬 리메이크처럼 발판 하나가 판 화면 너비의 약 1/7). 1 = 맵 전체를 멀리서 */
 export const NEAR_ZOOM = 1.45;
+/** 두 손가락으로 줄이고 키울 수 있는 범위 */
+const MIN_ZOOM = 0.75;
+const MAX_ZOOM = 2.2;
 /** 발판 아이콘을 세로로 누르는 비율 (1 = 똑바로 선 그림, 맵 눌림 0.62보다 덜 눌러 알아보기 쉽게) */
 const ICON_SQUASH = 0.78;
 
@@ -68,6 +71,10 @@ export class BoardView {
   private swirls: GameObjects.Graphics[] = [];
   /** 발밑 빛 고리를 둘 유닛 (지금 움직일 차례) */
   private active = new Set<string>();
+  /** 전투 무대가 열린 동안 숨기는 유닛 (무대 위 발판에 같은 캐릭터가 서므로 두 번 보이지 않게) */
+  private hidden = new Set<string>();
+  /** 두 손가락 벌리기·오므리기 */
+  private pinch: { d: number; zoom: number } | null = null;
 
   constructor(
     private scene: Scene,
@@ -147,7 +154,7 @@ export class BoardView {
     const cy = (this.scroll.y + this.view.h / 2) / this.zoom;
     this.zoom = z;
     this.setScroll(this.centerScroll(cx, cy));
-    this.mini?.zoomBtn && ((this.mini.zoomBtn.getAt(1) as GameObjects.Text).setText(z > 1 ? '전체 보기' : '가까이'));
+    this.mini?.zoomBtn && ((this.mini.zoomBtn.getAt(1) as GameObjects.Text).setText(z > 1.05 ? '전체 보기' : '가까이'));
   }
 
   /** 월드 점을 화면 가운데로 (부드럽게). instant면 바로 */
@@ -200,6 +207,12 @@ export class BoardView {
     for (const [id, t] of this.tokens) this.applyRing(id, t);
   }
 
+  /** 이 유닛들의 말을 숨김 (빈 배열이면 모두 다시 보임) */
+  hideUnits(unitIds: readonly string[]): void {
+    this.hidden = new Set(unitIds);
+    for (const [id, t] of this.tokens) t.c.setVisible(!this.hidden.has(id));
+  }
+
   private applyRing(id: string, t: Token): void {
     const want = this.active.has(id);
     if (!want && t.ring) {
@@ -229,12 +242,31 @@ export class BoardView {
   /** 판을 끌면 둘러보기 (10px 넘게 움직여야 끌기로 봄, 아니면 칸 누르기) */
   private setupInput(): void {
     const input = this.scene.input;
+    const twoFingers = () => {
+      const ps = [input.pointer1, input.pointer2];
+      return ps.every((q) => q && q.isDown) ? ps : null;
+    };
     input.on('pointerdown', (p: Input.Pointer) => {
+      const two = twoFingers();
+      if (two && this.inView(two[0]) && this.inView(two[1])) {
+        this.pinch = { d: Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y), zoom: this.zoom };
+        this.drag.down = false;
+        this.drag.moved = true;
+        return;
+      }
       this.drag.moved = false;
       if (!this.inView(p) || this.inMini(p)) return;
       this.drag = { down: true, moved: false, px: p.x, py: p.y, sx: this.scroll.x, sy: this.scroll.y };
     });
     input.on('pointermove', (p: Input.Pointer) => {
+      const two = this.pinch && twoFingers();
+      if (two && this.pinch) {
+        const d = Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y);
+        if (this.pinch.d > 20) this.setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, (this.pinch.zoom * d) / this.pinch.d)));
+        this.follow = null;
+        this.camTarget = null;
+        return;
+      }
       const d = this.drag;
       if (!d.down || !p.isDown) return;
       if (!d.moved && Math.hypot(p.x - d.px, p.y - d.py) < 10) return;
@@ -244,6 +276,7 @@ export class BoardView {
       this.setScroll(this.clampS(d.sx - (p.x - d.px), d.sy - (p.y - d.py)));
     });
     input.on('pointerup', () => {
+      if (this.pinch && !twoFingers()) this.pinch = null;
       this.drag.down = false;
       this.scene.time.delayedCall(0, () => (this.drag.moved = false));
     });
@@ -326,7 +359,7 @@ export class BoardView {
       .setStrokeStyle(2, 0xffffff, 0.9)
       .setDepth(302);
     // 가까이 ↔ 전체 보기 (전체 지도 바로 위)
-    const zoomBtn = button(this.scene, bx, by - 52, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1 ? 1 : NEAR_ZOOM), {
+    const zoomBtn = button(this.scene, bx, by - 52, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1.05 ? 1 : NEAR_ZOOM), {
       w: 112,
       h: 44,
       size: 16,
@@ -469,6 +502,7 @@ export class BoardView {
         const tok: Token = { c, tile, phase: (this.tokens.size * 1.7) % (Math.PI * 2) };
         this.tokens.set(u.id, tok);
         this.applyRing(u.id, tok);
+        c.setVisible(!this.hidden.has(u.id));
       });
     }
     this.pieceLayer.sort('y');

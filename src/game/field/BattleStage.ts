@@ -82,7 +82,7 @@ export class BattleStage {
     // 판은 가까이 보기 배율로 커져 있으니 무대는 그만큼 줄여 화면 크기 그대로
     this.root.setPosition(c.x, c.y).setScale(1 / this.board.zoomLevel).setVisible(true).setAlpha(1);
 
-    const dim = this.scene.add.rectangle(0, 0, this.board.area.w + 40, this.board.area.h + 40, 0x05080d, 0.58).setInteractive();
+    const dim = this.scene.add.rectangle(0, 0, this.board.area.w * 2, this.board.area.h * 2, 0x05080d, 0.58).setInteractive();
     this.root.add(dim);
     this.root.add(fitText(text(this.scene, 0, -262, title, 19, COLOR.gold, { fontStyle: 'bold', backgroundColor: '#0e141dcc', padding: { x: 10, y: 4 } }).setOrigin(0.5), this.board.area.w - 60));
     const head = text(this.scene, 0, SCORE_Y - 30, '전 투', 26, '#ffe1a8', { fontStyle: 'bold', stroke: '#5a1206', strokeThickness: 7 }).setOrigin(0.5).setScale(0.3);

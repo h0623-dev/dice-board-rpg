@@ -76,3 +76,46 @@ export function fitWorldToImage(l: WorldLayout, imgW: number, imgH: number): Wor
   for (const [id, p] of Object.entries(l.pos)) pos[id] = { x: Math.round(p.x + dx), y: Math.round(p.y + dy) };
   return { ...l, pos, width: Math.round(l.width + dx * 2), height: Math.round(l.height + dy * 2) };
 }
+
+// ─── 모바일 세로 화면 배치 ─────────────────────────────
+
+/** 세로 화면 기준 너비. 높이는 휴대폰 비율에 맞춰 GAME_H_MIN ~ GAME_H_MAX 사이 (길쭉한 폰은 판이 더 길어짐) */
+export const GAME_W = 720;
+export const GAME_H_MIN = 1280;
+export const GAME_H_MAX = 1600;
+
+/** 창 크기로 게임 높이를 정함. 가로로 넓은 창(PC 브라우저)은 기본 1280 */
+export function gameHeight(viewW: number, viewH: number): number {
+  if (!(viewW > 0 && viewH > 0) || viewH <= viewW) return GAME_H_MIN;
+  return Math.round(Math.min(GAME_H_MAX, Math.max(GAME_H_MIN, (GAME_W * viewH) / viewW)));
+}
+
+export interface PortraitLayout {
+  /** 맨 위: 처음으로 · 차례 표시 · 메뉴 */
+  top: Rect;
+  /** 플레이어 진행도 칩 (4명이면 한 줄, 5명 이상이면 두 줄) */
+  players: Rect;
+  /** 맵 판 (아래 한 줄 알림 포함) */
+  board: Rect;
+  /** 엄지가 닿는 아래: 내 체스맨, 손패, 안내, 행동 단추 */
+  dock: Rect;
+  /** 플레이어 칩 한 줄에 놓는 수 */
+  playerCols: number;
+}
+
+export const TOP_H = 64;
+export const PLAYER_ROW_H = 62;
+export const DOCK_H = 440;
+
+/** 세로 화면을 위에서부터 나눔. 남는 높이는 모두 판에 */
+export function portraitLayout(height: number, players: number, width = GAME_W): PortraitLayout {
+  const m = 6;
+  const rows = players > 4 ? 2 : 1;
+  const playerCols = Math.ceil(players / rows);
+  const top: Rect = { x: 0, y: 0, w: width, h: TOP_H };
+  const pl: Rect = { x: m, y: TOP_H, w: width - m * 2, h: rows * PLAYER_ROW_H };
+  const dock: Rect = { x: 0, y: height - DOCK_H, w: width, h: DOCK_H };
+  const boardY = pl.y + pl.h + 4;
+  const board: Rect = { x: 0, y: boardY, w: width, h: dock.y - boardY };
+  return { top, players: pl, board, dock, playerCols };
+}

@@ -17,8 +17,11 @@ export class TitleScene extends Scene {
       img.setScale(Math.max(width / img.width, height / img.height));
       this.add.rectangle(0, 0, width, height, 0x0e141d, 0.45).setOrigin(0);
     }
-    text(this, width / 2, 120, '다이스 소환사 (가제)', 60, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
-    text(this, width / 2, 184, `맵 「${sampleConfig(0).map.name}」 · 샘플 체스맨 4인 대전`, 22, COLOR.muted).setOrigin(0.5);
+    // 세로 화면: 제목은 위 1/4, 단추는 엄지가 닿는 아래쪽
+    const titleY = Math.round(height * 0.2);
+    text(this, width / 2, titleY - 36, '다이스 소환사', 64, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    text(this, width / 2, titleY + 30, '(가제)', 24, COLOR.muted).setOrigin(0.5);
+    text(this, width / 2, titleY + 80, `맵 「${sampleConfig(0).map.name}」 · 샘플 체스맨 4인 대전`, 21, COLOR.muted).setOrigin(0.5);
 
     const modes: [string, () => void, number][] = [
       ['봇 3명과 대전', () => this.scene.start('field', { humans: [0] } satisfies FieldData), COLOR.button],
@@ -26,14 +29,15 @@ export class TitleScene extends Scene {
       ['봇끼리 구경', () => this.scene.start('field', { humans: [] } satisfies FieldData), COLOR.subtle],
       ['체스맨 도감', () => this.scene.start('collection'), 0x6a4c93],
     ];
+    const btnY = height - 150 - modes.length * 92;
     modes.forEach(([label, go, color], i) => {
-      button(this, width / 2 - 220, 238 + i * 74, label, () => this.afterAssets(go), { w: 440, h: 62, size: 24, align: 'center', color });
+      button(this, 60, btnY + i * 92, label, () => this.afterAssets(go), { w: width - 120, h: 76, size: 26, align: 'center', color });
     });
 
     // 안드로이드 등에서 주소창 없이 꽉 차게 (아이폰 사파리는 '홈 화면에 추가'로)
     if (this.scale.fullscreen.available) {
-      const fs = button(this, width - 176, 16, '전체 화면', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), {
-        w: 160,
+      const fs = button(this, width - 156, 16, '전체 화면', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), {
+        w: 140,
         h: 52,
         size: 19,
         align: 'center',
@@ -43,8 +47,8 @@ export class TitleScene extends Scene {
     }
 
     const art = ASSET_URLS.size === 0 ? '아직 그림 파일이 없어 모든 그림을 임시 도형으로 표시합니다' : `그림 ${ASSET_URLS.size}/${IMAGE_TOTAL}개 적용 · 나머지는 임시 도형`;
-    const status = text(this, width / 2, height - 56, art, 17, COLOR.muted).setOrigin(0.5);
-    text(this, width / 2, height - 28, 'Codex 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#6f7f94').setOrigin(0.5);
+    const status = text(this, width / 2, height - 70, art, 17, COLOR.muted).setOrigin(0.5);
+    text(this, width / 2, height - 40, 'Codex 그림이 저장소에 들어오면 자동으로 바뀝니다', 15, '#6f7f94').setOrigin(0.5);
     // 그림을 뒤에서 받는 동안은 아래 줄에 진행률
     this.watchAssets((p) => status.setText(`그림 받는 중… ${Math.round(p * 100)}%`), () => status.setText(art));
   }
@@ -75,7 +79,7 @@ export class TitleScene extends Scene {
     const { width, height } = this.scale;
     // 덮개가 눌림을 받아 다른 버튼이 두 번 눌리지 않게
     this.add.rectangle(0, 0, width, height, 0x0e141d, 0.82).setOrigin(0).setInteractive().setDepth(50);
-    const [bw, bh] = [420, 14];
+    const [bw, bh] = [width - 160, 14];
     this.add.rectangle(width / 2 - bw / 2, height / 2 + 30, bw, bh, 0x2a3546).setOrigin(0, 0.5).setDepth(51);
     const bar = this.add.rectangle(width / 2 - bw / 2, height / 2 + 30, 0, bh, COLOR.goldN).setOrigin(0, 0.5).setDepth(52);
     const label = text(this, width / 2, height / 2 - 14, '', 24, COLOR.ink).setOrigin(0.5).setDepth(52);

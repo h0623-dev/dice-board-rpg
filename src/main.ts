@@ -3,17 +3,19 @@ import { BootScene } from './game/BootScene';
 import { CollectionScene } from './game/CollectionScene';
 import { FieldScene } from './game/FieldScene';
 import { TitleScene } from './game/TitleScene';
+import { GAME_W, gameHeight } from './game/layout';
 
+// 휴대폰 세로 화면 기준: 너비 720, 높이는 폰 비율에 맞춰 1280~1600 (길쭉한 폰은 판이 길어짐)
 const game = new Game({
   type: AUTO,
   parent: 'app',
-  width: 1280,
-  height: 720,
+  width: GAME_W,
+  height: gameHeight(window.innerWidth, window.innerHeight),
   backgroundColor: '#16202e',
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
   scene: [BootScene, TitleScene, FieldScene, CollectionScene],
-  // 휴대폰: 여러 손가락 터치, 화면 맞춤은 Scale.FIT (가로 1280×720 기준)
-  input: { activePointers: 2 },
+  // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
+  input: { activePointers: 3 },
 });
 
 // 코드를 받는 동안 보이던 HTML 글자(index.html #boot)는 게임이 뜨면 지움
