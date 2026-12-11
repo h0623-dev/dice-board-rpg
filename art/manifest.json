@@ -1881,6 +1881,36 @@
       "notes": "발판 아이콘 관문(초록). 황색·파랑은 코드에서 색조 변경 예정"
     },
     {
+      "id": "map-bg-ring-woods",
+      "path": "assets/images/maps/ring-woods.webp",
+      "kind": "map-bg",
+      "style": "B",
+      "size": "1536x1024",
+      "transparent": false,
+      "status": "generated",
+      "prompt": "Large painted game map background for a fantasy dice board game, seen from a high three-quarter (quarter-view) angle, bright anime game background style with clean outlines and soft cel shading, warm sunny daylight. A wide green forest region with gentle hills. Follow the attached layout guide exactly: the brown rings and lines mark where the board path will be placed, so keep those areas as open, flat, light grass and soft earth with nothing standing on them. Inside the lower-left ring: a small clear pond with lily pads and reeds. Inside the upper-middle ring: a mossy ancient stone circle around a tiny shrine. Inside the upper-right ring: one giant old tree with glowing blue mushrooms around its roots. Everywhere else: dense round-canopy forest, flower meadows, scattered rocks, a winding stream with small wooden footbridges near the bottom edge, and two or three tiny cottages with red roofs near the edges.",
+      "avoid": [
+        "text",
+        "numbers",
+        "logo",
+        "watermark",
+        "frame",
+        "border",
+        "people",
+        "characters",
+        "existing game maps",
+        "brown guide lines or dots",
+        "stone tiles",
+        "hexagon tiles",
+        "paved roads",
+        "objects on the path areas"
+      ],
+      "notes": "맵 배경 세 고리 숲길. 배치 안내도 art/refs/maps/ring-woods-layout.png (npm run map-guide)를 참고 그림으로 보냄. 길 자리를 비워 둘 것 / 원본 1536x1024 PNG → 1536x1024 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: stylized-concept. Paint an original fantasy dice-board RPG map background in a 1536×1024 landscape canvas, 3:2. Use art/refs/maps/ring-woods-layout.png as an exact spatial registration guide. Keep the full reference canvas and coordinates, without cropping, zooming, recentering, rotating, or changing the aspect ratio. Discard the graphic itself and its flat sage background. Every reference brown pixel, including the complete three loops, all connecting spans and both dead ends, marks ground that must remain level, open, quiet, short light grass with subtle soft earth mottling. Extend the clearance by at least 20 pixels in all directions so no tree crowns, rocks, buildings, water, plants taller than short grass, or strong shadows overlap a future hex tile. Let the open ground blend naturally into surrounding meadows, with no visible traced road, line, ring, dotted pattern, tile, or border.\nSpatial anchors at 1536×1024, measured from the upper left: lower-left loop centered at (291,646), its overall extent x=95–487, y=520–768, and its short vertical tail extends to (291,840). Center loop centered at (572,344), extent x=376–768, y=218–468. Their diagonal connector runs from (375,555) to (487,434). Horizontal connector runs from (741,344) to (1077,344). Upper-right loop centered at (1245,344), extent x=1049–1441, y=219–468. Its long diagonal tail runs from (1245,448) down-left to (965,733). Keep all these spans unobstructed. Small clear pond with lily pads and reeds tucked safely inside the lower-left loop around (288,643). Small mossy ancient stone circle with a tiny shrine safely inside the center loop around (565,341). One giant old tree with glowing blue mushrooms around its roots safely inside the upper-right loop around (1260,349); keep the entire on-screen canopy clear of the future track. Keep each interior landmark's visible silhouette well clear of the guide footprint. Outside the protected ground, paint dense round-canopy woodland, gentle green hills, flower meadows, scattered rocks and two or three tiny red-roof cottages near the edges. Put a winding stream with small wooden footbridges along the bottom edge below y=875, clear of both tails.\nHigh three-quarter overhead view, with a consistent viewpoint and shallow perspective that preserves the exact screen placement. Bright original anime fantasy game background, clean linework, cel-shaded forms with soft highlights, moderately saturated greens, warm sunlight from the upper left and cool blue-tinged shadows. Full-bleed opaque terrain. No letters, numbers, logos, watermarks, signatures, frame, border, people, characters, existing game maps or recognizable IP, brown guide lines or dots, stone tiles, hexagonal tiles, paved roads or objects on the reserved ground.\n\nRefinement pass: Image 1 is the full-canvas painted base to edit, and Image 2 is the exact pixel-coordinate protection mask. Preserve the existing scene, coverage, details and alignment wherever possible. Make one targeted correction: scale the upper-right landmark tree (including canopy, visible roots, mushrooms, and its shadow) down within its own clearing without moving the clearing. Its complete visible silhouette must fit between x=1130 and x=1360 and between y=269 and y=413. In particular remove all existing tree canopy from y=219 through y=263 and replace with the same open, short meadow grass as the neighboring ground, because the top arc of game tiles goes there. The tree is still visually ancient and broader than regular background trees. The guide is not visible in the output. The output is the original full 1536×1024 canvas with no crop and no frame.",
+      "tool": "image_gen"
+    },
+    {
       "id": "map-bg-gate-corridor",
       "path": "assets/images/maps/gate-corridor.png",
       "kind": "map-bg",
