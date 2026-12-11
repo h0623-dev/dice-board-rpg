@@ -1,4 +1,4 @@
-// 개발 도구: Tripo 3D 모델(GLB)을 체스맨 말 그림(512×512 PNG)으로 렌더해 저장한다.
+// 개발 도구: Tripo 3D 모델(GLB)을 체스맨 말 그림(512×512 PNG)으로 렌더해 보낸다. 저장 창구가 게임용 384×384 투명 webp로 줄여 저장.
 // npm run dev 후 http://localhost:5173/tools/render-pieces.html
 import type { Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

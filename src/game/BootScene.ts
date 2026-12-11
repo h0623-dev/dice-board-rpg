@@ -1,23 +1,32 @@
 import { Scene } from 'phaser';
-import { preloadAssets } from './assets';
-import { COLOR, text } from './theme';
+import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, assetId, preloadAssets } from './assets';
 
-/** manifest에 파일이 있는 그림을 미리 불러옴. 없는 그림은 각 화면이 플레이스홀더로 그림 */
+/**
+ * 시작: 타이틀을 바로 띄우고, 그림은 이 장면이 뒤에서 받는다 (휴대폰 첫 로딩 대기 줄이기).
+ * 이 장면은 아무것도 그리지 않고 계속 살아 있으면서 불러오기만 맡음. 진행 상황은 registry로 알림.
+ * 그림이 다 오기 전에 게임을 시작하려 하면 타이틀이 진행률을 보여 주고 기다림. 없는 그림은 각 화면이 플레이스홀더로 그림.
+ */
 export class BootScene extends Scene {
   constructor() {
     super('boot');
   }
 
   preload(): void {
-    const { width, height } = this.scale;
-    const label = text(this, width / 2, height / 2, '불러오는 중…', 18, COLOR.muted).setOrigin(0.5);
-    this.load.on('progress', (v: number) => label.setText(`불러오는 중… ${Math.round(v * 100)}%`));
     // 그림 하나가 깨져도 게임은 플레이스홀더로 계속
     this.load.on('loaderror', (file: { key: string }) => console.warn(`그림을 불러오지 못함: ${file.key}`));
-    preloadAssets(this.load);
+    // 타이틀 배경(대표 그림)이 있으면 그것만 먼저
+    const keyArt = ASSET_URLS.get(assetId.keyArt);
+    if (keyArt) this.load.image(assetId.keyArt, keyArt);
   }
 
   create(): void {
-    this.scene.start('title');
+    this.registry.set(ASSETS_READY, false);
+    this.registry.set(ASSETS_PROGRESS, 0);
+    this.load.on('progress', (v: number) => this.registry.set(ASSETS_PROGRESS, v));
+    this.load.once('complete', () => this.registry.set(ASSETS_READY, true));
+    const queued = preloadAssets(this.load, (id) => this.textures.exists(id));
+    this.scene.launch('title');
+    if (queued === 0) this.registry.set(ASSETS_READY, true);
+    else this.load.start();
   }
 }

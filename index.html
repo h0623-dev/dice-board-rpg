@@ -52,12 +52,29 @@
         border-radius: 10px;
         transform: rotate(90deg);
       }
+      /* 게임 코드를 받는 동안 (main.ts가 게임이 뜨면 지움) */
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #8a9bb0;
+        font: 600 18px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+        pointer-events: none;
+        animation: boot-pulse 1.2s ease-in-out infinite alternate;
+      }
+      @keyframes boot-pulse {
+        from { opacity: 0.45; }
+        to { opacity: 1; }
+      }
       @media (orientation: portrait) and (max-width: 900px) {
         #rotate { display: flex; }
       }
     </style>
   </head>
   <body>
+    <div id="boot">불러오는 중…</div>
     <div id="app"></div>
     <div id="rotate"><div><div class="phone"></div>휴대폰을 가로로 돌려 주세요</div></div>
     <script type="module" src="/src/main.ts"></script>

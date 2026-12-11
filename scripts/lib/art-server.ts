@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
 import { entry, markPieceRendered, readManifest, safePath, today, writeManifest } from './manifest';
 
-/** 렌더 결과 PNG가 들어갈 수 있는 폴더 */
+/** 렌더 결과(게임용 투명 webp)가 들어갈 수 있는 폴더 */
 export const PIECES_DIR = 'assets/images/chessmen/pieces/';
 const PNG_PREFIX = 'data:image/png;base64,';
 const MAX_BODY = 8 * 1024 * 1024;
@@ -65,14 +65,18 @@ export function artToolsPlugin(): Plugin {
       server.middlewares.use('/__art/piece', (req, res) => {
         if (req.method !== 'POST') return json(res, 405, { error: 'POST만 됩니다' });
         readBody(req)
-          .then((raw) => {
+          .then(async (raw) => {
             const { id, png, settings } = JSON.parse(raw) as { id: string; png: string; settings?: Record<string, unknown> };
             if (typeof png !== 'string' || !png.startsWith(PNG_PREFIX)) throw new Error('PNG 데이터가 아닙니다');
             const m = readManifest(root);
             const e = markPieceRendered(m, id, today(), settings ?? {});
+            // 휴대폰 첫 로딩: manifest size(384) 투명 webp로 줄여 저장 (codex-art 후처리와 같은 형식)
+            e.path = e.path.replace(/\.png$/, '.webp');
             const abs = safePath(root, e.path, PIECES_DIR);
             mkdirSync(dirname(abs), { recursive: true });
-            writeFileSync(abs, Buffer.from(png.slice(PNG_PREFIX.length), 'base64'));
+            const size = Number(String(e.size ?? '384x384').split('x')[0]);
+            const { default: sharp } = await import('sharp');
+            writeFileSync(abs, await sharp(Buffer.from(png.slice(PNG_PREFIX.length), 'base64')).resize(size, size).webp({ quality: 90, alphaQuality: 100 }).toBuffer());
             writeManifest(root, m);
             json(res, 200, { ok: true, path: e.path });
           })

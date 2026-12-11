@@ -42,7 +42,17 @@ export const assetId = {
   keyArt: 'concept-b',
 };
 
-export function preloadAssets(load: Loader.LoaderPlugin): number {
-  for (const [id, url] of ASSET_URLS) load.image(id, url);
-  return ASSET_URLS.size;
+/** 그림 불러오기 상태 (game.registry). 타이틀을 먼저 띄우고 그림은 BootScene이 뒤에서 받음 */
+export const ASSETS_READY = 'assetsReady';
+export const ASSETS_PROGRESS = 'assetsProgress';
+
+/** 받을 그림을 loader에 넣음. skip이 참인 id(이미 받은 것)는 건너뜀. 반환: 넣은 수 */
+export function preloadAssets(load: Loader.LoaderPlugin, skip: (id: string) => boolean = () => false): number {
+  let n = 0;
+  for (const [id, url] of ASSET_URLS) {
+    if (skip(id)) continue;
+    load.image(id, url);
+    n++;
+  }
+  return n;
 }
