@@ -2865,13 +2865,13 @@
     },
     {
       "id": "map-bg-ring-woods",
-      "path": "assets/images/maps/ring-woods.webp",
+      "path": "assets/images/maps/ring-woods.png",
       "kind": "map-bg",
       "style": "B",
       "size": "1536x1024",
       "transparent": false,
-      "status": "generated",
-      "prompt": "Fantasy dice board game map in a vivid stylized mobile RPG world-map style, seen from a high three-quarter angle like a raised diorama game board. Bold dark outlines, crisp cel shading, saturated colors, strong sunlight with clear shadows, chunky round-canopy trees and clearly readable shapes. Follow the attached layout guide exactly: along every brown ring and line paint a wide light earthen trail with small cobblestones, exactly as wide as the brown band, and keep the trail completely clear of objects (the game places hexagon stepping stones on it). Inside the lower-left ring: a sparkling turquoise pond with lily pads and a tiny wooden pier. Inside the upper-middle ring: ruined stone pillars around a small shrine with floating blue rune stones. Inside the upper-right ring: one giant ancient tree with glowing blue mushrooms and hanging lanterns. Around them: dense forest, flower meadows, glowing magic crystals in small clearings, a small ruined castle tower with fluttering banners near the top edge, a windmill hamlet near the bottom-right, and a river with wooden bridges along the bottom. The outer border of the land drops into rocky cliffs with a waterfall at one corner and soft clouds beyond, like the edge of a game board island.",
+      "status": "requested",
+      "prompt": "Fantasy dice board game map in a vivid stylized mobile RPG world-map style, seen from a high three-quarter angle like a raised diorama game board. Bold dark outlines, crisp cel shading, saturated colors, warm golden late-afternoon sunlight with clear shadows, clearly readable shapes. Theme: a lantern kingdom at war with a shadow legion made of fog and soot; old gothic stone architecture, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern must hang from an iron bracket, hook or chain, or sit on top of a post; none float. Follow the attached layout guide exactly: along every brown line paint a wide light earthen trail with small cobblestones, exactly as wide as the brown band, and keep the trail completely clear of objects (the game places hexagon stepping stones on it). Scene: the border forest of the lantern kingdom. Inside the lower-left ring: a sparkling turquoise pond with lily pads, a tiny wooden pier and one stone lantern post on the shore. Inside the upper-middle ring: a small ruined gothic chapel with broken pointed arches and a bell, a lit lantern hanging from an iron bracket beside its door. Inside the upper-right ring: one giant ancient oak, the border watch tree, with several lit lanterns hanging from its branches on short chains. Around them: dense round-canopy forest and flower meadows, a wooden border watchtower fort with four banners (crimson, blue, green, gold) near the top edge, a small lantern-lit hamlet with steep roofs near the bottom-right, and a river with wooden bridges along the bottom. In the far upper-left corner only, a small patch of creeping purple-gray fog with withered trees, where the shadow legion comes from. The outer border of the land drops into rocky cliffs with a waterfall at one corner and soft clouds beyond, like the edge of a game board island.",
       "avoid": [
         "text",
         "numbers",
@@ -2885,12 +2885,14 @@
         "hexagon tiles",
         "stepping stones",
         "guide dots",
-        "objects on the trail"
+        "objects on the trail",
+        "night scene",
+        "dark gloomy colors",
+        "floating lanterns"
       ],
-      "notes": "맵 배경 세 고리 숲길. 배치 안내도 art/refs/maps/ring-woods-layout.png (npm run map-guide)를 참고 그림으로 보냄. 2026-12-11 게임 맵 화풍으로 다시 그림 (사용자 요청 \"지형도 게임의 느낌이 날 수 있게\"): 진한 색·또렷한 외곽선, 안내도 띠 자리에 흙길, 가장자리 절벽·구름 / 원본 1536x1024 PNG → 1536x1024 webp",
-      "generatedAt": "2026-12-11",
+      "notes": "맵 배경 「국경 숲 세 갈래 길 (1장)」 — 테마 A안 (2026-12-11). 배치 안내도 art/refs/maps/ring-woods-layout.png와 화풍 참고 art/refs/maps/style-ring-woods.webp(사용자가 고른 게임 맵 화풍)를 함께 보냄",
       "tool": "image_gen",
-      "finalPrompt": "Create a finished opaque raster background for an original fantasy dice board RPG, 1536×1024 landscape (3:2). Image 1, art/refs/maps/ring-woods-layout.png, is the exact registration template for the game overlay. Preserve its full canvas, camera framing, and road silhouette at the same pixel positions. Treat its brown bands as stencil masks: repaint every brown band in place edge to edge with pale warm sandy packed earth and a tasteful subtle scattering of tiny embedded gravel. Erase all dark oval markers into this uniform trail material. Paint illustrated terrain everywhere else instead of the flat guide color. Do not recompose, zoom, crop, rotate, recenter, or move, narrow, widen, or round off the trail ends. Keep the trail surface and the entire space above it clear, with no overlaps from treetops, shadows that obscure the route, rocks, buildings, water, or props. There are exactly three oval ring paths, a straight rising diagonal between the lower-left and upper-middle rings, a straight horizontal link between the upper-middle and upper-right rings, a short vertical dead end descending from the bottom of the lower-left ring, and a long straight diagonal dead end running down-left from the bottom of the upper-right ring. Keep those dead ends isolated and fully in frame. For registration on the 1536×1024 canvas, the ring centers are approximately (291,645), (573,344), and (1245,344), their outer bounds approximately (96,521)–(488,767), (376,218)–(769,468), and (1049,219)–(1440,469). The horizontal road is centered at y=344, the short stem ends near (291,839), and the long diagonal ends near (964,751). Trace the provided guide directly because the gameplay overlay is fixed.\n\nRender a high three-quarter view of a raised island diorama in vivid original anime fantasy mobile game background style. Bold clean dark outlines, crisp cel shading with soft highlights, saturated greens and clear shapes, round tree canopies, warm sunlight from the upper left, cool blue shadows. Lower-left oval interior: sparkling turquoise pond with lily pads and a tiny wooden pier entirely within its clearing. Upper-middle oval interior: small shrine among ruined stone pillars and floating blue magical stones, with no glyphs. Upper-right oval interior: an ancient tree with blue glowing mushrooms and hanging lanterns, canopy fully inside the route. Beyond the trail: dense forest, flower meadows, crystals in clearings, small ruined tower with plain fluttering banners near the top, windmill hamlet below and to the right, and a separate river with wooden bridges along the bottom safely away from all playable trail segments. The land drops into rocky cliffs at the perimeter with a waterfall and soft clouds beyond. Paint edge to edge without a graphic frame. No text, numbers, glyphs, logos, watermarks, signatures, graphic borders, people, characters, existing game maps or IP, hexagon tiles, stepping stones, guide dots or guide background color, additional trail segments, or objects on the trail."
+      "replace": true
     },
     {
       "id": "map-bg-gate-corridor",
@@ -2900,7 +2902,7 @@
       "size": "1536x1024",
       "transparent": false,
       "status": "requested",
-      "prompt": "Map background seen from a high three-quarter angle: a wide sunny meadow valley with a slow river along the bottom edge, scattered ancient stone gate arches overgrown with ivy, small groves of trees and low rocky hills around the edges. The large central area is open grass with no roads, no paths and no tiles, so game tiles can be placed on top later.",
+      "prompt": "Fantasy dice board game map in a vivid stylized mobile RPG world-map style, seen from a high three-quarter angle like a raised diorama game board. Bold dark outlines, crisp cel shading, saturated colors, warm golden late-afternoon sunlight with clear shadows, clearly readable shapes. Theme: a lantern kingdom at war with a shadow legion made of fog and soot; old gothic stone architecture, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern must hang from an iron bracket, hook or chain, or sit on top of a post; none float. Follow the attached layout guide exactly: along every brown line paint a wide light earthen trail with small cobblestones, exactly as wide as the brown band, and keep the trail completely clear of objects (the game places hexagon stepping stones on it). Scene: the long royal road through the ruins of the fallen capital. The trail runs straight across the middle from left to right and splits into two narrow loops twice. At each of the two loops stands a great ruined gothic city gate: tall broken gate towers just above and just below the loop with crumbling city walls running up and down from them, the walls broken open where the trail passes so nothing covers the trail. Iron lantern posts with lit lanterns line both sides of the road at intervals, a few torn knight-order banners hang from the walls. Upper half: the ruined capital skyline with a collapsed cathedral, broken spires and rooftops, and far away in the upper-right on a hill one tall slender tower with a warm golden light at its top (the first lantern tower). Lower half: an overgrown old plaza with cracked paving and a dry fountain, a moat with a stone bridge, and garden hedges. Small drifts of purple-gray fog in the far corners only. The outer border of the land drops into rocky cliffs with soft clouds beyond, like the edge of a game board island.",
       "avoid": [
         "text",
         "numbers",
@@ -2908,14 +2910,19 @@
         "watermark",
         "frame",
         "border",
-        "chibi proportions",
-        "existing game characters",
-        "roads",
-        "paths",
-        "tiles",
-        "buildings in the center"
+        "people",
+        "characters",
+        "existing game maps",
+        "hexagon tiles",
+        "stepping stones",
+        "guide dots",
+        "objects on the trail",
+        "night scene",
+        "dark gloomy colors",
+        "floating lanterns"
       ],
-      "notes": "맵 배경 관문 회랑. 길·발판을 그리지 말 것"
+      "notes": "맵 배경 「무너진 왕도의 성문들 (2장)」 — 테마 A안 (2026-12-11). 배치 안내도 art/refs/maps/gate-corridor-layout.png와 화풍 참고 art/refs/maps/style-ring-woods.webp(사용자가 고른 게임 맵 화풍)를 함께 보냄",
+      "replace": true
     },
     {
       "id": "app-icon",

@@ -71,7 +71,9 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
     const guide = `art/refs/maps/${e.id.replace(/^map-bg-/, '')}-layout.png`;
-    return fileExists(root, guide) ? [guide] : [];
+    // 두 번째: 사용자가 「게임 느낌」으로 고른 맵 배경 (화풍만 맞춤)
+    const style = 'art/refs/maps/style-ring-woods.webp';
+    return [guide, style].filter((r) => fileExists(root, r));
   }
   return [];
 }
@@ -124,6 +126,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(
       `- 첨부한 그림(${refs[0].split('/').pop()})은 게임 판의 배치 안내도야. 갈색 선과 점은 나중에 게임 코드가 육각형 발판을 얹을 길 자리야. 안내도와 똑같은 구도·위치로 지형을 그리고, 갈색 띠 자리에는 띠 폭 그대로 밝은 흙길(작은 자갈 섞인)을 그려. 그 길 위에는 나무·바위·건물·물을 두지 마. 안내도의 점·바탕색 자체와 육각형 발판은 그리지 마. 화면 밖으로 잘리지 않게 안내도 전체를 같은 비율로 채워.`,
     );
+    if (refs[1]) lines.push(`- 두 번째 첨부 그림(${refs[1].split('/').pop()})은 사용자가 고른 이 게임의 맵 화풍이야. 진한 색·또렷한 외곽선·셀 채색·높은 시점·가장자리 절벽처럼 화풍과 밝기만 맞추고, 지형·건물·배치는 베끼지 말고 manifest prompt대로 새로 그려.`);
   } else if (e.kind === 'theme-concept' && refs.length && Array.isArray(e.references)) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 앞서 만든 테마 시안과 체스맨 카드야. manifest 항목 notes에 적힌 대로 어떤 그림에서 무엇(화면 장식 / 인물 분위기 / 화풍)을 가져올지 따르고, 그림을 그대로 베끼지 말고 manifest prompt의 장면을 새로 그려. 게임 테마 시안이라 글자는 넣지 마 (화면 예시의 글자 자리는 빈 띠나 도형으로).`,
