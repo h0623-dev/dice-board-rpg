@@ -3326,12 +3326,12 @@
     },
     {
       "id": "ui-drum",
-      "path": "assets/images/ui/drum.png",
+      "path": "assets/images/ui/drum.webp",
       "kind": "ui-part",
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game UI button: a small round war drum seen from slightly above (three-quarter top view), red leather drum shell with gold rope lacing in a zigzag pattern, brass rim, pale cream drumhead on top that is completely plain and empty (the game will place a die on it), two small red tassels hanging at the sides. Centered, clean anime game-UI rendering with crisp outlines, transparent background.",
       "avoid": [
         "text",
@@ -3340,16 +3340,19 @@
         "logo",
         "watermark"
       ],
-      "notes": "판 오른쪽 아래·전투 VS 아래 굴리기 단추 (A안 「전쟁 북」). 북 위 흰 주사위는 코드가 얹음"
+      "notes": "판 오른쪽 아래·전투 VS 아래 굴리기 단추 (A안 「전쟁 북」). 북 위 흰 주사위는 코드가 얹음 / 원본 384x384 → 384x384 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a single new game UI sprite: the small round war drum roll button from the attached fantasy board RPG concepts. Image 1 (theme-a-screen.png) is a style reference for the red leather, gold rope and red tassels of the drum on the lower right. Image 2 (theme-a-battle.png) is a style and object reference for the drum at bottom center, especially its plain pale cream drumhead, warm polished brass and compact proportions. Use only the drum as the subject. Paint in the same crisp hand-painted fantasy anime game style with clean contours, cel shading and smooth highlights, saturated warm crimson, polished golden brass catching warm upper-left light, and subtly cool form shading. Camera centered near straight-on and slightly elevated, a shallow three-quarter top view that shows a broad oval drumhead and a short round shell. Make the pale cream drumhead completely plain and empty, with soft even material shading and a wide clear center for a die to be added by the game. Use a rich red leather shell, neatly anchored gold rope zigzag lacing, a narrow physical brass drum rim and two small red tassels hanging from real side attachments. Center the complete drum with consistent clear margins on a square canvas, targeting 384 × 384 pixels. The surrounding canvas must be fully transparent with a genuine alpha channel. Exclude cast shadows, floor, pedestal, scenery, glow, outer frame or graphic border, any other objects, dice, pips, characters, hands, faces, lanterns, text, letters, numbers, logos, watermarks and signatures.",
+      "tool": "image_gen"
     },
     {
       "id": "ui-seal",
-      "path": "assets/images/ui/seal.png",
+      "path": "assets/images/ui/seal.webp",
       "kind": "ui-part",
       "style": "B",
       "size": "256x256",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game UI emblem: a single round wax seal stamp with irregular wavy melted edges and a raised rim, made of pale ivory-white wax (so the game can tint it any color), the center is a smooth plain recessed disk with no emblem, no letters. Soft glossy highlights, crisp anime game-UI rendering, front view, transparent background.",
       "avoid": [
         "text",
@@ -3358,16 +3361,19 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 승리·패배 표시 밀랍 인장 (A안). 흰 밀랍이라 코드가 기사단 색으로 물들이고 가운데에 「승리」「패배」 글자를 얹음"
+      "notes": "전투 승리·패배 표시 밀랍 인장 (A안). 흰 밀랍이라 코드가 기사단 색으로 물들이고 가운데에 「승리」「패배」 글자를 얹음 / 생성 원본 1254x1254 → 저장 256x256 PNG / 원본 256x256 → 256x256 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Create a single game UI sprite for a fantasy anime board RPG: a round wax seal, viewed straight-on and centered. Use theme-a-battle.png as the primary shape and material reference, especially the glossy red wax seal in the upper right. Use the tiny wax seal on the envelope in theme-a-screen.png as a secondary visual reference. Match the references' hand-painted anime UI rendering, crisp contours, cel shading with soft glossy specular highlights, and wax sheen. Use the exact asset palette specified here: pale ivory-white wax throughout, with restrained warm upper-left highlights and subtle cool neutral form shading suitable for tinting in game. Shape the wax as one continuous piece with a gently irregular wavy melted perimeter and a shallow raised rim made of the same ivory wax. Keep the broad, smoothly recessed central disk entirely plain for game-rendered lettering. Show only this one seal, with no detached droplets. Square composition targeting 256 × 256 pixels, comfortably filled with even transparent margins and clean edges around the intact silhouette. Output a genuinely transparent background with an alpha channel. Exclude cast shadows, ground, backdrop, external border, outline frame, metal trim, glows, people, hands, faces, props, lanterns, inscriptions, symbols, emblems, text, letters, numbers, logos, watermarks and signatures.",
+      "tool": "image_gen"
     },
     {
       "id": "ui-ribbon",
-      "path": "assets/images/ui/ribbon.png",
+      "path": "assets/images/ui/ribbon.webp",
       "kind": "ui-part",
       "style": "B",
       "size": "1024x256",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game UI element: a long horizontal cloth war banner ribbon, plain pale ivory-white cloth (so the game can tint it any color) with a thin gold embroidered edge trim, both ends folded back with swallow-tail notched tips, gentle waves. The middle is wide and empty for a title. Front view, crisp anime game-UI rendering, transparent background.",
       "avoid": [
         "text",
@@ -3376,7 +3382,10 @@
         "logo",
         "watermark"
       ],
-      "notes": "차례 시작 배너 「○○, 진군!」 군기 띠 (A안). 흰 천이라 코드가 플레이어 색으로 물들임"
+      "notes": "차례 시작 배너 「○○, 진군!」 군기 띠 (A안). 흰 천이라 코드가 플레이어 색으로 물들임 / 생성 원본 2172x724 → 저장 1024x256 PNG (알파 채널 유지) / 원본 1024x256 → 1024x256 webp",
+      "generatedAt": "2026-12-11",
+      "finalPrompt": "Use case: ui-mockup. Create one isolated raster game UI asset, a long horizontal cloth war banner ribbon, viewed straight-on. The two supplied images are style references only: match the hand-painted anime fantasy UI treatment of the fabric banners at the top of theme-a-screen.png and the upper red cloth banner in theme-a-battle.png, with crisp contours, cel shading, soft satin highlights, and restrained material sheen. Use plain pale ivory-white cloth overall for later in-game tinting, with warm upper-left lighting and subtly cool neutral shading inside the folds. No gold trim, embroidery, border, edging, frame, or outline stroke. Render a continuous length of cloth with both ends folded back and each end finishing in a visibly V-notched swallowtail tip. Give it gentle horizontal waves and keep its long broad middle empty and relatively smooth so that a title can be rendered there in game. Only this one ribbon, with no pole or attachments. Target 1024 × 256, a 4:1 wide asset, centered and fully visible from tip to tip. If the tool requires a taller canvas, keep the ribbon silhouette itself approximately 4.2:1 wide to high in the central strip, leaving fully transparent space above and below for the final crop. Keep clear margins around the complete silhouette. Output a real transparent background with an alpha channel. No cast shadow, ground, floor, backdrop, surrounding glow, characters, faces, hands, props, symbols, writing, text, letters, numbers, logos, watermark, or signature.\n\nImage edit prompt:\nEdit this single isolated game UI ribbon. Preserve its warm pale ivory-white cloth, hand-painted anime UI rendering, soft satin gloss, upper-left highlights, cool-neutral fold shading, straight-on view, wide smooth blank center, and two folded-back V-notched swallowtail ends. Increase the vertical height of the entire cloth silhouette substantially, by approximately 65 to 75 percent at the same width, so its opaque tip-to-tip width is about 4.5 times its opaque height. For example, on a 3:1 landscape canvas the fully visible ribbon should occupy about 96% of the canvas width and 64% of the canvas height. Do not add any edging, sewn trim, embroidery, border, outlines, hardware, ornament, text, letters, numbers, logos, signatures, people, other objects, ground, or cast shadow. Keep only the connected fabric silhouette, with clean smooth alpha edges and every pixel outside that silhouette fully transparent. Remove all detached specks and colored matte fringe. Return a genuine RGBA cutout. The final asset will be framed in a 1024 × 256 PNG.",
+      "tool": "image_gen"
     }
   ]
 }
