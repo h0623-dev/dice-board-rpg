@@ -4,7 +4,8 @@ import type { Rect } from '../layout';
 import { bannerChip } from '../chrome';
 import { PLAYER_COLORS, fitText, text } from '../theme';
 
-const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '질풍', truce: '휴전', collapse: '붕괴' };
+/** 플레이어에게 걸린 효과 (아이템 카드 이름에서 따옴: 전령의 군화, 정전 나팔, 보급로 차단) */
+const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '군화', truce: '정전', collapse: '차단' };
 
 /**
  * 세로 화면 맨 위 아래쪽 줄: 플레이어마다 기사단 깃발 칩 (이름, 남은 칸, 전투 승, 손패 수).
@@ -36,9 +37,17 @@ export class PlayerBar {
       this.root.add(bannerChip(sc, x, y + drop, w, h, color, active));
       if (!active && now !== null) this.root.add(sc.add.rectangle(x, y, w, h, 0x000000, 0.18).setOrigin(0));
       const me = humans.size > 0 && humans.size < s.players.length && humans.has(p.id) ? ' (나)' : '';
-      const effects = p.effects.map((e) => `${EFFECT_NAMES[e.type]}${e.turns}`).join(' ');
       const style = { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 };
-      this.root.add(fitText(text(sc, x + w / 2, y + drop + 7, `${p.name}${me}${effects ? ` ${effects}` : ''}`, 18, '#ffffff', style).setOrigin(0.5, 0), w - 14, 15));
+      this.root.add(fitText(text(sc, x + w / 2, y + drop + 7, `${p.name}${me}`, 18, '#ffffff', style).setOrigin(0.5, 0), w - 14, 15));
+      // 걸린 효과는 이름에 붙이지 않고 깃발 위쪽 모서리에 작은 표로 (이름이 뭉개지지 않게)
+      p.effects.forEach((e, k) => {
+        const label = text(sc, 0, 0, `${EFFECT_NAMES[e.type] ?? e.type} ${e.turns}`, 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5);
+        const bw = label.width + 12;
+        const bx = x + w - 4 - bw / 2 - k * (bw + 4);
+        const by = y + drop - 2;
+        this.root.add(sc.add.rectangle(bx, by, bw, 22, 0x1a0e06, 0.9).setStrokeStyle(1, 0xf0c060));
+        this.root.add(label.setPosition(bx, by));
+      });
       this.root.add(fitText(text(sc, x + w / 2, y + drop + h - 9, `${playerDistance(s, p.id)}칸 · 승${p.battleWins} · 카드${p.hand.length}`, 16, '#fff3d6', { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(0.5, 1), w - 18, 14));
     });
   }

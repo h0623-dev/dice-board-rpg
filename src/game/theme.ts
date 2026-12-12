@@ -162,6 +162,9 @@ export function fitText(t: GameObjects.Text, width: number, minSize = 13): GameO
 }
 
 /** 체스맨 이름에서 개인 이름 (예: '검은 결투가 라겐' → '라겐') */
+/** 마지막 낱말만으로는 누군지 알기 어려운 이름 (마물 등) */
+const SHORT_NAMES: Record<string, string> = { '종탑의 석상 괴물': '석상 괴물', '그을린 손': '그을린 손' };
+
 export function personalName(full: string): string {
-  return full.split(' ').at(-1) ?? full;
+  return SHORT_NAMES[full] ?? full.split(' ').at(-1) ?? full;
 }
