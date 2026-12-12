@@ -21,7 +21,16 @@ export interface Fighter {
   attrColor: number;
   /** 사람이 조작하는 쪽 (공격 쪽이 사람이면 VS 아래 굴리기 단추를 눌러야 굴림) */
   human: boolean;
+  /** 휘두르는 동작 (주사위를 굴리는 체스맨의 속성에서 정함) */
+  style: AttackStyle;
 }
+
+/**
+ * 공격 동작 (원작 전투 화면의 「베는 동작 + 빛 줄기」에서 얻은 생각을 속성마다 다르게 넓힘 [제안]):
+ * 검 = 두 번 베기(초승달 빛), 성배 = 빛 구슬 쏘기, 지팡이 = 뛰어올라 내려찍기(충격파), 원반 = 세 번 빠르게 베기,
+ * 기본형 = 짧게 찌르기, 수문장·마물 = 할퀴기(세 줄 손톱 자국)
+ */
+export type AttackStyle = 'sword' | 'magic' | 'smash' | 'rush' | 'jab' | 'claw';
 
 const SIDE_X = 200;
 const PLATFORM_Y = -36;
@@ -57,6 +66,9 @@ export class BattleStage {
   private details: GameObjects.Text[] = [];
   /** 양쪽 발판 위 캐릭터 묶음 (공격 동작·사라짐에 씀. 발판은 제자리) */
   private crews: [GameObjects.Container, GameObjects.Container] | null = null;
+  /** 양쪽에서 앞에 크게 선 캐릭터 (휘두를 때 이 그림을 기울임) */
+  private heroes: [GameObjects.Components.Transform | null, GameObjects.Components.Transform | null] = [null, null];
+  private styles: [AttackStyle, AttackStyle] = ['sword', 'sword'];
   private lastRoll: BattleRoll | null = null;
   /** 공격 쪽이 사람이면 단추를 눌러야 굴림, 아니면 잠깐 뒤 저절로 눌림 */
   private manual = false;
@@ -105,7 +117,10 @@ export class BattleStage {
     }) as [GameObjects.Text, GameObjects.Text];
     this.root.add(text(this.scene, 0, SCORE_Y + 8, ':', 42, COLOR.gold, { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 6 }).setOrigin(0.5));
 
-    this.crews = [this.platform(attacker, -SIDE_X, '공격', 0), this.platform(defender, SIDE_X, '방어', 120)];
+    this.styles = [attacker.style, defender.style];
+    this.crews = [this.platform(attacker, -SIDE_X, '공격', 0, true), this.platform(defender, SIDE_X, '방어', 120, false)];
+    // 주사위를 굴리는 팀원(또는 수문장)이 맨 마지막에 들어 있음
+    this.heroes = this.crews.map((c) => (c.last as unknown as GameObjects.Components.Transform | null) ?? null) as [GameObjects.Components.Transform | null, GameObjects.Components.Transform | null];
 
     const vs = text(this.scene, 0, PLATFORM_Y - 10, 'VS', 54, '#ff5a5f', { fontStyle: 'bold italic', stroke: '#2a0a06', strokeThickness: 7 }).setOrigin(0.5).setScale(0.2);
     this.root.add(vs);
@@ -121,7 +136,7 @@ export class BattleStage {
   }
 
   /** 솟아오르는 발판 + 그 위에 선 팀원(또는 수문장) + 이름띠. 캐릭터 묶음을 돌려줌 */
-  private platform(f: Fighter, x: number, role: string, delay: number): GameObjects.Container {
+  private platform(f: Fighter, x: number, role: string, delay: number, faceRight: boolean): GameObjects.Container {
     const box = this.scene.add.container(x, 0);
     const g = this.scene.add.graphics();
     const ry = PLATFORM_R * 0.62;
@@ -137,6 +152,8 @@ export class BattleStage {
     g.lineStyle(3, 0x1a1410, 1).strokePoints(top, true);
     box.add(g);
     const crew = this.scene.add.container(0, 0, this.fighters(f));
+    // 말 그림은 모두 왼쪽을 보고 그려져 있어, 왼쪽(공격) 발판의 캐릭터는 뒤집어 서로 마주 보게
+    if (faceRight) crew.each((o: GameObjects.GameObject) => o instanceof GameObjects.Image && o.setFlipX(true));
     box.add(crew);
     const label = fitText(text(this.scene, 0, PLATFORM_Y + ry + PILLAR + 20, `${role} · ${f.name}`, 17, '#ffffff', { fontStyle: 'bold', backgroundColor: '#' + f.color.toString(16).padStart(6, '0'), padding: { x: 10, y: 4 } }).setOrigin(0.5), 260);
     box.add(label);
@@ -195,7 +212,7 @@ export class BattleStage {
     const views = sides.map((side, i) => this.layDice(side, i === 0 ? -SIDE_X : SIDE_X));
     await this.wait(300 / speed);
     await this.pressRoll(speed);
-    await this.attack(speed);
+    await this.attack(0, speed);
     await this.wait(200 / speed);
     for (let i = 0; i < 2; i++) {
       await Promise.all(views[i].map((d, k) => d.tumble(sides[i].dice[k], (650 + k * 330) / speed, DIE * 0.6, k === 0)));
@@ -263,41 +280,190 @@ export class BattleStage {
     });
   }
 
-  /** 공격 쪽 캐릭터(발판은 제자리)가 방어 쪽으로 달려들어 베고 돌아옴. 벨 때 빛 줄기 + 방어 쪽 흔들림 */
-  private async attack(speed: number): Promise<void> {
-    if (!this.crews) return;
-    const [att, def] = this.crews;
-    sfx.whoosh(this.scene);
-    await new Promise<void>((resolve) =>
-      this.scene.tweens.add({
-        targets: att,
-        x: SIDE_X * 1.15,
-        y: -12,
-        duration: 200 / speed,
-        ease: 'Quad.easeIn',
-        yoyo: true,
-        hold: 160 / speed,
-        onYoyo: () => this.slash(def, speed),
-        onComplete: () => (att.setPosition(0, 0), resolve()),
-      }),
-    );
+  /** 트윈 하나가 끝날 때까지 기다림 */
+  private tw(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
+    return new Promise((resolve) => this.scene.tweens.add({ ...cfg, onComplete: () => resolve() }));
   }
 
-  /** 방어 쪽 캐릭터 위로 같은 방향 빛 줄기 두 줄(베기) + 흔들림 */
-  private slash(def: GameObjects.Container, speed: number): void {
-    sfx.clack(this.scene, 1);
-    const cx = SIDE_X;
-    const g = this.scene.add.graphics();
-    for (const [x0, y0, x1, y1] of [
-      [cx - 72, PLATFORM_Y - 126, cx + 60, PLATFORM_Y + 16],
-      [cx - 46, PLATFORM_Y - 138, cx + 84, PLATFORM_Y + 2],
-    ]) {
-      g.lineStyle(16, 0x8fd3ff, 0.4).lineBetween(x0, y0, x1, y1);
-      g.lineStyle(5, 0xffffff, 1).lineBetween(x0, y0, x1, y1);
+  /**
+   * 휘두르기: a쪽(0 = 왼쪽 공격, 1 = 오른쪽 방어) 캐릭터가 반대쪽으로 동작을 하고 제자리로 돌아옴.
+   * 발판은 제자리, 캐릭터만 움직임 (원작과 같음). 동작은 속성마다 다름 (AttackStyle)
+   */
+  private async attack(a: 0 | 1, speed: number): Promise<void> {
+    if (!this.crews) return;
+    const crew = this.crews[a];
+    const hero = this.heroes[a];
+    const t = (1 - a) as 0 | 1;
+    const d = a === 0 ? 1 : -1;
+    const tx = (t === 0 ? -1 : 1) * SIDE_X;
+    const hy = PLATFORM_Y - 70;
+    const ms = (n: number) => n / speed;
+    // 대표 캐릭터(주사위를 굴리는 팀원) 한 명만 달려가 휘두름. 다른 팀원은 발판에 그대로. 그동안 이쪽 발판을 맨 위로
+    const mover = hero ?? crew;
+    const [bx, by] = [mover.x, mover.y];
+    if (crew.parentContainer) this.root.bringToTop(crew.parentContainer);
+    const lean = (deg: number, dur: number, ease = 'Quad.easeOut') => (hero ? this.tw({ targets: hero, angle: d * deg, duration: ms(dur), ease }) : this.wait(ms(dur)));
+    const move = (x: number, y: number, dur: number, ease: string) => this.tw({ targets: mover, x: bx + x, y: by + y, duration: ms(dur), ease });
+    const back = () => Promise.all([move(0, 0, 260, 'Quad.easeOut'), lean(0, 260)]);
+
+    switch (this.styles[a]) {
+      case 'sword': {
+        // 칼을 뒤로 들었다가 달려들어 두 번 벰 (X자 빛)
+        await Promise.all([lean(-16, 170), move(-d * 14, 0, 170, 'Quad.easeOut')]);
+        sfx.whoosh(this.scene);
+        await move(d * 300, -12, 170, 'Quad.easeIn');
+        await lean(34, 80, 'Quad.easeIn');
+        this.crescent(tx, hy, 78, -125, 35, d, 0xffe9a8, speed);
+        this.hit(t, 1, speed);
+        await this.wait(ms(70));
+        sfx.whoosh(this.scene);
+        await lean(-22, 90);
+        this.crescent(tx, hy, 70, 125, -35, d, 0x8fd3ff, speed);
+        this.hit(t, 1.1, speed);
+        await this.wait(ms(160));
+        break;
+      }
+      case 'magic': {
+        // 제자리에서 떠올라 등불 빛 구슬을 모아 쏨
+        const sx = -tx + d * 34;
+        const sy = PLATFORM_Y - 118;
+        const glow = this.scene.add.circle(sx, sy, 30, 0xffd36b, 0.35).setScale(0.2);
+        const orb = this.scene.add.circle(sx, sy, 13, 0xfff6d8).setStrokeStyle(4, 0xffb347).setScale(0.2);
+        this.root.add([glow, orb]);
+        await Promise.all([lean(-8, 260), move(0, -18, 260, 'Sine.easeOut'), this.tw({ targets: [glow, orb], scale: 1, duration: ms(260), ease: 'Back.easeOut' })]);
+        sfx.whoosh(this.scene);
+        await Promise.all([lean(10, 120), this.tw({ targets: [glow, orb], x: tx, y: hy, duration: ms(240), ease: 'Sine.easeIn' })]);
+        glow.destroy();
+        orb.destroy();
+        this.ring(tx, hy, 0xffd36b, 1, speed);
+        this.spark(tx, hy, 0xfff1c2, speed);
+        this.hit(t, 1.1, speed);
+        await this.wait(ms(200));
+        break;
+      }
+      case 'smash': {
+        // 지팡이를 치켜들고 뛰어올라 내려찍음 (발판에 충격파)
+        await lean(-24, 160);
+        sfx.whoosh(this.scene);
+        await move(d * 285, -96, 260, 'Quad.easeOut');
+        await Promise.all([move(d * 285, -8, 120, 'Quad.easeIn'), lean(28, 120, 'Quad.easeIn')]);
+        sfx.clack(this.scene, 1.3);
+        this.ring(tx, PLATFORM_Y + 8, 0x9be37a, 1.4, speed);
+        this.spark(tx, hy + 30, 0xe9ffd8, speed);
+        this.hit(t, 1.6, speed);
+        this.scene.cameras.main.shake(ms(180), 0.006);
+        await this.wait(ms(220));
+        break;
+      }
+      case 'rush': {
+        // 원반처럼 빠르게 세 번 찌르고 빠짐 (빛 줄기 세 줄)
+        await lean(-10, 120);
+        const cuts: [number, number, number, number][] = [
+          [-70, -40, 70, 30],
+          [-70, 30, 70, -30],
+          [-80, 0, 80, 0],
+        ];
+        for (const [x0, y0, x1, y1] of cuts) {
+          sfx.whoosh(this.scene);
+          this.speedLines(-tx + d * 40, hy + 20, d, speed);
+          await Promise.all([move(d * 315, -10, 110, 'Quad.easeIn'), lean(20, 110, 'Quad.easeIn')]);
+          this.streak(tx + d * x0, hy + y0, tx + d * x1, hy + y1, 0xffe08a, speed);
+          this.hit(t, 0.7, speed);
+          await Promise.all([move(d * 230, 0, 90, 'Quad.easeOut'), lean(-6, 90)]);
+        }
+        break;
+      }
+      case 'claw': {
+        // 몸을 웅크렸다 덮쳐 할큄 (세 줄 손톱 자국)
+        await Promise.all([lean(-10, 180), move(0, 10, 180, 'Quad.easeOut')]);
+        sfx.whoosh(this.scene);
+        await Promise.all([move(d * 290, -24, 180, 'Quad.easeIn'), lean(22, 180, 'Quad.easeIn')]);
+        for (let k = 0; k < 3; k++) this.streak(tx + d * (-56 + k * 26), hy - 60 + k * 6, tx + d * (-6 + k * 26), hy + 50 + k * 6, 0xff6a3d, speed);
+        this.hit(t, 1.3, speed);
+        await this.wait(ms(180));
+        break;
+      }
+      default: {
+        // 기본형: 짧게 다가가 곧게 찌름
+        await lean(-8, 140);
+        sfx.whoosh(this.scene);
+        await Promise.all([move(d * 290, -6, 170, 'Quad.easeIn'), lean(14, 170, 'Quad.easeIn')]);
+        this.streak(tx - d * 90, hy + 6, tx + d * 70, hy - 4, 0xffffff, speed);
+        this.spark(tx, hy, 0xffffff, speed);
+        this.hit(t, 0.9, speed);
+        await this.wait(ms(150));
+      }
+    }
+    await back();
+  }
+
+  /** 맞은 쪽: 하얗게 번쩍 + 바깥쪽으로 밀렸다 돌아옴 */
+  private hit(t: 0 | 1, power: number, speed: number): void {
+    const crew = this.crews?.[t];
+    if (!crew) return;
+    sfx.clack(this.scene, Math.min(1.4, power));
+    const imgs = crew.list.filter((o): o is GameObjects.Image => o instanceof GameObjects.Image);
+    imgs.forEach((o) => o.setTintFill(0xffffff));
+    this.scene.time.delayedCall(70 / speed, () => imgs.forEach((o) => crew.alpha > 0 && o.clearTint()));
+    const out = t === 0 ? -1 : 1;
+    this.scene.tweens.add({ targets: crew, x: out * 12 * power, duration: 55 / speed, yoyo: true, repeat: 1, onComplete: () => crew.setX(0) });
+    const hero = this.heroes[t];
+    if (hero) this.scene.tweens.add({ targets: hero, angle: out * 9 * power, duration: 70 / speed, yoyo: true, onComplete: () => hero.setAngle(0) });
+  }
+
+  /** 초승달 모양 베기 빛 (d = -1이면 좌우를 뒤집음). 각도는 도 단위 */
+  private crescent(cx: number, cy: number, r: number, from: number, to: number, d: number, color: number, speed: number): void {
+    const rad = (deg: number) => ((d > 0 ? deg : 180 - deg) * Math.PI) / 180;
+    const ccw = d > 0 ? to < from : to > from;
+    const g = this.scene.add.graphics({ x: cx, y: cy });
+    for (const [w, c, a] of [
+      [22, color, 0.25],
+      [11, color, 0.7],
+      [4, 0xffffff, 1],
+    ] as const) {
+      g.lineStyle(w, c, a).beginPath().arc(0, 0, r, rad(from), rad(to), ccw).strokePath();
     }
     this.root.add(g);
-    this.scene.tweens.add({ targets: g, alpha: 0, duration: 320 / speed, delay: 60 / speed, onComplete: () => g.destroy() });
-    this.scene.tweens.add({ targets: def, x: 9, duration: 45 / speed, yoyo: true, repeat: 2, onComplete: () => def.setX(0) });
+    this.scene.tweens.add({ targets: g, alpha: 0, scale: 1.18, duration: 300 / speed, delay: 50 / speed, onComplete: () => g.destroy() });
+  }
+
+  /** 곧은 빛 줄기 하나 */
+  private streak(x0: number, y0: number, x1: number, y1: number, color: number, speed: number): void {
+    const g = this.scene.add.graphics();
+    g.lineStyle(16, color, 0.35).lineBetween(x0, y0, x1, y1);
+    g.lineStyle(5, 0xffffff, 1).lineBetween(x0, y0, x1, y1);
+    this.root.add(g);
+    this.scene.tweens.add({ targets: g, alpha: 0, duration: 280 / speed, delay: 50 / speed, onComplete: () => g.destroy() });
+  }
+
+  /** 맞은 자리에서 사방으로 튀는 불꽃 */
+  private spark(x: number, y: number, color: number, speed: number): void {
+    const g = this.scene.add.graphics({ x, y });
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + 0.3;
+      g.lineStyle(k % 2 ? 3 : 5, k % 2 ? color : 0xffffff, 1).lineBetween(Math.cos(a) * 14, Math.sin(a) * 14, Math.cos(a) * 40, Math.sin(a) * 40);
+    }
+    g.fillStyle(0xffffff, 0.9).fillCircle(0, 0, 12);
+    g.setScale(0.5);
+    this.root.add(g);
+    this.scene.tweens.add({ targets: g, scale: 1.5, alpha: 0, duration: 260 / speed, ease: 'Quad.easeOut', onComplete: () => g.destroy() });
+  }
+
+  /** 퍼지는 둥근 충격파 (발판처럼 납작한 타원) */
+  private ring(x: number, y: number, color: number, size: number, speed: number): void {
+    const e = this.scene.add.ellipse(x, y, 120 * size, 70 * size).setStrokeStyle(8, color, 0.9).setScale(0.3);
+    const core = this.scene.add.ellipse(x, y, 90 * size, 52 * size, 0xffffff, 0.6).setScale(0.3);
+    this.root.add([e, core]);
+    this.scene.tweens.add({ targets: e, scale: 1.4, alpha: 0, duration: 380 / speed, ease: 'Quad.easeOut', onComplete: () => e.destroy() });
+    this.scene.tweens.add({ targets: core, scale: 1, alpha: 0, duration: 240 / speed, ease: 'Quad.easeOut', onComplete: () => core.destroy() });
+  }
+
+  /** 달려가는 뒤로 남는 바람 줄 */
+  private speedLines(x: number, y: number, d: number, speed: number): void {
+    const g = this.scene.add.graphics();
+    for (let k = 0; k < 3; k++) g.lineStyle(3, 0xffffff, 0.8).lineBetween(x - d * 70, y - 40 + k * 30, x + d * 10, y - 40 + k * 30);
+    this.root.add(g);
+    this.scene.tweens.add({ targets: g, x: d * 120, alpha: 0, duration: 200 / speed, onComplete: () => g.destroy() });
   }
 
   /** 진 쪽 캐릭터가 하얗게 빛나며 위로 흩어져 사라짐 */
@@ -353,7 +519,7 @@ export class BattleStage {
   }
 
   /** 결과 글 + 점수 아래 승리·패배 도장 (무효·결사 돌격은 양쪽 같은 도장) */
-  finish(value: string): void {
+  async finish(value: string, speed = 1): Promise<void> {
     this.result.setText(value).setVisible(true);
     if (!this.lastRoll || this.stamps.length) return;
     const out = judgeBattle(this.lastRoll);
@@ -361,8 +527,10 @@ export class BattleStage {
       out.kind === 'win' ? (out.winner === 'attacker' ? ['승리', '패배'] : ['패배', '승리']) : out.kind === 'void' ? ['무효', '무효'] : out.kind === 'mutual-ruin' ? ['결사 돌격', '결사 돌격'] : null;
     if (!words) return;
     sfx.stamp(this.scene);
-    // 진 쪽(결사 돌격은 양쪽) 캐릭터가 흰 빛으로 사라짐
-    words.forEach((w, i) => (w === '패배' || w === '결사 돌격') && this.scene.time.delayedCall(260, () => this.vanish(i)));
+    // 이긴 쪽이 마지막 일격을 넣으면 진 쪽 캐릭터가 흰 빛으로 사라짐. 결사 돌격은 양쪽이 함께 사라짐
+    const winner = words.indexOf('승리');
+    const vanishLosers = () => words.forEach((w, i) => (w === '패배' || w === '결사 돌격') && this.vanish(i));
+    const strike = winner >= 0 ? this.wait(240 / speed).then(() => this.attack(winner as 0 | 1, speed * 1.25)) : this.wait(260);
     words.forEach((w, i) => {
       // 밀랍 인장: 이긴 쪽은 그 깃발 색, 진 쪽은 잿빛
       const win = w === '승리';
@@ -375,6 +543,9 @@ export class BattleStage {
       this.stamps.push(t);
       this.scene.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 220, delay: i * 90, ease: 'Back.easeOut' });
     });
+    await strike;
+    vanishLosers();
+    await this.wait(300);
   }
 
   close(): void {

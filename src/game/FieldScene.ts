@@ -21,6 +21,7 @@ import {
   unitLabel,
   unitsAt,
   type Action,
+  type ChessmanDef,
   type GameEvent,
   type GameState,
   type ItemId,
@@ -30,7 +31,7 @@ import {
 } from '../rules';
 import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
-import { BattleStage, type Fighter } from './field/BattleStage';
+import { BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
 import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
@@ -495,8 +496,8 @@ export class FieldScene extends Scene {
           break;
         case 'battle-result':
           if (!this.overlay.open) break;
-          this.overlay.finish(e.text);
-          await wait(1200);
+          await this.overlay.finish(e.text, this.speed);
+          await wait(900);
           this.overlay.close();
           this.board.hideUnits([]);
           break;
@@ -529,6 +530,7 @@ export class FieldScene extends Scene {
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
       human: this.humans.has(u.owner),
+      style: attackStyle(def),
     };
   }
 
@@ -536,7 +538,7 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `그림자 군단 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false };
+    return { name: `그림자 군단 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false, style: 'claw' };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────
@@ -718,3 +720,8 @@ function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
   return m;
 }
 
+/** 체스맨의 휘두르는 동작: 마물은 할퀴기, 기본형(무 속성)은 찌르기, 나머지는 속성마다 (BattleStage AttackStyle) */
+function attackStyle(def: ChessmanDef): AttackStyle {
+  if (def.tier === 'monster') return 'claw';
+  return ({ sword: 'sword', cup: 'magic', wand: 'smash', disk: 'rush', none: 'jab' } as const)[def.attribute];
+}
