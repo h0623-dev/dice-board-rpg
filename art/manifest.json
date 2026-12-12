@@ -4509,7 +4509,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Gren: messy ash-black hair over one eye, tired grey eyes, a stubble, a long dark-grey coat with a hood down and a worn leather shoulder guard, a small iron lantern hanging at his belt, holding a plain straight longsword point-down with both hands on the pommel. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4526,8 +4526,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "묘지기 검사 그렌 필드 말 (chessman-card-gren와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "묘지기 검사 그렌 필드 말 (chessman-card-gren와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 147x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Gren: messy ash-black hair over one eye, tired grey eyes, a stubble, a long dark-grey coat with a hood down and a worn leather shoulder guard, a small iron lantern hanging at his belt, holding a plain straight longsword point-down with both hands on the pommel. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square canvas, 384x384 target. Extend the referenced original character into a 6.5-head-tall adult with split calf-length coat, charcoal trousers and worn brown tall leather boots, feet slightly apart. Match the reference's burgundy scarf, asymmetrical pauldron on viewer right, silver trim, crossed strap, dark brown gloves. Replicate the card's stacked grip exactly, two distinct gloved hands connected to their own sleeves, right hand just below silver pommel, left below it above guard, natural five fingers each curled around the grip, thumbs opposed. Straight centered silver blade ends level with boots. Amber lantern hangs vertically by its continuous iron bail visibly threaded through a closed metal hook attached to belt at viewer right. Warm upper left light, cool shaded folds, soft highlights, clear expressive eye. Real alpha cutout. Avoid text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-mariel",
@@ -4536,7 +4539,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Mariel: wavy chestnut-brown hair in a loose side braid with dried herbs tucked in it, warm amber eyes, round reading glasses, a cream blouse with rolled sleeves under a deep teal apron full of small pockets and vials, holding up a glowing pale-blue potion bottle in one hand. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4553,8 +4556,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "약재상 마리엘 필드 말 (chessman-card-mariel와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "약재상 마리엘 필드 말 (chessman-card-mariel와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 123x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Mariel: wavy chestnut-brown hair in a loose side braid with dried herbs tucked in it, warm amber eyes, round reading glasses, a cream blouse with rolled sleeves under a deep teal apron full of small pockets and vials, holding up a glowing pale-blue potion bottle in one hand. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square transparent RGBA sprite for 384x384. Use the supplied card as identity and design reference. Adult apothecary, 6.5 heads tall, gentle smile, expressive eyes, herb braid and teal ribbon on viewer right. Keep lace-up neckline, belt with gold buckle, three colored vials, mortar and pouches. Continue apron over cream skirt with brown leather boots. Raised right hand on viewer left grips the narrow neck of the upright corked flask, four naturally curled fingers with opposing thumb behind glass, round bulb below grip. Other hand relaxed beside hip. Exactly two connected arms, five natural fingers per hand. Warm upper-left light, cool shading, soft highlights, clear colors, no effects outside silhouette. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, floor, cast shadow, signature, chibi, existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-ur",
@@ -4563,7 +4569,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Ur: shaggy sandy-blond hair, kind green eyes, a simple brown monk-like tunic with a rope belt and heavy padded shoulders, a thick bell rope over his shoulder, holding a large bronze hand bell that sends visible rings of light. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4580,8 +4586,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "성당 종지기 우르 필드 말 (chessman-card-ur와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "성당 종지기 우르 필드 말 (chessman-card-ur와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 145x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Ur: shaggy sandy-blond hair, kind green eyes, a simple brown monk-like tunic with a rope belt and heavy padded shoulders, a thick bell rope over his shoulder, holding a large bronze hand bell that sends visible rings of light. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square RGBA cutout. Original broad-shouldered gentle young adult, 6.5 heads tall, expressive eyes and soft smile. Match card precisely including cream trim, wide ivory undersleeves, tan twisted ropes. Continue tunic to knees over dark trousers and simple brown leather boots. His right hand on viewer left grips the wooden handle of the clapper bell hanging mouth down with two fine golden light arcs around it. His left hand grips the shoulder rope. Exactly two anatomically correct attached hands, each with four naturally curled fingers and opposing thumb. Crisp anime cel colors, soft highlights, warm upper-left sunlight and cool form shading. Avoid signature, sticker edging, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-sel",
@@ -4590,7 +4599,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Sel: a smooth white porcelain mask covering the whole face with two narrow eye slits and a thin painted green line, short silver hair at the back, a dark-green guard uniform with brass buttons and a short cape, holding a tall halberd upright beside him and a small round buckler. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 game asset. Use image 1 as identity and equipment reference only. Keep green slash on viewer-right of mask, tousled silver fringe, gold-edged double-breasted tunic, shoulder clasp and cords, leather belts, dark trousers and tall brown boots. Six to seven heads tall. Warm upper-left light, cool blue shading, soft highlights. His right brown gloved hand on viewer-left naturally wraps four fingers and opposed thumb around the continuous vertical shaft. His left hand is concealed behind the buckler gripping its rear handle, forearm connected. Include both boots and full pole tip with clear alpha margins. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, white sticker rim.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Sel: a smooth white porcelain mask covering the whole face with two narrow eye slits and a thin painted green line, short silver hair at the back, a dark-green guard uniform with brass buttons and a short cape, holding a tall halberd upright beside him and a small round buckler. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4607,7 +4619,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "가면 경비 셀 필드 말 (chessman-card-sel와 같은 인물) — Codex 2D",
+      "notes": "가면 경비 셀 필드 말 (chessman-card-sel와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 151x323)",
       "producer": "codex"
     },
     {
@@ -4617,7 +4629,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Dol: short curly red-brown hair, a thick moustache, a wide-brimmed driver's hat with goggles on the brim, a mustard-yellow long coat with a high collar and a scarf, holding long reins and a coachman's whip, a small lantern hooked on his shoulder. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4634,8 +4646,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "마차 몰이꾼 돌 필드 말 (chessman-card-dol와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "마차 몰이꾼 돌 필드 말 (chessman-card-dol와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 180x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Dol: short curly red-brown hair, a thick moustache, a wide-brimmed driver's hat with goggles on the brim, a mustard-yellow long coat with a high collar and a scarf, holding long reins and a coachman's whip, a small lantern hooked on his shoulder. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is the identity and costume reference. Preserve his confident toothy smile, amber eyes, curled moustache, brass goggles on brown hat, red scarf, leather crossbelt, cream shirt and brown vest, silver buttons and buckled cuffs. Continue with brown trousers and leather riding boots. Mature athletic 6.5-head proportions. Exactly two bare hands continuous with their sleeves, each with four naturally curled fingers and one opposing thumb. Screen left hand grips folded brown reins hanging in long loops, screen right hand grips the upright leather whip handle with brass end caps and curved tapering lash. Small brass lantern with crossed wires hangs vertically by its arched bail visibly threaded through a closed silver link securely riveted to the shoulder strap just like the card. Clean warm upper-left sunlight, cool shaded folds, soft highlights, expressive eyes, vivid color. Square RGBA cutout for 384x384, figure height 84%, keep entire whip within frame. No signature, lettering, glow outside silhouette or floor. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-vivian",
@@ -4644,7 +4659,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Vivian: long platinum-blonde hair in a high ponytail, sharp violet eyes, a black tricorn hat, a crimson long coat with silver buckles and a bandolier of glowing silver bullets, aiming a long ornate flintlock rifle with silver engravings. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4661,8 +4676,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "은탄 사수 비비안 필드 말 (chessman-card-vivian와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "은탄 사수 비비안 필드 말 (chessman-card-vivian와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 237x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Vivian: long platinum-blonde hair in a high ponytail, sharp violet eyes, a black tricorn hat, a crimson long coat with silver buckles and a bandolier of glowing silver bullets, aiming a long ornate flintlock rifle with silver engravings. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square canvas. Match the reference's confident adult expression, red plumes, violet gems, silver trim, white ruffled cravat and cuffs, black corset, brown belts and pouch. Extend the split crimson coat over fitted dark trousers and tall buckled leather boots. Six to seven heads tall. Rifle extends toward viewer's left, both hands naturally grasping it as in the mirrored card, each wrist connected to its cuff, five anatomically correct fingers per hand with natural occlusion. Keep the face clear and entire rifle and plumes in frame. Warm upper-left light and cool blue shaded folds, crisp soft highlights. True transparent alpha. Avoid text, numbers, logo, signature, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-ophel",
@@ -4671,7 +4689,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Ophel: long straight lavender-silver hair, one eye pale blue and one eye dark violet, a flowing indigo robe with silver chains and a veil over his shoulders, holding a round silver hand mirror in which a faint shadowy reflection looks back. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4688,8 +4706,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "거울 점술가 오필 필드 말 (chessman-card-ophel와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "거울 점술가 오필 필드 말 (chessman-card-ophel와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 148x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Ophel: long straight lavender-silver hair, one eye pale blue and one eye dark violet, a flowing indigo robe with silver chains and a veil over his shoulders, holding a round silver hand mirror in which a faint shadowy reflection looks back. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 target, figure height 84%. Original slender androgynous young man, 6.5 heads tall. Match image 1 exactly including soft mysterious smile, viewer-left pale blue eye, viewer-right violet eye, silver edged translucent veil, lavender jabot, amethyst brooch, diamond belt and chain swags. Extend robe to ankles showing both dark boots. His right hand on viewer left firmly wraps four naturally curled fingers and an opposing thumb around the vertical handle of the mirror beside his shoulder, wrist visibly connected to sleeve. His other arm rests at his side with hand concealed inside long draped sleeve. Warm upper left light, cool blue shading, crisp cel shapes with soft highlights. Real alpha transparency. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signatures, extra hands, malformed fingers.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-giselle",
@@ -4698,7 +4719,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Giselle: short bob of copper-orange hair, bright green eyes, brass goggles with extra lenses pushed up on her head, a mustard-yellow work vest over a white shirt with rolled sleeves and a tool belt, holding a big brass wrench and a glowing clockwork gear device, energetic grin. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4715,8 +4736,11 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "시계탑 기술자 지젤 필드 말 (chessman-card-giselle와 같은 인물) — Codex 2D",
-      "producer": "codex"
+      "notes": "시계탑 기술자 지젤 필드 말 (chessman-card-giselle와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 148x323)",
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Giselle: short bob of copper-orange hair, bright green eyes, brass goggles with extra lenses pushed up on her head, a mustard-yellow work vest over a white shirt with rolled sleeves and a tool belt, holding a big brass wrench and a glowing clockwork gear device, energetic grin. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use the supplied Giselle card as exact character reference. Square 384x384 target, true alpha, 84% figure height. Original fantasy anime RPG art, 6.5 heads tall, expressive large eyes, warm upper-left light, cool shaded tones, soft highlights, clear saturated colors. Match red neckerchief, brown leather cuffs, hip tools, dark brown work trousers with mustard panel and sturdy brown leather boots with brass buckles. Lively balanced stance. Her right hand on viewer left firmly wraps the upright adjustable wrench handle, thumb opposing four curled fingers. Her left hand on viewer right cups the underside of the round gear mechanism, thumb at rim, four natural fingers below. Exactly two hands connected to wrists, five anatomically correct digits each. Keep glow inside device. No floating elements, signature, sticker edge, or shadows outside figure. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-luciel",
@@ -4725,7 +4749,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 target. Match attached original Luciel precisely, gentle smile, embroidered hood, blue jewel bow, gold star clasp. Extend the robe into ankle-length pleated white skirt with matching royal blue gold-edged panels and white gold-trimmed boots. Natural 6.5 heads tall. Warm upper left sunlight, cool blue cel shadows, soft highlights, crisp saturated colors. Her left hand on viewer right visibly wraps four fingers and opposing thumb around straight gold staff at chest height, wrist emerging from sleeve. Sun lantern glass globe in golden sunburst housing seated firmly on staff collar, no gap. Right hand relaxed at side with five natural short tapered fingers. Exactly two hands connected to arms. Keep glow confined to lantern and thin halo. Entire staff and shoes in view. True alpha cutout. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, detached objects, extra fingers.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4742,7 +4769,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "백야의 성녀 루시엘 필드 말 (chessman-card-luciel와 같은 인물) — Codex 2D",
+      "notes": "백야의 성녀 루시엘 필드 말 (chessman-card-luciel와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 191x323)",
       "producer": "codex"
     },
     {
@@ -4752,7 +4779,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Game board piece sprite of Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 RGBA, figure height 84%, slightly elevated viewpoint, adult 6.5 heads tall. Match reference exactly: sly smile, white forelock, gold monocle and chain on viewer right, emerald brooch on white jabot, burgundy waistcoat, gold-edged flared coat, brass armillary pin and colorful belt vials. Extend design with slim dark trousers and tall brown leather boots with brass buckles. His raised right hand on viewer left firmly wraps around the narrow neck of the corked wax-sealed fire flask, thumb opposed to four naturally curled fingers. Left hand relaxed at his side. Exactly two hands attached to wrists, five natural digits each. Warm upper-left light, cool shaded planes, soft highlights, vivid clean anime colors. No glow outside flask silhouette. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signatures, extra hands or fingers.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -4769,7 +4799,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "연금술사 바엘 필드 말 (chessman-card-bael와 같은 인물) — Codex 2D",
+      "notes": "연금술사 바엘 필드 말 (chessman-card-bael와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 165x323)",
       "producer": "codex"
     },
     {
