@@ -4213,7 +4213,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Create a new original illustration, portrait 3:4 for 576x768. Both supplied images are style references only. Match their exact line weight, cel shading, palette intensity, framing and character scale, with a completely different person and costume. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Mariel, an original night apothecary young woman around 24: wavy chestnut-brown hair in a loose side braid with dried herbs tucked in it, warm amber eyes, round reading glasses, a cream blouse with rolled sleeves under a deep teal apron full of small pockets and vials, holding up a glowing pale-blue potion bottle in one hand, gentle knowing smile. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Natural 6–7 head adult proportions, about 85% image height, warm upper-left light and cool shadows. One raised hand on viewer left naturally grips the narrow neck of a small round corked glass flask with thumb opposing four gently curled fingers, the bulb below the grip. Show the wrist connecting to her bent forearm and rolled sleeve. Her other arm hangs relaxed with hand below the crop. Keep her face unobstructed. Simple practical attire. Avoid numbers, logos, signatures, extra hands or fingers, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Mariel, an original night apothecary young woman around 24: wavy chestnut-brown hair in a loose side braid with dried herbs tucked in it, warm amber eyes, round reading glasses, a cream blouse with rolled sleeves under a deep teal apron full of small pockets and vials, holding up a glowing pale-blue potion bottle in one hand, gentle knowing smile. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4236,7 +4239,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Ur, an original cathedral bell ringer, a big broad-shouldered gentle young man around 22: shaggy sandy-blond hair, kind green eyes, a simple brown monk-like tunic with a rope belt and heavy padded shoulders, a thick bell rope over his shoulder, holding a large bronze hand bell that sends visible rings of light, calm protective expression. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4250,7 +4253,10 @@
         "existing game or anime characters"
       ],
       "notes": "성당 종지기 우르 — 일반 C·wand, 능력치 1/1/3/1 (테마 A안 새 체스맨, 2026-12-12 요청)",
-      "producer": "codex"
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Ur, an original cathedral bell ringer, a big broad-shouldered gentle young man around 22: shaggy sandy-blond hair, kind green eyes, a simple brown monk-like tunic with a rope belt and heavy padded shoulders, a thick bell rope over his shoulder, holding a large bronze hand bell that sends visible rings of light, calm protective expression. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use both supplied cards only as style and framing references. Match their line weight, simple cel shadow shapes, color and scale precisely. Original adult proportions (6–7 heads tall), upper body fills about 85–95% of vertical 3:4 canvas, cropped just below belt. Warm upper left sunshine, cool shadows. One hand firmly wraps the upright wooden handle directly above the bronze bell at chest height on viewer left, the other grips the heavy rope draped over his opposite shoulder. Both wrists visibly connected to sleeves, five natural digits per hand, thumb opposing four curled fingers, realistic joints. Subtle luminous ripples around the bell rim. No scenery, UI, signature or rank decorations. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-sel",
@@ -4259,7 +4265,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Sel, an original masked city guard whose face no one has seen: a smooth white porcelain mask covering the whole face with two narrow eye slits and a thin painted green line, short silver hair at the back, a dark-green guard uniform with brass buttons and a short cape, holding a tall halberd upright beside him and a small round buckler, mysterious composed pose. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4273,7 +4279,10 @@
         "existing game or anime characters"
       ],
       "notes": "가면 경비 셀 — 일반 C·wand, 능력치 1/2/2/1 (테마 A안 새 체스맨, 2026-12-12 요청)",
-      "producer": "codex"
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Sel, an original masked city guard whose face no one has seen: a smooth white porcelain mask covering the whole face with two narrow eye slits and a thin painted green line, short silver hair at the back, a dark-green guard uniform with brass buttons and a short cape, holding a tall halberd upright beside him and a small round buckler, mysterious composed pose. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters. Both input cards are style and framing references only. Match their line weight, cel shadows, palette intensity, character scale and restrained sparkles precisely. Vertical 3:4 full bleed, target 576x768. Natural 6–7 head proportions, torso fills about 85% of height. Warm upper left light and cool shadows. Mask completely conceals facial features, dark empty slits. Plain common guard equipment. On viewer left one dark leather gloved hand clearly grips the straight vertical shaft at chest height, four naturally curled fingers and opposing thumb, continuous wrist to sleeve. On viewer right the other hand grips the handle behind the small front-facing buckler, fully concealed by the shield, forearm leading behind it. Exactly two arms, no stray hands. No scenery, UI or signature.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-dol",
@@ -4282,7 +4291,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Dol, an original stagecoach driver who never gets lost in the fog, a cheerful sturdy man around 35: short curly red-brown hair, a thick moustache, a wide-brimmed driver's hat with goggles on the brim, a mustard-yellow long coat with a high collar and a scarf, holding long reins and a coachman's whip, a small lantern hooked on his shoulder, confident grin. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use attached ragen.webp and mirel.webp solely for precise style, outline thickness, framing and character scale. Entirely new character. Portrait 3:4, target 576x768, opaque. Normal adult 6-7 head proportions, filling about 85% height. Warm upper left light, cool shadows. Simple practical clothing. Golden #D8A531 backdrop. Show two naturally proportioned hands with five digits each connected to the sleeves. On viewer left a closed fist securely grips paired leather reins trailing out of frame, on viewer right the other hand wraps around an upright slim coach whip grip. Keep props separate. A clearly visible short metal hook fixed to a shoulder strap passes through the arched metal handle of the small lantern which hangs vertically against the upper chest. No floating items, extra fingers or hands, numbers, logos, signatures, UI, chibi, photorealism, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Dol, an original stagecoach driver who never gets lost in the fog, a cheerful sturdy man around 35: short curly red-brown hair, a thick moustache, a wide-brimmed driver's hat with goggles on the brim, a mustard-yellow long coat with a high collar and a scarf, holding long reins and a coachman's whip, a small lantern hooked on his shoulder, confident grin. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4305,7 +4317,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Vivian, an original silver-bullet hunter young woman around 23: long platinum-blonde hair in a high ponytail, sharp violet eyes, a black tricorn hat, a crimson long coat with silver buckles and a bandolier of glowing silver bullets, aiming a long ornate flintlock rifle with silver engravings, cool confident expression. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4319,7 +4331,10 @@
         "existing game or anime characters"
       ],
       "notes": "은탄 사수 비비안 — 일반 B·sword, 능력치 1/4/1/2 (테마 A안 새 체스맨, 2026-12-12 요청)",
-      "producer": "codex"
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Create one opaque vertical 3:4 illustration, target 576x768. Image 1 (ragen.webp) and image 2 (mirel.webp) are style references only. Match their exact line weight, simple cel shadow shapes, color richness, head scale, waist-up framing filling about 85–90% of height and sparse glints. Invent a completely distinct character. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Vivian, an original silver-bullet hunter young woman around 23: long platinum-blonde hair in a high ponytail, sharp violet eyes, a black tricorn hat, a crimson long coat with silver buckles and a bandolier of glowing silver bullets, aiming a long ornate flintlock rifle with silver engravings, cool confident expression. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Normal 6–7 head proportions, warm light from upper left and cool shadows. Keep the whole hat and face clear, ponytail flowing to the side. Dynamic three-quarter view with rifle crossing diagonally in front of torso aimed off to the right side of frame. Both hands clearly connected to their own coat sleeves, one gripping the stock and the other supporting the fore-end, natural foreshortened fingers with five digits per hand, no extra fingers or hands, no intersections. No other figures, scenery, UI or signature. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.\n\nEdit 1: Edit only the supporting hand on the viewer's right, just above the white cuff. Soften the angular bend of its outermost finger and shorten it a little so the four visible fingers rest comfortably together with gently rounded joints, natural proportions and a tucked thumb behind the wood. Preserve the exact wrist connection, contact with the prop, and everything else including the opposite hand, prop, face, costume, colors, linework, background and 3:4 crop. No text or border.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-ophel",
@@ -4328,7 +4343,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Ophel, an original mirror fortune teller, a slender androgynous young man around 20: long straight lavender-silver hair, one eye pale blue and one eye dark violet, a flowing indigo robe with silver chains and a veil over his shoulders, holding a round silver hand mirror in which a faint shadowy reflection looks back, mysterious soft smile. Background: simple royal blue gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use both supplied card illustrations solely as style and scale references. Match their restrained line weights, simple clean cel shadow shapes and sparse sparkles exactly. Completely new character and costume. Vertical 3:4 full bleed, 576x768 target, figure fills about 85-92% of height, 6-7 head body proportions. Warm upper left light, cool blue shadows. Both eyes unobscured. On viewer left he grips the vertical handle of the mirror firmly with one hand, thumb opposing four naturally curled fingers, wrist clearly connected to sleeve. Round mirror beside his shoulder facing viewer, subtle ghostly face within the glass. His other arm hangs relaxed with hand below the crop. No extra hands, malformed fingers, numbers, logos, signatures, chibi proportions, photorealism or existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Ophel, an original mirror fortune teller, a slender androgynous young man around 20: long straight lavender-silver hair, one eye pale blue and one eye dark violet, a flowing indigo robe with silver chains and a veil over his shoulders, holding a round silver hand mirror in which a faint shadowy reflection looks back, mysterious soft smile. Background: simple royal blue gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4351,7 +4369,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Giselle, an original clock tower engineer girl around 19: short bob of copper-orange hair, bright green eyes, brass goggles with extra lenses pushed up on her head, a mustard-yellow work vest over a white shirt with rolled sleeves and a tool belt, holding a big brass wrench and a glowing clockwork gear device, energetic grin, small gears floating around her. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use both attached cards as style and framing references only. Match their thin outlines, simple shadow shapes, face scale, restrained detail, 6–7 head proportions, warm upper-left light and cool shadows. New character only. Portrait 3:4 for 576x768, hair fully in frame, belt visible. On viewer left one hand wraps naturally around the upright wrench handle, on viewer right her other hand cradles the luminous round mechanical device from underneath with thumb on the rim. Two clearly connected wrists, five natural digits per hand, accurate grips. Golden ochre #D8A531 gradient. No numbers, logos, signature, UI, chibi, photo or existing characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Giselle, an original clock tower engineer girl around 19: short bob of copper-orange hair, bright green eyes, brass goggles with extra lenses pushed up on her head, a mustard-yellow work vest over a white shirt with rolled sleeves and a tool belt, holding a big brass wrench and a glowing clockwork gear device, energetic grin, small gears floating around her. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4374,7 +4395,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Luciel, an original saint of the white night, a serene young woman around 22: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light, gentle determined expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use both provided cards only for matching line weight, palette, cel shading, head size and framing. Completely different character. Portrait 3:4 target 576x768, figure fills about 85-93% of height, natural 6.5-head proportions. Warm upper left sunlight, cool shadows. Her left hand on viewer right firmly wraps around the straight upright gold staff shaft at chest level, thumb opposed to four naturally curled fingers, wrist visibly connected to sleeve. Her other arm hangs relaxed at her side with hand below crop. The glowing sun lantern has a visible glass chamber in a gold sunburst housing, its solid foot seated directly on and joined to the top of the staff, no gap. Keep it fully in frame separate from her face. Sparse sparkles, clear simple shapes. No numbers, logo, signature, UI, chibi, photorealism, existing characters, extra limbs or fingers.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Luciel, an original saint of the white night, a serene young woman around 22: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light, gentle determined expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4397,7 +4421,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Bael, an original alchemist scholar who learned to bottle fire, a sharp-featured man around 30: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame, clever confident smirk. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4411,7 +4435,10 @@
         "existing game or anime characters"
       ],
       "notes": "연금술사 바엘 — 영웅·wand, 능력치 1/2/4/3 (테마 A안 새 체스맨, 2026-12-12 요청)",
-      "producer": "codex"
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Both attached images are style and framing references only. Match their exact anime line weight, cel shadow shapes, colors, character scale and sparse sparkle background. Draw a completely different original character. Portrait 3:4, target 576x768. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Bael, an original alchemist scholar who learned to bottle fire, a sharp-featured man around 30: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame, clever confident smirk. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Natural adult 6-7 head proportions, upper body fills about 85-90% of height. Warm upper left light, cool shadows. One visible hand at viewer left firmly gripping the neck of the stoppered flask, thumb opposing four naturally curled fingers, wrist clearly connected to his raised forearm. Flask body hangs below grip. Other arm rests down with hand below crop. No extra hands or fingers, numbers, logo, signature, UI, chibi, photorealism or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-scorched-hand",
@@ -4420,7 +4447,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Create one opaque 3:4 portrait fantasy RPG card illustration for 576x768. Image 1 bog-beast is the exact Scorched Hand monster design. Redraw it faithfully at card detail. Images 2 and 3 ragen and mirel are exclusively references for clean anime/manhwa line weight, cel shading with soft highlights, rich color, subject scale and simple luminous gradient with sparse tiny star sparkles. No people, faces, eyes, costumes or props. Match image 1 silhouette, angle and palette precisely: one huge charcoal shadow hand seen from the back reaching diagonally up left from lower right, broad smoky dark aubergine planes, delicate branching glowing orange ember fissures centered on back and trailing down wrist. Exactly five clearly separated blunt fingers including the short thumb at lower left and little finger upper right, naturally proportioned articulated joints, slightly flexed in a threatening spread, no hooks, no excessive length or talons. Wrist flows seamlessly into forearm dissolving into a pool of curling black violet smoke at bottom. Warm upper-left highlights, blue shadows and cool rim light, legible charcoal midtones. Center and fill about 90% of height from just above all visible fingertips to swirling fog. Simple warm gray gradient with soft glow behind creature. Menacing, no blood or gore. No scenery, text, numbers, logo, watermark, signature, UI, frame, border, pedestal, chibi, photorealism or existing franchise characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Monster card illustration of the Scorched Hand, the same creature as the attached keeper sprite: a huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Framed from above the fingertips down to the fog, filling the card, menacing but not gory, with a clear cool rim light and readable charcoal mid-tones. Background: simple warm grey gradient with soft glowing light behind the creature and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4448,7 +4478,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Monster card illustration of the Belfry Gargoyle, the same creature as the attached keeper sprite: a gothic stone gargoyle from a cathedral bell tower, weathered gray stone body, a pair of horns, folded stone bat wings, thin ember-orange glowing cracks, crouching and glaring, clawed stone hands with five fingers. Framed from the horns to the hands, filling the card, menacing but not gory, with a clear cool rim light. Background: simple forest green gradient with soft glowing light behind the creature and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4467,7 +4497,10 @@
       "producer": "codex",
       "references": [
         "assets/images/keepers/rock-giant.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Monster card illustration of the Belfry Gargoyle, the same creature as the attached keeper sprite: a gothic stone gargoyle from a cathedral bell tower, weathered gray stone body, a pair of horns, folded stone bat wings, thin ember-orange glowing cracks, crouching and glaring, clawed stone hands with five fingers. Framed from the horns to the hands, filling the card, menacing but not gory, with a clear cool rim light. Background: simple forest green gradient with soft glowing light behind the creature and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Portrait 3:4 for 576x768. Image 1 rock-giant is the exact identity and palette reference. Match its angular stern closed mouth, pointed ears, ridged brow, glowing amber eyes, swept horns, warm taupe gray faceted stone, sparse hairline golden orange fissures and folded wings. Slightly left-facing three-quarter crouch seen from near front. Close crop with both complete planted hands visible, each joined to its muscular arm, four natural compact fingers plus one inward thumb per hand, short blunt claws, no hooked or stretched digits. No props. Images 2 and 3 are style only, match their clean outlines, cel shading, scale (about 85-90% height), simple soft gradient and few tiny sparkles. No humans. Warm light upper left, cool shadows. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, gore, blood, signature, pedestal, UI.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-gren",
