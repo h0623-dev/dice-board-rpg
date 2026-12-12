@@ -9,6 +9,7 @@
 //   말 그림·수문장 → 투명 여백 자르고 384×384 투명 webp (발 아래 8%, 투명 배경이 아니면 revise), 발판 아이콘 → 256×256 투명 webp (여백 10%), 맵 배경 → 1536×1024 webp
 // 맵 배경은 배치 안내도(npm run map-guide)가 있으면 함께 보내 길 자리를 비워 두게 함
 // Codex 위치: 환경 변수 CODEX_BIN → PATH의 codex → 설치된 Codex 앱(Get-AppxPackage OpenAI.Codex)
+// Codex 모델: GPT-6.3-Astra (gpt-6.3-astra, 사용자 지시 2026-12-12). --model 또는 환경 변수 CODEX_ART_MODEL로 바꿀 수 있음
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,6 +27,9 @@ const option = (name: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
+
+/** 그림을 그리는 Codex 모델 (사용자 지시 2026-12-12 「아스트라 6.3」) */
+const MODEL = option('model') ?? process.env.CODEX_ART_MODEL ?? 'gpt-6.3-astra';
 
 function findCodex(): string {
   if (process.env.CODEX_BIN && existsSync(process.env.CODEX_BIN)) return process.env.CODEX_BIN;
@@ -106,7 +110,7 @@ async function refToJpeg(id: string): Promise<void> {
 async function mapToWebp(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if ((e.kind !== 'map-bg' && e.kind !== 'key-art') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'map-bg' && e.kind !== 'key-art' && e.kind !== 'battle-concept') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
   const [w, h] = String(e.size ?? '1536x1024').split('x').map(Number);
   const src = join(root, e.path);
   const next = e.path.replace(/\.png$/, '.webp');
@@ -233,7 +237,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const ids = flag('all') ? pending.ready.map((e) => e.id) : args.filter((a) => !a.startsWith('--') && a !== option('kind'));
+  const ids = flag('all') ? pending.ready.map((e) => e.id) : args.filter((a) => !a.startsWith('--') && a !== option('kind') && a !== option('model'));
   if (ids.length === 0) {
     console.log('그릴 항목이 없습니다.');
     return;
@@ -254,7 +258,7 @@ async function main(): Promise<void> {
     const out = join(logDir, `${id}.txt`);
     const r = spawnSync(
       bin,
-      ['exec', '-C', root, '-s', 'workspace-write', '-c', 'model_reasoning_effort="medium"', ...refs.flatMap((p) => ['-i', p]), '-o', out, prompt],
+      ['exec', '-C', root, '-s', 'workspace-write', '-m', MODEL, '-c', 'model_reasoning_effort="medium"', ...refs.flatMap((p) => ['-i', p]), '-o', out, prompt],
       { cwd: root, stdio: ['ignore', 'inherit', 'inherit'], timeout: 20 * 60 * 1000 },
     );
     writeManifest(root, readManifest(root)); // Codex가 적은 내 컴퓨터 경로를 지움 (공개 저장소)

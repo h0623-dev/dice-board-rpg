@@ -50,6 +50,8 @@ jobs:
         with:
           openai-api-key: ${{ secrets.OPENAI_API_KEY }}
           permission-profile: ":workspace"
+          # 그림 모델: GPT-6.3-Astra (사용자 지시 2026-12-12)
+          model: gpt-6.3-astra
           prompt: |
             당신은 이 저장소의 아트 담당입니다. AGENTS.md 와 art/STYLE_GUIDE.md 를 먼저 읽고 그대로 따르세요.
             지금은 GitHub Actions 안에서 실행 중입니다. 커밋이나 푸시는 하지 말고 파일만 변경하세요.

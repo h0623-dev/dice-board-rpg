@@ -76,7 +76,7 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // A안 화면 시안 2장으로 장식 모양·색을 맞춤
     return ['art/concepts/theme-a-screen.png', 'art/concepts/theme-a-battle.png'].filter((r) => fileExists(root, r));
   }
-  if (e.kind === 'key-art' && Array.isArray(e.references)) {
+  if ((e.kind === 'key-art' || e.kind === 'battle-concept') && Array.isArray(e.references)) {
     // 타이틀 키 아트: 앞선 테마 시안 + 등장인물 카드 (인물 얼굴·옷을 맞춤)
     return (e.references as string[]).filter((r) => fileExists(root, r));
   }
@@ -150,6 +150,11 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 같은 세트로 이미 완성된 아이템 카드 그림이야. 선 굵기·셀 채색·색감·빛 효과를 맞춰 한 세트로 보이게, manifest prompt의 물건 하나를 가운데에 크게 그려. 사람·손·글자·숫자·테두리는 넣지 마. 게임에서는 카드 가운데 위쪽(높이 10~80%)만 작게 보이니 물건이 그 안에 다 들어가야 해.`,
     );
+  } else if (e.kind === 'battle-concept' && refs.length) {
+    lines.push(
+      `- 첨부한 첫 그림(${refs[0].split('/').pop()})은 지금 게임의 전투 화면을 찍은 것이야 (휴대폰 세로 화면, 위에 두 자리 점수, 양쪽 육각 발판 위 캐릭터, 가운데 VS, 발판 아래 주사위). 이 화면 배치와 게임 판 분위기는 그대로 두고, manifest prompt에 적힌 만화 같은 타격 연출이 터지는 한순간을 그린 연출 시안으로 만들어 줘.`,
+      `- 나머지 첨부 그림(${refs.slice(1).map((r) => r.split('/').pop()).join(', ')})은 등장 캐릭터의 카드·말 그림이야. 같은 얼굴·머리·옷·무기로 그려. 점수·이름띠 같은 화면 글자는 빈 띠나 도형으로 두고, manifest prompt가 따로 허락한 효과음 글자만 넣어 (넣는다면 한국어로만).`,
+    );
   } else if (e.kind === 'key-art' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 체스맨 카드는 등장인물이야 (테마 시안이 함께 있으면 분위기·빛·색만 가져와). 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
@@ -173,7 +178,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
   }
   lines.push(
     '- 인체·소품 검수 (반드시): 다 그린 뒤 인물마다 손·얼굴·들고 있는 물건을 크게 확대해서 확인해. 손가락은 다섯 개, 길이와 마디가 자연스럽고 갈고리처럼 꺾이거나 지나치게 길면 안 돼. 모든 손은 그 인물의 팔에 이어져야 하고, 주인 없는 손이나 남는 손이 있으면 안 돼. 들고 있는 물건(검·지팡이·총·병·책)은 그 손이 실제로 쥐고 있어야 하고, 팔이 물건을 뚫고 지나가면 안 돼. 등불은 한 손이 손잡이 고리를 쥐고 아래로 매달리거나, 벽 걸이 쇠막대 끝의 고리·사슬에 매달리거나, 받침 기둥 위에 얹혀야 해. 공중에 떠 있거나 걸이와 떨어져 있으면 안 돼. 틀린 곳이 있으면 그 부분을 편집해서 고치고 다시 확인해 (최대 3번). 그래도 남은 문제는 마무리 보고에 적어.',
-    `- 크기는 ${e.size ?? 'manifest의 size'}에 가깝게, 글자·테두리 없이.${e.transparent ? ' 투명 배경을 유지해.' : ''}`,
+    `- 크기는 ${e.size ?? 'manifest의 size'}에 가깝게, ${e.kind === 'battle-concept' ? '테두리 없이 (글자는 prompt가 허락한 한국어 효과음만)' : '글자·테두리 없이'}.${e.transparent ? ' 투명 배경을 유지해.' : ''}`,
     `- built-in image_gen 도구로 만들고, 결과를 항목의 path(${e.path})에 저장해. 확장자에 맞는 형식으로 저장하기 어려우면 PNG로 저장하고 path의 확장자를 .png로 바꿔.`,
     `- manifest 항목을 갱신해: status generated, generatedAt 오늘 날짜, finalPrompt, tool image_gen, 실제 크기가 다르면 notes에 적기. producer는 바꾸지 마.`,
     '- git 커밋·푸시는 하지 마. 이 항목의 그림 파일과 manifest 말고 다른 파일은 건드리지 마.',

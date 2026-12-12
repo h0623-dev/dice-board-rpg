@@ -4863,6 +4863,146 @@
       "source": "keeper-rock-giant",
       "generatedAt": "2026-12-12",
       "tool": "image_gen"
+    },
+    {
+      "id": "battle-option-1",
+      "path": "art/concepts/battle-option-1.png",
+      "kind": "battle-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/refs/battle/battle-now.webp",
+        "assets/images/chessmen/cards/vivian.webp",
+        "assets/images/chessmen/cards/gren.webp"
+      ],
+      "prompt": "Battle presentation concept for a portrait mobile dice board RPG (theme: the Lantern War Chronicle, lantern knights versus a shadow legion). Keep the attached battle screen's layout readable: two raised hexagonal platforms on the game board, the attacker Vivian (platinum-blonde ponytail, black tricorn hat with red feather, crimson long coat, ornate silver flintlock rifle with a bayonet) on the left platform and the defender Gren (messy black hair over one eye, dark hooded coat, leather shoulder guard, plain longsword, small iron lantern at his belt) on the right platform, two round score badges at the top and a row of white dice under each platform. Same anime game art style as the attached cards: clean dark outlines, cel shading, saturated colors, glowing effects. Vertical 2:3 phone screen. Every hand has five fingers and really grips its weapon. Moment: a special-move cut-in. A wide diagonal band slices across the middle of the screen from lower left to upper right showing a dramatic anime close-up of Vivian's determined violet eyes and face with speed lines and a red-gold glow inside the band, exactly like a gacha game's ultimate-skill cut-in; behind the band the board scene is dimmed and frozen, Vivian on the left platform mid-shot with a huge muzzle flash and a glowing silver bullet trail streaking toward Gren, who is caught in a bright impact flare. No onomatopoeia letters.",
+      "avoid": [
+        "english letters",
+        "logo",
+        "watermark",
+        "frame",
+        "existing game characters",
+        "gore",
+        "blood",
+        "extra fingers",
+        "dull muted colors"
+      ],
+      "notes": "전투 연출 시안 1 「컷인 필살기」 (사용자 요청 2026-12-12 「만화처럼 화려하게 때리게」, 5개 중 고름). 게임에 싣지 않는 시안",
+      "producer": "codex"
+    },
+    {
+      "id": "battle-option-2",
+      "path": "art/concepts/battle-option-2.png",
+      "kind": "battle-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/refs/battle/battle-now.webp",
+        "assets/images/chessmen/cards/vivian.webp",
+        "assets/images/chessmen/cards/gren.webp"
+      ],
+      "prompt": "Battle presentation concept for a portrait mobile dice board RPG (theme: the Lantern War Chronicle, lantern knights versus a shadow legion). Keep the attached battle screen's layout readable: two raised hexagonal platforms on the game board, the attacker Vivian (platinum-blonde ponytail, black tricorn hat with red feather, crimson long coat, ornate silver flintlock rifle with a bayonet) on the left platform and the defender Gren (messy black hair over one eye, dark hooded coat, leather shoulder guard, plain longsword, small iron lantern at his belt) on the right platform, two round score badges at the top and a row of white dice under each platform. Same anime game art style as the attached cards: clean dark outlines, cel shading, saturated colors, glowing effects. Vertical 2:3 phone screen. Every hand has five fingers and really grips its weapon. Moment: the hit lands like a manga page. Vivian has dashed across and drives her bayonet rifle into Gren's raised sword; from the impact point a huge jagged comic starburst explodes with halftone dot shading, thick black focus lines radiate from the impact across the whole screen, and a giant hand-lettered Korean sound effect \"쾅!\" in chunky yellow-orange letters with a thick black outline and tilted perspective bursts out over the clash. Small debris, sweat drops and motion streaks. Only the Korean sound effect 쾅! may appear as lettering, nothing else.",
+      "avoid": [
+        "english letters",
+        "logo",
+        "watermark",
+        "frame",
+        "existing game characters",
+        "gore",
+        "blood",
+        "extra fingers",
+        "dull muted colors"
+      ],
+      "notes": "전투 연출 시안 2 「효과음 폭발」 (사용자 요청 2026-12-12 「만화처럼 화려하게 때리게」, 5개 중 고름). 게임에 싣지 않는 시안",
+      "producer": "codex"
+    },
+    {
+      "id": "battle-option-3",
+      "path": "art/concepts/battle-option-3.png",
+      "kind": "battle-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/refs/battle/battle-now.webp",
+        "assets/images/chessmen/cards/vivian.webp",
+        "assets/images/chessmen/cards/gren.webp"
+      ],
+      "prompt": "Battle presentation concept for a portrait mobile dice board RPG (theme: the Lantern War Chronicle, lantern knights versus a shadow legion). Keep the attached battle screen's layout readable: two raised hexagonal platforms on the game board, the attacker Vivian (platinum-blonde ponytail, black tricorn hat with red feather, crimson long coat, ornate silver flintlock rifle with a bayonet) on the left platform and the defender Gren (messy black hair over one eye, dark hooded coat, leather shoulder guard, plain longsword, small iron lantern at his belt) on the right platform, two round score badges at the top and a row of white dice under each platform. Same anime game art style as the attached cards: clean dark outlines, cel shading, saturated colors, glowing effects. Vertical 2:3 phone screen. Every hand has five fingers and really grips its weapon. Moment: an anime impact frame. For one frame the whole screen inverts into stark high-contrast black, white and crimson: Vivian and Gren become bold ink silhouettes with white rim lines, the shot connecting at the center, a pure white flash core, sharp black radial spikes and brush-ink splatter around it, the board and platforms reduced to graphic shapes, like the hit-stop frame of a sakuga anime fight. No letters.",
+      "avoid": [
+        "english letters",
+        "logo",
+        "watermark",
+        "frame",
+        "existing game characters",
+        "gore",
+        "blood",
+        "extra fingers",
+        "dull muted colors"
+      ],
+      "notes": "전투 연출 시안 3 「임팩트 프레임」 (사용자 요청 2026-12-12 「만화처럼 화려하게 때리게」, 5개 중 고름). 게임에 싣지 않는 시안",
+      "producer": "codex"
+    },
+    {
+      "id": "battle-option-4",
+      "path": "art/concepts/battle-option-4.png",
+      "kind": "battle-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/refs/battle/battle-now.webp",
+        "assets/images/chessmen/cards/vivian.webp",
+        "assets/images/chessmen/cards/gren.webp"
+      ],
+      "prompt": "Battle presentation concept for a portrait mobile dice board RPG (theme: the Lantern War Chronicle, lantern knights versus a shadow legion). Keep the attached battle screen's layout readable: two raised hexagonal platforms on the game board, the attacker Vivian (platinum-blonde ponytail, black tricorn hat with red feather, crimson long coat, ornate silver flintlock rifle with a bayonet) on the left platform and the defender Gren (messy black hair over one eye, dark hooded coat, leather shoulder guard, plain longsword, small iron lantern at his belt) on the right platform, two round score badges at the top and a row of white dice under each platform. Same anime game art style as the attached cards: clean dark outlines, cel shading, saturated colors, glowing effects. Vertical 2:3 phone screen. Every hand has five fingers and really grips its weapon. Moment: a rapid combo. Vivian strikes Gren from five directions at once, shown as five translucent afterimages of her in different attack poses (rifle butt swing, bayonet thrust, spinning kick, overhead slash, point-blank shot) circling him, crisscrossing glowing slash lines in crimson and gold, multiple small star-shaped hit sparks on Gren, and Gren knocked up into the air above his platform with his coat flaring; a bold comic combo counter shape in the upper right reads \"5연타!\" in Korean lettering with a jagged outline. Only the Korean lettering 5연타! may appear, nothing else.",
+      "avoid": [
+        "english letters",
+        "logo",
+        "watermark",
+        "frame",
+        "existing game characters",
+        "gore",
+        "blood",
+        "extra fingers",
+        "dull muted colors"
+      ],
+      "notes": "전투 연출 시안 4 「연타 콤보」 (사용자 요청 2026-12-12 「만화처럼 화려하게 때리게」, 5개 중 고름). 게임에 싣지 않는 시안",
+      "producer": "codex"
+    },
+    {
+      "id": "battle-option-5",
+      "path": "art/concepts/battle-option-5.png",
+      "kind": "battle-concept",
+      "style": "B",
+      "size": "1024x1536",
+      "transparent": false,
+      "status": "requested",
+      "references": [
+        "art/refs/battle/battle-now.webp",
+        "assets/images/chessmen/cards/vivian.webp",
+        "assets/images/chessmen/cards/gren.webp"
+      ],
+      "prompt": "Battle presentation concept for a portrait mobile dice board RPG (theme: the Lantern War Chronicle, lantern knights versus a shadow legion). Keep the attached battle screen's layout readable: two raised hexagonal platforms on the game board, the attacker Vivian (platinum-blonde ponytail, black tricorn hat with red feather, crimson long coat, ornate silver flintlock rifle with a bayonet) on the left platform and the defender Gren (messy black hair over one eye, dark hooded coat, leather shoulder guard, plain longsword, small iron lantern at his belt) on the right platform, two round score badges at the top and a row of white dice under each platform. Same anime game art style as the attached cards: clean dark outlines, cel shading, saturated colors, glowing effects. Vertical 2:3 phone screen. Every hand has five fingers and really grips its weapon. Moment: the screen splits into three slanted manga panels with thick black borders and white gutters over the dimmed board: top panel an extreme close-up of Vivian's eye and smirk as she aims, middle panel a wide dynamic shot of her rifle firing and the bayonet slash with heavy speed lines, bottom panel Gren recoiling with a big impact star and screen-tone shading; the panels overlap the battle scene like a comic page sliding in, while the score badges stay visible at the very top. No letters.",
+      "avoid": [
+        "english letters",
+        "logo",
+        "watermark",
+        "frame",
+        "existing game characters",
+        "gore",
+        "blood",
+        "extra fingers",
+        "dull muted colors"
+      ],
+      "notes": "전투 연출 시안 5 「만화 칸 연출」 (사용자 요청 2026-12-12 「만화처럼 화려하게 때리게」, 5개 중 고름). 게임에 싣지 않는 시안",
+      "producer": "codex"
     }
   ]
 }
