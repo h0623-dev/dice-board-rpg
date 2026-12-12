@@ -4187,7 +4187,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Gren, an original taciturn graveyard keeper swordsman, a lean man around 30: messy ash-black hair over one eye, tired grey eyes, a stubble, a long dark-grey coat with a hood down and a worn leather shoulder guard, a small iron lantern hanging at his belt, holding a plain straight longsword point-down with both hands on the pommel, silent stern expression. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -4201,7 +4201,10 @@
         "existing game or anime characters"
       ],
       "notes": "묘지기 검사 그렌 — 일반 C·sword, 능력치 1/3/1/1 (테마 A안 새 체스맨, 2026-12-12 요청)",
-      "producer": "codex"
+      "producer": "codex",
+      "generatedAt": "2026-12-12",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, handsome face. Waist-up portrait of Gren, an original taciturn graveyard keeper swordsman, a lean man around 30: messy ash-black hair over one eye, tired grey eyes, a stubble, a long dark-grey coat with a hood down and a worn leather shoulder guard, a small iron lantern hanging at his belt, holding a plain straight longsword point-down with both hands on the pommel, silent stern expression. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use the two attached original game cards as style references only. Match their line weight, simple cel shadow shapes, coloring, portrait scale and sparse sparkles exactly. New character only. Opaque portrait 3:4 for 576x768, cropped just below belt, 6-7 head adult proportions, warm upper left light, cool shadows, crimson #C8373A. Both sleeved arms bend inward to center. Two natural fitted dark leather gloved hands, each with four gently curled fingers and one opposed thumb, one grasping the rounded steel pommel and the other immediately beneath gripping the upper hilt. Clearly separate wrists, fingers and grip. Plain crossguard below the hands and blade continuing out bottom. Show small iron lantern at outer hip clearly suspended by its arched handle through a metal clasp riveted to the belt. No floating parts, extra hands, numbers, logos, signatures, UI, chibi, photography or existing characters.\n\nEdit only the tiny lantern at bottom right of the Gren portrait. The two lower ends of its arched handle currently float beside the lantern. Extend both ends down to the wide metal roof rim and rivet them directly onto that rim with visible solid metal connections on both sides, no air gaps. Keep handle top threaded through belt clasp. Preserve everything else exactly, including face, hands, sword, composition, colors, style, 3:4 format and no text.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-mariel",
