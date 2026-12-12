@@ -31,7 +31,10 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // 남자·여자 한 장씩 있으면 좋음: 라겐·미렐을 먼저, 없으면 앞에서 두 장
     const preferred = ['chessman-card-ragen', 'chessman-card-mirel'];
     const picked = [...cards.filter((c) => preferred.includes(c.id)), ...cards.filter((c) => !preferred.includes(c.id))];
-    return picked.filter((c) => c.id !== e.id).slice(0, 2).map((c) => c.path);
+    const style = picked.filter((c) => c.id !== e.id).slice(0, 2).map((c) => c.path);
+    // 마물 카드: 같은 괴물의 수문장 그림을 맨 앞에 (생김새를 맞춤)
+    const own = Array.isArray(e.references) ? (e.references as string[]).filter((r) => fileExists(root, r)) : [];
+    return [...own, ...style];
   }
   if (e.kind === 'chessman-ref') {
     const card = cards.find((c) => c.id === `chessman-card-${chessmanOf(e)}`);
@@ -114,7 +117,14 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(`- 다시 그리기야. 첨부한 첫 그림(${e.path.split('/').pop()})이 고칠 원본이야. manifest 항목 notes의 「고칠 점」만 고치고 구도·인물·색은 그대로 둬. 원본을 바탕으로 편집해. 나머지 첨부 그림은 화풍 참고용이야.`);
     refs = refs.slice(1);
   }
-  if (e.kind === 'chessman-card' && refs.length) {
+  if (e.kind === 'chessman-card' && refs.length && Array.isArray(e.references)) {
+    const own = refs.filter((r) => (e.references as string[]).includes(r));
+    const style = refs.filter((r) => !own.includes(r));
+    lines.push(
+      `- 첨부한 그림 중 ${own.map((r) => r.split('/').pop()).join(', ')}은 이 게임 판에 이미 있는 같은 괴물(수문장)이야. 생김새·색·빛나는 금을 그대로 맞춰서 카드 일러스트로 다시 그려 줘.`,
+      `- 나머지 첨부 그림(${style.map((r) => r.split('/').pop()).join(', ')})은 완성된 체스맨 카드 일러스트야. 화풍(선, 셀 채색, 색감, 인물 크기, 단색 그라데이션 배경과 반짝임)만 맞추고 인물은 따라 그리지 마.`,
+    );
+  } else if (e.kind === 'chessman-card' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')})은 이 게임에서 이미 완성된 체스맨 카드 일러스트야. 화풍(애니메이션풍 깔끔한 선, 셀 채색, 색감, 허리 위 구도, 인물 크기, 단색 그라데이션 배경과 반짝임)을 똑같이 맞춰 줘. 첨부 그림의 인물을 따라 그리지 말고 manifest 항목 prompt에 적힌 인물을 그려.`,
     );
