@@ -133,7 +133,7 @@ export class BattleFx {
    */
   impactFrame(x: number, y: number, power: number, speed: number): void {
     const w = 1400;
-    const flash = this.scene.add.rectangle(0, 0, w, w * 1.6, 0xffffff, Math.min(0.75, 0.35 + power * 0.2));
+    const flash = this.scene.add.rectangle(0, 0, w, w * 1.6, 0xffffff, Math.min(0.32, 0.12 + power * 0.1));
     const g = this.scene.add.graphics({ x, y });
     const n = 26 + Math.round(power * 10);
     for (let k = 0; k < n; k++) {

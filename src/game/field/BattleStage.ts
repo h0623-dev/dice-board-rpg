@@ -424,7 +424,7 @@ export class BattleStage {
     for (let k = 1; k <= n; k++) {
       this.scene.time.delayedCall((dur * k) / (n + 1) / speed, () => {
         if (!o.scene) return;
-        const g = this.scene.add.image(o.x, o.y, o.texture.key).setOrigin(o.originX, o.originY).setScale(o.scaleX, o.scaleY).setFlipX(o.flipX).setAngle(o.angle).setTintFill(color).setAlpha(0.5);
+        const g = this.scene.add.image(o.x, o.y, o.texture.key).setOrigin(o.originX, o.originY).setScale(o.scaleX, o.scaleY).setFlipX(o.flipX).setAngle(o.angle).setTintFill(color).setAlpha(0.32);
         crew.addAt(g, Math.max(0, crew.getIndex(o)));
         this.scene.tweens.add({ targets: g, alpha: 0, duration: 240 / speed, onComplete: () => g.destroy() });
       });
