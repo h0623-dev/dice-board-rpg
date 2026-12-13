@@ -7,7 +7,7 @@ import { drum, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, pillLabel, text } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
-import { BattleFx, FX, type Word } from './BattleFx';
+import { BattleFx, FX, signature, type Word } from './BattleFx';
 import { playCutIn, type CutInFace } from './CutIn';
 import { chessman } from '../../rules';
 import { personalName } from '../theme';
@@ -34,9 +34,10 @@ export interface Fighter {
 /**
  * 공격 동작 (원작 전투 화면의 「베는 동작 + 빛 줄기」에서 얻은 생각을 속성마다 다르게 넓힘 [제안]):
  * 검 = 두 번 베기(초승달 빛), 성배 = 빛 구슬 쏘기, 지팡이 = 뛰어올라 내려찍기(충격파), 원반 = 세 번 빠르게 베기,
- * 기본형 = 짧게 찌르기, 수문장·마물 = 할퀴기(세 줄 손톱 자국)
+ * 기본형 = 짧게 찌르기, 수문장·마물 = 할퀴기(세 줄 손톱 자국), 총·활을 든 캐릭터 = 제자리에서 쏘기.
+ * 맞는 순간에는 때린 캐릭터의 전용 타격 효과(fx-hit-<id>)와 효과음이 터짐
  */
-export type AttackStyle = 'sword' | 'magic' | 'smash' | 'rush' | 'jab' | 'claw';
+export type AttackStyle = 'sword' | 'magic' | 'smash' | 'rush' | 'jab' | 'claw' | 'shot';
 
 const SIDE_X = 200;
 const PLATFORM_Y = -36;
@@ -468,7 +469,8 @@ export class BattleStage {
         await Promise.all([lean(10, 120), this.tw({ targets: [glow, orb], x: tx, y: hy, duration: ms(240), ease: 'Sine.easeIn' })]);
         glow.destroy();
         orb.destroy();
-        if (!fx.sprite(FX.magic, tx, hy, { width: 280, hold: 260 }, speed)) {
+        const sigM = this.signatureOf(a);
+        if (!(sigM && fx.has(sigM.id)) && !fx.sprite(FX.magic, tx, hy, { width: 280, hold: 260 }, speed)) {
           this.ring(tx, hy, 0xffd36b, 1, speed);
           this.spark(tx, hy, 0xfff1c2, speed);
         }
@@ -524,6 +526,21 @@ export class BattleStage {
         await this.wait(ms(180));
         break;
       }
+      case 'shot': {
+        // 총·활: 제자리에서 겨눴다가 쏨 (반동 + 총구 불꽃 + 곧은 탄환 줄기)
+        await Promise.all([lean(-6, 220), move(-d * 6, 0, 220, 'Quad.easeOut')]);
+        const mx = -tx + d * 70;
+        const my = hy - 8;
+        sfx.whoosh(this.scene);
+        this.spark(mx, my, 0xfff1c2, speed);
+        this.ring(mx, my, 0xffffff, 0.5, speed);
+        await Promise.all([move(-d * 22, 0, 70, 'Quad.easeOut'), lean(-16, 70)]);
+        this.streak(mx, my, tx, hy, 0xe8f4ff, speed);
+        await this.wait(ms(70));
+        this.smack(t, 1.2, speed, { word: 'kwang', sparks: true });
+        await this.wait(ms(220));
+        break;
+      }
       default: {
         // 기본형: 짧게 다가가 곧게 찌름 (일직선 빛 궤적, 「쾅!」)
         await lean(-8, 140);
@@ -547,13 +564,25 @@ export class BattleStage {
     const x = (t === 0 ? -1 : 1) * SIDE_X;
     const hy = PLATFORM_Y - 70;
     const out = t === 0 ? -1 : 1;
-    if (o.impact) this.fx.sprite(FX.impact, x, hy + 10, { width: 150 + power * 50, angle: out * 8, hold: 150 }, speed);
+    // 때린 쪽 캐릭터의 전용 타격 효과가 있으면 그것이 주인공 (일반 폭발 대신)
+    const sig = this.signatureOf((1 - t) as 0 | 1);
+    const own = !!sig && this.fx.sprite(sig.id, x, hy, { width: 200 + power * 45, angle: out * 6, hold: 200 }, speed);
+    if (sig?.word) o = { ...o, word: sig.word };
+    if (o.impact && !own) this.fx.sprite(FX.impact, x, hy + 10, { width: 150 + power * 50, angle: out * 8, hold: 150 }, speed);
     if (o.sparks) this.fx.sprite(FX.sparks, x + out * 10, hy, { width: 190, angle: out * 20, hold: 90 }, speed);
     this.fx.impactFrame(x, hy, power, speed);
     this.hit(t, power, speed);
     this.fx.hitStop(50 + power * 40, speed);
     this.fx.punch(power, speed);
     if (o.word) this.fx.word(o.word, x - out * 40, hy - 70, o.wordSize ?? 170 + power * 30, speed, out * -10);
+  }
+
+  /** a쪽에서 주사위를 굴리는 캐릭터(또는 수문장)의 전용 타격 */
+  private signatureOf(a: 0 | 1): ReturnType<typeof signature> | null {
+    const f = this.fightersNow?.[a];
+    if (!f) return null;
+    const key = f.keeper ?? f.members.find((m) => m.roller)?.chessman ?? f.members[0]?.chessman;
+    return key ? signature(key) : null;
   }
 
   /** 맞은 쪽: 하얗게 번쩍 + 바깥쪽으로 밀렸다 돌아옴 */

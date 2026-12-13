@@ -722,7 +722,11 @@ function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
 }
 
 /** 체스맨의 휘두르는 동작: 마물은 할퀴기, 기본형(무 속성)은 찌르기, 나머지는 속성마다 (BattleStage AttackStyle) */
+/** 총·활을 든 캐릭터는 달려들지 않고 제자리에서 쏨 */
+const SHOOTERS = new Set(['vivian', 'trainee-scout']);
+
 function attackStyle(def: ChessmanDef): AttackStyle {
+  if (SHOOTERS.has(def.id)) return 'shot';
   if (def.tier === 'monster') return 'claw';
   return ({ sword: 'sword', cup: 'magic', wand: 'smash', disk: 'rush', none: 'jab' } as const)[def.attribute];
 }

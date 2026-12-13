@@ -26,8 +26,69 @@ export const WORDS = {
   kung: { id: 'fx-word-kung', text: '쿵!', fill: '#ffcf8a', stroke: '#3a1a06' },
   beonjjeok: { id: 'fx-word-beonjjeok', text: '번쩍!', fill: '#f2d8ff', stroke: '#2e0a4a' },
   kwajik: { id: 'fx-word-kwajik', text: '콰직!', fill: '#ff5a6e', stroke: '#1a0206' },
+  tang: { id: 'fx-word-tang', text: '탕!', fill: '#eef6ff', stroke: '#0b1a33' },
+  daeng: { id: 'fx-word-daeng', text: '댕!', fill: '#ffd27a', stroke: '#3a2206' },
+  jjaenggeurang: { id: 'fx-word-jjaenggeurang', text: '쨍그랑!', fill: '#cdeeff', stroke: '#0b2340' },
+  hwiing: { id: 'fx-word-hwiing', text: '휘잉!', fill: '#e8f8ff', stroke: '#0b2a4a' },
+  cheolsseok: { id: 'fx-word-cheolsseok', text: '철썩!', fill: '#ffd36b', stroke: '#2a1404' },
 } as const;
 export type Word = keyof typeof WORDS;
+
+/**
+ * 캐릭터 전용 타격: 체스맨 id(수문장은 keeper-…)마다 능력 컨셉에 맞춘 효과 그림 fx-hit-<id>와 효과음 글자.
+ * 그림 설명은 art/manifest.json의 fx-hit-* 항목
+ */
+const SIGNATURE_WORDS: Record<string, Word> = {
+  'trainee-spear': 'kwang',
+  'trainee-shield': 'kung',
+  'trainee-mage': 'beonjjeok',
+  'trainee-scout': 'kwang',
+  'escar': 'seogeok',
+  'ragen': 'seogeok',
+  'toan': 'beonjjeok',
+  'mirel': 'beonjjeok',
+  'belk': 'kung',
+  'orsi': 'beonjjeok',
+  'kay': 'hwiing',
+  'haran': 'kwang',
+  'gren': 'seogeok',
+  'mariel': 'jjaenggeurang',
+  'ur': 'daeng',
+  'sel': 'seogeok',
+  'dol': 'cheolsseok',
+  'vivian': 'tang',
+  'ophel': 'jjaenggeurang',
+  'giselle': 'kwang',
+  'astel': 'seogeok',
+  'serin': 'beonjjeok',
+  'graum': 'kung',
+  'rokan': 'kwajik',
+  'nia': 'seogeok',
+  'luciel': 'beonjjeok',
+  'bael': 'kwang',
+  'bardos': 'kwajik',
+  'scorched-hand': 'kwajik',
+  'belfry-gargoyle': 'kwajik',
+  'keeper-armor-bug': 'kung',
+  'keeper-sting-wasp': 'kwang',
+  'keeper-cave-bat': 'kwajik',
+  'keeper-squishy': 'kung',
+  'keeper-wandering-dead': 'beonjjeok',
+  'keeper-skeleton': 'kwang',
+  'keeper-rock-giant': 'kwajik',
+  'keeper-three-viper': 'kwajik',
+  'keeper-bog-beast': 'kwajik',
+  'keeper-wisp': 'beonjjeok',
+  'keeper-abyss-knight': 'kung',
+  'keeper-shadow-hound': 'kwajik',
+  'keeper-storm-caster': 'beonjjeok',
+  'keeper-blade-wraith': 'seogeok',
+  'keeper-ancient-colossus': 'kwang',
+};
+
+export function signature(key: string): { id: string; word: Word | null } {
+  return { id: `fx-hit-${key}`, word: SIGNATURE_WORDS[key] ?? null };
+}
 
 export interface SpriteOpts {
   /** 화면에서의 너비 (게임 px) */
