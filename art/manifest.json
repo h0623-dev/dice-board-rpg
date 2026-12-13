@@ -10662,7 +10662,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sweet cute face. Waist-up portrait of Pia, an original cathedral choir girl around 13: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes, singing with eyes half-closed and a peaceful smile. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10677,7 +10677,10 @@
       ],
       "notes": "성가대 소녀 피아 — 일반·cup, 능력치 1/1/2/2 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sweet cute face. Waist-up portrait of Pia, an original cathedral choir girl around 13: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes, singing with eyes half-closed and a peaceful smile. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both attached images are style references only. Match their exact thin colored outlines, simple cel shadows, palette, eye-level portrait scale and framing, with an entirely new character and outfit. Opaque 3:4 vertical card for 576x768. Upper body fills about 85-90% height, 6-7 head body proportions. Warm upper-left sunlight and cool blue shadows. Plain modest choir robe with roomy sleeves. Her mouth is open in song and blue irises visible under lowered eyelids. Both sleeves lead naturally to two wrists. Each hand supports one lower outer corner of the blue open book at chest level, four distinct gently curved fingers on each outward-facing cover and thumb behind against pages, five digits per hand. Simple plain covers, no writing. A few luminous musical notes rising in the air, soft halo of light on #2F6FD6 gradient. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, extra hands, distorted fingers.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-oren",
