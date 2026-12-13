@@ -9284,7 +9284,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9308,7 +9308,10 @@
       "references": [
         "assets/images/chessmen/pieces/graum.webp",
         "assets/images/chessmen/cards/graum.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Reference 1 is the standing sprite, match its exact line weight, equipment and adult 6–7 head proportions. Reference 2 is the face, color and armor detail guide. Warm upper left light, cool cel shadows and soft metal highlights. Right gauntlet closed firmly around the shaft, left forearm securely behind the shield gripping its hidden handle. Anatomically natural five digits per hand. Keep both ends of the staff in frame. Single centered sprite, 576x384 landscape, transparent alpha. Absolutely no effects or motion marks. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signatures and existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-graum-strike",
@@ -9317,7 +9320,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: a tower shield charge: the tall tower shield slammed forward to the left with his whole body behind it, fur cloak flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9341,7 +9344,10 @@
       "references": [
         "assets/images/chessmen/pieces/graum.webp",
         "assets/images/chessmen/cards/graum.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: a tower shield charge: the tall tower shield slammed forward to the left with his whole body behind it, fur cloak flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Use image 1 as the exact model sheet for sprite proportions, equipment, line weight and color, image 2 for facial details and crest. Landscape 3:2 576x384 game sprite, single complete character centered with clear padding. Forceful low forward lunge, front knee bent and rear boot pushing off far to screen right, stern face clearly visible above shield looking left. Shield is the foremost object on screen LEFT, pointed bottom, gold rim, green face clearly displaying golden oak around silver tower. Shield arm braced with hand hidden behind shield gripping inner handle. Other armored hand firmly wrapped around one continuous straight staff trailing to screen right, matching reference finials. Two arms, two hands, five natural digits each, no stray fingers or intersections. 6–7 heads tall adult, warm upper left light, cool cel shadows, soft highlights on steel, vivid controlled colors. Absolutely no motion accents, particles, effects or signature. True transparent alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-graum-jump",
@@ -9350,7 +9356,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9374,7 +9380,10 @@
       "references": [
         "assets/images/chessmen/pieces/graum.webp",
         "assets/images/chessmen/cards/graum.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Graum, an original fortress lord hero around 45: thick grey beard and swept-back grey hair, brown eyes, massive green-and-steel plate armor with battlement-shaped shoulder guards, a fur-lined green cloak, a tall tower shield with an oak-and-tower emblem, a heavy iron-shod war staff. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Reference 1 is the exact sprite model, scale, line weight and costume. Reference 2 is face and armor detail only. Landscape 3:2 for 576x384, centered, clear margins around every tip. His right gauntlet on viewer left grips the single long straight staff held almost horizontally above his hair, ornate head at left. His left gauntlet grips the shield rim on viewer right like the reference. Two anatomically connected hands with five natural digits each. Warm upper left highlights, cool cel shadows, soft polished highlights. Show charge only as a bright metal reflection. Absolutely no effects, trails, particles, glow or lettering.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rokan-run",
@@ -9383,7 +9392,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Image 1 is the exact sprite design and scale reference, image 2 is face, costume and sword detail reference. Single isolated 3:2 landscape sprite for 576x384. Match the 6.5-head adult proportions, warm upper left light, cool shaded planes, crisp cel shading with soft highlights. Keep his confident grin and red lightning face stripe over viewer-right eye. His near arm trails back gripping the sword low beside the hip, entire cracked blade extending behind him to screen right below cape. Opposite arm pumps forward with a closed fist. Two connected gloved hands, each with four naturally curled fingers and one opposed thumb. Leave clear margins around boots, cape and sword tip. Pure alpha transparency. No motion accents or effects, signature, brands, or existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9416,7 +9428,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Pose: a massive two-handed downward smash with the jagged greatsword finishing low in front to the left, stone fragments flying, deep stance. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9440,7 +9452,10 @@
       "references": [
         "assets/images/chessmen/pieces/rokan.webp",
         "assets/images/chessmen/cards/rokan.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Single 3:2 landscape transparent RGBA battle sprite for 576x384. Reference 1 is the standing piece, match its scale, 6.5-head proportions, exact design and rendering. Reference 2 is facial and material detail. Action pose sprite of the same game board piece: Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Pose: a massive two-handed downward smash with the jagged greatsword finishing low in front to the left, deep stance. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects, no ground, no shadow, no base. Transparent background, the whole figure visible. No flying stones or motion lines. Show the entire sword tip at lower left, both boots, hair and gold-trimmed crimson cape flowing right, with clear padding. Keep the cracked gray blade with gold trim and ruby diamond guard. Two distinct dark gloved fists wrapped around the same continuous grip, each attached naturally to its own armored forearm, five anatomically correct digits per hand with natural occlusion. Warm upper left light, cool cel shadows, soft highlights, crisp expressive face. No existing franchise designs, signatures, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rokan-jump",
@@ -9449,7 +9464,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "tool": "image_gen",
+      "finalPrompt": "Draw one transparent 3:2 landscape battle sprite for 576x384. Reference 1 is the standing sprite, match its exact character, scale, 6.7-head adult proportions, dark brown outline weight and anime cel shading. Reference 2 gives precise face and costume details. Change pose only. Rokan, original shatter knight age 25, short tousled white hair swept upward, crimson eyes and single angular red warpaint stripe crossing his left eye, confident teeth-baring grin, heavy cracked crimson armor with gold trim, dark gloves, red scarf, tabard and gold-edged cape. Leaping high toward screen LEFT, three quarter frontal turned LEFT, eyes targeting lower left, airborne with both knees bent, leading knee up left, rear boot tucked back, cape flying up to the right. Windup for a downward blow: both arms lifted, two distinct anatomically correct gloved fists gripping the same handle high OVER his head, blade extending back nearly horizontally toward screen right above his cape. Both wrists connected to forearms, five natural fingers per hand, no intersections. Same massive jagged cracked grey greatsword with gold inlays, red diamond and gold guard. Light charging conveyed by bright highlights confined to blade. Warm upper left light, cool shaded planes, crisp saturated cel colors and soft highlights. Clear silhouette at small size. Full figure from sword tip to boots with transparent margin all around. True alpha background. No effects, trails, glow, ground, cast shadow, base, pedestal, scenery, text, numbers, logo, watermark, signature, frame, border, chibi, extra limbs, facing right or existing IP.\nFinal edit: In this original transparent sprite redraw ONLY the hand near the sword guard as a simple anime clenched fist seen from the back in a dark purple glove. Exactly four rounded knuckles in a row: two pairs of two. Thumb fully occluded behind sword handle. Red armored wrist. Preserve everything else pixel for pixel, full figure, transparent alpha.",
       "prompt": "Action pose sprite of the same game board piece: Rokan, an original shatter knight hero around 25: short-cropped white hair, one red war-paint stripe across his face, red eyes, heavy crimson plate armor with cracked-stone patterned plates, a massive jagged two-handed greatsword. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9482,7 +9500,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9506,7 +9524,10 @@
       "references": [
         "assets/images/chessmen/pieces/nia.webp",
         "assets/images/chessmen/cards/nia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, motion accents, VFX or glow outside the ring. Image 1 is the master for proportions, line weight and design, image 2 for facial features and costume details. Keep the compact solid gold oval portal with violet interior behind her shoulder as in image 1. Warm upper left highlights, cool shade. Exactly two connected arms, two natural five-fingered hands in fingerless gloves, each firmly closed around a separate curved dagger with gold ring pommel as shown, with clear wrist and blade silhouettes. Single centered full figure, 3:2 landscape canvas for 576x384, transparent padding all around.\n\nEdit this transparent sprite only at the fist on the RIGHT of the canvas. Correct the dagger grip. Remove both misaligned gold loops around this fist. Draw ONE gold ring pommel above-left of the fist aligned with the blade so a single straight dark hilt runs diagonally through the closed hand from upper left to lower right, connecting to the existing blade guard. Natural fingerless glove with four curled fingers and thumb tucked behind the hilt. Preserve the exact face, running pose, proportions, costume, other hand and weapon, colors, cel shading, framing, full body and transparent alpha. No effects, background, shadow, text or border.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-nia-strike",
@@ -9515,7 +9536,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: a crossing double dagger slash: both reversed daggers swept forward to the left in an X, body low and twisted, coat hem fragments flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Image 1 is the standing piece to re-pose, image 2 is the face and detail reference. Landscape 3:2 for 576x384. Prioritize a clear X made of the TWO short curved silver blades to screen left of her torso, unobstructed against transparency. One fist above the other, upper blade points down-left and lower blade points up-left, crossing at their middles. Two separate naturally connected arms and two fingerless gloved fists, each five anatomically correct digits wrapping one hilt, gold ring pommels and purple gem guards. Deep lunge, bent leading knee and trailing leg extended right. Show both complete boots. Keep the small golden oval portal behind her back as in image 1, no added effects or motion marks. Same 6–7 head anatomy, confident grin, purple scarf, gold-trimmed plum coat and white tunic. Warm upper left light, cool shaded folds, soft highlights. Original game asset only, no other IP, brands or signatures. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: a crossing double dagger slash: both reversed daggers swept forward to the left in an X, body low and twisted, coat hem fragments flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9548,7 +9572,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9572,7 +9596,10 @@
       "references": [
         "assets/images/chessmen/pieces/nia.webp",
         "assets/images/chessmen/cards/nia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Nia, an original dimension wanderer heroine around 17: short asymmetric violet-black hair, golden eyes, a long dark coat with golden disc buttons whose torn hems fade into floating fragments, twin short daggers, a golden ring-shaped portal. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Use reference 1 as strict sprite model and reference 2 for face and costume detail. Landscape 3:2 for 576x384. Original fantasy anime, 6-7 heads tall, match line weight, warm upper-left light, cool cel shadows and soft highlights. Fierce confident grin, look down-left. One fist raised high above head in reverse grip, curved blade pointing left, other arm swept back with second dagger. Each fingerless-gloved hand has four naturally curled fingers and one opposing thumb firmly around its own short hilt between open ring pommel and jeweled guard. Both hands clearly connected to their sleeves. Keep the gold oval with violet interior behind shoulder as in sprite. Show charge only through bright blade highlights. Absolutely no external effects, aura, trails or particles. No signature or existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.\nEdit: Edit this exact transparent sprite. Preserve the entire pose, anatomy, framing, expression, outfit, colors, face, golden portal, raised hand and proportions exactly. Correct the rear dagger at screen right: remove the erroneous gold loops above and below the glove and show a single small round gold pommel at the butt of the handle in line with the blade just behind the fist, partly concealed by the wrist. Keep a natural tight grip with four curled fingers and opposing thumb. Remove diffuse glow outside both blades and portal, keep all highlights strictly inside crisp dark brown outlines. Fully transparent background right up to contours, no effects. No text.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-luciel-run",
@@ -9581,7 +9608,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.\nAvoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Reference 1 is the standing sprite for scale, proportions (6–7 heads), line weight and rendering. Reference 2 defines face, costume and staff details. Landscape 3:2 for 576x384. Warm upper-left light, cool blue form shading, soft highlights. Keep radiance confined inside the sun lantern fixed securely atop its golden shaft, retain the thin gold halo. No ambient glow, motion accents or effects. Two natural five-fingered hands connected to sleeves, her left hand on viewer right grips the continuous diagonal shaft firmly by her hip, sun finial trailing to screen right, free arm pumping forward. Both white boots visible. Fully transparent alpha.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9614,7 +9644,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "tool": "image_gen",
+      "finalPrompt": "Create a single original transparent 3:2 landscape battle sprite for 576x384. Image 1 is Luciel's standing sprite, match its full-body scale, 6–7 head proportions, fine dark brown outline and anime cel shading exactly. Image 2 specifies her exact face, costume and staff detailing. Change only the pose: casting radiance, stepping and leaning toward screen LEFT in left-facing three-quarter view, pale golden eyes focused left. Thrust the tall straight golden staff diagonally forward toward upper LEFT, its sun lantern firmly mounted at the tip far left, blazing white-gold inside the glass only. Both hands grip the same shaft spaced apart in front of her, naturally wrapped fingers and opposed thumbs, five normal digits per hand, wrists connected to their own flowing sleeves. Very long white-gold curls and long white and royal-blue saint's robe stream to the right. Preserve embroidered gold motifs, hood, starry gold halo ring behind head, sapphire clasp, star belt and white boots. Warm upper-left highlights, cool blue shade, vivid readable silhouette. Show entire figure centered from halo to toes including both ends of staff, 8% clear padding above and below. True alpha background. No effects, particles, ground, cast shadow, scenery, pedestal, base, border, frame, text, numbers, logo, signature, watermark, chibi, extra limbs or hands, facing right, other IP.",
       "prompt": "Action pose sprite of the same game board piece: Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Pose: casting radiance: the tall sun-lantern staff thrust forward to the left blazing with white-gold light, long hair and robe flowing. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9647,7 +9680,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9671,7 +9704,10 @@
       "references": [
         "assets/images/chessmen/pieces/luciel.webp",
         "assets/images/chessmen/cards/luciel.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Image 1 is the standing sprite reference for scale, proportions and rendering. Image 2 is the detail reference for identity and equipment. Action pose sprite of the same game board piece: Luciel: very long flowing white-gold hair, luminous pale-gold eyes, an elaborate white and royal-blue saint's robe with gold embroidery and a halo-like ring of light behind her, holding a tall staff topped with a radiant sun-like lantern that floods the scene with light. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 canvas for 576x384, one isolated sprite. Keep the long staff nearly horizontal above her hood, sun lantern securely mounted at screen left, shaft extending right. One raised hand firmly grips the shaft, other arm balances the leap. Two naturally connected hands with five anatomically correct fingers each. Keep the light contained inside the lantern and thin gold halo, absolutely no external effects or motion marks. Warm upper-left highlights and cool shadows, 6-7 heads tall when standing. Preserve full ankle-length skirt, both white boots visible. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, other IP. True alpha transparency.\n\nEdit only the background alpha of this exact sprite. Remove ALL translucent haze, glow, light spill, blurry vignette and background color everywhere outside the hard ink outlines, including between hair strands, inside the halo and around the staff. Fully clear alpha zero right up to the crisp silhouette. Preserve the solid thin gold halo ring itself and the light inside the staff lens. Keep every other detail identical, including both hands gripping the staff overhead, face, costume, anatomy, pose, full framing and landscape canvas. No effects, shadows or text.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-bael-run",
@@ -9680,7 +9716,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9704,7 +9740,10 @@
       "references": [
         "assets/images/chessmen/pieces/bael.webp",
         "assets/images/chessmen/cards/bael.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Image 1 is the full-body standing piece, image 2 is its detailed face and wardrobe reference. Create ONE new full-body sprite for a 576x384 landscape transparent canvas. Action pose sprite of the same game board piece: Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. For this run carry the corked round flask low behind the hip toward screen right, firmly gripping its narrow neck under the red wax seal, flame entirely inside glass. Opposite arm pumps forward toward screen left with a natural clenched fist. Two connected hands, five anatomically correct digits each, clear wrists. Keep his white cravat with green gem, burgundy vest, brass armillary brooch, purple yellow blue belt bottles, gold lined coat tails, dark trousers and brown buckled boots. 6–7 heads tall when standing, warm upper-left light, cool cel shadows and soft highlights. Leave clear padding all around. No motion accents, effects, external glow, signature, existing franchise imagery. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-bael-strike",
@@ -9713,7 +9752,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Pose: throwing the sealed flask of living flame forward to the left with an overhand throw, coat and straps flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9737,7 +9776,10 @@
       "references": [
         "assets/images/chessmen/pieces/bael.webp",
         "assets/images/chessmen/cards/bael.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Pose: throwing the sealed flask of living flame forward to the left with an overhand throw, coat and straps flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Single isolated figure, landscape 3:2. Reference 1 defines sprite scale and line weight, reference 2 defines face and details. Capture the instant just BEFORE release: right arm swinging overhead out toward upper screen left, right fist still firmly gripping the narrow neck of the corked round flask with red wax seal, flame entirely enclosed. Left arm sweeps back to screen right with a relaxed fist. Exactly two anatomically correct hands with four naturally curled fingers and opposing thumb each. Lean into the throw over bent planted front leg on screen left, trailing leg extended right, both boots fully in frame. 6–7 heads tall. Warm upper left light, cool cel shadows, soft highlights. Absolutely no external effects, speed lines, scenery, signature or shadows on background. True alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-bael-jump",
@@ -9746,7 +9788,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "One transparent 3:2 game action sprite, 576x384 target. Replicate the first reference standing Bael exactly in a new pose, using the second for facial and costume details. Full body airborne leap toward screen LEFT, three-quarter front turned LEFT, golden eyes looking diagonally down-left, poised to strike down. Both knees bent, leading knee high left, trailing boot behind, coat tails and hair sweeping up toward right. His right hand on screen left lifts the sealed round flame flask HIGH ABOVE his head by its neck, four curled fingers and opposing thumb gripping naturally beneath red wax seal, glass bulb clear of arm. Light confined inside flask. Other arm trails right with natural relaxed five-finger hand. Swept-back dark green hair, one white streak, gold monocle and chain, white cravat emerald brooch, brass-trimmed dark green long alchemist coat, burgundy vest, straps, belts with colored glass potions, dark trousers, buckled brown boots. Match original 6-7 head proportions, clean dark brown line weight, fantasy anime cel shading, soft warm upper left highlights, cool shade, readable silhouette. Entire figure with margins. True transparent alpha. No effects, scenery, shadow, ground, base, pedestal, frame, border, text, numbers, signatures, logos, watermark, chibi, extra limbs or fingers, facing right or existing IP.\n\nEdit the supplied transparent Bael jump sprite. Keep the exact same canvas, pose, design, scale, face, flask, raised hand, clothing and colors. Correct ONLY the empty trailing hand at screen right. Draw a naturally outstretched elegant masculine hand with FIVE clearly individually visible digits: one separate thumb on the left and FOUR gently splayed tapered fingers, including a distinct shorter little finger on the right. Natural joints, soft slight bend, connected to same wrist. Preserve clean cel shading and fine dark brown outlines. Fully transparent alpha right up to silhouette, no surrounding glow or effects, no ground, shadow, text or border.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Bael: swept-back dark-green hair with a single white streak, monocle over one golden eye, a long dark-green alchemist coat with brass fittings, leather straps and many glass flasks, holding up a sealed glass flask containing a swirling living flame. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9779,7 +9824,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9803,7 +9848,10 @@
       "references": [
         "assets/images/chessmen/pieces/bardos.webp",
         "assets/images/chessmen/cards/bardos.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Reference 1 is the standing sprite, match its line weight, proportions (7 heads tall standing), armor plates and palette exactly. Reference 2 is the face and costume detail guide, including short grey beard, crossed cheek scar, gold cloak clasps and gold guard with ruby diamond. Near gauntlet draws back past hip gripping sword hilt, blade trailing diagonally down to the right clear of legs. Far fist pumping forward. Exactly two connected hands each with four naturally curled fingers and an opposing thumb. Warm upper left light, cool shaded planes, soft highlights. Landscape 3:2 for 576x384, all extremities and blade tip inside with margin. True transparent alpha. No motion accents, effects, signature, other IP or brands. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-bardos-strike",
@@ -9812,7 +9860,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Pose: a crushing two-handed downward slash with the long dark greatsword finishing low in front to the left, crimson cloak flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9836,7 +9884,10 @@
       "references": [
         "assets/images/chessmen/pieces/bardos.webp",
         "assets/images/chessmen/cards/bardos.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Pose: a crushing two-handed downward slash with the long dark greatsword finishing low in front to the left, crimson cloak flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 576x384. Match reference 1 sprite exactly in scale, 7-head anatomy and line weight, reference 2 for details including trimmed silver beard, gold cape motifs and gold guard with diamond ruby. Warm top left light, cool shading, moderate saturation. Leaning forward, front knee bent, rear leg braced, cloak billowing right. Both gauntlets clearly visible wrapping the single continuous handle one behind the other, five natural digits each, each wrist visibly connected to its own arm. Straight blade tip near lower left. Include both boots and all edges with breathing room. Absolutely no motion accents or effects, no signature, no existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-bardos-jump",
@@ -9845,7 +9896,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Bardos, an original black-iron lord hero around 50: swept-back grey hair, a scar across his cheek, crimson eyes, black iron full plate armor with crimson trim, a heavy crimson cloak, a long dark greatsword. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9869,7 +9920,10 @@
       "references": [
         "assets/images/chessmen/pieces/bardos.webp",
         "assets/images/chessmen/cards/bardos.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one transparent 3:2 landscape 576x384 full body anime RPG battle sprite, a new pose of the first reference board piece Bardos. Match his proportions, face, line weight, colors, shading and costume exactly, using the second card for details. Leaping through the air toward screen LEFT, torso and face three-quarter left, crimson eyes aiming down-left. Both knees bent, leading knee tucked up on screen left, trailing boot kicked back right. Both armored hands firmly grip the same leather sword handle side by side high ABOVE his head, blade sweeping back nearly horizontally toward upper right ready to strike down-left. Natural wrists and five normal fingers per glove, distinct connected arms, clear face. Long dark steel greatsword, bright edge highlight only, gold crossguard with red diamond. Stern fifty-year-old lord, swept-up grey hair, short grey beard and crossed cheek scar, black iron plate with crimson trim, gold details and heavy crimson cloak flying upward to the right. Clean dark brown outlines, cel shading, soft warm upper left highlights and cool shaded planes, clear expressive eyes, 6-7 head adult proportions. Bold readable silhouette centered, entire sword and boots inside frame with breathing room. True transparent alpha. No effects, trails, glow, floor, shadow, scenery, pedestal, base, text, numbers, logo, watermark, signature, frame, border, chibi, extra limbs or right-facing pose.\n\nEdit the transparent sprite, keeping the exact character, scale, sword, face, cape, legs, left-facing leap and transparent background. Correct arm anatomy. The foreground arm must visibly originate at the large pauldron on the viewer's RIGHT, currently empty. Show its black plated upper arm extending diagonally forward across the chest from that pauldron to the elbow just below his chin, and its bent forearm reaching up to the hand closest to the crossguard. Keep face visible. Far arm originates at the far left shoulder and grips near pommel. Exactly two arms, one per shoulder, two natural five finger armored hands firmly gripping the single overhead sword. No other changes, no background, effects, shadows or text.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-scorched-hand-run",
@@ -9878,7 +9932,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Pose: surging forward to the left at full speed: the hand tilted forward with fingers stretched ahead, the smoky wrist and fog trail streaming far behind to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9902,7 +9956,10 @@
       "references": [
         "assets/images/chessmen/pieces/scorched-hand.webp",
         "assets/images/chessmen/cards/scorched-hand.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Reference 1 is the standing sprite, reference 2 is its detailed card art. Draw one new 576x384 landscape 3:2 battle sprite. Action pose sprite of the same game board piece: A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Pose: surging forward to the left at full speed: the hand tilted forward with fingers stretched ahead, the smoky wrist and fog trail streaming far behind to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Match reference 1 line weight and scale, warm upper left light, soft highlights, blue-violet shadows, restrained saturation. Show the back of a single right hand with four separated fingers reaching left in a fan, shorter thumb below, blunt rounded fingertips, gently flexed natural knuckles, no hooks or exaggerated lengths. Keep the attached purple-black curls of the wrist swept horizontally to the right, entirely inside canvas. No added effects or motion marks, particles, external glow, other body parts, props or signature. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-scorched-hand-strike",
@@ -9911,7 +9968,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Pose: lunging forward to the left: the whole shadow hand thrust out with the five charcoal fingers swiping like a claw, smoke trail behind. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9935,7 +9992,10 @@
       "references": [
         "assets/images/chessmen/pieces/scorched-hand.webp",
         "assets/images/chessmen/cards/scorched-hand.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one transparent 3:2 landscape RPG strike sprite for 576x384. Image 1 is the standing piece, the primary reference for exact proportions, palette, silhouette details, thin dark brown line weight and cel shading. Image 2 is the same character's card for anatomy and material only. Change only pose. This entire character is a single huge charcoal shadow hand connected to its smoky wrist, nothing else. Dynamic decisive leftward claw swipe at full reach, three-quarter view facing LEFT, back of the hand clearly visible, wrist lunging almost horizontally from lower right toward center left, fingers fanning toward the LEFT edge, fingertips angled down slightly in a sweeping grasp. Show all five distinct blunt digits with clear gaps: from bottom to top a short opposed thumb below, index, longest middle, ring, shorter little finger above. Natural joint lengths and gentle flexion, no hooks or talons. Match the sparse thin orange ember cracks on the back, warm upper left soft highlights, cool blue rim, dark plum faceted cel shading and clean anime fantasy game art. Wrist merges continuously into the same compact curling black violet smoke body trailing to the right. Strong silhouette at small size. Entire figure visible with clear margins and genuine transparent alpha. No effects, sparks, speed lines, aura, extra limbs, props, scenery, floor, shadow, base, pedestal, text, numbers, logo, watermark, signature, frame, border, chibi or facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-scorched-hand-jump",
@@ -9944,7 +10004,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Pose: rising high into the air above the fog, fingers curled ready to slam down toward the lower left. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9968,7 +10028,10 @@
       "references": [
         "assets/images/chessmen/pieces/scorched-hand.webp",
         "assets/images/chessmen/cards/scorched-hand.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: A huge disembodied shadow hand rising from a pool of black fog, wrist and arm fading into smoke, exactly five long charcoal fingers with natural joints spread like a claw, glowing ember cracks across the back of the hand. Pose: rising high into the air above the fog, fingers curled ready to slam down toward the lower left. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Image 1 is the primary sprite reference, image 2 the same character for details only. Landscape 3:2, target 576x384, centered at 84% canvas height with clear margins. Raise the wrist high on a sweeping arch of its own compact dark violet smoke trailing down-right. Tilt the back of the hand nearly horizontal at the apex with four separated fingers reaching LEFT and gently curling downward, shorter opposing thumb below, rounded blunt tips, no hooks or nails. Keep finger lengths and thickness like image 1. Same thin warm upper-left highlights, cool blue rim, soft cel shading and fine ember fissures. No external effects or motion marks, no detached particles, no signature, no other subject, genuine transparent alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-belfry-gargoyle-run",
@@ -9977,7 +10040,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: A gargoyle stone statue creature from a cathedral bell tower, crouching on its hind legs, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange, clawed hands with five fingers resting on the ground. Pose: running forward to the left on all fours at full speed like a beast, wings tucked, body low and stretched. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -10001,7 +10064,10 @@
       "references": [
         "assets/images/chessmen/pieces/belfry-gargoyle.webp",
         "assets/images/chessmen/cards/belfry-gargoyle.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Image 1 is the exact sprite reference. Image 2 is the design and color reference only. Change only pose. Action pose sprite of the same game board piece: A gargoyle stone statue creature from a cathedral bell tower, crouching on its hind legs, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange, clawed hands with five fingers resting on the ground. Pose: running forward to the left on all fours at full speed like a beast, wings tucked, body low and stretched. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. The running stride overrides the idle description: one hand reaching forward left, the other planted under the shoulder, opposite hind leg thrust back right, other knee gathered under the belly, tail streaming back. Both hands clearly attached, each with four stout jointed fingers and one thumb with short blunt stone claws. Preserve stern closed mouth, amber eyes, horn shapes, compact proportions and fine line weight. Warm upper-left light, soft highlights, cool shaded planes. Single isolated original fantasy game sprite, landscape 3:2 target 576x384, slightly elevated front three-quarter view. Absolutely no effects or motion marks, no signature, no existing IP, no props. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.\nEdit: Correct ONLY the two large foreground hands of this exact transparent running gargoyle sprite. Each currently has only four digits. ADD ONE visible finger to EACH front hand. On the far left hand insert a finger in the wide gap just before the thumb. On the bottom center hand ADD a splayed shorter thumb on its viewer-left edge beside the four existing fingers. Exactly FIVE clearly separate claw tips per hand, ten total across the two hands, natural short jointed stone digits. Keep the two back feet unchanged. Preserve all else exactly including face, horn shapes, pose, wings, tail, colors, outlines, scale, landscape framing, transparent alpha, no ground or effects.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-belfry-gargoyle-strike",
@@ -10010,7 +10076,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Image 1 is the exact sprite design and scale reference, Image 2 is the detail and color reference. Change only the pose. Action pose sprite of the same game board piece: A gargoyle stone statue creature from a cathedral bell tower, normally crouching on its hind legs with hands on the ground, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange. Pose now: pouncing forward to the left: stone wings half spread, both clawed hands slashing forward-left, horns lowered. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. Airborne horizontal leap, hind feet trailing to right, far hand reaching left and near hand reaching lower-left, clearly separated. Each hand firmly connected to its arm with exactly five distinct naturally articulated stout digits including a thumb, short stone claws, no hooks. Empty hands. Preserve warm upper-left highlights and cool blue shaded edges. Landscape 576x384, whole figure visible with transparent margins. Genuine transparent background. No effects or motion marks, text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: A gargoyle stone statue creature from a cathedral bell tower, crouching on its hind legs, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange, clawed hands with five fingers resting on the ground. Pose: pouncing forward to the left: stone wings half spread, both clawed hands slashing forward-left, horns lowered. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -10043,7 +10112,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one 3:2 landscape transparent RGBA game sprite for 576x384. Repose the exact cathedral belfry gargoyle from the supplied board piece and card. Only one full body, airborne high in a powerful leap moving LEFT, torso and stern face turned three quarters to screen LEFT, eyes aimed down-left. Both stone bat wings spread wide behind him, both muscular arms lifted with elbows bent, both open clawed hands raised beside and above his head poised to slash down toward lower left. Clearly separate hands from horns and wings. Show exactly five distinct naturally jointed short thick stone fingers per hand including an opposed thumb, short pointed nails, no hooks. Both knees tucked midair, feet off ground, tail trailing right. Preserve the piece's stocky proportions, angular face, swept segmented horns, pointed ears, amber eyes, weathered warm gray faceted stone, sparse thin ember-orange cracks. Match outline weight and palette precisely, clean dark brown outline, fantasy anime cel shading with soft warm upper left highlights and cool shadows. Bold readable silhouette with all tips inside canvas, small clear margins. No effects, text, numbers, logos, signature, watermark, frame, border, base, pedestal, ground, cast shadow, scenery, chibi proportions, extra limbs, props or facing right. True alpha background.\n\nEdit only the raised hand on the viewer's RIGHT (above the face at 57% width). It currently has four digits. ADD one clearly separated shorter pinky on the outer RIGHT edge beside the ring finger, pointing diagonally down left with a short nail. Make all five distinct, slightly spread and relaxed. Preserve the left hand which already has five digits, the exact same face, proportions, full airborne pose, both complete wings, colors, outlines, canvas and transparent alpha. No other changes.\n\nRemove the entire hazy brown and black gradient background including every trace of glow and semi-transparent fog around the outline and between fingers. Isolate the exact same gargoyle on perfectly clear transparent alpha zero everywhere outside the crisp silhouette. Preserve all character pixels, five fingers on each hand, pose, color and framing. No shadow.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: A gargoyle stone statue creature from a cathedral bell tower, crouching on its hind legs, gray weathered stone body with folded stone bat wings and horns, thin cracks glowing ember-orange, clawed hands with five fingers resting on the ground. Pose: leaping high with wings spread wide, both clawed hands raised ready to slash down toward the lower left. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
