@@ -11472,7 +11472,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, mysterious beautiful face. Waist-up portrait of Morwen, an original ancient forest witch hero, an ageless woman: very long dark moss-green hair flowing like roots, glowing amber eyes, an ornate dark green robe of bark-like layers and leaves, antler-like branches in her hair, holding a tall gnarled staff of living wood with a glowing green lantern, raising the living staff with a knowing, mysterious smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11487,7 +11487,10 @@
       ],
       "notes": "고목의 마녀 모르웬 — 영웅·wand, 능력치 1/2/4/4 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, mysterious beautiful face. Waist-up portrait of Morwen, an original ancient forest witch hero, an ageless woman: very long dark moss-green hair flowing like roots, glowing amber eyes, an ornate dark green robe of bark-like layers and leaves, antler-like branches in her hair, holding a tall gnarled staff of living wood with a glowing green lantern, raising the living staff with a knowing, mysterious smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both attached images are style and scale references only. Match their thin line weight, restrained cel highlights, clear color shapes and framing exactly. Create a distinct adult woman with natural 6–7-head proportions, 85% frame height, cropped at hips. Vertical 3:4 for 576x768. Warm upper-left key, cool shadows, green #3C9A4A gradient, sparse sparkles only. Her one visible hand on viewer left grips a straight section of the upright living staff at chest level, wrist visibly continuous with sleeve, four naturally curled fingers around the shaft and opposing thumb. Other arm rests at side with hand below crop. A single green luminous lantern is firmly seated directly on top of the staff in a carved wooden socket, physically supported flush from below, no gap. Keep entire lantern visible. No extra hands, floating props, signatures, UI, rank badges or scenery. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-soren",
@@ -11496,7 +11499,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, confident handsome face. Waist-up portrait of Soren, an original golden disc order grand master hero, a dashing man around 32: swept-back golden hair, bright amber eyes, ornate white and gold light armor with wheel motifs, a flowing gold cape, holding a large ornate golden war disc with sharp edges, holding the war disc aloft with a confident grin. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11511,7 +11514,10 @@
       ],
       "notes": "황금 원반 단장 소렌 — 영웅·disk, 능력치 2/4/3/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, confident handsome face. Waist-up portrait of Soren, an original golden disc order grand master hero, a dashing man around 32: swept-back golden hair, bright amber eyes, ornate white and gold light armor with wheel motifs, a flowing gold cape, holding a large ornate golden war disc with sharp edges, holding the war disc aloft with a confident grin. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, nameplates, pedestals. Match the two attached cards only for style, line weight, cel shading, camera and character scale. Create a distinct original adult, 6–7 head proportions, framed from hips up filling about 85–93% of a 3:4 portrait (576x768). Warm sunlight from upper left, cool shadows, golden #D8A531 gradient. His raised right hand on viewer's left firmly grasps a vertical inner grip within the open center of the golden disc beside his face, four naturally curled fingers and opposing thumb, wrist clearly joined to forearm. Other arm relaxed down with hand below crop. Keep face unobstructed.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-elwin",
@@ -11520,7 +11526,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, free-spirited beautiful face. Waist-up portrait of Elwin, an original wind scout captain hero, a young woman around 23: long flowing mint-green hair in a loose braid, sky-blue eyes, an ornate gold and white scout coat with feather trims, winged golden boots, holding a light bow-blade glaive, leaping lightly with the glaive and a free-spirited smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11535,7 +11541,10 @@
       ],
       "notes": "바람의 정찰 대장 엘윈 — 영웅·disk, 능력치 2/3/2/3 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, free-spirited beautiful face. Waist-up portrait of Elwin, an original wind scout captain hero, a young woman around 23: long flowing mint-green hair in a loose braid, sky-blue eyes, an ornate gold and white scout coat with feather trims, winged golden boots, holding a light bow-blade glaive, leaping lightly with the glaive and a free-spirited smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use ragen.webp and mirel.webp exclusively as style references. Match their exact thin outlines, simple cel shadow shapes, eye rendering, colors, waist-up scale and empty gradient backdrop. Entirely new character. Vertical 3:4 for 576x768, figure fills about 85–95% height, full crown visible, crop just below belt (boots out of view). Convey springing motion with tilted shoulders and windblown braid. One hand clearly wrapped around a single slender continuous diagonal shaft with a bow-shaped crescent blade at its upper end beside her face. Other arm swept back with hand outside crop. Correct anatomy, four natural curled fingers and one opposing thumb, connected wrist, no extra hands. Warm upper left light, cool shadows, gold #D8A531 background with sparse glints. Natural 6–7 head proportions. No numbers, logos, signatures, UI, chibi, photorealism, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-fog-wraith",
