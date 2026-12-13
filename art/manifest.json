@@ -11886,7 +11886,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Selene: long straight platinum hair in a high ponytail, sharp red eyes, polished crimson half-plate armor with a flowing crimson cape, a feathered crest on her shoulder guard, holding a long crimson lance with a pennant. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11903,9 +11903,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "붉은 창기병 셀레네 필드 말 (chessman-card-selene와 같은 인물) — Codex 2D",
+      "notes": "붉은 창기병 셀레네 필드 말 (chessman-card-selene와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 260x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Selene: long straight platinum hair in a high ponytail, sharp red eyes, polished crimson half-plate armor with a flowing crimson cape, a feathered crest on her shoulder guard, holding a long crimson lance with a pennant. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square transparent RGBA sprite. Match the reference's confident smile, pale pink platinum bangs, gold ponytail clasp, silver-edged red armor, red and white feathers on viewer left, gold cord and brooch, dark gloves, belt, crimson skirt with gold stripes, dark tights and silver-trimmed crimson armored boots. Natural 6.5 heads tall. Warm upper left light and cool cel shadows, soft metal highlights. Exactly two connected hands, five natural digits each. As on card, viewer-right gloved fist wraps tightly around the straight diagonal lance at chest level, thumb opposing four curled fingers. Other hand relaxed in a loose fist at side. Show both ends of the lance, from lower left to upper right, gold-edged red pennant attached. Keep tips inside margins. No floor, glow, signature or sticker edge. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-darro",
@@ -11914,7 +11917,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Darro: shaved sides with a short dark mohawk, a scar through one eyebrow, steel-grey eyes, a battered crimson brigandine with many buckles, a wolf-fur mantle, holding a big two-handed bastard sword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11931,9 +11934,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "용병대장 다로 필드 말 (chessman-card-darro와 같은 인물) — Codex 2D",
+      "notes": "용병대장 다로 필드 말 (chessman-card-darro와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 203x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Darro: shaved sides with a short dark mohawk, a scar through one eyebrow, steel-grey eyes, a battered crimson brigandine with many buckles, a wolf-fur mantle, holding a big two-handed bastard sword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square RGBA cutout. Strong adult 6.5-head proportions, wide stance. Match his toothy cocky grin, short stubble, swept forelock, scar on viewer right, silver clasps, gray fur, charcoal cape, brown belts and gloves, red bracers. Continue the armor into red skirt panels over charcoal trousers and heavy dark brown buckled boots. As in card his viewer-right gloved hand grips the long brown handle firmly at chest level, four curled fingers and opposing thumb, faceted silver pommel above fist and silver crossguard below, broad straight blade pointing down beside boot, fully visible. Other hand a loose fist at his side. Two anatomically connected hands with five natural digits each. Warm top left light, cool cel shadows, soft highlights. No floor, signature or glow. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-mika",
