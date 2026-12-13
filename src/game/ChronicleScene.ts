@@ -1,0 +1,94 @@
+import { GameObjects, Scene } from 'phaser';
+import { MAPS, SIDE_NAMES, chronicleLine, humanWon, mapStats, type ChronicleEntry } from '../rules';
+import { loadSave } from './save';
+import { COLOR, button, fitText, text } from './theme';
+
+const TOP = 84;
+
+/**
+ * 내 연대기 [제안: 기획서 2-4절 엔딩 「이 기록이 내 연대기 화면에 쌓임」]:
+ * 등유 지갑, 판 수·승리, 맵별 성적, 최근 판 기록(위아래로 밀어 봄). 이 기기에만 저장.
+ */
+export class ChronicleScene extends Scene {
+  private list!: GameObjects.Container;
+  private scrollY = 0;
+  private maxScroll = 0;
+  private drag: { y: number; start: number } | null = null;
+
+  constructor() {
+    super('chronicle');
+  }
+
+  create(): void {
+    const { width: W, height: H } = this.scale;
+    const save = loadSave();
+    this.scrollY = 0;
+    this.list = this.add.container(0, 0);
+    let y = TOP + 12;
+    const add = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
+
+    // 요약: 지갑 · 판 수 · 승률
+    add(this.add.rectangle(16, y, W - 32, 128, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
+    add(text(this, 36, y + 34, '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    add(text(this, 36, y + 80, `${save.oil}`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    const rate = save.games ? Math.round((save.wins / save.games) * 100) : 0;
+    add(text(this, W - 36, y + 34, '지금까지', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    add(text(this, W - 36, y + 80, `${save.games}판 · ${save.wins}승 (${rate}%)`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    y += 148;
+
+    // 맵별 성적 (최근 기록 기준)
+    add(text(this, 20, y, '맵별 성적 (최근 기록)', 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    const stats = mapStats(save);
+    for (const m of MAPS) {
+      const v = stats.get(m.id);
+      add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
+      add(fitText(text(this, 32, y + 24, m.name, 19, COLOR.ink).setOrigin(0, 0.5), W - 260));
+      add(text(this, W - 32, y + 24, v ? `${v.games}판 ${v.wins}승` : '아직 없음', 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
+      y += 54;
+    }
+    y += 16;
+
+    // 최근 판
+    add(text(this, 20, y, `최근 판 (${save.entries.length})`, 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    if (save.entries.length === 0) {
+      add(text(this, W / 2, y + 40, '아직 적힌 판이 없습니다.\n대기방이나 빠른 시작으로 한 판 해 보세요.', 19, COLOR.muted, { align: 'center' }).setOrigin(0.5, 0));
+      y += 120;
+    }
+    for (const e of save.entries) y = this.entry(e, y, W) + 10;
+    this.maxScroll = Math.max(0, y + 24 - H);
+
+    // 머리 줄 (목록 위에 덮음)
+    this.add.rectangle(0, 0, W, TOP, COLOR.bg).setOrigin(0).setDepth(10);
+    button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    text(this, 138, 42, '내 연대기', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, W - 16, 42, '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);
+
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = { y: p.y, start: this.scrollY }));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drag && p.isDown && this.setScroll(this.drag.start - (p.y - this.drag.y)));
+    this.input.on('pointerup', () => (this.drag = null));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.list.setY(-this.scrollY);
+  }
+
+  /** 판 하나: 날짜·맵, 연대기 글귀, 내 순위·등유 */
+  private entry(e: ChronicleEntry, y: number, W: number): number {
+    const won = humanWon(e);
+    const me = e.rows.filter((r) => r.human);
+    const h = 112;
+    this.list.add(this.add.rectangle(16, y, W - 32, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, won ? COLOR.goldN : COLOR.line));
+    const d = new Date(e.at);
+    const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    this.list.add(fitText(text(this, 32, y + 24, `${when} · ${e.mapName}${e.team ? ' · 팀전' : ''}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 180));
+    this.list.add(text(this, W - 32, y + 24, won ? '승리' : '패배', 19, won ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
+    const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}   등유 +${e.oil}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 64));
+    return y + h;
+  }
+}

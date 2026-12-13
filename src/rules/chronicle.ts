@@ -1,0 +1,127 @@
+// 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
+// 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
+import { gameResult } from './game/result';
+import type { GameState } from './game/state';
+
+export interface ChronicleRow {
+  name: string;
+  /** 사람이 조작했나 */
+  human: boolean;
+  rank: number;
+  side: number;
+  distance: number;
+  battleWins: number;
+  gp: number;
+}
+
+export interface ChronicleEntry {
+  /** 끝난 시각 (ISO 문자열) */
+  at: string;
+  mapId: string;
+  mapName: string;
+  turns: number;
+  team: boolean;
+  rows: ChronicleRow[];
+  /** 이 판에서 지갑에 들어간 등유 (사람 몫 합) */
+  oil: number;
+}
+
+export interface ChronicleSave {
+  version: 1;
+  /** 등유 지갑 */
+  oil: number;
+  /** 최근 판부터 (최대 MAX_ENTRIES) */
+  entries: ChronicleEntry[];
+  /** 첫머리를 이미 본 맵 */
+  seenChapters: string[];
+  /** 지금까지 판 수 (기록이 잘려도 셈) */
+  games: number;
+  /** 사람(또는 사람의 편)이 이긴 판 수 */
+  wins: number;
+}
+
+export const MAX_ENTRIES = 50;
+
+export function emptySave(): ChronicleSave {
+  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0 };
+}
+
+const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
+
+/** 저장된 글을 읽음. 깨졌거나 모양이 다르면 빈 기록 */
+export function parseSave(raw: string | null): ChronicleSave {
+  if (!raw) return emptySave();
+  try {
+    const v = JSON.parse(raw) as Partial<ChronicleSave>;
+    if (!v || typeof v !== 'object' || v.version !== 1) return emptySave();
+    return {
+      version: 1,
+      oil: num(v.oil),
+      entries: Array.isArray(v.entries) ? v.entries.filter((e) => e && typeof e.mapId === 'string' && Array.isArray(e.rows)).slice(0, MAX_ENTRIES) : [],
+      seenChapters: Array.isArray(v.seenChapters) ? v.seenChapters.filter((x): x is string => typeof x === 'string') : [],
+      games: num(v.games),
+      wins: num(v.wins),
+    };
+  } catch {
+    return emptySave();
+  }
+}
+
+/** 끝난 판 → 연대기 한 줄 */
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string): ChronicleEntry {
+  const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
+  const rows: ChronicleRow[] = gameResult(s).map((r) => ({
+    name: r.name,
+    human: humans.includes(r.player),
+    rank: r.rank,
+    side: r.alliance,
+    distance: r.distance,
+    battleWins: r.battleWins,
+    gp: r.gp,
+  }));
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil: rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0) };
+}
+
+/** 사람(팀전이면 사람의 편)이 이겼나 */
+export function humanWon(e: ChronicleEntry): boolean {
+  const first = e.rows[0];
+  if (!first) return false;
+  return e.team ? e.rows.some((r) => r.human && r.side === first.side) : first.human;
+}
+
+/** 판을 기록에 더함 (원래 기록은 그대로 두고 새 기록을 돌려줌). 사람이 없는 구경 판은 기록하지 않음 */
+export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
+  if (!e.rows.some((r) => r.human)) return save;
+  return {
+    ...save,
+    oil: save.oil + e.oil,
+    entries: [e, ...save.entries].slice(0, MAX_ENTRIES),
+    games: save.games + 1,
+    wins: save.wins + (humanWon(e) ? 1 : 0),
+  };
+}
+
+/** 연대기 한 쪽에 적히는 글 (기획서 2-4절 엔딩 「○○, ○턴 만에 첫 등불을 밝혔다」) */
+export function chronicleLine(e: ChronicleEntry, sideNames: readonly string[]): string {
+  const w = e.rows[0];
+  if (!w) return '';
+  const who = e.team ? `${sideNames[w.side] ?? ''} ${w.name}` : w.name;
+  return `${who}, ${e.turns}턴 만에 첫 등불을 밝혔다`;
+}
+
+/** 맵별 판 수·승리 수 */
+export function mapStats(save: ChronicleSave): Map<string, { games: number; wins: number }> {
+  const m = new Map<string, { games: number; wins: number }>();
+  for (const e of save.entries) {
+    const v = m.get(e.mapId) ?? { games: 0, wins: 0 };
+    v.games += 1;
+    if (humanWon(e)) v.wins += 1;
+    m.set(e.mapId, v);
+  }
+  return m;
+}
+
+/** 장 첫머리를 봤다고 표시 */
+export function markChapterSeen(save: ChronicleSave, mapId: string): ChronicleSave {
+  return save.seenChapters.includes(mapId) ? save : { ...save, seenChapters: [...save.seenChapters, mapId] };
+}

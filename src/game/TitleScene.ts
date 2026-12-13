@@ -2,6 +2,7 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
+import { loadSave } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 
@@ -39,6 +40,7 @@ export class TitleScene extends Scene {
       if (!this.scene.isActive()) return;
       this.menu();
       this.fullscreenButton();
+      this.chronicleButton();
       this.loadingLine();
     });
   }
@@ -102,6 +104,12 @@ export class TitleScene extends Scene {
       this.time.delayedCall(90, onClick);
     });
     z.on('pointerout', () => z.setFillStyle(0x000000, 0));
+  }
+
+  /** 왼쪽 위: 내 연대기 (등유 지갑) */
+  private chronicleButton(): void {
+    const save = loadSave();
+    button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 300, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
   }
 
   private fullscreenButton(): void {

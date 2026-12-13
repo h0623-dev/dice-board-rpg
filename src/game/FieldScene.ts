@@ -5,6 +5,10 @@ import {
   applyAction,
   botAction,
   timeoutAction,
+  CHAPTERS,
+  addGame,
+  chronicleEntry,
+  markChapterSeen,
   gameResult,
   matchGp,
   chessman,
@@ -43,6 +47,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
+import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
@@ -153,7 +158,51 @@ export class FieldScene extends Scene {
 
     for (const e of events) this.log(e);
     this.board.sync(state);
-    this.refresh();
+    // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
+    const save = loadSave();
+    const chapter = CHAPTERS[state.map.id];
+    if (chapter && this.humans.size > 0 && !save.seenChapters.includes(state.map.id)) {
+      storeSave(markChapterSeen(save, state.map.id));
+      this.drawTurnPill();
+      this.playerBar.render(state, this.humans);
+      this.showChapter(() => this.refresh());
+    } else this.refresh();
+  }
+
+  /** 장 첫머리: 맵 배경 위에 장 번호·제목·글귀 3줄 [제안: 기획서 2-4절] */
+  private showChapter(done: () => void): void {
+    const ch = CHAPTERS[this.state.map.id];
+    const { x, y, w, h } = this.BOARD;
+    const shade = this.add.rectangle(0, 0, w, h, 0x0c0705, 0.82).setOrigin(0).setInteractive();
+    const parts: GameObjects.GameObject[] = [shade];
+    const cy = h / 2 - 120;
+    parts.push(text(this, w / 2, cy, `제${ch.no}장`, 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    parts.push(text(this, w / 2, cy + 44, ch.title, 36, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    parts.push(fitText(text(this, w / 2, cy + 86, this.state.map.name, 19, COLOR.ink).setOrigin(0.5), w - 60));
+    parts.push(this.add.rectangle(w / 2 - 120, cy + 112, 240, 2, COLOR.brass).setOrigin(0));
+    const lines = ch.lines.map((l, i) => text(this, w / 2, cy + 150 + i * 44, l, 19, COLOR.ink, { align: 'center', wordWrap: { width: w - 64 } }).setOrigin(0.5).setAlpha(0));
+    parts.push(...lines);
+    const c = this.add.container(x, y, parts).setDepth(980).setAlpha(0);
+    this.tweens.add({ targets: c, alpha: 1, duration: 300 });
+    lines.forEach((t, i) => this.tweens.add({ targets: t, alpha: 1, delay: 400 + i * 700, duration: 500 }));
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      this.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => (c.destroy(), done()) });
+    };
+    c.add(button(this, w / 2 - 120, cy + 300, '시작', close, { w: 240, h: 60, align: 'center', size: 24 }));
+    shade.on('pointerup', close);
+  }
+
+  /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
+  private recordGame(): { oil: number; wallet: number } | null {
+    if (this.humans.size === 0) return null;
+    const before = loadSave();
+    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString());
+    const after = addGame(before, entry);
+    storeSave(after);
+    return { oil: entry.oil, wallet: after.oil };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -808,7 +857,8 @@ export class FieldScene extends Scene {
     const cy = this.BOARD.y + this.BOARD.h / 2;
     const bw = Math.min(680, this.BOARD.w - 24);
     const rowH = rows.length > 4 ? 46 : 54;
-    const boxH = Math.min(this.BOARD.h - 16, 268 + rows.length * rowH);
+    const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH);
+    const got = this.recordGame();
     const [left, top] = [-bw / 2, -boxH / 2];
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
@@ -835,6 +885,9 @@ export class FieldScene extends Scene {
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
       parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
+    parts.push(
+      text(this, 0, boxH / 2 - 132, got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}` : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5),
+    );
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     const by = boxH / 2 - 72;

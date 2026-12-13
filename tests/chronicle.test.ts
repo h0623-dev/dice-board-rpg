@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import { CHAPTERS, MAPS, addGame, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+
+const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
+
+describe('내 연대기 · 등유 지갑', () => {
+  it('끝난 판 기록: 순위 순, 사람 표시, 지갑에 들어갈 등유 = 사람 몫 합', () => {
+    const s = done(2);
+    const e = chronicleEntry(s, [0], '2026-12-13T00:00:00Z');
+    expect(e.rows.map((r) => r.rank)).toEqual([1, 2, 3, 4]);
+    expect(e.rows.filter((r) => r.human)).toHaveLength(1);
+    expect(e.oil).toBe(e.rows.find((r) => r.human)!.gp);
+    expect(e.turns).toBe(s.turn.number);
+  });
+
+  it('판을 더하면 등유·판 수·승리 수가 늘고, 구경 판(사람 없음)은 기록하지 않음', () => {
+    let save = emptySave();
+    for (let seed = 1; seed <= 6; seed++) {
+      const s = done(seed);
+      const winner = s.ranking![0];
+      save = addGame(save, chronicleEntry(s, [winner], `t${seed}`));
+    }
+    expect(save.games).toBe(6);
+    expect(save.wins).toBe(6);
+    expect(save.oil).toBe(save.entries.reduce((t, e) => t + e.oil, 0));
+    expect(save.entries[0].at).toBe('t6');
+    const watched = addGame(save, chronicleEntry(done(9), [], 'x'));
+    expect(watched).toBe(save);
+  });
+
+  it('기록은 최근 50판까지만, 판 수·승리 수는 계속 셈', () => {
+    let save = emptySave();
+    const e = chronicleEntry(done(1), [1], 't');
+    for (let i = 0; i < MAX_ENTRIES + 5; i++) save = addGame(save, e);
+    expect(save.entries).toHaveLength(MAX_ENTRIES);
+    expect(save.games).toBe(MAX_ENTRIES + 5);
+    expect(mapStats(save).get(e.mapId)!.games).toBe(MAX_ENTRIES);
+  });
+
+  it('팀전은 사람의 편이 이기면 승리', () => {
+    const e = chronicleEntry(done(3), [], 't');
+    const team = { ...e, team: true, rows: e.rows.map((r, i) => ({ ...r, side: i % 2, human: i === 2 })) };
+    expect(humanWon(team)).toBe(true);
+    expect(chronicleLine(team, ['붉은 편', '푸른 편'])).toBe(`붉은 편 ${e.rows[0].name}, ${e.turns}턴 만에 첫 등불을 밝혔다`);
+  });
+
+  it('저장 글이 깨졌거나 다른 모양이면 빈 기록, 맞으면 그대로', () => {
+    expect(parseSave(null)).toEqual(emptySave());
+    expect(parseSave('{깨짐')).toEqual(emptySave());
+    expect(parseSave('{"version":2}')).toEqual(emptySave());
+    const save = addGame(emptySave(), chronicleEntry(done(4), [0], 't'));
+    expect(parseSave(JSON.stringify(save))).toEqual(save);
+    expect(parseSave(JSON.stringify({ ...save, oil: -5 })).oil).toBe(0);
+  });
+
+  it('장 첫머리: 맵 6곳 모두 1~6장, 본 맵은 한 번만 표시', () => {
+    expect(MAPS.map((m) => CHAPTERS[m.id]?.no).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const m of MAPS) expect(CHAPTERS[m.id].lines.every((l) => l.length > 0)).toBe(true);
+    const a = markChapterSeen(emptySave(), 'ring-woods');
+    expect(markChapterSeen(a, 'ring-woods')).toBe(a);
+    expect(a.seenChapters).toEqual(['ring-woods']);
+  });
+});
