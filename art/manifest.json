@@ -10365,7 +10365,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "tool": "image_gen",
+      "finalPrompt": "Create one opaque 3:4 portrait for a 576x768 game card. Use image 1 ragen.webp and image 2 mirel.webp strictly as style and framing references. Match their fine clean contours, restrained cel shadows, saturation, face scale and waist-up crop exactly. Draw a completely different original character.\nAnime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, cheerful freckled face. Waist-up portrait of trainee pony courier, an original pony mail courier boy around 14: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton, waving the rolled letter with a big open-mouthed grin. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.\nSimple apprentice clothing, brown leather crossbody satchel with broad diagonal strap. Show him alone, no animal. Warm upper left light and cool shadows. Natural 6–7 head proportions, fills about 85–90% of height, keep whole cap in frame. His raised right hand at viewer left firmly grips the lower half of the blank paper roll below the red bow, four fingers naturally curled and one opposing thumb, wrist clearly connected to sleeve. His other arm hangs down with hand outside crop. Avoid extra or distorted fingers, disconnected hands, numbers, logo, signature, UI, chibi proportions, realistic photo, existing game or anime characters.",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, cheerful freckled face. Waist-up portrait of trainee pony courier, an original pony mail courier boy around 14: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton, waving the rolled letter with a big open-mouthed grin. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10389,7 +10392,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, calm young face. Waist-up portrait of street lamplighter, an original street lamplighter young man around 18: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds, lifting the lighting pole upright with a calm, quietly proud look. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Vertical 3:4, 576x768. Both attached cards are style references only. Match their exact line weight, color rendering, head scale and framing, invent a distinct person. Normal 6.5-head proportions, upper body fills 85-95% of height, slight three-quarter turn with ponytail visible. Simple apprentice gear, blank brass badge. Warm upper-left light, cool shadows. On viewer left his right hand grips the straight vertical shaft at chest height, four naturally curled fingers and one opposing thumb, wrist clearly joined to bent sleeved arm. Other arm relaxed at his side with hand below crop. Pole continues down past bottom edge, curves at top into a short upturned hook ending in a wick with a small attached flame, fully visible beside head. No lantern, no floating objects, no extra hands, no numbers, logos, signatures, UI, chibi, photorealism or existing IP.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, calm young face. Waist-up portrait of street lamplighter, an original street lamplighter young man around 18: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds, lifting the lighting pole upright with a calm, quietly proud look. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10413,7 +10419,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use both supplied pictures strictly as style and framing references for a new original 3:4 portrait (576x768). Match their line weight, cel highlights, color, head scale and waist crop, with different identity and clothing. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, roguish handsome face. Waist-up portrait of Brann, an original tavern fixer swordsman around 30: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder, smirking confidently with the falchion on his shoulder. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Normal adult 6-7 head proportions, upper body fills about 85% of height. Warm upper left sunlight and cool shadows, clear skin and steel. His raised right hand on viewer left firmly wraps the grip with four naturally curled fingers and opposing thumb, wrist clearly connected to his bent forearm. Blade passes behind his head resting on his right shoulder, clear of face. Other arm relaxed down, hand below crop. Small knives securely sheathed. Simple practical costume. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, extra hands, distorted fingers.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, roguish handsome face. Waist-up portrait of Brann, an original tavern fixer swordsman around 30: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder, smirking confidently with the falchion on his shoulder. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10437,7 +10446,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use both attached cards ragen.webp and mirel.webp solely as style references. Match their exact line weight, cel shading, colors, waist-up scale and sparse sparkle treatment. Create a distinct new character without copying either person. Portrait 3:4 for 576x768, opaque full bleed. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, earnest pretty face. Waist-up portrait of Tessa, an original squire girl of the crimson order around 17: short copper-red hair with one small braid, bright blue eyes, a simple steel breastplate over a crimson tabard, a short cape, holding a slightly too-big knightly arming sword in both hands, holding the sword upright in front of her face with an eager, determined look. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Figure fills about 85-90% of height, normal 6-7 head proportions. Warm light from upper left and cool shadows. Simple apprentice gear. Blade upright just off center in front of one cheek, both blue eyes clearly visible. Show the entire hilt with both hands stacked on one grip below the crossguard, each wrist clearly connected to its own sleeve. Natural closed grips with four curled fingers and one opposing thumb per hand. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, brands, UI, extra hands, distorted fingers.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, earnest pretty face. Waist-up portrait of Tessa, an original squire girl of the crimson order around 17: short copper-red hair with one small braid, bright blue eyes, a simple steel breastplate over a crimson tabard, a short cape, holding a slightly too-big knightly arming sword in both hands, holding the sword upright in front of her face with an eager, determined look. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10461,7 +10473,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, playful handsome face. Waist-up portrait of Ivo, an original twin-dagger jester around 25: wild purple-black hair, a crimson and black diamond-patterned jester coat with bells on the collar, a half-mask pushed up on his head, mischievous gold eyes, a curved dagger in each hand, spinning one dagger on a fingertip with a teasing grin. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10476,7 +10488,10 @@
       ],
       "notes": "쌍검 광대 이보 — 일반·sword, 능력치 1/2/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original opaque vertical 3:4 card, target 576x768. Use the two supplied game cards strictly as style guides. Match their line weight, clean cel colors, portrait scale and framing, never copy either person. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, playful handsome face. Waist-up portrait of Ivo, an original twin-dagger jester around 25: wild purple-black hair, a crimson and black diamond-patterned jester coat with bells on the collar, a half-mask pushed up on his head, mischievous gold eyes, a curved dagger in each hand, spinning one dagger on a fingertip with a teasing grin. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Warm upper left light, cool shadows, clear skin and metal, 6-7 head adult proportions, figure fills 85-95% of height. Simple common-rank outfit. Exactly two anatomically natural hands connected to sleeves, five digits each. On viewer left the spinning dagger's rounded pommel visibly touches his raised index fingertip, other fingers relaxed, tiny motion arcs. On viewer right his other hand firmly encloses the second dagger's handle with opposing thumb. Clear contact, no intersections or detached objects. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, brand marks, dice.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-karn",
@@ -10485,7 +10500,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, rugged handsome face. Waist-up portrait of Karn, an original blacksmith swordsman, a broad man around 35: cropped grey-streaked black hair, a thick neat beard, burn scars on his forearms, a sleeveless leather jerkin with crimson trim, a heavy single-edged cleaver sword glowing orange along its edge as if fresh from the forge, resting the glowing blade on his shoulder with a gruff half-smile. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10500,7 +10515,10 @@
       ],
       "notes": "대장장이 검사 칸 — 일반·sword, 능력치 1/3/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use both supplied cards solely as style references. Match their line weight, cel shading, color treatment, character scale and framing exactly. Create a different original adult character. Vertical 3:4, 576x768, natural 6–7 head proportions, figure fills about 85–90% of height. Warm upper-left light and cool shadows. Simple common-tier gear.\nAnime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, rugged handsome face. Waist-up portrait of Karn, an original blacksmith swordsman, a broad man around 35: cropped grey-streaked black hair, a thick neat beard, burn scars on his forearms, a sleeveless leather jerkin with crimson trim, a heavy single-edged cleaver sword glowing orange along its edge as if fresh from the forge, resting the glowing blade on his shoulder with a gruff half-smile. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.\nThe blunt spine rests on his shoulder, glowing edge faces up. One bare hand visibly grips the hilt, four naturally curled fingers and a single opposing thumb, wrist continuous with raised forearm. Other arm relaxed down with hand below waist out of frame. No extra hands, intersections, numbers, logos, signature, UI, chibi proportions, realistic photo, existing game or anime characters.\n\nEdit the supplied Karn portrait only. Replace the narrow slash marks on both arms with subtle old healed burn scars, irregular flat muted reddish-brown patches with soft uneven scalloped edges on both forearms. No open wounds. Preserve everything else exactly including the face and cheek scar, fingers and grip, sword, costume, lighting, style, background and 3:4 composition. No text, logos or borders.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-selene",
