@@ -11948,7 +11948,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Mika: long wavy scarlet hair with gold hairpins, golden eyes, a flowing crimson and gold dancer outfit with sheer sleeves and a sash, holding a slender curved sword wreathed in ribbon-like flames. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11965,9 +11965,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "화염검 무희 미카 필드 말 (chessman-card-mika와 같은 인물) — Codex 2D",
+      "notes": "화염검 무희 미카 필드 말 (chessman-card-mika와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 243x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Mika: long wavy scarlet hair with gold hairpins, golden eyes, a flowing crimson and gold dancer outfit with sheer sleeves and a sash, holding a slender curved sword wreathed in ribbon-like flames. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is Mika's identity and design reference. Preserve her confident smile, half-up hairstyle, golden flower and dangling pins, earrings, high collar, gold leaf motif, jeweled waist, layered skirt, pale peach gauze sleeves, gold armbands, and the exact jeweled guard and red tassel of the sword. Continue the skirt into flowing panels and matching red and gold dancer shoes. Adult elegant 6.5 heads tall. Right hand on viewer left firmly grips the sword as in reference, blade rising outside silhouette. Left arm gracefully lowered out to side, relaxed natural hand. Two anatomically correct hands with five natural fingers each, properly connected wrists. Warm upper left illumination, cool blue fill, crisp rich colors and soft highlights. Square 384x384 target, true alpha cutout. No floor, shadow, signature or sticker rim. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-hugo",
@@ -11976,7 +11979,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Hugo: long black hair tied back, a dark half-hood, pale grey eyes, a long black leather coat with crimson lining, iron vambraces, holding a broad flat-tipped executioner greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11993,9 +11996,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "처형인 휴고 필드 말 (chessman-card-hugo와 같은 인물) — Codex 2D",
+      "notes": "처형인 휴고 필드 말 (chessman-card-hugo와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 159x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Hugo: long black hair tied back, a dark half-hood, pale grey eyes, a long black leather coat with crimson lining, iron vambraces, holding a broad flat-tipped executioner greatsword. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use the supplied Hugo card as identity reference. Square 384x384 target, 6.7 heads tall mature athletic adult, stern angular face, loose bangs and black ponytail, hood down, red scarf, silver trim, crossed brown belts, simple black trousers and tall dark leather boots. Keep the card pose with his bare right hand at screen left firmly wrapped around the vertical brown grip, silver guard and broad blade descending beside his leg to a clearly square blunt end above boot sole level. His dark gloved left hand rests in a loose fist at his side. Exactly two connected hands, each four naturally curled fingers and one thumb. Clean expressive linework, crisp saturated cel colors, soft warm highlights from upper left and cool shaded planes. Real alpha transparency. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, floor, effects, white outline.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-lien",
@@ -12004,7 +12010,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12021,9 +12027,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "사냥개 조련사 리엔 필드 말 (chessman-card-lien와 같은 인물) — Codex 2D",
+      "notes": "사냥개 조련사 리엔 필드 말 (chessman-card-lien와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 196x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use the provided original card as identity and color reference. Square cutout, true alpha. Youthful female hunter, confident toothy grin, six to seven heads tall. Preserve the cowlick, gold trim, ivory lace-up shirt, brown trousers, buckled tall brown boots. Standing ready. Her right gloved fist on viewer left wraps securely around the leather grip below the brass guard of the slender upward sweeping silver saber, other gloved hand relaxed in a loose fist beside her hip. Two hands attached to wrists, four curled fingers and one thumb each, natural joints. Friendly full grey and white hound standing close beside her on viewer right, small brass lantern physically suspended by linked rings from collar D-ring, warm light inside only. Warm upper left highlights and cool shaded planes, vivid clean anime illustration. Leave clear space around every extremity. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, floating items, extra limbs.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-pia",
