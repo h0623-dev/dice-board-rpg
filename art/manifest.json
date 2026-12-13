@@ -12041,7 +12041,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 composition. Original fantasy RPG sprite, six heads tall, joyful singing smile, looped forelock, long flowing curls, large blue hair bow on viewer right, gold-edged blue capelet and neck bow with sapphire clasp, wide gold-trimmed sleeves as shown. Continue the white choir robe to the ankles with matching hem and simple royal blue shoes. Two natural hands emerging from their sleeves, each gripping one outer edge of the plain open blue book with four gently curved fingers visible on the cover and thumb behind. Blank pages. A few compact luminous golden musical notes. Warm upper left highlights and cool cel shadows. True transparent alpha, no backdrop or halo. Avoid signature, brands, extra fingers, disembodied hands, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12058,7 +12061,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "성가대 소녀 피아 필드 말 (chessman-card-pia와 같은 인물) — Codex 2D",
+      "notes": "성가대 소녀 피아 필드 말 (chessman-card-pia와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 165x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -12069,7 +12072,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Oren: messy navy hair, round spectacles, calm dark-blue eyes, an ink-stained blue scholar coat with many pockets, a rolled star chart under one arm, holding a brass compass that projects small star points. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12086,9 +12089,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "별지도 제작자 오렌 필드 말 (chessman-card-oren와 같은 인물) — Codex 2D",
+      "notes": "별지도 제작자 오렌 필드 말 (chessman-card-oren와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 146x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Oren: messy navy hair, round spectacles, calm dark-blue eyes, an ink-stained blue scholar coat with many pockets, a rolled star chart under one arm, holding a brass compass that projects small star points. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is Oren's identity and wardrobe guide. Preserve the tousled indigo locks, thin round gold glasses, ivory open collar, gold-trimmed long navy coat, star brooch, leather belts and pouches. Continue with fitted dark navy trousers and brown leather boots. His right hand on viewer left cradles the open compass with thumb on rim and fingers supporting it underneath. His left arm on viewer right secures the rolled chart against his ribs with left hand gripping the lower roll. Two connected hands with five naturally proportioned digits each. Just a few tiny gold stars above compass. Original 6.5-head-tall anime figure, soft highlights, warm upper-left sunlight and cool blue shading on clothing, clear expressive eyes, strong clean silhouette. Square 384x384 transparent alpha canvas, figure height 84%. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, detached hands, extra fingers.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-hel",
@@ -12097,7 +12103,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12114,9 +12120,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "묘지 수도사 헬 필드 말 (chessman-card-hel와 같은 인물) — Codex 2D",
+      "notes": "묘지 수도사 헬 필드 말 (chessman-card-hel와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 145x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters. Square 384x384 RGBA, figure height 84%. Adult 6.5 heads tall. Match the supplied original monk exactly: serene slightly lowered gaze, hood down, pale trim, navy sash, wooden beads, flowing ankle-length continuation of the pleated robe and dark navy cloth shoes. Warm upper-left light, cool shadows, soft highlights. His right hand at screen left emerges from its sleeve and firmly grasps the brass ring as in the card, four curled fingers and opposing thumb, natural short joints. Continuous taut interlocking chain from ring to top loop of the ornate blue glass and brass lantern with cyan fire. Other arm relaxed with hand entirely concealed inside long draping sleeve. No detached parts, no signature, no UI, no floor or shadow.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-rue",
