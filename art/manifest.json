@@ -10527,7 +10527,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, proud beautiful face. Waist-up portrait of Selene, an original crimson lancer knight woman around 24: long straight platinum hair in a high ponytail, sharp red eyes, polished crimson half-plate armor with a flowing crimson cape, a feathered crest on her shoulder guard, holding a long crimson lance with a pennant, holding the lance diagonally with a proud, fierce look. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10542,7 +10542,10 @@
       ],
       "notes": "붉은 창기병 셀레네 — 일반·sword, 능력치 2/3/2/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, proud beautiful face. Waist-up portrait of Selene, an original crimson lancer knight woman around 24: long straight platinum hair in a high ponytail, sharp red eyes, polished crimson half-plate armor with a flowing crimson cape, a feathered crest on her shoulder guard, holding a long crimson lance with a pennant, holding the lance diagonally with a proud, fierce look. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use both attached images only as style references for this same game, matching their outline weight, simple cel shapes, color intensity, waist-up scale and sparse sparkles exactly. Draw only Selene. Opaque 3:4 portrait for 576x768, figure fills about 85-90% height, natural 6-7 heads proportions. Warm upper left sunlight, cool shadows, #C8373A accents, restrained common-tier details. One clearly visible gloved hand attached to her bent arm grips the continuous diagonal shaft firmly with four naturally curling fingers and one opposing thumb, other arm lowered with hand below crop. Keep face clear. No detached hands, intersecting limbs, numbers, logos, signatures, UI, chibi proportions, photorealism or existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-darro",
@@ -10551,7 +10554,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, scarred handsome face. Waist-up portrait of Darro, an original mercenary captain around 40: shaved sides with a short dark mohawk, a scar through one eyebrow, steel-grey eyes, a battered crimson brigandine with many buckles, a wolf-fur mantle, holding a big two-handed bastard sword, gripping the sword hilt at his side with a hard, battle-tested grin. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10566,7 +10569,10 @@
       ],
       "notes": "용병대장 다로 — 일반·sword, 능력치 1/3/3/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create a new original game card in portrait 3:4 (576x768 target). Both supplied images are style references only. Match their line weight, clean simple cel color shapes, facial rendering, framing and character size exactly. Do not reuse either character or outfit. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, scarred handsome face. Waist-up portrait of Darro, an original mercenary captain around 40: shaved sides with a short dark mohawk, a scar through one eyebrow, steel-grey eyes, a battered crimson brigandine with many buckles, a wolf-fur mantle, holding a big two-handed bastard sword, gripping the sword hilt at his side with a hard, battle-tested grin. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Adult 6–7 head proportions, about 85% height, hair entirely visible. Warm light from upper left, cool shadows, clear metal highlights. Simple common-tier equipment, grey fur, crimson #C8373A. One visible dark leather gloved hand connected to forearm, naturally gripping the long hilt near his hip, four curled fingers and one opposing thumb, pommel above, crossguard and broad blade below. Other arm relaxed with hand below crop. No intersections or extra limbs. No signature, UI, labels or rating decorations. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-mika",
@@ -10575,7 +10581,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, graceful beautiful face. Waist-up portrait of Mika, an original flame sword dancer around 20: long wavy scarlet hair with gold hairpins, golden eyes, a flowing crimson and gold dancer outfit with sheer sleeves and a sash, holding a slender curved sword wreathed in ribbon-like flames, posing mid-dance with the burning blade raised, a confident smile. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10590,7 +10596,10 @@
       ],
       "notes": "화염검 무희 미카 — 일반·sword, 능력치 1/4/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, graceful beautiful face. Waist-up portrait of Mika, an original flame sword dancer around 20: long wavy scarlet hair with gold hairpins, golden eyes, a flowing crimson and gold dancer outfit with sheer sleeves and a sash, holding a slender curved sword wreathed in ribbon-like flames, posing mid-dance with the burning blade raised, a confident smile. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use the two supplied cards solely as visual style references for line weight, cel shading, color, portrait scale and framing. Do not copy their characters. Vertical 3:4 for 576x768. Natural 6–7 head proportions, centered from crown to hips filling about 85–95% height, warm upper left light and cool shadows. Simple elegant costume. Her right hand on viewer left firmly wraps the hilt below the guard, blade rising alongside her face, clear of her body. Her free arm sweeps out of frame to viewer right in dance. Anatomically correct hands with five natural fingers each, continuous wrists, no extra limbs. No numbers, logos, signatures, chibi, photorealism or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-hugo",
