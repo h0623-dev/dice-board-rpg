@@ -211,7 +211,7 @@ export class BattleStage {
   private figure(id: string, x: number, y: number, h: number, alpha: number): GameObjects.GameObject[] {
     const key = assetId.piece(id);
     if (this.scene.textures.exists(key)) {
-      const img = this.scene.add.image(x, y, key).setOrigin(0.5, 0.92).setAlpha(alpha);
+      const img = this.scene.add.image(x, y, key).setOrigin(0.5, 0.92).setAlpha(alpha).setData('chessman', id);
       img.setScale(h / img.height);
       return [img];
     }
@@ -393,10 +393,21 @@ export class BattleStage {
     const color = this.sideColors[a];
     // 나머지 팀원은 대표보다 조금 늦게 달려가 바로 뒤에 섬 (잔상과 함께)
     const sc = others.map((f) => ({ sx: f.scaleX, sy: f.scaleY }));
-    const go = others.map((f, k) => this.wait(ms(260 + k * 90)).then(() => this.blink(f, crew, base[k].x + d * (2 * SIDE_X - 150 - k * 46), PLATFORM_Y + 4 - k * 8, d, color, speed, { ...sc[k], lean: 10 })));
+    const spot = (k: number) => ({ x: base[k].x + d * (2 * SIDE_X - 150 - k * 46), y: PLATFORM_Y + 4 - k * 8 });
+    const go = others.map((f, k) =>
+      this.wait(ms(260 + k * 90)).then(async () => {
+        if (this.canPose(f, 'run')) {
+          // 동작 그림이 있으면 함께 달려가 한 방 자세로 뒤를 받침
+          this.setPose(f, 'run');
+          this.afterimages(f, crew, 230, color, speed);
+          await this.tw({ targets: f, ...spot(k), duration: ms(230), ease: 'Quad.easeIn' });
+          this.setPose(f, 'strike');
+        } else await this.blink(f, crew, spot(k).x, spot(k).y, d, color, speed, { ...sc[k], lean: 10 });
+      }),
+    );
     await this.attack(a, speed, 'finish', true);
     await Promise.all(go);
-    await Promise.all(others.map((f, k) => this.blink(f, crew, base[k].x, base[k].y, -d, color, speed, { ...sc[k], lean: 0 })));
+    await Promise.all(others.map((f, k) => (this.canPose(f, 'run') ? this.runBack(f, base[k].x, base[k].y, speed) : this.blink(f, crew, base[k].x, base[k].y, -d, color, speed, { ...sc[k], lean: 0 }))));
   }
 
   /** 트윈 하나가 끝날 때까지 기다림 */
@@ -456,7 +467,9 @@ export class BattleStage {
         this.root.add([glow, orb]);
         await Promise.all([pose({ angle: -8, y: -18 }, 280, 'Sine.easeOut'), this.tw({ targets: [glow, orb], scale: finish ? 1.4 : 1, duration: ms(280), ease: 'Back.easeOut' })]);
         sfx.whoosh(this.scene);
-        await Promise.all([pose({ angle: 12, y: -10 }, 120), this.tw({ targets: [glow, orb], x: tx, y: hy, duration: ms(220), ease: 'Sine.easeIn' })]);
+        const castPose = this.canPose(hero, 'strike');
+        this.setPose(hero, 'strike');
+        await Promise.all([pose({ angle: castPose ? 0 : 12, y: -10 }, 120), this.tw({ targets: [glow, orb], x: tx, y: hy, duration: ms(220), ease: 'Sine.easeIn' })]);
         glow.destroy();
         orb.destroy();
         const sig = this.signatureOf(a);
@@ -469,14 +482,17 @@ export class BattleStage {
         const mx = -tx + d * 70;
         const my = hy - 8;
         sfx.whoosh(this.scene);
+        const shotPose = this.canPose(hero, 'strike');
+        this.setPose(hero, 'strike');
         this.spark(mx, my, 0xfff1c2, speed);
         this.ring(mx, my, 0xffffff, 0.5, speed);
-        await pose({ x: -24, angle: -16 }, 70);
+        await pose({ x: -24, angle: shotPose ? -4 : -16 }, 70);
         this.streak(mx, my, tx, hy, 0xe8f4ff, speed);
         await this.wait(ms(60));
       }
       contact(1.2);
       await this.wait(ms(finish ? 320 : 200));
+      this.setPose(hero, null);
       await pose({ x: 0, y: 0, angle: 0 }, 260);
       return;
     }
@@ -486,23 +502,49 @@ export class BattleStage {
     this.dust(-tx + d * 10, PLATFORM_Y + 10, d, speed);
     await pose({ x: -12, angle: -14, sx: 1.06, sy: 0.9 }, 180);
     sfx.whoosh(this.scene);
-    // 2 순간 돌진: 그림 한 장짜리 말이 미끄러지거나 떠 보이지 않게, 몸이 앞으로 늘어나며 사라지고 → 지나간 길에 잔상 띠 → 상대 앞에 확 나타남.
-    //   지팡이는 상대 머리 위에 나타나 잠깐 멈췄다 내리꽂고, 원반은 상대를 지나친 자리에 나타남
     const color = this.sideColors[a];
-    const to = style === 'rush' ? 2 * SIDE_X + 90 : reach;
-    const air = style === 'smash' ? -150 : 0;
-    await this.blink(mover, crew, bx + d * to, by + air, d, color, speed, { sx: sx0, sy: sy0, lean: style === 'smash' ? -26 : style === 'rush' ? -10 : 10 });
-    if (style === 'smash') {
-      await this.wait(ms(110));
-      await pose({ y: 0, sy: 1.14, sx: 0.92, angle: 30 }, 110, 'Quad.easeIn');
-      this.dust(tx - d * 30, PLATFORM_Y + 10, -d, speed);
-      this.tw({ targets: mover, scaleX: sx0 * 1.1, scaleY: sy0 * 0.88, duration: ms(70), yoyo: true });
-    } else if (style === 'rush') {
-      // 스친 뒤 등을 진 채 한 박자 → 상대 쪽에서 터짐
-      await this.wait(ms(160));
+    // 동작 그림(달리기·한 방·뛰어오르기, chessman-pose-*)이 있으면 실제로 달려가고 뛰어오름
+    const himg = hero instanceof GameObjects.Image ? hero : null;
+    const posed = !!himg && this.canPose(himg, 'run') && this.canPose(himg, 'strike');
+    let to = style === 'rush' && !posed ? 2 * SIDE_X + 90 : reach;
+    if (posed && himg) {
+      const leap = style === 'smash' && this.canPose(himg, 'jump');
+      himg.setAngle(0);
+      if (leap) {
+        // 2 뛰어오르기: 뛰는 그림으로 포물선을 그리며 상대 발판에 내려앉음
+        this.setPose(himg, 'jump');
+        this.afterimages(himg, crew, 340, color, speed);
+        await Promise.all([
+          this.tw({ targets: himg, x: bx + d * to, scaleX: sx0, scaleY: sy0, duration: ms(340), ease: 'Sine.easeInOut' }),
+          this.tw({ targets: himg, y: by - 140, duration: ms(170), ease: 'Quad.easeOut' }).then(() => this.tw({ targets: himg, y: by, duration: ms(170), ease: 'Quad.easeIn' })),
+        ]);
+        this.dust(tx - d * 30, PLATFORM_Y + 10, -d, speed);
+      } else {
+        // 2 달려가기: 달리는 그림으로 빠르게 다가가며 발걸음마다 살짝 튐
+        this.setPose(himg, 'run');
+        this.afterimages(himg, crew, 230, color, speed);
+        this.tw({ targets: himg, y: by - 9, duration: ms(58), yoyo: true, repeat: 1, ease: 'Sine.easeOut' });
+        await this.tw({ targets: himg, x: bx + d * to, scaleX: sx0, scaleY: sy0, duration: ms(230), ease: 'Quad.easeIn' });
+      }
+      // 3 한 방: 휘두르는 그림으로 바꾸고 체중을 실어 살짝 앞으로
+      this.setPose(himg, 'strike');
+      to += 12;
+      await pose({ x: to }, 60, 'Quad.easeOut');
     } else {
-      // 3 한 방: 체중을 앞으로 실어 휘두름
-      await pose({ x: to + 10, angle: 32 }, 70, 'Quad.easeIn');
+      // 2 순간 돌진 (동작 그림이 없을 때): 몸이 앞으로 늘어나며 사라지고 → 지나간 길에 잔상 띠 → 상대 앞에 확 나타남.
+      //   지팡이는 상대 머리 위에 나타나 잠깐 멈췄다 내리꽂고, 원반은 상대를 지나친 자리에 나타남
+      const air = style === 'smash' ? -150 : 0;
+      await this.blink(mover, crew, bx + d * to, by + air, d, color, speed, { sx: sx0, sy: sy0, lean: style === 'smash' ? -26 : style === 'rush' ? -10 : 10 });
+      if (style === 'smash') {
+        await this.wait(ms(110));
+        await pose({ y: 0, sy: 1.14, sx: 0.92, angle: 30 }, 110, 'Quad.easeIn');
+        this.dust(tx - d * 30, PLATFORM_Y + 10, -d, speed);
+        this.tw({ targets: mover, scaleX: sx0 * 1.1, scaleY: sy0 * 0.88, duration: ms(70), yoyo: true });
+      } else if (style === 'rush') {
+        await this.wait(ms(160));
+      } else {
+        await pose({ x: to + 10, angle: 32 }, 70, 'Quad.easeIn');
+      }
     }
     switch (style) {
       case 'sword':
@@ -527,9 +569,50 @@ export class BattleStage {
     contact(style === 'smash' ? 1.6 : style === 'claw' ? 1.3 : 1.2);
     // 4 그 자세로 잠깐 멈춤 (만화 한 컷). 맞부딪침이면 서로 튕겨 나감
     if (finish) await this.wait(ms(300));
-    else await pose({ x: to - (style === 'rush' ? -20 : 36), angle: -8 }, 140);
-    // 5 순간이동으로 제자리에 돌아와 자세를 잡음
-    await this.blink(mover, crew, bx, by, -d, color, speed, { sx: sx0, sy: sy0, lean: 0 });
+    else await pose({ x: to - (style === 'rush' && !posed ? -20 : 36), angle: posed ? 0 : -8 }, 140);
+    // 5 제자리로: 동작 그림이 있으면 돌아서 달려 돌아감, 없으면 순간이동
+    if (posed && himg) await this.runBack(himg, bx, by, speed);
+    else await this.blink(mover, crew, bx, by, -d, color, speed, { sx: sx0, sy: sy0, lean: 0 });
+  }
+
+  /** 동작 그림 id (말 그림에 기록한 체스맨 id 기준) */
+  private canPose(o: unknown, name: 'run' | 'strike' | 'jump'): boolean {
+    const id = o instanceof GameObjects.Image ? (o.getData('chessman') as string | undefined) : undefined;
+    return !!id && this.scene.textures.exists(`chessman-pose-${id}-${name}`);
+  }
+
+  /** 말 그림을 동작 그림으로 바꿈 (null = 서 있는 말 그림). 동작 그림은 말 그림과 높이가 같아 크기·발 위치가 그대로 */
+  private setPose(o: unknown, name: 'run' | 'strike' | 'jump' | null): void {
+    if (!(o instanceof GameObjects.Image)) return;
+    const id = o.getData('chessman') as string | undefined;
+    if (!id) return;
+    const key = name ? `chessman-pose-${id}-${name}` : assetId.piece(id);
+    if (this.scene.textures.exists(key)) o.setTexture(key);
+  }
+
+  /** 돌아서서 달려 제자리로 돌아간 뒤 다시 상대를 보고 섬 */
+  private async runBack(o: GameObjects.Image, x: number, y: number, speed: number): Promise<void> {
+    const ms = (n: number) => n / speed;
+    o.setFlipX(!o.flipX).setAngle(0);
+    this.setPose(o, 'run');
+    this.tw({ targets: o, y: y - 8, duration: ms(70), yoyo: true, repeat: 1, ease: 'Sine.easeOut' });
+    await this.tw({ targets: o, x, duration: ms(280), ease: 'Quad.easeInOut' });
+    o.setFlipX(!o.flipX).setPosition(x, y);
+    this.setPose(o, null);
+    await this.tw({ targets: o, scaleY: o.scaleY * 0.94, duration: ms(60), yoyo: true });
+  }
+
+  /** 달리는 동안 뒤에 남는 잔상 (같은 그림을 팀 색으로 칠해 흐리게) */
+  private afterimages(o: GameObjects.Image, crew: GameObjects.Container, dur: number, color: number, speed: number): void {
+    const n = 4;
+    for (let k = 1; k <= n; k++) {
+      this.scene.time.delayedCall((dur * k) / (n + 1) / speed, () => {
+        if (!o.scene) return;
+        const g = this.scene.add.image(o.x, o.y, o.texture.key).setOrigin(o.originX, o.originY).setScale(o.scaleX, o.scaleY).setFlipX(o.flipX).setAngle(o.angle).setTintFill(color).setAlpha(0.3);
+        crew.addAt(g, Math.max(0, crew.getIndex(o)));
+        this.scene.tweens.add({ targets: g, alpha: 0, duration: 220 / speed, onComplete: () => g.destroy() });
+      });
+    }
   }
 
   /**
