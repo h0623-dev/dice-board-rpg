@@ -11607,7 +11607,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11624,9 +11624,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "성벽 견습 궁수 필드 말 (chessman-card-trainee-archer와 같은 인물) — Codex 2D",
+      "notes": "성벽 견습 궁수 필드 말 (chessman-card-trainee-archer와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 156x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is the identity and equipment reference. Square 384x384 target, true alpha. Match chestnut bob with flyaway loop and olive ribbon, determined smile, cream rolled sleeves, diamond quilting with green trim, crossed ties, diagonal brown strap, two buckle tabs and silver buckled belt. Continue with dark olive trousers and simple brown boots. Relaxed ready stance with left bracer hand on screen right gripping the upright curved wooden bow at her side, both bow tips visible, single fine bowstring, arrows all in back quiver. Free right hand loosely closed at her side. Two anatomically natural connected hands, five normal fingers each. Youthful six-head proportions. Warm upper-left light, cool shaded planes, soft highlights, medium saturation, crisp dark brown contours. No floor, shadow, signature or effects. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.\n\nEdit this transparent sprite. Change only head direction and slight torso orientation: she must look toward the LEFT edge of the image (towards her empty fist, AWAY from the bow), nose pointing to viewer's LEFT, both hazel eyes visible. Keep the exact hairstyle, smile, face design, costume, proportions, feet, bow on screen RIGHT in her left bracer hand, hands with five natural fingers, back quiver, rendering and colors. Whole figure and bow inside square with transparent margins. True alpha background, no ground or shadow, no text or border.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-trainee-smith",
@@ -11635,7 +11638,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of trainee blacksmith: short spiky red hair, soot smudges on his cheeks, amber eyes, a thick leather apron over a rolled-sleeve linen shirt, heavy work gloves, holding a small forging hammer and a round iron pot-lid shield. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.\nReference image 1 is the identity and equipment guide. Match the youthful bright open grin, crimson cowlick, cream cross-laced shirt, brass buckles, knotted brown leather apron with riveted pocket. Dark trousers and sturdy brown leather work boots. Natural six to seven heads tall. Right gloved hand on viewer left firmly wraps four curled fingers and opposing thumb around the straight wooden haft of the raised small rectangular steel smith's hammer. Left hand grips behind round iron shield on viewer right, concealed by it. Anatomically correct arms and five digits per hand. Warm upper left light, cool self shading, soft highlights. Square 384x384 target with real alpha. Avoid text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of trainee blacksmith: short spiky red hair, soot smudges on his cheeks, amber eyes, a thick leather apron over a rolled-sleeve linen shirt, heavy work gloves, holding a small forging hammer and a round iron pot-lid shield. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11652,7 +11658,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "대장간 견습공 필드 말 (chessman-card-trainee-smith와 같은 인물) — Codex 2D",
+      "notes": "대장간 견습공 필드 말 (chessman-card-trainee-smith와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 156x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
