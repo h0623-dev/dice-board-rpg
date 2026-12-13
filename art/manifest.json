@@ -10608,7 +10608,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, grim handsome face. Waist-up portrait of Hugo, an original reformed executioner swordsman, a tall man around 38: long black hair tied back, a dark half-hood, pale grey eyes, a long black leather coat with crimson lining, iron vambraces, holding a broad flat-tipped executioner greatsword, resting the greatsword point-down with a solemn, heavy expression. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both attached cards are style and framing guides only. Match their exact line weight, simple cel shadow shapes, saturation and figure scale, with an entirely new adult man. Portrait 3:4 for 576x768, hair fully inside frame, figure fills about 85-93% height, 6-7 head body proportions. Warm upper left sunlight, cool shadows. Plain modest equipment. Half hood pushed back to reveal tied hair. One hand naturally encircles the vertical grip just above the guard, four realistically jointed curled fingers and opposed thumb, wrist clearly connected to bent forearm. Other arm hangs straight at side, hand below crop. Broad steel blade extends down out of frame. No numbers, logos, signatures, UI, chibi, photorealism or existing characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, grim handsome face. Waist-up portrait of Hugo, an original reformed executioner swordsman, a tall man around 38: long black hair tied back, a dark half-hood, pale grey eyes, a long black leather coat with crimson lining, iron vambraces, holding a broad flat-tipped executioner greatsword, resting the greatsword point-down with a solemn, heavy expression. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10632,7 +10635,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sharp pretty face. Waist-up portrait of Lien, an original hound master huntress around 23: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side, kneeling slightly beside her hound with the sword ready and a sharp grin. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10647,7 +10650,10 @@
       ],
       "notes": "사냥개 조련사 리엔 — 일반·sword, 능력치 2/3/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sharp pretty face. Waist-up portrait of Lien, an original hound master huntress around 23: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side, kneeling slightly beside her hound with the sword ready and a sharp grin. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Use the two supplied cards only for exact line weight, cel shading, colors, face scale and waist-up framing. Do not copy either character. Portrait 3:4 for 576x768, opaque. Figure fills about 85% of height, natural 6–7 head proportions. Warm sunlight from upper left, cool shadows. Simple practical equipment. One brown leather gloved hand on viewer left firmly encircles the sword grip, four naturally curled fingers and opposing thumb, blade curving up alongside her away from the dog. Other arm passes behind the dog with hand hidden. Hound in lower right foreground, ears clear of her face. Show an unbroken physical connection from the dog's leather collar through a metal D-ring and short linked chain to the top loop of the tiny glowing lantern hanging vertically, fully in frame. No free-floating objects, stray hands, extra fingers, signatures, UI or brands. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-pia",
