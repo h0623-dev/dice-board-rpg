@@ -11256,7 +11256,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, bright handsome face. Waist-up portrait of Leon, an original golden rider knight around 26: short golden hair, sunny blue eyes, light gold-plated armor with wheel emblems, a short white and gold cape, spurs, holding a light cavalry saber with a disc-shaped guard, raising the saber high with a bright heroic grin. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both supplied images are style references only. Match their simple thin outlines, face scale, cel shading, palette intensity and framing exactly, with a new distinct adult face and swept windswept hair. Vertical 3:4 full bleed 576x768, head to belt fills about 85% height, natural 6–7 head proportions, spurs below crop. Warm upper left sunlight, cool shadows, restrained common-rank gear, simple wheel brooch. Right arm bent on viewer left, brown leather gloved hand at shoulder height firmly wrapped around vertical saber grip, four natural curled fingers and one opposing thumb just below the round guard, curved blade extends off top left clear of face. Other arm relaxed with hand below crop. No extra hands, distorted fingers, intersections, numbers, logo, signature, UI, chibi proportions, realistic photo or existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, bright handsome face. Waist-up portrait of Leon, an original golden rider knight around 26: short golden hair, sunny blue eyes, light gold-plated armor with wheel emblems, a short white and gold cape, spurs, holding a light cavalry saber with a disc-shaped guard, raising the saber high with a bright heroic grin. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11280,7 +11283,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sharp beautiful face. Waist-up portrait of Nadia, an original wind blade courier around 21: short silver-white hair with one long side lock, sky-blue eyes, a fitted gold and white courier coat with wind-shaped trim, goggles on her forehead, holding a thin curved blade with a spinning golden disc pommel, dashing pose with wind swirling around her, a cool confident smile. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11295,7 +11298,10 @@
       ],
       "notes": "바람 칼날 나디아 — 일반·disk, 능력치 2/2/2/2 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, sharp beautiful face. Waist-up portrait of Nadia, an original wind blade courier around 21: short silver-white hair with one long side lock, sky-blue eyes, a fitted gold and white courier coat with wind-shaped trim, goggles on her forehead, holding a thin curved blade with a spinning golden disc pommel, dashing pose with wind swirling around her, a cool confident smile. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both supplied cards are style and framing references only. Match their exact thin outlines, simple cel shadow shapes, highlights, face scale and upper hip crop in a vertical 3:4 composition for 576x768. Design a distinct adult woman, natural 6–7 head proportions, common-rank simple equipment. Warm upper-left sunlight and cool shadows, clear skin and metal. Golden #D8A531 gradient, sparse tiny sparkles and a few translucent wind strokes. Leaning into a dash, one hand firmly wraps the grip at waist level, four naturally curled fingers and one opposing thumb, wrist clearly attached to forearm. Golden spinning disc physically attached at the butt of the grip, slender curved blade sweeping diagonally out toward the opposite edge below face. Other arm trails behind in motion. Correct anatomy, no extra hands or fingers. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, brand marks.\n\nEdit only the two hands of this Nadia illustration. Preserve exact framing, face, outfit, arms, sword position, disc and background. On viewer right redraw the trailing empty hand in a relaxed open pose with the back of the hand visible, FIVE clearly distinct digits: a short separate thumb and four slightly spread fingers with natural lengths, ALL five fingertips exposed in the same fingerless brown glove. On viewer left keep the four curled fingers wrapped around the handle, correct the angular pointed thumb underneath to a normal short rounded human thumb tucked against the index finger around the handle. Clean anime cel shading. No text.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-brix",
