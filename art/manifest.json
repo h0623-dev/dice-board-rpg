@@ -10311,7 +10311,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, friendly sturdy face. Waist-up portrait of trainee blacksmith, an original trainee blacksmith boy around 16: short spiky red hair, soot smudges on his cheeks, amber eyes, a thick leather apron over a rolled-sleeve linen shirt, heavy work gloves, holding a small forging hammer and a round iron pot-lid shield, raising the hammer cheerfully with a gap-toothed grin. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -10326,7 +10326,10 @@
       ],
       "notes": "대장간 견습공 — 기본형·none, 능력치 1/1/2/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, friendly sturdy face. Waist-up portrait of trainee blacksmith, an original trainee blacksmith boy around 16: short spiky red hair, soot smudges on his cheeks, amber eyes, a thick leather apron over a rolled-sleeve linen shirt, heavy work gloves, holding a small forging hammer and a round iron pot-lid shield, raising the hammer cheerfully with a gap-toothed grin. Background: simple warm grey gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters. Match both attached cards strictly for rendering, line weight, palette intensity and character scale only. Distinct boy with cropped flame-red spikes, broad cheeks, wide happy grin with a small gap between front teeth. Vertical 3:4 full bleed 576x768, hair fully inside frame, waist at bottom, character fills about 85–90% height, natural 6.5-head proportions. Warm upper-left sunlight and cool shadows. Plain novice equipment. On viewer left show the entire small steel smithing hammer raised beside his head, straight wooden handle firmly encircled by his right work glove, four curled fingers and opposing thumb with natural joints, wrist clearly connected to bent forearm. On viewer right his left forearm goes behind the round domed iron pot lid shield, glove hidden gripping its rear handle. Show shield face with rolled rim and central lid knob. No extra hands or props. Sparse tiny star glints on neutral warm gray gradient only.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-trainee-medic",
