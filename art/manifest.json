@@ -11175,7 +11175,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, alert handsome face. Waist-up portrait of Finn, an original forest scout around 19: short tousled sandy hair, sharp gold-brown eyes, a hooded gold-and-olive scout cloak, light leather armor, a spyglass at his belt, holding a pair of small golden throwing discs, crouching slightly with the throwing discs ready and an alert look. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11190,7 +11190,10 @@
       ],
       "notes": "숲 정찰병 핀 — 일반·disk, 능력치 2/1/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use both supplied images (Ragen and Mirel) solely as style references for a new matching card. Match their line weight, cel shading, character scale, simple background and framing exactly. Create only Finn. Portrait 3:4, target 576x768. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, alert handsome face. Waist-up portrait of Finn, an original forest scout around 19: short tousled sandy hair, sharp gold-brown eyes, a hooded gold-and-olive scout cloak, light leather armor, a spyglass at his belt, holding a pair of small golden throwing discs, crouching slightly with the throwing discs ready and an alert look. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Hood down, head fully in frame, figure fills about 85-90% of height, crop just below belt. Natural 6–7 heads proportions. Warm upper-left light, cool shadows, golden #D8A531 backdrop. Show two anatomically correct hands, each visibly connected to its forearm and holding one small solid round gold disc by its rim, thumb opposed to fingers, five natural digits per hand, one hand raised near shoulder and the other lower near waist. Keep spyglass fastened in belt loops. No signature, UI or nameplate. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-otto",
@@ -11199,7 +11202,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, jolly face. Waist-up portrait of Otto, an original traveling map merchant, a plump man around 45: a balding head with grey side hair, a curled moustache, twinkling brown eyes, a gold-trimmed brown travel coat with many map scrolls in pockets, a large backpack, holding a golden measuring wheel on a stick, tipping his hat with a jolly salesman smile. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11214,7 +11217,10 @@
       ],
       "notes": "지도 상인 오토 — 일반·disk, 능력치 1/1/2/2 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, jolly face. Waist-up portrait of Otto, an original traveling map merchant, a plump man around 45: a balding head with grey side hair, a curled moustache, twinkling brown eyes, a gold-trimmed brown travel coat with many map scrolls in pockets, a large backpack, holding a golden measuring wheel on a stick, tipping his hat with a jolly salesman smile. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Portrait 3:4, 576x768. Use images 1 and 2 solely for the precise line weight, cel shading, color richness, simple background, waist-up crop and scale of this same card series. Draw only Otto, entirely distinct. Natural six to seven head adult proportions, filling about 85–90% height. Warm upper left sunlight, cool shadows, golden #D8A531 backdrop. His right hand on viewer left lifts the brim of his small tilted brown hat to expose his bald crown. His left hand on viewer right wraps around the solid stick above its golden spoked survey wheel, wheel visible at lower right, connected by fork to hub. Both wrists clearly connected to sleeves, five natural digits per hand, believable grip and contact. Simple travel equipment, plain rolled parchment. No signature or UI. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-zara",
@@ -11223,7 +11229,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, exotic beautiful face. Waist-up portrait of Zara, an original desert disc dancer around 22: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand, posing with both chakrams raised and a confident smile. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11238,7 +11244,10 @@
       ],
       "notes": "사막 원반 무희 자라 — 일반·disk, 능력치 2/3/1/1 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use both supplied game cards (ragen and mirel) as style and framing references only. Match their precise anime line weight, cel shadows, restrained detail, color intensity and character scale. Create a different original character. Portrait 3:4 for 576x768. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, exotic beautiful face. Waist-up portrait of Zara, an original desert disc dancer around 22: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand, posing with both chakrams raised and a confident smile. Background: simple golden yellow gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Show her from head through waist, filling about 85-90% height, natural 6-7 heads proportions. Warm upper-left light, cool shadows, luminous gold #D8A531 backdrop. Keep her face clear between two raised golden ring discs. Each bent forearm leads to its own hand firmly grasping a short wrapped grip at the bottom of its ring, four naturally curled fingers and opposing thumb, anatomically correct joints, no intersections or spare hands. Keep design readable and simple, airy sand veils. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signature, UI, scenery, brands.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-leon",
