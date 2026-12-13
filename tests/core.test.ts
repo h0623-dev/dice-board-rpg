@@ -320,3 +320,10 @@ describe('체스맨 79종 모두 실제 판에서', () => {
     }
   });
 });
+
+describe('카드형 어빌리티는 원작 목록 안에서만 (기획서 11-3절)', () => {
+  it('노획한 창·그림자 표식·보급로 차단·연막 −50·방패벽·결사 돌격·홀수·짝수 저격·진지 교대·하급 소집령·정전 나팔', () => {
+    const allowed = new Set(['mirror-spear', 'curse-seal', 'collapse', 'disrupt-50', 'deny', 'mutual-ruin', 'odd-brand', 'even-brand', 'swap', 'summon-c', 'truce-flag']);
+    for (const c of CHESSMEN) if (c.ability.kind === 'card') expect(allowed.has(c.ability.item), c.id).toBe(true);
+  });
+});

@@ -88,21 +88,21 @@ export const CHESSMEN: readonly ChessmanDef[] = [
   { id: 'luciel', name: '백야의 성녀 루시엘', tier: 'hero', attribute: 'cup', move: 2, attack: 1, defense: 3, intellect: 4, ability: { kind: 'card', item: 'truce-flag' } },
   { id: 'bael', name: '연금술사 바엘', tier: 'hero', attribute: 'wand', move: 1, attack: 2, defense: 4, intellect: 3, ability: { kind: 'card', item: 'swap' } },
   { id: 'bardos', name: '그림자 군주 바르도스', tier: 'hero', attribute: 'sword', move: 2, attack: 5, defense: 3, intellect: 2, ability: { kind: 'unique', id: 'black-iron' } },
-  // 영웅 (79종 확장, 2026-12-13 [제안]: 전용 지름길 또는 카드형)
+  // 영웅 (79종 확장, 2026-12-13 [제안]: 전용 지름길 또는 원작 카드형 목록(기획서 11-3) 안의 카드)
   { id: 'kaelen', name: '진홍 단장 카일렌', tier: 'hero', attribute: 'sword', move: 1, attack: 5, defense: 2, intellect: 2, ability: { kind: 'card', item: 'mirror-spear' } },
   { id: 'vesper', name: '피의 결투 여제 베스퍼', tier: 'hero', attribute: 'sword', move: 2, attack: 4, defense: 2, intellect: 2, ability: { kind: 'card', item: 'odd-brand' } },
-  { id: 'aurel', name: '성배 대주교 아우렐', tier: 'hero', attribute: 'cup', move: 1, attack: 2, defense: 3, intellect: 4, ability: { kind: 'card', item: 'sage-ring' } },
-  { id: 'lunette', name: '달빛 점성술사 루네트', tier: 'hero', attribute: 'cup', move: 2, attack: 1, defense: 2, intellect: 5, ability: { kind: 'card', item: 'charge-50' } },
+  { id: 'aurel', name: '성배 대주교 아우렐', tier: 'hero', attribute: 'cup', move: 1, attack: 2, defense: 3, intellect: 4, ability: { kind: 'card', item: 'truce-flag' } },
+  { id: 'lunette', name: '달빛 점성술사 루네트', tier: 'hero', attribute: 'cup', move: 2, attack: 1, defense: 2, intellect: 5, ability: { kind: 'card', item: 'even-brand' } },
   { id: 'theodric', name: '녹철 요새 단장 테오드릭', tier: 'hero', attribute: 'wand', move: 1, attack: 3, defense: 5, intellect: 2, ability: { kind: 'card', item: 'deny' } },
   { id: 'morwen', name: '고목의 마녀 모르웬', tier: 'hero', attribute: 'wand', move: 1, attack: 2, defense: 4, intellect: 4, ability: { kind: 'card', item: 'disrupt-50' } },
   { id: 'soren', name: '황금 원반 단장 소렌', tier: 'hero', attribute: 'disk', move: 2, attack: 4, defense: 3, intellect: 1, ability: { kind: 'unique', id: 'shortcut' } },
-  { id: 'elwin', name: '바람의 정찰 대장 엘윈', tier: 'hero', attribute: 'disk', move: 2, attack: 3, defense: 2, intellect: 3, ability: { kind: 'card', item: 'gale-boots' } },
+  { id: 'elwin', name: '바람의 정찰 대장 엘윈', tier: 'hero', attribute: 'disk', move: 2, attack: 3, defense: 2, intellect: 3, ability: { kind: 'card', item: 'collapse' } },
   // 마물 카드 (그림자 군단 수문장의 체스맨판, 전용 어빌리티) — 능력치 조건은 원작 자료가 없어 일반 B급과 같은 합 8 [제안, 사용자 확정 2026-12-11]
   { id: 'scorched-hand', name: '그을린 손', tier: 'monster', attribute: 'none', move: 1, attack: 3, defense: 3, intellect: 1, ability: { kind: 'unique', id: 'raider' } },
   { id: 'belfry-gargoyle', name: '종탑의 석상 괴물', tier: 'monster', attribute: 'wand', move: 1, attack: 2, defense: 4, intellect: 1, ability: { kind: 'unique', id: 'gatekeeper' } },
   // 마물 (79종 확장 [제안]: 카드형)
   { id: 'fog-wraith', name: '안개 망령', tier: 'monster', attribute: 'none', move: 1, attack: 3, defense: 2, intellect: 2, ability: { kind: 'card', item: 'curse-seal' } },
-  { id: 'soot-hound', name: '그을음 사냥개', tier: 'monster', attribute: 'disk', move: 2, attack: 3, defense: 2, intellect: 1, ability: { kind: 'card', item: 'feather-leap' } },
+  { id: 'soot-hound', name: '그을음 사냥개', tier: 'monster', attribute: 'disk', move: 2, attack: 3, defense: 2, intellect: 1, ability: { kind: 'card', item: 'mutual-ruin' } },
 ];
 
 const BY_ID = new Map(CHESSMEN.map((c) => [c.id, c]));
