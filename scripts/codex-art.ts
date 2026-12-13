@@ -184,12 +184,12 @@ async function fitCard(id: string): Promise<void> {
 
 /**
  * 화면 장식 그림: ui-texture(이어 붙이는 바탕) → manifest size로 잘라 webp,
- * ui-part(단추·인장·띠) → 투명 여백을 자르고 size 상자 안에 가운데(여백 3%), 투명 webp. 투명 배경이 아니면 revise
+ * ui-part(단추·인장·띠)·fx(전투 효과) → 투명 여백을 자르고 size 상자 안에 가운데(여백 3%), 투명 webp. 투명 배경이 아니면 revise
  */
 async function fitUi(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if ((e.kind !== 'ui-texture' && e.kind !== 'ui-part') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'ui-texture' && e.kind !== 'ui-part' && e.kind !== 'fx') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
   const [w, h] = String(e.size ?? '512x512').split('x').map(Number);
   const src = join(root, e.path);
   const meta = await sharp(src).metadata();
