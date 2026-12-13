@@ -61,3 +61,30 @@ describe('내 연대기 · 등유 지갑', () => {
     expect(a.seenChapters).toEqual(['ring-woods']);
   });
 });
+
+describe('소환사 이름 · 프롤로그', () => {
+  it('이름 다듬기: 공백·제어 문자 빼고 8자까지, 빈 이름은 null', async () => {
+    const { cleanName, withName, emptySave, parseSave, PROLOGUE } = await import('../src/rules');
+    expect(cleanName('  하 늘  ')).toBe('하 늘');
+    expect(cleanName('가나다라마바사아자차')).toBe('가나다라마바사아');
+    expect(cleanName('<b>\u0007')).toBe('b');
+    expect(cleanName('   ')).toBeNull();
+    const a = withName(emptySave(), '  미루 ');
+    expect(a).toMatchObject({ name: '미루', prologueSeen: true });
+    expect(withName(a, '   ').name).toBe('미루');
+    expect(parseSave(JSON.stringify(a))).toEqual(a);
+    expect(parseSave(JSON.stringify({ ...emptySave(), name: 123 })).name).toBe('');
+    expect(PROLOGUE).toHaveLength(4);
+  });
+});
+
+describe('인물 관계 전투 제목줄', () => {
+  it('서로 다른 쪽에 있을 때만, 순서 상관없이', async () => {
+    const { rivalryTitle, RIVALRIES, CHESSMEN } = await import('../src/rules');
+    expect(rivalryTitle(['rokan', 'toan'], ['bardos'])).toBe('백 년 만의 재회');
+    expect(rivalryTitle(['bardos'], ['kay', 'rokan'])).toBe('백 년 만의 재회');
+    expect(rivalryTitle(['rokan', 'bardos'], ['kay'])).toBeNull();
+    const ids = new Set(CHESSMEN.map((c) => c.id));
+    for (const r of RIVALRIES) for (const id of r.pair) expect(ids.has(id), id).toBe(true);
+  });
+});

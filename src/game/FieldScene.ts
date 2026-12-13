@@ -6,6 +6,7 @@ import {
   botAction,
   timeoutAction,
   CHAPTERS,
+  rivalryTitle,
   addGame,
   chronicleEntry,
   markChapterSeen,
@@ -133,6 +134,9 @@ export class FieldScene extends Scene {
 
   create(): void {
     const config = this.data0.config ? { ...this.data0.config, seed: this.data0.seed! } : sampleConfig(this.data0.seed!, this.data0.players);
+    // 빠른 시작: 내 자리(0번)에 소환사 이름
+    const me = loadSave().name;
+    if (!this.data0.config && me && this.humans.has(0)) config.players[0].name = me;
     const { state, events } = createGame(config);
     usePlayerColors(state.players.map((p) => p.alliance));
     this.state = state;
@@ -655,7 +659,10 @@ export class FieldScene extends Scene {
           break;
         case 'battle-start':
           if (e.target && e.unit) {
-            this.overlay.show(this.fighterForUnit(before, after, e.unit, 'attacker'), this.fighterForTarget(before, after, e.target), e.text, this.battleSpot(before, e.target));
+            const atk = this.fighterForUnit(before, after, e.unit, 'attacker');
+            const def = this.fighterForTarget(before, after, e.target);
+            const rival = e.target.kind === 'unit' ? rivalryTitle(atk.members.map((m) => m.chessman), def.members.map((m) => m.chessman)) : null;
+            this.overlay.show(atk, def, rival ? `「${rival}」 · ${e.text}` : e.text, this.battleSpot(before, e.target));
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김
             this.board.hideUnits(e.target.kind === 'unit' ? [e.unit, e.target.id] : [e.unit]);
             await wait(500);

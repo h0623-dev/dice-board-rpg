@@ -40,3 +40,34 @@ export const CHAPTERS: Record<string, Chapter> = {
     lines: ['마지막 행군이 시작되었다. 탑 꼭대기에서 바르도스가 기다린다.', '로칸과 바르도스, 한때 형제였던 두 사람이 다시 칼을 든다.', '연대기의 마지막 장에 이름을 쓸 사람은 누구인가.'],
   },
 };
+
+/**
+ * 프롤로그 4장면 [제안: 기획서 2-4절 「처음 실행할 때, 그림 4장 + 글귀」].
+ * 그림은 art/manifest.json의 prologue-1~4 (없으면 타이틀 그림을 어둡게 깔고 글만).
+ */
+export const PROLOGUE: { art: string; lines: [string, string] }[] = [
+  { art: 'prologue-1', lines: ['백 년 전, 그림자 군주 바르도스가 첫 긴 밤을 불렀다.', '대륙 로웬의 등불이 하나둘 꺼져 갔다.'] },
+  { art: 'prologue-2', lines: ['첫 등불 기사 로칸이 네 기사단의 깃발을 모았다.', '진홍·청람·녹철·황금, 네 불꽃이 밤을 끝냈다.'] },
+  { art: 'prologue-3', lines: ['이제 다시 긴 밤이 오고 있다.', '「등불 전쟁 연대기」의 마지막 장은 아직 비어 있다.'] },
+  { art: 'prologue-4', lines: ['첫 등불 탑에 먼저 닿는 소환사가 다음 시대를 이끈다.', '연대기에 당신의 이름을 쓰십시오.'] },
+];
+
+/**
+ * 인물 관계 전투 제목줄 [제안: 기획서 2-4절 「둘이 맞붙으면 전투 제목줄이 「백 년 만의 재회」 — 글귀만」].
+ * 규칙에는 영향 없음. 순서 상관없이 두 체스맨이 서로 다른 쪽에 있으면.
+ */
+export const RIVALRIES: { pair: [string, string]; title: string }[] = [
+  { pair: ['rokan', 'bardos'], title: '백 년 만의 재회' },
+  { pair: ['ragen', 'vivian'], title: '사라진 결투가를 쫓아서' },
+  { pair: ['serin', 'luciel'], title: '긴 밤을 본 자, 끝낸 자' },
+  { pair: ['nia', 'bardos'], title: '꿈의 주인과 꿈의 소녀' },
+];
+
+/** 양쪽 체스맨 목록에 관계가 있는 짝이 있으면 그 제목 */
+export function rivalryTitle(a: readonly string[], b: readonly string[]): string | null {
+  for (const r of RIVALRIES) {
+    const [x, y] = r.pair;
+    if ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x))) return r.title;
+  }
+  return null;
+}

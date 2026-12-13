@@ -36,6 +36,7 @@ import {
   type Slot,
 } from '../rules';
 import { bannerChip, leather } from './chrome';
+import { loadSave } from './save';
 import type { FieldData } from './FieldScene';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text } from './theme';
@@ -86,6 +87,9 @@ export class LobbyScene extends Scene {
   create(): void {
     const saved = this.registry.get(LOBBY_KEY) as LobbyState | undefined;
     this.st = saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) };
+    // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
+    const me = loadSave().name;
+    if (me && !saved) this.st.seats[0].name = me;
     this.editor = null;
     this.picker = null;
     this.pickList = null;

@@ -30,6 +30,11 @@ export class TitleScene extends Scene {
 
   create(): void {
     const { width, height } = this.scale;
+    // 처음 실행: 프롤로그와 이름 적기부터
+    if (!loadSave().prologueSeen) {
+      this.scene.start('prologue');
+      return;
+    }
     leather(this, 0, 0, width, height);
     if (this.textures.exists(assetId.keyArt)) {
       const img = this.add.image(width / 2, height / 2, assetId.keyArt);

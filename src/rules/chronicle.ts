@@ -38,12 +38,31 @@ export interface ChronicleSave {
   games: number;
   /** 사람(또는 사람의 편)이 이긴 판 수 */
   wins: number;
+  /** 소환사 이름 (프롤로그 끝에 적음). 빈 글이면 아직 안 적음 */
+  name: string;
+  /** 프롤로그를 봤나 (처음 실행 때 한 번) */
+  prologueSeen: boolean;
+}
+
+/** 이름 글자 수 상한 */
+export const NAME_MAX = 8;
+
+/** 이름 다듬기: 앞뒤 공백·제어 문자를 빼고 NAME_MAX자까지. 남는 게 없으면 null */
+export function cleanName(raw: string): string | null {
+  // eslint-disable-next-line no-control-regex
+  const t = [...raw.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().replace(/\s+/g, ' ')].slice(0, NAME_MAX).join('').trim();
+  return t ? t : null;
+}
+
+/** 이름을 정하고 프롤로그를 본 것으로 표시 */
+export function withName(save: ChronicleSave, raw: string): ChronicleSave {
+  return { ...save, name: cleanName(raw) ?? save.name, prologueSeen: true };
 }
 
 export const MAX_ENTRIES = 50;
 
 export function emptySave(): ChronicleSave {
-  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0 };
+  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false };
 }
 
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
@@ -61,6 +80,8 @@ export function parseSave(raw: string | null): ChronicleSave {
       seenChapters: Array.isArray(v.seenChapters) ? v.seenChapters.filter((x): x is string => typeof x === 'string') : [],
       games: num(v.games),
       wins: num(v.wins),
+      name: typeof v.name === 'string' ? (cleanName(v.name) ?? '') : '',
+      prologueSeen: v.prologueSeen === true,
     };
   } catch {
     return emptySave();

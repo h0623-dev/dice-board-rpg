@@ -29,12 +29,14 @@ export class ChronicleScene extends Scene {
 
     // 요약: 지갑 · 판 수 · 승률
     add(this.add.rectangle(16, y, W - 32, 128, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
-    add(text(this, 36, y + 34, '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    add(text(this, 36, y + 34, save.name ? `소환사 ${save.name} · 등유 지갑` : '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     add(text(this, 36, y + 80, `${save.oil}`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     const rate = save.games ? Math.round((save.wins / save.games) * 100) : 0;
     add(text(this, W - 36, y + 34, '지금까지', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     add(text(this, W - 36, y + 80, `${save.games}판 · ${save.wins}승 (${rate}%)`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    y += 148;
+    y += 140;
+    add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 52, size: 19, align: 'center', color: COLOR.subtle }));
+    y += 72;
 
     // 맵별 성적 (최근 기록 기준)
     add(text(this, 20, y, '맵별 성적 (최근 기록)', 19, COLOR.muted, { fontStyle: 'bold' }));
