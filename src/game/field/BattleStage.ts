@@ -392,43 +392,16 @@ export class BattleStage {
     const base = others.map((f) => ({ x: f.x, y: f.y }));
     const color = this.sideColors[a];
     // 나머지 팀원은 대표보다 조금 늦게 달려가 바로 뒤에 섬 (잔상과 함께)
-    const go = others.map((f, k) =>
-      this.wait(ms(200 + k * 70)).then(() => {
-        this.afterimages(f, crew, 220, color, speed);
-        return this.tw({ targets: f, x: base[k].x + d * (2 * SIDE_X - 150 - k * 46), y: PLATFORM_Y + 4 - k * 8, angle: d * 10, duration: ms(220), ease: 'Cubic.easeIn' });
-      }),
-    );
+    const sc = others.map((f) => ({ sx: f.scaleX, sy: f.scaleY }));
+    const go = others.map((f, k) => this.wait(ms(260 + k * 90)).then(() => this.blink(f, crew, base[k].x + d * (2 * SIDE_X - 150 - k * 46), PLATFORM_Y + 4 - k * 8, d, color, speed, { ...sc[k], lean: 10 })));
     await this.attack(a, speed, 'finish', true);
     await Promise.all(go);
-    await Promise.all(others.map((f, k) => this.hop(f, base[k].x, base[k].y, speed)));
+    await Promise.all(others.map((f, k) => this.blink(f, crew, base[k].x, base[k].y, -d, color, speed, { ...sc[k], lean: 0 })));
   }
 
   /** 트윈 하나가 끝날 때까지 기다림 */
   private tw(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
     return new Promise((resolve) => this.scene.tweens.add({ ...cfg, onComplete: () => resolve() }));
-  }
-
-  /** 뒤로 가볍게 뛰어 제자리로 (낮은 포물선) */
-  private hop(o: GameObjects.Components.Transform, x: number, y: number, speed: number): Promise<unknown> {
-    const dur = 300 / speed;
-    return Promise.all([
-      this.tw({ targets: o, x, angle: 0, duration: dur, ease: 'Quad.easeOut' }),
-      this.tw({ targets: o, y: y - 44, duration: dur / 2, ease: 'Quad.easeOut' }).then(() => this.tw({ targets: o, y, duration: dur / 2, ease: 'Quad.easeIn' })),
-    ]);
-  }
-
-  /** 달리는 동안 뒤에 남는 잔상 (같은 그림을 팀 색으로 칠해 흐리게) */
-  private afterimages(o: GameObjects.Components.Transform | null, crew: GameObjects.Container, dur: number, color: number, speed: number): void {
-    if (!(o instanceof GameObjects.Image)) return;
-    const n = 4;
-    for (let k = 1; k <= n; k++) {
-      this.scene.time.delayedCall((dur * k) / (n + 1) / speed, () => {
-        if (!o.scene) return;
-        const g = this.scene.add.image(o.x, o.y, o.texture.key).setOrigin(o.originX, o.originY).setScale(o.scaleX, o.scaleY).setFlipX(o.flipX).setAngle(o.angle).setTintFill(color).setAlpha(0.32);
-        crew.addAt(g, Math.max(0, crew.getIndex(o)));
-        this.scene.tweens.add({ targets: g, alpha: 0, duration: 240 / speed, onComplete: () => g.destroy() });
-      });
-    }
   }
 
   /** 발밑에 이는 흙먼지 */
@@ -513,29 +486,23 @@ export class BattleStage {
     this.dust(-tx + d * 10, PLATFORM_Y + 10, d, speed);
     await pose({ x: -12, angle: -14, sx: 1.06, sy: 0.9 }, 180);
     sfx.whoosh(this.scene);
-    // 2 돌진 (잔상 + 바람 줄). 지팡이는 높이 뛰어올라 내려찍고, 할퀴기는 낮게 덮치고, 원반은 상대를 지나쳐 뒤에서 벰
+    // 2 순간 돌진: 그림 한 장짜리 말이 미끄러지거나 떠 보이지 않게, 몸이 앞으로 늘어나며 사라지고 → 지나간 길에 잔상 띠 → 상대 앞에 확 나타남.
+    //   지팡이는 상대 머리 위에 나타나 잠깐 멈췄다 내리꽂고, 원반은 상대를 지나친 자리에 나타남
     const color = this.sideColors[a];
     const to = style === 'rush' ? 2 * SIDE_X + 90 : reach;
-    if (style === 'smash' || style === 'claw') {
-      const up = style === 'smash' ? 150 : 60;
-      const dur = style === 'smash' ? 320 : 220;
-      this.afterimages(hero, crew, dur, color, speed);
-      await Promise.all([
-        this.tw({ targets: mover, x: bx + d * to, duration: ms(dur), ease: 'Sine.easeInOut' }),
-        this.tw({ targets: mover, y: by - up, duration: ms(dur / 2), ease: 'Quad.easeOut' }).then(() => this.tw({ targets: mover, y: by, duration: ms(dur / 2), ease: 'Quad.easeIn' })),
-        pose({ angle: style === 'smash' ? -28 : -6, sx: 1, sy: 1.04 }, dur / 2),
-      ]);
+    const air = style === 'smash' ? -150 : 0;
+    await this.blink(mover, crew, bx + d * to, by + air, d, color, speed, { sx: sx0, sy: sy0, lean: style === 'smash' ? -26 : style === 'rush' ? -10 : 10 });
+    if (style === 'smash') {
+      await this.wait(ms(110));
+      await pose({ y: 0, sy: 1.14, sx: 0.92, angle: 30 }, 110, 'Quad.easeIn');
+      this.dust(tx - d * 30, PLATFORM_Y + 10, -d, speed);
+      this.tw({ targets: mover, scaleX: sx0 * 1.1, scaleY: sy0 * 0.88, duration: ms(70), yoyo: true });
+    } else if (style === 'rush') {
+      // 스친 뒤 등을 진 채 한 박자 → 상대 쪽에서 터짐
+      await this.wait(ms(160));
     } else {
-      this.afterimages(hero, crew, 170, color, speed);
-      this.speedLines(-tx + d * 60, hy + 20, d, speed);
-      await pose({ x: to, sx: 1.12, sy: 0.95, angle: 8 }, 170, 'Cubic.easeIn');
-    }
-    // 3 한 방: 체중을 앞으로 실어 휘두름 (원반은 지나친 뒤 돌아보는 순간 터짐)
-    if (style === 'rush') {
-      await pose({ x: to + 14, sx: 1, sy: 1, angle: -10 }, 90);
-      await this.wait(ms(120));
-    } else {
-      await pose({ x: to + 10, angle: 32, sx: 1, sy: 1 }, 70, 'Quad.easeIn');
+      // 3 한 방: 체중을 앞으로 실어 휘두름
+      await pose({ x: to + 10, angle: 32 }, 70, 'Quad.easeIn');
     }
     switch (style) {
       case 'sword':
@@ -561,8 +528,42 @@ export class BattleStage {
     // 4 그 자세로 잠깐 멈춤 (만화 한 컷). 맞부딪침이면 서로 튕겨 나감
     if (finish) await this.wait(ms(300));
     else await pose({ x: to - (style === 'rush' ? -20 : 36), angle: -8 }, 140);
-    // 5 뒤로 뛰어 제자리
-    await Promise.all([this.hop(mover, bx, by, speed), pose({ sx: 1, sy: 1 }, 300)]);
+    // 5 순간이동으로 제자리에 돌아와 자세를 잡음
+    await this.blink(mover, crew, bx, by, -d, color, speed, { sx: sx0, sy: sy0, lean: 0 });
+  }
+
+  /**
+   * 순간 돌진: 진행 방향으로 몸이 늘어나며 사라짐 → 지나간 길에 잔상 띠·바람 줄 → 도착점에 늘어난 채 나타나 제 모양으로 (약 0.2초).
+   * 그림이 한 장뿐인 말을 움직일 때 만화·모바일 게임이 쓰는 방식
+   */
+  private async blink(o: GameObjects.Components.Transform, crew: GameObjects.Container, x: number, y: number, d: number, color: number, speed: number, f: { sx: number; sy: number; lean: number }): Promise<void> {
+    const ms = (n: number) => n / speed;
+    const vis = o as unknown as GameObjects.Components.Alpha;
+    const [x0, y0] = [o.x, o.y];
+    sfx.whoosh(this.scene);
+    await this.tw({ targets: o, x: x0 + d * 26, scaleX: f.sx * 1.5, scaleY: f.sy * 0.82, alpha: 0, duration: ms(70), ease: 'Quad.easeIn' });
+    // 지나간 길: 잔상 여러 장이 한꺼번에 놓였다가 사라짐 + 바람 줄
+    if (o instanceof GameObjects.Image) {
+      const n = 5;
+      for (let k = 1; k <= n; k++) {
+        const r = k / (n + 1);
+        const g = this.scene.add.image(x0 + (x - x0) * r, y0 + (y - y0) * r, o.texture.key).setOrigin(o.originX, o.originY).setScale(f.sx * 1.25, f.sy * 0.92).setFlipX(o.flipX).setAngle(d * 8).setTintFill(color).setAlpha(0.12 + 0.3 * r);
+        crew.addAt(g, Math.max(0, crew.getIndex(o)));
+        this.scene.tweens.add({ targets: g, alpha: 0, scaleX: f.sx * 0.9, duration: ms(180 + k * 30), onComplete: () => g.destroy() });
+      }
+    }
+    const parent = crew.parentContainer;
+    const ox = parent ? parent.x : 0;
+    const oy = PLATFORM_Y - 70 + (y - y0) * 0.5;
+    const line = this.scene.add.graphics();
+    for (let k = 0; k < 4; k++) line.lineStyle(k % 2 ? 2 : 4, 0xffffff, 0.75).lineBetween(ox + x0 + d * 20, oy - 46 + k * 30, ox + x - d * 30, oy - 46 + k * 30 + (k % 2 ? 6 : -4));
+    this.root.add(line);
+    this.scene.tweens.add({ targets: line, alpha: 0, duration: ms(200), onComplete: () => line.destroy() });
+    o.setPosition(x - d * 30, y);
+    if (o instanceof GameObjects.Image) o.setAngle(d * f.lean);
+    vis.setAlpha(1);
+    o.setScale(f.sx * 1.4, f.sy * 0.85);
+    await this.tw({ targets: o, x, scaleX: f.sx, scaleY: f.sy, duration: ms(110), ease: 'Back.easeOut' });
   }
 
   /** 맞부딪침: 상대가 막아 불꽃이 튀고 둘 다 조금 밀림 (점수가 나오기 전이라 맞은 것처럼 보이지 않게) */
@@ -673,14 +674,6 @@ export class BattleStage {
     this.root.add([e, core]);
     this.scene.tweens.add({ targets: e, scale: 1.4, alpha: 0, duration: 380 / speed, ease: 'Quad.easeOut', onComplete: () => e.destroy() });
     this.scene.tweens.add({ targets: core, scale: 1, alpha: 0, duration: 240 / speed, ease: 'Quad.easeOut', onComplete: () => core.destroy() });
-  }
-
-  /** 달려가는 뒤로 남는 바람 줄 */
-  private speedLines(x: number, y: number, d: number, speed: number): void {
-    const g = this.scene.add.graphics();
-    for (let k = 0; k < 3; k++) g.lineStyle(3, 0xffffff, 0.8).lineBetween(x - d * 70, y - 40 + k * 30, x + d * 10, y - 40 + k * 30);
-    this.root.add(g);
-    this.scene.tweens.add({ targets: g, x: d * 120, alpha: 0, duration: 200 / speed, onComplete: () => g.destroy() });
   }
 
   /** 진 쪽 캐릭터가 하얗게 빛나며 위로 흩어져 사라짐 */
