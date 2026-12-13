@@ -11391,7 +11391,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, wise handsome face. Waist-up portrait of Aurel, an original chalice archbishop hero, a dignified man around 50: long silver hair and a neat silver beard, wise blue eyes, an ornate white and royal-blue archbishop vestment with gold embroidery, a tall mitre, holding a golden chalice staff radiating light, raising the chalice staff in blessing with a calm, wise expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11406,7 +11406,10 @@
       ],
       "notes": "성배 대주교 아우렐 — 영웅·cup, 능력치 1/2/3/4 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create a new 3:4 portrait card for 576x768. Images 1 and 2 are style references only. Match their line weight, cel shadow shapes, colors, character scale and waist-up framing exactly. Draw a different, original character. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, wise handsome face. Waist-up portrait of Aurel, an original chalice archbishop hero, a dignified man around 50: long silver hair and a neat silver beard, wise blue eyes, an ornate white and royal-blue archbishop vestment with gold embroidery, a tall mitre, holding a golden chalice staff radiating light, raising the chalice staff in blessing with a calm, wise expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Natural 6-7 head proportions, upper body fills about 85-90% of height, entire mitre in frame. Warm upper left sunlight and cool shadows. Royal blue #2F6FD6. On viewer left his raised right hand firmly wraps around the straight shaft with four naturally curled fingers and one opposing thumb, wrist clearly connected to sleeve. Golden cup forms the staff's attached finial. Other arm rests down at his side with hand below crop. No extra hands, no signature, no UI. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-lunette",
@@ -11415,7 +11418,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, dreamy beautiful face. Waist-up portrait of Lunette, an original moonlight astrologer hero, a young woman around 20: very long pale silver-blue hair with crescent ornaments, glowing lilac eyes, an ornate deep-blue astrologer gown with star embroidery, a translucent star-patterned shawl, holding a glowing crescent-moon staff, holding the crescent staff with a dreamy, gentle smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Portrait 3:4 for 576x768. Both attached images are style references only. Match their exact clean line weight, simple cel shade shapes, vivid yet balanced palette, eye rendering, head scale, and waist-up framing. Design an entirely new character. Normal 6–7 head proportions, fills about 85-90% height, full hair crown in frame. Warm upper left light, cool shadows. Royal blue #2F6FD6 gradient, sparse tiny sparkles. On viewer right show the luminous crescent finial fully, solidly connected to a continuous slim gold staff. Her left hand naturally grips its shaft at chest height with four curled fingers and opposing thumb, wrist clearly connected to her bent forearm. Other arm hangs naturally down at her side with hand below frame. Avoid text, numbers, logo, watermark, signature, frame, border, UI, chibi proportions, realistic photo, existing game or anime characters, extra hands or fingers.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, dreamy beautiful face. Waist-up portrait of Lunette, an original moonlight astrologer hero, a young woman around 20: very long pale silver-blue hair with crescent ornaments, glowing lilac eyes, an ornate deep-blue astrologer gown with star embroidery, a translucent star-patterned shawl, holding a glowing crescent-moon staff, holding the crescent staff with a dreamy, gentle smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple royal blue gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11439,7 +11445,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, stalwart handsome face. Waist-up portrait of Theodric, an original green iron fortress commander hero, a massive man around 45: short dark hair with grey temples, a square jaw, steady green eyes, ornate heavy green-iron plate armor with tower emblems, a long green cape, holding a tall tower shield and a heavy iron warhammer, standing behind the tower shield with an unshakable expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11454,7 +11460,10 @@
       ],
       "notes": "녹철 요새 단장 테오드릭 — 영웅·wand, 능력치 1/3/5/2 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one opaque portrait card, 3:4 (target 576x768). Both supplied images are style references only. Match their exact anime line weight, restrained cel shadows and soft highlights, color intensity, character scale and waist-up framing. Never copy their characters. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, stalwart handsome face. Waist-up portrait of Theodric, an original green iron fortress commander hero, a massive man around 45: short dark hair with grey temples, a square jaw, steady green eyes, ornate heavy green-iron plate armor with tower emblems, a long green cape, holding a tall tower shield and a heavy iron warhammer, standing behind the tower shield with an unshakable expression. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple forest green gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Normal 6–7 head adult proportions, upper body fills about 85–95% of height. Warm light from upper left, cool blue shadows. Clear readable silhouette. On viewer left his right gauntlet firmly wraps around the upright hammer haft with four naturally curled fingers and an opposed thumb, wrist clearly joined to forearm. On viewer right his left arm braces the tall shield with the hand concealed behind its face. Keep face unobstructed. No extra hands, malformed fingers, clipping, signatures, UI or rank badges. Avoid: text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-morwen",
