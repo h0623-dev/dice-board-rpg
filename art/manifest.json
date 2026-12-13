@@ -11669,7 +11669,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of trainee medic: long light-brown hair in two low braids, soft green eyes, a white headscarf with a small lantern emblem, a beige nurse smock over a grey dress, a canvas satchel of bandages, holding a small glowing green herb vial. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square for 384x384. Match the reference smile, bangs, olive bows and trim, brass fittings, dark slate grey puff sleeves, diagonal brown strap. Calf length grey dress, brown leather shoes. Youthful natural 6 to 7 heads tall. Right hand at screen left securely holds the corked glass vial like the card, four gently curved fingers on one side, opposing thumb, left hand relaxed beside skirt. Exactly two hands with five anatomically natural digits each. Warm upper left light with soft highlights and cool cel shadows on clothing. Avoid text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of trainee medic: long light-brown hair in two low braids, soft green eyes, a white headscarf with a small lantern emblem, a beige nurse smock over a grey dress, a canvas satchel of bandages, holding a small glowing green herb vial. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11686,7 +11689,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "구호소 견습생 필드 말 (chessman-card-trainee-medic와 같은 인물) — Codex 2D",
+      "notes": "구호소 견습생 필드 말 (chessman-card-trainee-medic와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 132x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -11697,7 +11700,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11714,9 +11717,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "조랑말 우편배달부 필드 말 (chessman-card-trainee-rider와 같은 인물) — Codex 2D",
+      "notes": "조랑말 우편배달부 필드 말 (chessman-card-trainee-rider와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 120x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is the exact identity and color reference. Keep his joyful open smile, gold piping, cream rolled cuffs, red neckerchief, diagonal leather strap and satchel with envelope at his right hip, belt, brown breeches tucked into brown leather riding boots. One boy alone on foot. His right hand on viewer left firmly wraps the lower part of the upright scroll below its red bow, left hand relaxed beside thigh. Exactly two attached hands, five natural digits each, accurate joints and grip. Youthful six to seven heads tall. Warm upper left light, cool cel shadows, soft highlights. Square 384x384 RGBA sprite, 84% figure height. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, brands, horse, sparkles, white sticker edge.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-trainee-lamplighter",
@@ -11725,7 +11731,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11742,9 +11748,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "거리 점등꾼 필드 말 (chessman-card-trainee-lamplighter와 같은 인물) — Codex 2D",
+      "notes": "거리 점등꾼 필드 말 (chessman-card-trainee-lamplighter와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 127x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square transparent RGBA cutout for 384x384. Youthful, 6.5 heads tall. Match the reference's soft smile, dark bangs, short low ponytail, high gold-edged collar and shoulder cape, blank brass plate, cream lace-up shirt, russet neck scarf, brown waistcoat, belt and pouch, navy trousers tucked into brown leather boots. Knee-length coat. His right hand on viewer left firmly wraps around the straight vertical pole, thumb opposing four naturally curled fingers, pole continuing above and below fist, tiny flame seated directly on the brass cup at hook tip. His other hand rests naturally in a loose fist at his side. Two connected arms, five anatomically correct digits per hand. Warm upper-left light, cool cel shadows, soft highlights, crisp saturated colors. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, scenery glow, detached objects.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-brann",
