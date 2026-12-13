@@ -91,6 +91,41 @@ async function fitPiece(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
+/**
+ * 전투 동작 그림: 투명 여백을 자르고 576×384 안에, 서 있는 말 그림과 인물 크기가 맞게 놓음
+ * (말 그림은 384 높이에 인물 84%. 동작은 자세에 따라 키가 달라 달리기 0.78·한 방 0.8·뛰기 0.8 배, 발 아래 8%)
+ */
+async function fitPose(id: string): Promise<void> {
+  const m = readManifest(root);
+  const e = entry(m, id);
+  if (e.kind !== 'chessman-pose' || !fileExists(root, e.path)) return;
+  const [W, H] = String(e.size ?? '576x384').split('x').map(Number);
+  const src = join(root, e.path);
+  const meta = await sharp(src).metadata();
+  if (meta.format === 'webp' && meta.width === W && meta.height === H) return;
+  if (!meta.hasAlpha) {
+    e.notes = `${e.notes ?? ''} / 주의: 투명 배경이 아님 (다시 그려야 함)`;
+    e.status = 'revise';
+    writeManifest(root, m);
+    return;
+  }
+  const trimmed = await sharp(src).trim().png().toBuffer({ resolveWithObject: true });
+  const k = id.endsWith('-run') ? 0.78 : 0.8;
+  const s = Math.min((H * 0.84 * k) / trimmed.info.height, (W * 0.96) / trimmed.info.width);
+  const [w, h] = [Math.round(trimmed.info.width * s), Math.round(trimmed.info.height * s)];
+  const body = await sharp(trimmed.data).resize(w, h).png().toBuffer();
+  const next = e.path.replace(/\.png$/, '.webp');
+  await sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: body, left: Math.round((W - w) / 2), top: H - Math.round(H * 0.08) - h }])
+    .webp({ quality: 88, alphaQuality: 95 })
+    .toBuffer()
+    .then((b) => writeFileSync(join(root, next), b));
+  if (next !== e.path) unlinkSync(src);
+  e.path = next;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} → ${W}x${H} 투명 webp (인물 ${w}x${h})`;
+  writeManifest(root, m);
+}
+
 /** 3D 기준 그림 PNG → 1024×1024 JPEG (Tripo 입력, 저장소 용량을 1/10로) */
 async function refToJpeg(id: string): Promise<void> {
   const m = readManifest(root);
@@ -159,6 +194,7 @@ async function toWebp(id: string): Promise<string> {
   await mapToWebp(id);
   await refToJpeg(id);
   await fitPiece(id);
+  await fitPose(id);
   await fitCard(id);
   await fitUi(id);
   return entry(readManifest(root), id).path;

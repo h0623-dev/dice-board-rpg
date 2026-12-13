@@ -80,6 +80,10 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // 타이틀 키 아트: 앞선 테마 시안 + 등장인물 카드 (인물 얼굴·옷을 맞춤)
     return (e.references as string[]).filter((r) => fileExists(root, r));
   }
+  if (e.kind === 'chessman-pose' && Array.isArray(e.references)) {
+    // 같은 인물의 말 그림(서 있는 모습) + 카드 일러스트
+    return (e.references as string[]).filter((r) => fileExists(root, r));
+  }
   if (e.kind === 'fx') {
     // 전투 효과 그림: 전투 화면 사진(크기감·색) + 먼저 그린 효과 그림 1장(선·채색을 한 세트로)
     const done = m.assets.filter((a) => a.kind === 'fx' && a.id !== e.id && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
@@ -162,6 +166,11 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(
       `- 첨부한 첫 그림(${refs[0].split('/').pop()})은 지금 게임의 전투 화면을 찍은 것이야 (휴대폰 세로 화면, 위에 두 자리 점수, 양쪽 육각 발판 위 캐릭터, 가운데 VS, 발판 아래 주사위). 이 화면 배치와 게임 판 분위기는 그대로 두고, manifest prompt에 적힌 만화 같은 타격 연출이 터지는 한순간을 그린 연출 시안으로 만들어 줘.`,
       `- 나머지 첨부 그림(${refs.slice(1).map((r) => r.split('/').pop()).join(', ')})은 등장 캐릭터의 카드·말 그림이야. 같은 얼굴·머리·옷·무기로 그려. 점수·이름띠 같은 화면 글자는 빈 띠나 도형으로 두고, manifest prompt가 따로 허락한 효과음 글자만 넣어 (넣는다면 한국어로만).`,
+    );
+  } else if (e.kind === 'chessman-pose' && refs.length) {
+    lines.push(
+      `- 첫 첨부 그림(${refs[0].split('/').pop()})은 이 인물의 게임 판 말 그림(서 있는 모습)이고, 두 번째(${refs[1]?.split('/').pop() ?? '없음'})는 같은 인물의 카드 일러스트야. 얼굴·머리·옷·무기·색·선 굵기·채색을 똑같이 맞추고, manifest prompt의 동작 자세 하나만 전신으로 그려.`,
+      '- 전투 화면에서 서 있는 말 그림과 번갈아 보이는 동작 그림이야. 인물 크기·비례가 말 그림과 같아야 하고, 반드시 왼쪽을 향해 움직이는 자세로 (말 그림처럼 왼쪽으로 3/4 돌아선 모습). 효과·바닥·그림자 없이 배경은 반드시 투명(알파 채널).',
     );
   } else if (e.kind === 'fx' && refs.length) {
     lines.push(
