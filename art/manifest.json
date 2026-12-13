@@ -9248,7 +9248,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Serin, an original star reader hero around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, a tall astrolabe staff topped with a glowing blue orb. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -9272,7 +9272,10 @@
       "references": [
         "assets/images/chessmen/pieces/serin.webp",
         "assets/images/chessmen/cards/serin.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Action pose sprite of the same game board piece: Serin, an original star reader hero around 20: long straight dark-blue hair tied low, silver eyes, a deep navy robe embroidered with silver constellations, an ornate star-patterned cape, a tall astrolabe staff topped with a glowing blue orb. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Reference 1 locks full-body scale and design, reference 2 locks face and costume details. Landscape 3:2 576x384 RGBA. Match 6–7 heads tall adult proportions, warm upper-left highlights, cool cel shading. Raise staff in his left hand (screen right) above forehead, shaft angled overhead, orb luminous only within glass. Right hand extended toward lower left for balance. Two connected hands with anatomically correct five natural fingers each, real closed grip around continuous shaft. No external effects or motion accents. No signature or existing IP. Leave clear transparent margins around entire staff and boots.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-graum-run",
