@@ -90,8 +90,61 @@ describe('체스맨 데이터와 소환수치', () => {
       bael: 203,
       'scorched-hand': 167,
       'belfry-gargoyle': 167,
+      // 4-7 확장 49종 (2026-12-13)
+      'trainee-archer': 64,
+      'trainee-smith': 64,
+      'trainee-medic': 64,
+      'trainee-rider': 68,
+      'trainee-lamplighter': 64,
+      'brann': 111,
+      'tessa': 115,
+      'ivo': 93,
+      'karn': 111,
+      'selene': 151,
+      'darro': 147,
+      'mika': 129,
+      'hugo': 147,
+      'lien': 133,
+      'pia': 111,
+      'oren': 93,
+      'hel': 111,
+      'rue': 111,
+      'amon': 147,
+      'yuna': 133,
+      'cassius': 129,
+      'nell': 151,
+      'ilsa': 147,
+      'bram': 93,
+      'hilda': 111,
+      'tobin': 115,
+      'greta': 111,
+      'osric': 147,
+      'mara': 151,
+      'falk': 147,
+      'vesna': 129,
+      'pip': 115,
+      'rosa': 115,
+      'finn': 97,
+      'otto': 111,
+      'zara': 133,
+      'leon': 151,
+      'nadia': 151,
+      'brix': 133,
+      'kaelen': 203,
+      'vesper': 207,
+      'aurel': 203,
+      'lunette': 207,
+      'theodric': 221,
+      'morwen': 221,
+      'soren': 207,
+      'elwin': 207,
+      'fog-wraith': 167,
+      'soot-hound': 171,
     };
-    expect(CHESSMEN).toHaveLength(30);
+    expect(CHESSMEN).toHaveLength(79);
+    expect(new Set(CHESSMEN.map((c) => c.id)).size).toBe(79);
+    const count = (t: string) => CHESSMEN.filter((c) => c.tier === t).length;
+    expect([count('basic'), count('normal'), count('hero'), count('monster')]).toEqual([9, 50, 16, 4]);
     for (const c of CHESSMEN) expect(summonCost(c), c.id).toBe(expected[c.id]);
   });
 
@@ -117,7 +170,7 @@ describe('체스맨 데이터와 소환수치', () => {
       if (c.tier === 'hero') expect(sum, c.id).toBeGreaterThanOrEqual(9);
       if (c.tier === 'hero' || c.tier === 'monster') expect(c.ability.kind, c.id).not.toBe('general');
     }
-    expect(CHESSMEN.filter((c) => c.tier === 'monster').map((c) => c.id)).toEqual(['scorched-hand', 'belfry-gargoyle']);
+    expect(CHESSMEN.filter((c) => c.tier === 'monster').map((c) => c.id)).toEqual(['scorched-hand', 'belfry-gargoyle', 'fog-wraith', 'soot-hound']);
   });
 
   it('소환수치 상한은 체스맨 1장당 적용된다', () => {
@@ -244,5 +297,26 @@ describe('어빌리티', () => {
     expect(chargeGauge(0, chessman('trainee-spear'), 5)).toBe(50);
     expect(chargeGauge(95, chessman('ragen'), 3)).toBe(100);
     expect(chargeGauge(0, chessman('bardos'), 10)).toBe(40);
+  });
+});
+
+describe('체스맨 79종 모두 실제 판에서', () => {
+  it('모든 체스맨이 한 번 이상 출전한 봇 판이 규칙 오류 없이 끝남', async () => {
+    const { simulate, sampleConfig } = await import('../src/rules');
+    const ids = CHESSMEN.map((c) => c.id);
+    for (let start = 0, seed = 1; start < ids.length; start += 12, seed++) {
+      const pick = ids.slice(start, start + 12);
+      while (pick.length < 12) pick.push(ids[pick.length]);
+      const base = sampleConfig(seed, 4);
+      const players = base.players.map((p, i) => ({
+        ...p,
+        units: [
+          { members: [{ chessman: pick[i * 3], slot: 'attack' as const }, { chessman: pick[i * 3 + 1], slot: 'defense' as const }] },
+          { members: [{ chessman: pick[i * 3 + 2], slot: 'attack' as const }] },
+        ],
+      }));
+      const r = simulate({ ...base, players });
+      expect(r.finished, `판 ${seed}`).toBe(true);
+    }
   });
 });

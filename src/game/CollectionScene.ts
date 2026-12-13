@@ -14,7 +14,7 @@ const CARD_H = 250;
 const GAP = 12;
 const TOP = 140;
 
-/** 체스맨 도감: 30종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
+/** 체스맨 도감: 79종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
 export class CollectionScene extends Scene {
   private filter: Filter = 'all';
   private grid!: GameObjects.Container;
