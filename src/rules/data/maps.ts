@@ -1,9 +1,6 @@
-import type { MapDef, TileDef, TileId } from '../map';
-import type { TileKind } from '../tiles';
-
-function t(id: TileId, kind: TileKind, next: TileId | TileId[], x: number, y: number, warpTo?: TileId): TileDef {
-  return { id, kind, next: Array.isArray(next) ? next : [next], pos: [x, y], ...(warpTo ? { warpTo } : {}) };
-}
+import type { MapDef } from '../map';
+import { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT } from './maps-more';
+import { arcPts, chain, linePts, onRing, round2, seq, t, type Pt } from './mapkit';
 
 /**
  * 관문 회랑 (A안 이름 「무너진 왕도의 성문들」, 2장) — 짧고 빠른 관문(워프)형 맵. 배치는 전부 새로 설계 [기획서 13절]
@@ -77,37 +74,6 @@ export const GATE_CORRIDOR: MapDef = {
   ],
 };
 
-// ─── 고리형 맵 좌표 도우미 (좌표 = 땅 위 칸 단위, 화면에서는 비스듬히 눌러 그림) ───
-
-type Pt = [number, number];
-const round2 = (v: number) => Math.round(v * 100) / 100;
-
-/** 원 위의 점. 각도는 도(°), 0 = 동쪽, 90 = 북쪽(화면 위) */
-function onRing(cx: number, cy: number, r: number, deg: number): Pt {
-  const a = (deg * Math.PI) / 180;
-  return [round2(cx + r * Math.cos(a)), round2(cy - r * Math.sin(a))];
-}
-
-/** 원호 위 칸 n개 (양 끝 각도는 빼고 고르게) */
-function arcPts(cx: number, cy: number, r: number, from: number, to: number, n: number): Pt[] {
-  return Array.from({ length: n }, (_, i) => onRing(cx, cy, r, from + ((to - from) * (i + 1)) / (n + 1)));
-}
-
-/** 두 점 사이 직선 위 칸 n개 (양 끝은 빼고) */
-function linePts(a: Pt, b: Pt, n: number): Pt[] {
-  return Array.from({ length: n }, (_, i) => {
-    const k = (i + 1) / (n + 1);
-    return [round2(a[0] + (b[0] - a[0]) * k), round2(a[1] + (b[1] - a[1]) * k)] as Pt;
-  });
-}
-
-/** 칸 id 목록을 차례로 잇는 칸들. 마지막 칸은 `last`로 이어짐 */
-function chain(ids: TileId[], kinds: TileKind[], pts: Pt[], last: TileId, warps: Record<TileId, TileId> = {}): TileDef[] {
-  return ids.map((id, i) => t(id, kinds[i], ids[i + 1] ?? last, pts[i][0], pts[i][1], warps[id]));
-}
-
-const seq = (prefix: string, from: number, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${String(from + i).padStart(2, '0')}`);
-
 // 고리 셋: A 왼쪽 아래, B 가운데 위, C 오른쪽 위. 도착은 아래 가운데.
 // 고리를 나가는 길은 고리 바깥쪽으로 곧게 뻗어 다음 고리에 닿음 (다리가 이웃 칸에 붙지 않게)
 const RA = { cx: 5, cy: 13, r: 3 };
@@ -174,10 +140,13 @@ export const RING_WOODS: MapDef = {
   ],
 };
 
-export const MAPS: readonly MapDef[] = [RING_WOODS, GATE_CORRIDOR];
+/** 장 순서: 1 국경 숲 · 2 왕도의 성문들 · 3 나선 요새 · 4 결투 원형장 · 5 거울 정원 · 6 행군로 */
+export const MAPS: readonly MapDef[] = [RING_WOODS, GATE_CORRIDOR, SPIRAL_FORT, CRIMSON_ARENA, MIRROR_GARDEN, GRAND_MARCH];
 
 export function mapById(id: string): MapDef {
   const m = MAPS.find((x) => x.id === id);
   if (!m) throw new Error(`없는 맵: ${id}`);
   return m;
 }
+
+export { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT };
