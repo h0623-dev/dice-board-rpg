@@ -12940,7 +12940,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Theodric: short dark hair with grey temples, a square jaw, steady green eyes, ornate heavy green-iron plate armor with tower emblems, a long green cape, holding a tall tower shield and a heavy iron warhammer. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12957,9 +12957,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "녹철 요새 단장 테오드릭 필드 말 (chessman-card-theodric와 같은 인물) — Codex 2D",
+      "notes": "녹철 요새 단장 테오드릭 필드 말 (chessman-card-theodric와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 258x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Theodric: short dark hair with grey temples, a square jaw, steady green eyes, ornate heavy green-iron plate armor with tower emblems, a long green cape, holding a tall tower shield and a heavy iron warhammer. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use the attached card as identity and equipment reference. One original mature commander, six and a half heads tall, same swept hair, cheek scar, trimmed dark beard, tower heraldry and gold cords. Continue armor into matching steel greaves and sabatons. His right gauntlet on viewer left firmly grips the upright hammer shaft with four naturally curled fingers and opposing thumb, connected wrist. Left arm supports shield with hand concealed behind it. Warm upper left sunlight, cool shading and soft highlights. Square 384x384 RGBA with true transparency. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signatures, extra fingers or limbs, floating objects, glow outside silhouette.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-morwen",
@@ -12968,7 +12971,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Morwen: very long dark moss-green hair flowing like roots, glowing amber eyes, an ornate dark green robe of bark-like layers and leaves, antler-like branches in her hair, holding a tall gnarled staff of living wood with a glowing green lantern. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use image 1 as exact identity and costume reference. Square sprite for 384x384, 84% height, genuine alpha. Elegant adult 6.5 heads tall excluding branches, serene knowing smile, match her gold vine circlet, emerald diamonds, leaf mantle, gold scrollwork, cream-lined bell sleeves and cream underskirt, matching dark green boots visible beneath ankle-length hem. Her right hand at viewer left firmly wraps four fingers and opposing thumb around the upright shaft. The gold-capped luminous lantern sits securely in a forked wooden cradle integral to the top of the staff. Other arm relaxed at side, hand naturally concealed inside long flowing sleeve. Anatomically correct hands, five natural digits each, no extra limbs. Warm upper left light, cool self-shading, soft highlights, saturated clear colors. No external glow or particles, signature, UI, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Morwen: very long dark moss-green hair flowing like roots, glowing amber eyes, an ornate dark green robe of bark-like layers and leaves, antler-like branches in her hair, holding a tall gnarled staff of living wood with a glowing green lantern. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12985,7 +12991,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "고목의 마녀 모르웬 필드 말 (chessman-card-morwen와 같은 인물) — Codex 2D",
+      "notes": "고목의 마녀 모르웬 필드 말 (chessman-card-morwen와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 198x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -12996,7 +13002,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Soren: swept-back golden hair, bright amber eyes, ornate white and gold light armor with wheel motifs, a flowing gold cape, holding a large ornate golden war disc with sharp edges. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -13013,9 +13019,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "황금 원반 단장 소렌 필드 말 (chessman-card-soren와 같은 인물) — Codex 2D",
+      "notes": "황금 원반 단장 소렌 필드 말 (chessman-card-soren와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 262x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Soren: swept-back golden hair, bright amber eyes, ornate white and gold light armor with wheel motifs, a flowing gold cape, holding a large ornate golden war disc with sharp edges. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 target, 84% height. Match the reference's confident grin, raised right fist gripping the vertical brown handle inside the open bladed ring on viewer left, wrist in front of rim, four natural curled fingers and opposed thumb. Other arm hangs with relaxed closed fist, exactly five digits each, both hands connected. Continue white gold-trimmed tabard, navy leggings and white gold-trimmed armored boots. 6.5 heads tall. Warm upper left sunlight, cool self shading, soft highlights. True alpha including ring openings. Avoid text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-elwin",
@@ -13024,7 +13033,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Elwin: long flowing mint-green hair in a loose braid, sky-blue eyes, an ornate gold and white scout coat with feather trims, winged golden boots, holding a light bow-blade glaive. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -13041,9 +13050,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "바람의 정찰 대장 엘윈 필드 말 (chessman-card-elwin와 같은 인물) — Codex 2D",
+      "notes": "바람의 정찰 대장 엘윈 필드 말 (chessman-card-elwin와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 209x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Elwin: long flowing mint-green hair in a loose braid, sky-blue eyes, an ornate gold and white scout coat with feather trims, winged golden boots, holding a light bow-blade glaive. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 RGBA. Use the attached Elwin card as identity reference. Keep her smile, winged gold circlet, dark green accents, brown crossed belts and the precise silver crescent head with gold wings and green jewel on white shaft. Right hand on viewer left firmly grips shaft, other hand resting on hip, five natural fingers per hand, coherent wrists. Six to seven heads tall. Warm upper-left light, cool cel shadows on clothing, soft highlights. No floor or shadow under feet, no signature. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-fog-wraith",
@@ -13052,7 +13064,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Full-body original monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns), the same creature as the attached card illustration. Same anime game art style: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -13069,9 +13081,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "안개 망령 필드 말 (chessman-card-fog-wraith와 같은 인물) — Codex 2D",
+      "notes": "안개 망령 필드 말 (chessman-card-fog-wraith와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 234x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "A hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Full-body original monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns), the same creature as the attached card illustration. Same anime game art style: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge. Square 384x384 transparent alpha sprite. Use the supplied reference for exact character design, palette, pointed curling hood, layered ripped lavender mantle, faceless dark violet hollow, brown leather belt with silver buckle and single cracked, unlit metal lantern. Warm top left highlights, blue fill, soft highlights, adult proportions. Exactly two connected arms. Screen-left hand raised, open palm showing five naturally proportioned gently spread fingers, short tapered nails, no hooked or elongated fingers. Screen-right hand at waist grips the top of the lantern metal ring where it clips to the leather belt tab; show the lower arc clearly linked to the lantern cap, lantern hanging vertically below the fist. Natural thumb around grip, four curled fingers. No detached parts, no legs, taper into a single curling mist tail. Center fully visible with 8% clear top and bottom. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, floating lantern.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-soot-hound",
@@ -13080,7 +13095,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "A large lean wolf-like hound made of black soot and smoke, glowing ember-orange eyes, smoldering ember cracks along its back, a smoky tail like a trail of chimney smoke, sharp ash-grey claws. Full-body original monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns), the same creature as the attached card illustration. Same anime game art style: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge.",
       "avoid": [
         "text",
@@ -13097,9 +13112,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "그을음 사냥개 필드 말 (chessman-card-soot-hound와 같은 인물) — Codex 2D",
+      "notes": "그을음 사냥개 필드 말 (chessman-card-soot-hound와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 334x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "A large lean wolf-like hound made of black soot and smoke, glowing ember-orange eyes, smoldering ember cracks along its back, a smoky tail like a trail of chimney smoke, sharp ash-grey claws. Full-body original monster of the Shadow Legion for a fantasy dice board game (theme: shadows that try to put out the city's lanterns), the same creature as the attached card illustration. Same anime game art style: clean dark-brown outlines, cel shading, a strong silhouette that reads at small size on a bright green map, so use a clear cool rim light and readable mid-tones instead of pure black. Turned three-quarters to the left, standing guard. Menacing but not gory. Transparent background with no ground, no shadow and no base; the lowest point of the body 8% above the bottom edge. Image 1 is the identity and full-body design reference. Match its pointed ears, angular muzzle, layered charcoal-purple fur, eye shape, fiery fissures and curling smoke plume exactly. Single centered 2D board piece, square 384x384 target, height 84%, slightly elevated view. Four naturally connected canine legs, four distinct planted paws with four visible ash claws per paw. Soft warm upper-left highlights and cool blue shaded planes. Keep all tips inside the canvas. Real transparent alpha, omit the card's gold and sparkles. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, props, detached effects.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-trainee-archer",
@@ -13108,7 +13126,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a small sharp arrow-impact burst: a bright straight streak ending in a white star-shaped spark and a few tiny splinters.",
       "avoid": [
         "text",
@@ -13127,7 +13145,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/trainee-archer.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a small sharp arrow-impact burst: a bright straight streak ending in a white star-shaped spark and a few tiny splinters. Reference 1 is overlay context only. Match reference 2's outline weight, sharp layered color steps and tightly controlled bloom exactly. Reference 3 supplies honey amber, chestnut wood and olive green accents. A single thin bright straight golden trajectory from lower left terminates in a compact spiky white flash slightly above and right of center, edged lemon gold and amber with a few olive speed accents and tiny airborne chestnut wood splinters. Clean anime fantasy linework, warm upper-left highlights and cool shadows on chips, readable at thumbnail size. Original art, square 512x512, leave 6% clear on every side. No UI, platform, border, signature, bow, physical arrow, solid black or white backdrop. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-trainee-smith",
@@ -13136,7 +13157,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hot forge-hammer impact: orange sparks spraying in a ring around a bright yellow-white core, a few glowing metal flecks. Reference 1 is gameplay context only, omit the entire screen, tiles and UI. Match reference 2 impact.webp precisely in contour thickness, cel layers, tight bloom and crisp graphic silhouette. Reference 3 provides scarlet, amber and cool steel colors only. Make this distinct as a roughly circular spray of tapered orange forging sparks with transparent gaps, a compact jagged white-hot flash, several tiny angular steel chips with warm upper-left glints, blue-gray shadow facets and glowing edges. Keep all tips inside 6% clear margins. Original 512x512 square sprite. No hammer, shield, figure, face, hands, scenery, border, black or white backdrop, checkerboard, letters, numbers, sound effect lettering, logos, signatures or watermark.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hot forge-hammer impact: orange sparks spraying in a ring around a bright yellow-white core, a few glowing metal flecks.",
       "avoid": [
         "text",
@@ -13164,7 +13188,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soft green healing-flask splash: glassy green droplets bursting outward with leaf-shaped sparkles and a gentle glow. Square 512x512 original HD anime game sprite, true RGBA. Reference 1 is overlay context only, never render the screen, board, UI or platforms. Match reference 2 impact sprite's bold contour weight, layered pointed white starburst core, crisp shading steps and restrained light bloom exactly, translating the outer spikes into rounded jets of glossy lime potion with separated teardrops and a few sparkling herb leaves. Reference 3 supplies only the fresh yellow-green potion and leaf motif. Deep forest green outlines, cool green shadows, warm upper-left highlights and a few gold four-point glints. Clear silhouette at small size. Keep 7% clear alpha padding on every edge. No flask itself, no body parts, no props, no letters, numbers, symbols, logos, branding, signature, watermark, frame, black or white backdrop, checkerboard or existing IP.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soft green healing-flask splash: glassy green droplets bursting outward with leaf-shaped sparkles and a gentle glow.",
       "avoid": [
         "text",
@@ -13192,7 +13219,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a quick paper-swat burst: white letter pages and a puff of dust spinning outward from a small bright impact flash. Image 1 is gameplay context only, exclude all UI and scenery. Match image 2 precisely for outline thickness, layered angular flash and controlled bloom. Image 3 inspires the courier palette only. Compose a compact gold and white starburst with a swirl of fluttering BLANK white stationery sheets with curled corners, small warm tan dust puffs and tapered forest-green and scarf-red ribbon-like speed strokes. Warm upper-left highlights, cool shadows. Clear silhouette at small size. Square 512x512, all tips inside 6% transparent padding. No writing, letters, numbers, characters, people, hands, border, platform, background color, checkerboard, logo, watermark or signature.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a quick paper-swat burst: white letter pages and a puff of dust spinning outward from a small bright impact flash.",
       "avoid": [
         "text",
@@ -13220,7 +13250,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a small lantern-flame jab burst: a tight round puff of warm orange fire with curling sparks around a bright hook-shaped flash.",
       "avoid": [
         "text",
@@ -13239,7 +13269,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/trainee-lamplighter.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a small lantern-flame jab burst: a tight round puff of warm orange fire with curling sparks around a bright hook-shaped flash. Image 1 is gameplay context only. Match image 2's exact contour weight, crisp layered shading and restrained bloom. Image 3 informs the gold crook silhouette of the luminous stroke only. Keep a distinct white-hot curved hook of light whipping through the center, with a sharp star glint at its tip, surrounded by compact scalloped orange flames with red rims, deep navy ink and a few flying gold embers. No physical objects, lantern, staff, UI, frame, signature or platform. Original clean anime art, square 512x512 with 7% clear padding. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-brann",
@@ -13248,7 +13281,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a rough tavern-brawl slash: a short thick crimson arc with flying wood splinters and a spill of amber droplets. Image 1 is gameplay context only. Image 2 is the exact set reference for outline weight, stepped highlights and tight glow. Image 3 informs the burgundy-crimson palette, gold accents and curved slash gesture only. Make the chunky crimson crescent sweeping diagonally upward the dominant silhouette with a compact white-gold contact flash, several jagged brown broken timber splinters and clearly distinct honey-amber liquid drops catching white glints. Clean, punchy and readable at thumbnail size. 512x512 square, keep all tips within a 6% clear margin. No UI, platform, border, people, body parts, weapons, letters, numbers, sound effects, logos, signatures, watermarks, black or white backdrop or checkerboard.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a rough tavern-brawl slash: a short thick crimson arc with flying wood splinters and a spill of amber droplets.",
       "avoid": [
         "text",
@@ -13276,7 +13312,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Generate one original 512x512 transparent RGBA anime fantasy mobile board RPG battle VFX sprite. Image 1 is gameplay context only. Match image 2 impact sprite exactly in bold dark outline weight, crisp jagged shapes, 2–3 step cel shading, saturated color and tightly localized soft bloom. Image 3 supplies Tessa's crimson, silver-white and gold palette and sword thrust motif only. An eager straight thrust burst: a crimson spear-shaped flash with a ring of small golden sparks. One long sharply tapered triangular lance of pure light thrusts from lower left to upper right, a silver-white streak inside vivid scarlet and deep crimson #C8373A edges, piercing a compact white-hot central impact starburst. A tilted oval of spaced small golden four-point sparks encircles the hit perpendicular to the thrust, with transparent gaps. Strong simple silhouette readable at tiny scale. Center the entire effect with 6% clear margin on every side, all tips intact. True transparent alpha, no black, white or checkerboard backdrop. No physical weapon, person, character, hand, scenery, ground, platform, UI, frame, text, letters, numbers, logos, watermark, signature or existing IP.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an eager straight thrust burst: a crimson spear-shaped flash with a ring of small golden sparks.",
       "avoid": [
         "text",
@@ -13304,7 +13343,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a twin-dagger cross slash: two thin crimson-and-gold crossing arcs with tiny diamond-shaped confetti sparks.",
       "avoid": [
         "text",
@@ -13323,7 +13362,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/ivo.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a twin-dagger cross slash: two thin crimson-and-gold crossing arcs with tiny diamond-shaped confetti sparks. Original square 512x512 transparent game sprite. Reference 1 is context only, omit the entire screen. Match reference 2's precise dark outline weight, clean cel color bands and restrained soft luminous highlights. Use reference 3 only for crimson, deep plum shadows, warm gold trim and harlequin diamond motif. Two elegant razor-tapered curved diagonal streaks intersect once at a compact jagged white-hot golden flash. Keep open transparent spaces between arms and 6% clear padding on all sides. Warm upper-left highlights. No physical blades, people, hands, faces, props, platform, frame, UI, text, letters, numbers, logo, watermark, signature, background fill, checkerboard or shadow.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-karn",
@@ -13332,7 +13374,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use case: stylized-concept. Create a single original square 512x512 transparent RGBA fantasy board RPG battle hit sprite. Image 1 is context only, omit all scenery, UI and platforms. Match image 2 impact.webp exactly in dark outline weight, 2-3 step clean cel shading, saturated colors and restrained soft highlight bloom. Image 3 is palette and motif reference only, Karn's crimson and dark brown with incandescent orange edge. A forge-hot cleave: one massive sweeping crescent of glowing orange energy from upper left through the center to lower right, trailing red-hot embers, with a compact jagged burst of short white-hot sparks at the strike point. Bold curved silhouette, white-yellow core, molten tangerine and crimson #C8373A facets, deep dark contour. Readable at tiny scale. Center the entire effect with 6 percent clear margin all sides, no clipping. True transparent background including gaps. No ground, backdrop, black or white field, checkerboard, character, person, face, hands, physical weapon, props, border, text, letters, numbers, logo, watermark or signature.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a forge-hot cleave: a wide glowing orange arc trailing embers and a short burst of white-hot sparks.",
       "avoid": [
         "text",
@@ -13360,7 +13405,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lancer charge pierce: a long narrow crimson spiral cone with a pennant-red shockwave ring at the tip.",
       "avoid": [
         "text",
@@ -13379,7 +13424,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/selene.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lancer charge pierce: a long narrow crimson spiral cone with a pennant-red shockwave ring at the tip. Reference 1 is battle placement context only. Reference 2 is the exact set style target for outline weight, cel steps, compact light bloom and star sparks. Reference 3 supplies crimson, silver-white and fine gold accents and the tapered pennant motif only. Original clean anime fantasy art with soft highlights. Drive the narrow twisting energy from lower left to upper right, ending in a white-hot gold star impact encircled by one sharply foreshortened scarlet shockwave with fluttering pointed edges. Keep the silhouette legible at small scale. 512x512 square, 6% clear alpha padding around every spark. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark, signature, frame, UI, platform, black or white backdrop, physical lance or flag, existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-darro",
@@ -13388,7 +13436,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a veteran heavy slash: a thick dark-crimson arc with a gritty dust ring and a few flying steel chips.",
       "avoid": [
         "text",
@@ -13407,7 +13455,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/darro.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a veteran heavy slash: a thick dark-crimson arc with a gritty dust ring and a few flying steel chips. Square 512x512 transparent sprite. Reference 1 is for context only, omit the entire board and UI. Match reference 2 impact.webp exactly in outline weight, crisp cel color steps and tight soft glow around a white-hot yellow starburst. Reference 3 Darro supplies burgundy armor reds, charcoal shadows and silver steel palette only. Dominant shape is one broad sweeping crescent of crimson #C8373A slash energy from lower left to upper right with a brilliant cutting edge, crossing the compact central flash. Broken elliptical shock ring of chunky warm ochre dust puffs with cool shadows, 4 angular silver chips with upper-left highlights. Readable at small scale. Keep every tip and particle within 6% clear margins on all sides. Original art. No black or white backdrop, platform, frame, signature, existing IP or brand. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-mika",
@@ -13416,7 +13467,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a dancing flame slash: a curling ribbon of bright orange-red fire in a spiral with golden petal sparks. Image 1 is gameplay context only. Image 2 (impact) is the exact set reference for outline weight, cel steps, glow and white-hot jagged flash. Image 3 (Mika) supplies only crimson, gold, curved slash motion and petal motifs. Make one dynamic diagonal sweep curling around a compact central impact, with transparent gaps between flame tongues. Clean anime linework, soft highlights, clear at small scale. Square 512x512, 6% clear padding on every side. Original design. Avoid text, letters, numbers, characters, people, hands, weapon objects, background, checkerboard, black or white backdrop, logo, watermark, signature, border, UI, board, platform.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a dancing flame slash: a curling ribbon of bright orange-red fire in a spiral with golden petal sparks.",
       "avoid": [
         "text",
@@ -13444,7 +13498,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a heavy executioner chop: a broad blunt crimson-black slash with a ground-shaking shockwave ring. Reference 1 is gameplay context only, omit all UI, scenery and figures. Match reference 2 impact sprite's precise outline weight, chunky angular starburst shapes, cel steps and controlled glow. Reference 3 supplies charcoal black, crimson #C8373A and steel silver accents only. A massive slightly diagonal descending sweep of dark crimson energy from upper right slams into a white-gold central flash, striking a single wide foreshortened elliptical red shock ring with transparent gaps, ejected faceted chips and sharp sparks. Clean original comic fantasy art, warm upper left highlights and cool shadows. Clear at tiny scale. 512x512 square with 6% clear padding on every side. No physical sword, platform, shadow, frame, text, letters, numbers, characters, person, hands, background, checkerboard, logo, signature or watermark.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a heavy executioner chop: a broad blunt crimson-black slash with a ground-shaking shockwave ring.",
       "avoid": [
         "text",
@@ -13472,7 +13529,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hunter claw-and-blade slash: three quick crimson claw streaks crossed by one bright sword arc.",
       "avoid": [
         "text",
@@ -13491,7 +13548,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/lien.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hunter claw-and-blade slash: three quick crimson claw streaks crossed by one bright sword arc. Image 1 is battle context only. Match image 2 impact sprite exactly in dark outline weight, shading steps and tight bloom. Image 3 inspires the crimson, gold and silver palette and wolf claw motif only. Exactly three distinct parallel tapered crimson claw trails sweeping from upper left to lower right, crossed by a single luminous silver-white crescent edged in gold from lower left to upper right. Small white-hot angular flash at their crossing, a few gold sparks. Keep all three streaks legible at small size. Clean original anime game art, warm upper-left highlights, cool shadows. Square 512x512, 5% clear padding on every side. No UI, platform, animal, border, black or white backdrop, signature, brand or existing IP. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-pia",
@@ -13500,7 +13560,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hymn sound burst: rings of pale-blue light with floating musical-note-shaped sparkles.",
       "avoid": [
         "text",
@@ -13519,7 +13579,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/pia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a hymn sound burst: rings of pale-blue light with floating musical-note-shaped sparkles. Image 1 is scale context only, omit board, UI and platforms. Match image 2's exact line weight, sharp irregular starburst silhouette, layered shading and tight bloom. Use image 3 only for royal blue, ivory and gold palette and hymn magic. Two sweeping pale blue elliptical sound rings around a white-hot spiky blue impact, luminous golden eighth notes and four-point glints flying outward, clean navy outlines, soft highlights from upper left. Keep transparent gaps. Original square 512x512 sprite, clear 6% margin on all sides. No book, objects, letters, numbers, logo, signature, watermark, border, black or white backdrop or checkerboard.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-oren",
@@ -13528,7 +13591,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a star-chart burst: connected constellation lines snapping into place with small white-blue star sparks. Reference 1 is overlay context only, omit screen, board, platforms, UI. Reference 2 is the exact style target for contour weight, stepped color and restrained bloom. Reference 3 supplies Oren's midnight indigo, cobalt blue, glints of warm gold and compass rose motif. Make the white impact flash itself an explosive eight-point navigation star with ragged cyan and sapphire speed spikes, two clearly visible angular constellations of white-blue four-point sparks joined by bright fine straight segments across open transparent gaps. No literal compass or props. Clean original anime game artwork. Square 512x512, leave 6% clear on all sides. No frame, black or white backdrop, checkerboard, letters, numbers, logos, brands, watermark or signature.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a star-chart burst: connected constellation lines snapping into place with small white-blue star sparks.",
       "avoid": [
         "text",
@@ -13556,7 +13622,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a censer lantern swing: a wide arc of soft blue flame and drifting incense smoke with a bright ring.",
       "avoid": [
         "text",
@@ -13575,7 +13641,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/hel.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a censer lantern swing: a wide arc of soft blue flame and drifting incense smoke with a bright ring. Image 1 is gameplay context only. Match image 2's outline weight, shading steps, restrained bloom and punchy central starburst exactly. Image 3 supplies only the lantern flame and palette. Sweep luminous cyan and chalice blue #2F6FD6 spirit fire around a white-hot hit flash with a tilted bright pale gold light ring and curling lilac-blue incense wisps. Clean anime linework, deep navy edges, soft highlights from upper left. Original artwork, 512x512 square, clear 6% padding on every side. No actual lantern, chain, face, weapon, UI, platform, frame, signature, existing IP, solid black or white backdrop. Avoid: text, letters, numbers, characters, person, hands, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-rue",
