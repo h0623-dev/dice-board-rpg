@@ -7,6 +7,7 @@ import { drum, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, pillLabel, text } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
+import { BattleFx, FX, type Word } from './BattleFx';
 import { playCutIn, type CutInFace } from './CutIn';
 import { chessman } from '../../rules';
 import { personalName } from '../theme';
@@ -61,6 +62,7 @@ const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
  */
 export class BattleStage {
   private root: GameObjects.Container;
+  private fx: BattleFx;
   private scores!: [GameObjects.Text, GameObjects.Text];
   private stamps: GameObjects.GameObject[] = [];
   /** 공격·방어 쪽 깃발 색 (승패 밀랍 인장 색) */
@@ -92,6 +94,7 @@ export class BattleStage {
   ) {
     this.root = scene.add.container(0, 0).setVisible(false);
     board.stageLayer.add(this.root);
+    this.fx = new BattleFx(scene, this.root);
   }
 
   /** at = 싸우는 칸의 월드 좌표 */
@@ -363,6 +366,10 @@ export class BattleStage {
   /** 방어 쪽: 대표 캐릭터가 막는 자세(뒤로 살짝 기울고 앞에 빛 방패) */
   private guard(speed: number): void {
     const hero = this.heroes[1];
+    if (this.fx.sprite(FX.shield, SIDE_X - 70, PLATFORM_Y - 70, { width: 170, hold: 1500, alpha: 0.9 }, speed)) {
+      if (hero) this.scene.tweens.add({ targets: hero, angle: 6, duration: 160 / speed, yoyo: true, hold: 1300 / speed });
+      return;
+    }
     const shield = this.scene.add.ellipse(SIDE_X - 70, PLATFORM_Y - 70, 46, 150, 0x9fd8ff, 0.35).setStrokeStyle(5, 0xe6f6ff, 0.9).setScale(0.3, 0.6).setAlpha(0);
     this.root.add(shield);
     this.scene.tweens.add({ targets: shield, scaleX: 1, scaleY: 1, alpha: 1, duration: 200 / speed, ease: 'Back.easeOut' });
@@ -392,12 +399,14 @@ export class BattleStage {
         this.tw({ targets: f, x: base[k].x + d * (270 + k * 12), y: base[k].y - 30 + k * 18, angle: d * 18, duration: ms(220), delay: ms(k * 70), ease: 'Quad.easeIn' }),
       ),
     );
-    this.crescent(tx, hy, 92, -125, 35, d, 0xffe9a8, speed);
-    this.crescent(tx, hy, 74, 125, -35, d, 0x8fd3ff, speed);
+    if (!this.fx.sprite(FX.cross, tx, hy, { width: 330, flipX: d < 0, hold: 260 }, speed)) {
+      this.crescent(tx, hy, 92, -125, 35, d, 0xffe9a8, speed);
+      this.crescent(tx, hy, 74, 125, -35, d, 0x8fd3ff, speed);
+    }
     this.ring(tx, PLATFORM_Y + 8, 0xffd36b, 1.5, speed);
-    this.spark(tx, hy, 0xffffff, speed);
-    this.hit(t, 1.8, speed);
-    this.scene.cameras.main.shake(ms(200), 0.008);
+    if (!this.fx.has(FX.impact)) this.spark(tx, hy, 0xffffff, speed);
+    this.smack(t, 2, speed, { word: 'kwajik', impact: true, wordSize: 250 });
+    this.scene.cameras.main.shake(ms(240), 0.01);
     await this.wait(ms(220));
     await Promise.all(figs.map((f, k) => this.tw({ targets: f, x: base[k].x, y: base[k].y, angle: 0, duration: ms(260), ease: 'Quad.easeOut' })));
   }
@@ -428,25 +437,27 @@ export class BattleStage {
     const move = (x: number, y: number, dur: number, ease: string) => this.tw({ targets: mover, x: bx + x, y: by + y, duration: ms(dur), ease });
     const back = () => Promise.all([move(0, 0, 260, 'Quad.easeOut'), lean(0, 260)]);
 
+    const fx = this.fx;
+    const flip = d < 0;
     switch (this.styles[a]) {
       case 'sword': {
-        // 칼을 뒤로 들었다가 달려들어 두 번 벰 (X자 빛)
+        // 칼을 뒤로 들었다가 달려들어 두 번 벰 (올려 베기 → 내려 베기, 두 번째에 「서걱!」)
         await Promise.all([lean(-16, 170), move(-d * 14, 0, 170, 'Quad.easeOut')]);
         sfx.whoosh(this.scene);
         await move(d * 300, -12, 170, 'Quad.easeIn');
         await lean(34, 80, 'Quad.easeIn');
-        this.crescent(tx, hy, 78, -125, 35, d, 0xffe9a8, speed);
+        if (!fx.sprite(FX.slash, tx, hy, { width: 290, angle: d * 12, flipX: flip, hold: 120 }, speed)) this.crescent(tx, hy, 78, -125, 35, d, 0xffe9a8, speed);
         this.hit(t, 1, speed);
         await this.wait(ms(70));
         sfx.whoosh(this.scene);
         await lean(-22, 90);
-        this.crescent(tx, hy, 70, 125, -35, d, 0x8fd3ff, speed);
-        this.hit(t, 1.1, speed);
+        if (!fx.sprite(FX.slash, tx, hy - 6, { width: 300, angle: 180 - d * 14, flipX: !flip, hold: 140 }, speed)) this.crescent(tx, hy, 70, 125, -35, d, 0x8fd3ff, speed);
+        this.smack(t, 1.2, speed, { word: 'seogeok', sparks: true });
         await this.wait(ms(160));
         break;
       }
       case 'magic': {
-        // 제자리에서 떠올라 등불 빛 구슬을 모아 쏨
+        // 제자리에서 떠올라 등불 빛 구슬을 모아 쏨 → 마법 폭발 「번쩍!」
         const sx = -tx + d * 34;
         const sy = PLATFORM_Y - 118;
         const glow = this.scene.add.circle(sx, sy, 30, 0xffd36b, 0.35).setScale(0.2);
@@ -457,66 +468,92 @@ export class BattleStage {
         await Promise.all([lean(10, 120), this.tw({ targets: [glow, orb], x: tx, y: hy, duration: ms(240), ease: 'Sine.easeIn' })]);
         glow.destroy();
         orb.destroy();
-        this.ring(tx, hy, 0xffd36b, 1, speed);
-        this.spark(tx, hy, 0xfff1c2, speed);
-        this.hit(t, 1.1, speed);
+        if (!fx.sprite(FX.magic, tx, hy, { width: 280, hold: 260 }, speed)) {
+          this.ring(tx, hy, 0xffd36b, 1, speed);
+          this.spark(tx, hy, 0xfff1c2, speed);
+        }
+        this.smack(t, 1.2, speed, { word: 'beonjjeok' });
         await this.wait(ms(200));
         break;
       }
       case 'smash': {
-        // 지팡이를 치켜들고 뛰어올라 내려찍음 (발판에 충격파)
+        // 지팡이를 치켜들고 뛰어올라 내려찍음 (발판에 충격파와 갈라짐, 「쿵!」)
         await lean(-24, 160);
         sfx.whoosh(this.scene);
         await move(d * 285, -96, 260, 'Quad.easeOut');
         await Promise.all([move(d * 285, -8, 120, 'Quad.easeIn'), lean(28, 120, 'Quad.easeIn')]);
         sfx.clack(this.scene, 1.3);
-        this.ring(tx, PLATFORM_Y + 8, 0x9be37a, 1.4, speed);
-        this.spark(tx, hy + 30, 0xe9ffd8, speed);
-        this.hit(t, 1.6, speed);
-        this.scene.cameras.main.shake(ms(180), 0.006);
+        if (!fx.sprite(FX.shockwave, tx, PLATFORM_Y + 4, { width: 340, hold: 300 }, speed)) this.ring(tx, PLATFORM_Y + 8, 0x9be37a, 1.4, speed);
+        this.smack(t, 1.6, speed, { word: 'kung', impact: true });
+        this.scene.cameras.main.shake(ms(200), 0.008);
         await this.wait(ms(220));
         break;
       }
       case 'rush': {
-        // 원반처럼 빠르게 세 번 찌르고 빠짐 (빛 줄기 세 줄)
+        // 원반처럼 빠르게 세 번 들이받고 빠짐, 마지막은 X자 연속 베기 「쾅!」
         await lean(-10, 120);
         const cuts: [number, number, number, number][] = [
           [-70, -40, 70, 30],
           [-70, 30, 70, -30],
           [-80, 0, 80, 0],
         ];
-        for (const [x0, y0, x1, y1] of cuts) {
+        for (const [k, [x0, y0, x1, y1]] of cuts.entries()) {
           sfx.whoosh(this.scene);
           this.speedLines(-tx + d * 40, hy + 20, d, speed);
           await Promise.all([move(d * 315, -10, 110, 'Quad.easeIn'), lean(20, 110, 'Quad.easeIn')]);
-          this.streak(tx + d * x0, hy + y0, tx + d * x1, hy + y1, 0xffe08a, speed);
-          this.hit(t, 0.7, speed);
+          if (k < 2) {
+            if (!fx.sprite(FX.sparks, tx + d * (k ? 20 : -20), hy + (k ? 24 : -24), { width: 170, angle: k * 50, hold: 80 }, speed)) this.streak(tx + d * x0, hy + y0, tx + d * x1, hy + y1, 0xffe08a, speed);
+            this.hit(t, 0.7, speed);
+          } else {
+            if (!fx.sprite(FX.cross, tx, hy, { width: 270, flipX: flip, hold: 200 }, speed)) this.streak(tx + d * x0, hy + y0, tx + d * x1, hy + y1, 0xffe08a, speed);
+            this.smack(t, 1.1, speed, { word: 'kwang' });
+          }
           await Promise.all([move(d * 230, 0, 90, 'Quad.easeOut'), lean(-6, 90)]);
         }
         break;
       }
       case 'claw': {
-        // 몸을 웅크렸다 덮쳐 할큄 (세 줄 손톱 자국)
+        // 몸을 웅크렸다 덮쳐 할큄 (세 줄 손톱 자국, 「콰직!」)
         await Promise.all([lean(-10, 180), move(0, 10, 180, 'Quad.easeOut')]);
         sfx.whoosh(this.scene);
         await Promise.all([move(d * 290, -24, 180, 'Quad.easeIn'), lean(22, 180, 'Quad.easeIn')]);
-        for (let k = 0; k < 3; k++) this.streak(tx + d * (-56 + k * 26), hy - 60 + k * 6, tx + d * (-6 + k * 26), hy + 50 + k * 6, 0xff6a3d, speed);
-        this.hit(t, 1.3, speed);
+        if (!fx.sprite(FX.claw, tx, hy, { width: 250, flipX: flip, hold: 220 }, speed)) {
+          for (let k = 0; k < 3; k++) this.streak(tx + d * (-56 + k * 26), hy - 60 + k * 6, tx + d * (-6 + k * 26), hy + 50 + k * 6, 0xff6a3d, speed);
+        }
+        this.smack(t, 1.3, speed, { word: 'kwajik' });
         await this.wait(ms(180));
         break;
       }
       default: {
-        // 기본형: 짧게 다가가 곧게 찌름
+        // 기본형: 짧게 다가가 곧게 찌름 (일직선 빛 궤적, 「쾅!」)
         await lean(-8, 140);
         sfx.whoosh(this.scene);
         await Promise.all([move(d * 290, -6, 170, 'Quad.easeIn'), lean(14, 170, 'Quad.easeIn')]);
-        this.streak(tx - d * 90, hy + 6, tx + d * 70, hy - 4, 0xffffff, speed);
-        this.spark(tx, hy, 0xffffff, speed);
-        this.hit(t, 0.9, speed);
+        if (!fx.sprite(FX.thrust, tx - d * 20, hy, { width: 300, flipX: flip, wipe: true, hold: 140 }, speed)) {
+          this.streak(tx - d * 90, hy + 6, tx + d * 70, hy - 4, 0xffffff, speed);
+          this.spark(tx, hy, 0xffffff, speed);
+        }
+        this.smack(t, 1, speed, { word: 'kwang', sparks: true });
         await this.wait(ms(150));
       }
     }
     await back();
+  }
+
+  /**
+   * 맞는 순간 묶음 (만화 게임풍): 폭발 그림·불꽃 + 맞은 쪽 반동 + 임팩트 프레임(흰 번쩍임·집중선) + 히트 스톱 + 화면 당김 + 효과음 글자
+   */
+  private smack(t: 0 | 1, power: number, speed: number, o: { word?: Word; impact?: boolean; sparks?: boolean; wordSize?: number }): void {
+    const x = (t === 0 ? -1 : 1) * SIDE_X;
+    const hy = PLATFORM_Y - 70;
+    const out = t === 0 ? -1 : 1;
+    if (o.impact) this.fx.sprite(FX.impact, x, hy + 10, { width: 150 + power * 50, angle: out * 8, hold: 150 }, speed);
+    if (o.sparks) this.fx.sprite(FX.sparks, x + out * 10, hy, { width: 190, angle: out * 20, hold: 90 }, speed);
+    this.fx.impactFrame(x, hy, power, speed);
+    this.hit(t, power, speed);
+    this.fx.hitStop(50 + power * 40, speed);
+    this.fx.punch(power, speed);
+    if (o.word) this.fx.word(o.word, x - out * 40, hy - 70, o.wordSize ?? 170 + power * 30, speed, out * -10);
   }
 
   /** 맞은 쪽: 하얗게 번쩍 + 바깥쪽으로 밀렸다 돌아옴 */
