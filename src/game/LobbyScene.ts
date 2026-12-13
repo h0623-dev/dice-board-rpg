@@ -1,0 +1,430 @@
+import { GameObjects, Scene } from 'phaser';
+import {
+  CHESSMEN,
+  DEFAULT_ROOM,
+  MAPS,
+  MAX_DEPLOY,
+  RULE_ORDER,
+  RULE_PRESETS,
+  Rng,
+  SLOT_ORDER,
+  SUMMON_CAPS,
+  autoFormation,
+  chessman,
+  defaultSeats,
+  formationCost,
+  formationProblems,
+  gridFromUnits,
+  mapById,
+  roomConfig,
+  roomProblems,
+  summonCost,
+  unitsFromGrid,
+  withinCap,
+  type ChessmanDef,
+  type FormationGrid,
+  type RoomSettings,
+  type Seat,
+  type SeatKind,
+  type Slot,
+} from '../rules';
+import { bannerChip, leather } from './chrome';
+import type { FieldData } from './FieldScene';
+import { chessmanFace, chessmanPortrait } from './portrait';
+import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text } from './theme';
+
+/** 대기방 설정을 판이 끝나고 돌아와도 그대로 두려고 registry에 보관 */
+export const LOBBY_KEY = 'lobby-state';
+
+interface LobbyState {
+  room: RoomSettings;
+  seats: Seat[];
+}
+
+const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지력' };
+const KIND_NAMES: Record<SeatKind, string> = { human: '사람', bot: '봇', empty: '빈 자리' };
+const KIND_COLORS: Record<SeatKind, number> = { human: COLOR.button, bot: 0x2f6fd6, empty: COLOR.subtle };
+const NEXT_KIND: Record<SeatKind, SeatKind> = { human: 'bot', bot: 'empty', empty: 'human' };
+const BAD = '#ff8a7a';
+
+/** 고르기 목록 카드 */
+const PICK_COLS = 3;
+const PICK_W = 222;
+const PICK_H = 236;
+const PICK_GAP = 12;
+const PICK_TOP = 146;
+
+/**
+ * 대기방 (원작 화면 흐름의 대기방, docs/game-design.md 3·5·14절):
+ * 방 정보(맵·소환수치 상한·룰) + 플레이어 칸 8개(사람·봇·빈 자리, 각자 체스맨 편성) → 전투 시작.
+ * 한 기기에서 여러 명이 할 때는 사람 칸을 여러 개 두면 됨. 온라인 대기실·채팅은 서버 단계에서.
+ */
+export class LobbyScene extends Scene {
+  private st!: LobbyState;
+  private main!: GameObjects.Container;
+  private editor: GameObjects.Container | null = null;
+  private picker: GameObjects.Container | null = null;
+  private pickList: GameObjects.Container | null = null;
+  /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
+  private editing = 0;
+  private grid: FormationGrid = [];
+  private scrollY = 0;
+  private maxScroll = 0;
+  private drag: { y: number; start: number; moved: boolean } | null = null;
+
+  constructor() {
+    super('lobby');
+  }
+
+  create(): void {
+    const saved = this.registry.get(LOBBY_KEY) as LobbyState | undefined;
+    this.st = saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) };
+    this.editor = null;
+    this.picker = null;
+    this.pickList = null;
+    leather(this, 0, 0, this.scale.width, this.scale.height);
+    this.main = this.add.container(0, 0);
+    this.drawMain();
+
+    // 고르기 목록 위아래 밀기
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (this.picker && p.y > PICK_TOP) this.drag = { y: p.y, start: this.scrollY, moved: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
+      this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.picker && this.setScroll(this.scrollY + dy));
+  }
+
+  private save(): void {
+    this.registry.set(LOBBY_KEY, this.st);
+  }
+
+  // ─── 대기방 ───────────────────────────────────────
+
+  private drawMain(): void {
+    this.main.removeAll(true);
+    const { width: W, height: H } = this.scale;
+    const { room, seats } = this.st;
+    const c = this.main;
+    const active = seats.filter((s) => s.kind !== 'empty');
+
+    c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
+    c.add(button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    c.add(text(this, 136, 32, '대기방', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    c.add(text(this, W - 16, 32, `인원 ${active.length}/8`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+
+    // 방 정보: 누를 때마다 다음 값으로
+    c.add(text(this, 18, 76, '방 정보', 18, COLOR.muted, { fontStyle: 'bold' }));
+    const map = mapById(room.mapId);
+    const capText = room.summonCap === null ? '무제한' : `1장당 ${room.summonCap} 이하`;
+    const settings: [string, () => void][] = [
+      [`맵 · ${map.name}`, () => this.cycleMap()],
+      [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
+      [`룰 · ${RULE_PRESETS[room.rule].name}`, () => this.cycleRule()],
+    ];
+    settings.forEach(([label, go], i) => {
+      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: W - 24, h: 52, color: COLOR.subtle, size: 19 }));
+    });
+    c.add(fitText(text(this, 18, 286, `${RULE_PRESETS[room.rule].name}: ${RULE_PRESETS[room.rule].summary}`, 17, COLOR.muted), W - 36));
+
+    // 플레이어 칸 8개
+    const humans = active.filter((s) => s.kind === 'human').length;
+    c.add(text(this, 18, 318, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   칸을 눌러 사람·봇·빈 자리`, 17, COLOR.muted, { fontStyle: 'bold' }));
+    // 긴 화면은 칸 사이를 넓힘
+    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 346) / seats.length)));
+    seats.forEach((s, i) => this.seatRow(s, i, 346 + i * step));
+
+    // 시작
+    const problems = roomProblems(room, seats);
+    if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
+    else c.add(text(this, 20, H - 132, `${map.name} · ${capText} · ${RULE_PRESETS[room.rule].name}`, 17, COLOR.muted));
+    c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
+  }
+
+  private seatRow(s: Seat, i: number, y: number): void {
+    const c = this.main;
+    const W = this.scale.width;
+    const empty = s.kind === 'empty';
+    const row: GameObjects.GameObject[] = [];
+    row.push(this.add.rectangle(12, y, W - 24, 84, COLOR.panelDark, empty ? 0.5 : 0.92).setOrigin(0).setStrokeStyle(1, COLOR.line));
+    row.push(bannerChip(this, 20, y + 8, 40, 68, PLAYER_COLORS[i], false).setAlpha(empty ? 0.4 : 1));
+    row.push(text(this, 72, y + 6, s.name, 20, empty ? COLOR.muted : COLOR.ink, { fontStyle: 'bold' }));
+    row.push(button(this, 72, y + 34, KIND_NAMES[s.kind], () => this.cycleKind(i), { w: 112, h: 44, size: 18, align: 'center', color: KIND_COLORS[s.kind] }));
+    if (!empty) {
+      // 팀마다 얼굴, 팀 사이는 띄움
+      let x = 198;
+      s.units.forEach((u) => {
+        for (const slot of SLOT_ORDER) {
+          const m = u.members.find((mm) => mm.slot === slot);
+          if (!m) continue;
+          row.push(...chessmanFace(this, m.chessman, x, y + 8, 46, ATTR_COLORS[chessman(m.chessman).attribute]));
+          x += 50;
+        }
+        x += 12;
+      });
+      const problems = formationProblems(s.units, this.st.room.summonCap);
+      const count = s.units.reduce((n, u) => n + u.members.length, 0);
+      row.push(text(this, 198, y + 60, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 17, problems.length ? BAD : COLOR.muted, { fontStyle: 'bold' }));
+      row.push(button(this, W - 150, y + 14, '편성', () => this.openEditor(i), { w: 132, h: 56, size: 21, align: 'center' }));
+    }
+    c.add(row);
+  }
+
+  private cycleMap(): void {
+    const i = MAPS.findIndex((m) => m.id === this.st.room.mapId);
+    this.st.room.mapId = MAPS[(i + 1) % MAPS.length].id;
+    this.changed();
+  }
+
+  private cycleCap(): void {
+    const i = SUMMON_CAPS.indexOf(this.st.room.summonCap);
+    const cap = SUMMON_CAPS[(i + 1) % SUMMON_CAPS.length];
+    this.st.room.summonCap = cap;
+    // 봇은 상한에 맞게 다시 편성 (사람은 그대로 두고 경고만)
+    const rng = new Rng(Date.now() % 1_000_000_000);
+    for (const s of this.st.seats) if (s.kind !== 'human' && formationProblems(s.units, cap).length) s.units = autoFormation(rng, cap);
+    this.changed();
+  }
+
+  private cycleRule(): void {
+    const i = RULE_ORDER.indexOf(this.st.room.rule);
+    this.st.room.rule = RULE_ORDER[(i + 1) % RULE_ORDER.length];
+    this.changed();
+  }
+
+  private cycleKind(i: number): void {
+    const s = this.st.seats[i];
+    s.kind = NEXT_KIND[s.kind];
+    if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) {
+      s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap);
+    }
+    this.changed();
+  }
+
+  private changed(): void {
+    this.save();
+    this.drawMain();
+  }
+
+  private start(): void {
+    if (roomProblems(this.st.room, this.st.seats).length) return;
+    this.save();
+    const seed = Date.now() % 1_000_000_000;
+    const { config, humans } = roomConfig(this.st.room, this.st.seats, seed);
+    this.scene.start('field', { humans, seed, config } satisfies FieldData);
+  }
+
+  // ─── 편성 ─────────────────────────────────────────
+
+  private openEditor(i: number): void {
+    this.editing = i;
+    this.grid = gridFromUnits(this.st.seats[i].units);
+    this.drawEditor();
+  }
+
+  private commit(): void {
+    this.st.seats[this.editing].units = unitsFromGrid(this.grid);
+    this.save();
+  }
+
+  private closeEditor(): void {
+    this.commit();
+    this.editor?.destroy();
+    this.editor = null;
+    this.drawMain();
+  }
+
+  private drawEditor(): void {
+    this.editor?.destroy();
+    const { width: W, height: H } = this.scale;
+    const seat = this.st.seats[this.editing];
+    const cap = this.st.room.summonCap;
+    const parts: GameObjects.GameObject[] = [];
+    parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive());
+    parts.push(leather(this, 0, 0, W, H));
+    parts.push(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
+    parts.push(this.add.rectangle(14, 10, 14, 44, PLAYER_COLORS[this.editing]).setOrigin(0));
+    parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
+    parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
+    parts.push(
+      text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나, 2명은 공격+방어, 3명은 공격+방어+지력`, 17, COLOR.muted, {
+        wordWrap: { width: W - 36, useAdvancedWrap: true },
+      }),
+    );
+
+    // 팀 4줄 × 자리 3칸
+    const colX = (j: number) => 104 + j * 204;
+    const boxW = 196;
+    const rowY = (r: number) => 150 + r * 196;
+    const boxH = 186;
+    SLOT_ORDER.forEach((slot, j) => parts.push(text(this, colX(j) + boxW / 2, 136, SLOT_NAMES[slot], 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5)));
+    const units = unitsFromGrid(this.grid);
+    this.grid.forEach((row, r) => {
+      const y = rowY(r);
+      const members = row.filter((id): id is string => id !== null).map((id) => chessman(id));
+      parts.push(text(this, 14, y + 6, `팀 ${r + 1}`, 21, COLOR.ink, { fontStyle: 'bold' }));
+      if (members.length) {
+        const two = members.every((m) => m.move === 2);
+        const label = members.length === 1 ? '혼자' : `${members.length}명`;
+        parts.push(text(this, 14, y + 40, `${label}\n이동\n${two ? '4면체 2개' : '6면체 1개'}`, 17, COLOR.muted, { lineSpacing: 4, wordWrap: { width: 90 } }));
+      }
+      SLOT_ORDER.forEach((slot, j) => parts.push(...this.slotBox(row[j], slot, colX(j), y, boxW, boxH, cap, () => this.openPicker(r, j))));
+    });
+
+    // 합계와 문제
+    const count = units.reduce((n, u) => n + u.members.length, 0);
+    const by = rowY(4) + 4;
+    parts.push(text(this, 18, by, `출전 ${count}/${MAX_DEPLOY}장 · 소환수치 합 ${formationCost(units)} · 상한 ${cap === null ? '무제한' : `1장당 ${cap}`}`, 19, COLOR.ink, { fontStyle: 'bold' }));
+    const problems = formationProblems(units, cap);
+    if (problems.length) {
+      parts.push(text(this, 18, by + 32, problems.slice(0, 3).map((p) => `⚠ ${p}`).join('\n'), 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
+    } else parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
+
+    parts.push(
+      button(
+        this,
+        16,
+        H - 92,
+        '자동 편성',
+        () => {
+          this.grid = gridFromUnits(autoFormation(new Rng(Date.now() % 1_000_000_000), cap));
+          this.commit();
+          this.drawEditor();
+        },
+        { w: 220, h: 72, size: 22, align: 'center', color: 0x2f6fd6 },
+      ),
+    );
+    parts.push(
+      button(
+        this,
+        250,
+        H - 92,
+        '모두 비우기',
+        () => {
+          this.grid = gridFromUnits([]);
+          this.commit();
+          this.drawEditor();
+        },
+        { w: 200, h: 72, size: 22, align: 'center', color: COLOR.subtle },
+      ),
+    );
+    parts.push(button(this, 464, H - 92, '완료', () => this.closeEditor(), { w: W - 480, h: 72, size: 24, align: 'center' }));
+    this.editor = this.add.container(0, 0, parts).setDepth(100);
+  }
+
+  /** 편성 칸 하나: 비었으면 「+ 넣기」, 차 있으면 카드 그림·이름·수치 */
+  private slotBox(id: string | null, slot: Slot, x: number, y: number, w: number, h: number, cap: number | null, onTap: () => void): GameObjects.GameObject[] {
+    const out: GameObjects.GameObject[] = [];
+    if (!id) {
+      out.push(this.add.rectangle(x, y, w, h, 0x2a1a10, 0.9).setOrigin(0).setStrokeStyle(2, COLOR.line, 0.7));
+      out.push(text(this, x + w / 2, y + h / 2 - 16, '+', 44, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+      out.push(text(this, x + w / 2, y + h / 2 + 26, `${SLOT_NAMES[slot]} 넣기`, 17, COLOR.muted).setOrigin(0.5));
+    } else {
+      const c = chessman(id);
+      out.push(this.add.rectangle(x, y, w, h, COLOR.panelDark).setOrigin(0));
+      out.push(...chessmanPortrait(this, id, x, y, w, 112));
+      out.push(fitText(text(this, x + 8, y + 116, personalName(c.name), 19, COLOR.ink, { fontStyle: 'bold' }), w - 16));
+      out.push(fitText(text(this, x + 8, y + 142, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move}`, 17, COLOR.muted), w - 16));
+      const over = !withinCap(c, cap);
+      out.push(text(this, x + 8, y + 163, `소환수치 ${summonCost(c)}${over ? ' 초과' : ''}`, 17, over ? BAD : COLOR.gold, { fontStyle: 'bold' }));
+      out.push(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(2, over ? 0xff6a5a : ATTR_COLORS[c.attribute]));
+    }
+    const hit = this.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+    hit.on('pointerup', onTap);
+    out.push(hit);
+    return out;
+  }
+
+  // ─── 체스맨 고르기 ────────────────────────────────
+
+  private openPicker(r: number, j: number): void {
+    this.picker?.destroy();
+    const { width: W, height: H } = this.scale;
+    const cap = this.st.room.summonCap;
+    const current = this.grid[r][j];
+    const used = new Set(this.grid.flat().filter((id): id is string => id !== null));
+    const full = used.size >= MAX_DEPLOY && !current;
+    const slot = SLOT_ORDER[j];
+
+    const parts: GameObjects.GameObject[] = [];
+    parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 0.97).setOrigin(0).setInteractive());
+    const list = this.add.container(0, 0);
+    parts.push(list);
+    // 머리 줄은 목록 위에 덮음 (밀어 올린 카드가 비치지 않게)
+    parts.push(this.add.rectangle(0, 0, W, PICK_TOP - 8, COLOR.bg).setOrigin(0).setInteractive());
+    parts.push(text(this, 18, 30, `팀 ${r + 1} · ${SLOT_NAMES[slot]} 자리`, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    parts.push(button(this, W - 130, 8, '닫기', () => this.closePicker(), { w: 118, h: 48, size: 20, align: 'center', color: COLOR.subtle }));
+    const note = full ? `체스맨이 이미 ${MAX_DEPLOY}장이에요. 다른 칸을 비우고 넣어 주세요` : cap === null ? '소환수치 낮은 순 · 상한 없음' : `소환수치 낮은 순 · 1장당 ${cap} 이하만 고를 수 있어요`;
+    parts.push(fitText(text(this, 18, 62, note, 17, full ? BAD : COLOR.muted), W - 36));
+    if (current) {
+      parts.push(
+        button(this, 18, 88, '이 자리 비우기', () => this.choose(r, j, null), { w: 220, h: 48, size: 19, align: 'center', color: 0xb23a48 }),
+      );
+    }
+
+    const all = [...CHESSMEN].sort((a, b) => summonCost(a) - summonCost(b));
+    const left = (W - (PICK_COLS * PICK_W + (PICK_COLS - 1) * PICK_GAP)) / 2;
+    all.forEach((c, i) => {
+      const x = left + (i % PICK_COLS) * (PICK_W + PICK_GAP);
+      const y = PICK_TOP + Math.floor(i / PICK_COLS) * (PICK_H + PICK_GAP);
+      let reason = '';
+      if (!withinCap(c, cap)) reason = '상한 초과';
+      else if (used.has(c.id) && c.id !== current) reason = '출전 중';
+      else if (full) reason = `${MAX_DEPLOY}장 꽉 참`;
+      list.add(this.pickCard(c, x, y, slot, c.id === current, reason, () => this.choose(r, j, c.id)));
+    });
+    const rows = Math.ceil(all.length / PICK_COLS);
+    this.maxScroll = Math.max(0, PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
+    this.pickList = list;
+    this.picker = this.add.container(0, 0, parts).setDepth(200);
+    this.setScroll(0);
+  }
+
+  private pickCard(c: ChessmanDef, x: number, y: number, slot: Slot, selected: boolean, reason: string, onPick: () => void): GameObjects.Container {
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, PICK_W, PICK_H, COLOR.panelDark).setOrigin(0)];
+    parts.push(...chessmanPortrait(this, c.id, 0, 0, PICK_W, 140));
+    parts.push(this.add.rectangle(PICK_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
+    parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), PICK_W - 20));
+    // 이 자리에서 쓰는 수치를 앞에 크게
+    const key = { attack: `공격 ${c.attack}`, defense: `방어 ${c.defense}`, intellect: `지력 ${c.intellect}` }[slot];
+    parts.push(text(this, 10, 172, key, 20, COLOR.gold, { fontStyle: '900' }));
+    parts.push(text(this, PICK_W - 10, 174, `소환 ${summonCost(c)}`, 17, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0));
+    parts.push(fitText(text(this, 10, 204, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move}`, 17, COLOR.muted), PICK_W - 16));
+    if (reason) {
+      parts.push(this.add.rectangle(0, 0, PICK_W, PICK_H, 0x000000, 0.62).setOrigin(0));
+      parts.push(text(this, PICK_W / 2, 70, reason, 22, '#ffffff', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }).setOrigin(0.5));
+    }
+    parts.push(this.add.rectangle(0, 0, PICK_W, PICK_H).setOrigin(0).setStrokeStyle(selected ? 4 : 1, selected ? COLOR.goldN : COLOR.line));
+    const hit = this.add.rectangle(0, 0, PICK_W, PICK_H, 0x000000, 0).setOrigin(0);
+    if (!reason) {
+      hit.setInteractive({ useHandCursor: true });
+      // 밀어서 넘기는 중이면 고르지 않음
+      hit.on('pointerup', () => !this.drag?.moved && onPick());
+    }
+    parts.push(hit);
+    return this.add.container(x, y, parts);
+  }
+
+  private choose(r: number, j: number, id: string | null): void {
+    this.grid[r][j] = id;
+    this.commit();
+    this.closePicker();
+    this.drawEditor();
+  }
+
+  private closePicker(): void {
+    this.picker?.destroy();
+    this.picker = null;
+    this.pickList = null;
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.pickList?.setY(-this.scrollY);
+  }
+}

@@ -2,6 +2,7 @@ import { AUTO, Game, Scale } from 'phaser';
 import { BootScene } from './game/BootScene';
 import { CollectionScene } from './game/CollectionScene';
 import { FieldScene } from './game/FieldScene';
+import { LobbyScene } from './game/LobbyScene';
 import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { GAME_W, gameHeight } from './game/layout';
@@ -17,7 +18,7 @@ const game = new Game({
   height: gameHeight(window.innerWidth, window.innerHeight),
   backgroundColor: '#1c130c',
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, FieldScene, CollectionScene],
+  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
 });

@@ -9,7 +9,7 @@ const TITLE = '다이스 소환사';
 const SUBTITLE = '등불 전쟁 연대기';
 
 /** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
-const MENU = { labels: ['혼자 하기', '같이 하기', '구경하기', '도감'], subs: ['봇 3명과 대전', '한 기기 4명', '봇끼리', '체스맨'] };
+const MENU = { labels: ['대기방', '빠른 시작', '구경하기', '도감'], subs: ['맵·인원·체스맨 편성하고 시작', '봇 3명과 바로', '봇끼리', '체스맨'] };
 
 /** 둥근 게임 단추 바탕: 진한 테두리, 아래 그림자, 위쪽 밝은 띠 */
 function pill(scene: Scene, x: number, y: number, w: number, h: number, base: number, light: number, r = 30): void {
@@ -45,8 +45,8 @@ export class TitleScene extends Scene {
 
   private modes(): (() => void)[] {
     return [
+      () => this.afterAssets(() => this.scene.start('lobby')),
       () => this.afterAssets(() => this.scene.start('field', { humans: [0] } satisfies FieldData)),
-      () => this.afterAssets(() => this.scene.start('field', { humans: [0, 1, 2, 3] } satisfies FieldData)),
       () => this.afterAssets(() => this.scene.start('field', { humans: [] } satisfies FieldData)),
       () => this.afterAssets(() => this.scene.start('collection')),
     ];

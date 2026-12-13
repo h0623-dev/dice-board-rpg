@@ -14,3 +14,4 @@ export * from './data/items';
 export * from './map';
 export * from './data/maps';
 export * from './game';
+export * from './lobby';

@@ -22,6 +22,7 @@ import {
   unitsAt,
   type Action,
   type ChessmanDef,
+  type GameConfig,
   type GameEvent,
   type GameState,
   type ItemId,
@@ -47,6 +48,8 @@ export interface FieldData {
   humans: number[];
   players?: number;
   seed?: number;
+  /** 대기방에서 정한 게임 설정 (없으면 기본 편성 4명). seed는 위 seed로 바꿔 씀 */
+  config?: GameConfig;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -100,7 +103,7 @@ export class FieldScene extends Scene {
   }
 
   init(data: FieldData): void {
-    this.data0 = { humans: data.humans ?? [0], players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000 };
+    this.data0 = { humans: data.humans ?? [0], players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config };
     this.humans = new Set(this.data0.humans);
     this.busy = false;
     this.submenu = null;
@@ -111,7 +114,8 @@ export class FieldScene extends Scene {
   }
 
   create(): void {
-    const { state, events } = createGame(sampleConfig(this.data0.seed!, this.data0.players));
+    const config = this.data0.config ? { ...this.data0.config, seed: this.data0.seed! } : sampleConfig(this.data0.seed!, this.data0.players);
+    const { state, events } = createGame(config);
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
     this.L = portraitLayout(this.scale.height, state.players.length, this.scale.width);
@@ -152,19 +156,24 @@ export class FieldScene extends Scene {
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
+  /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
+  private home(): string {
+    return this.data0.config ? 'lobby' : 'title';
+  }
+
   /** 게임 중 처음으로 가기는 한 번 더 확인 (실수로 눌러 판이 날아가지 않게) */
   private confirmLeave(): void {
     if (this.state.pending.kind === 'over') {
-      this.scene.start('title');
+      this.scene.start(this.home());
       return;
     }
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, this.data0.config ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, '처음으로', () => this.scene.start('title'), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
   }
@@ -676,16 +685,23 @@ export class FieldScene extends Scene {
     const s = this.state;
     const cx = this.BOARD.x + this.BOARD.w / 2;
     const cy = this.BOARD.y + this.BOARD.h / 2;
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, 380, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
-    parts.push(text(this, 0, -150, '게임 끝', 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
-    (s.ranking ?? []).forEach((pid, i) => {
+    // 8명까지: 줄 간격을 줄이고 상자를 늘림
+    const ranking = s.ranking ?? [];
+    const rowH = ranking.length > 4 ? 34 : 42;
+    const boxH = 210 + ranking.length * rowH;
+    const top = -boxH / 2;
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
+    parts.push(text(this, 0, top + 40, '게임 끝', 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
+    ranking.forEach((pid, i) => {
       const p = s.players[pid];
-      parts.push(this.add.rectangle(-200, -92 + i * 42, 18, 18, PLAYER_COLORS[pid % PLAYER_COLORS.length]).setOrigin(0, 0.5));
-      parts.push(text(this, -170, -92 + i * 42, `${i + 1}위  ${p.name}  · 전투 승 ${p.battleWins}`, 22).setOrigin(0, 0.5));
+      const y = top + 100 + i * rowH;
+      parts.push(this.add.rectangle(-200, y, 18, 18, PLAYER_COLORS[pid % PLAYER_COLORS.length]).setOrigin(0, 0.5));
+      parts.push(text(this, -170, y, `${i + 1}위  ${p.name}  · 전투 승 ${p.battleWins}`, ranking.length > 4 ? 20 : 22).setOrigin(0, 0.5));
     });
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
-    this.gameOver.add(button(this, -200, 110, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: 190, h: 56, align: 'center' }));
-    this.gameOver.add(button(this, 10, 110, '처음으로', () => this.scene.start('title'), { w: 190, h: 56, color: COLOR.subtle, align: 'center' }));
+    const by = boxH / 2 - 80;
+    this.gameOver.add(button(this, -200, by, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: 190, h: 56, align: 'center' }));
+    this.gameOver.add(button(this, 10, by, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: 190, h: 56, color: COLOR.subtle, align: 'center' }));
   }
 }
 
