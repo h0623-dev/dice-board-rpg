@@ -84,7 +84,9 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // 전투 효과 그림: 전투 화면 사진(크기감·색) + 먼저 그린 효과 그림 1장(선·채색을 한 세트로)
     const done = m.assets.filter((a) => a.kind === 'fx' && a.id !== e.id && (a.status === 'generated' || a.status === 'approved') && fileExists(root, a.path));
     const first = done.find((a) => a.id === 'fx-impact') ?? done[0];
-    return ['art/refs/battle/battle-now.webp', ...(first ? [first.path] : [])].filter((r) => fileExists(root, r));
+    // 캐릭터 전용 타격 효과는 그 캐릭터의 카드·수문장 그림을 함께 (색·소재를 맞춤)
+    const own = Array.isArray(e.references) ? (e.references as string[]) : [];
+    return ['art/refs/battle/battle-now.webp', ...(first ? [first.path] : []), ...own].filter((r) => fileExists(root, r));
   }
   if (e.kind === 'map-bg') {
     // 길(발판 자리)이 어디인지 알려 주는 배치 안내도 (npm run map-guide)
@@ -165,6 +167,7 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
     lines.push(
       `- 첨부한 첫 그림(${refs[0].split('/').pop()})은 이 게임의 전투 화면이야. 이 위에 겹쳐 터질 만화 게임풍 타격 효과 그림 한 장을 만들어 줘. 화면·인물·발판은 그리지 말고 효과 하나만, 굵은 외곽선과 셀 채색, 선명한 색으로.`,
       ...(refs[1] ? [`- 두 번째 첨부 그림(${refs[1].split('/').pop()})은 같은 세트로 먼저 만든 효과 그림이야. 외곽선 굵기·채색 단계·빛 번짐을 똑같이 맞춰 한 세트로 보이게 해.`] : []),
+      ...(refs[2] ? [`- 세 번째 첨부 그림(${refs[2].split('/').pop()})은 이 효과를 쓰는 캐릭터야. 그 캐릭터의 색·무기·능력 소재를 효과에 담되, 캐릭터·사람·손·무기 전체는 그리지 말고 타격이 터지는 효과만 그려.`] : []),
       '- 배경은 반드시 투명(알파 채널)이어야 해. 검은 바탕·흰 바탕·체크무늬 바탕을 그리면 안 돼. 효과가 그림 가장자리에서 잘리지 않게 여백을 조금 둬.',
     );
   } else if (e.kind === 'key-art' && refs.length) {

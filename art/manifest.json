@@ -5395,6 +5395,1361 @@
       "notes": "효과음 글자 「콰직!」: 할퀴기·결정타. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
+    },
+    {
+      "id": "fx-hit-trainee-spear",
+      "path": "assets/images/fx/hit/trainee-spear.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a modest wooden spear-thrust hit: a short straight white-beige thrust flash with a small iron-grey glint star at the tip and a few wood splinters, simple and small-scale (a beginner's strike).",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 trainee-spear의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/trainee-spear.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-trainee-shield",
+      "path": "assets/images/fx/hit/trainee-shield.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shield-bash hit: a round shockwave ring shaped like a wooden round shield rim with an iron band flashing, dust puffs and small wood chips, compact and blunt.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 trainee-shield의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/trainee-shield.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-trainee-mage",
+      "path": "assets/images/fx/hit/trainee-mage.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a clumsy beginner spell hit: a small burst of clear pale crystal shards and tiny wobbly white-yellow stars, a little puff of grey smoke, cute and small-scale.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 trainee-mage의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/trainee-mage.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-trainee-scout",
+      "path": "assets/images/fx/hit/trainee-scout.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an arrow hit: a short arrow streak with leaf-green fletching feathers bursting into a white impact puff, a few small green leaves and feathers flying.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 trainee-scout의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/trainee-scout.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-escar",
+      "path": "assets/images/fx/hit/escar.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a heavy notched-blade broad slash: a thick crimson-orange slash band with a jagged chipped edge, flying steel chips and orange sparks, rough mercenary power.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 escar의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/escar.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-ragen",
+      "path": "assets/images/fx/hit/ragen.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lightning-fast duelist katana flash: three razor-thin crimson-red slash lines crossing with a silver sheen, sharp red light glints and tiny red sparks, elegant and precise.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 ragen의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/ragen.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-toan",
+      "path": "assets/images/fx/hit/toan.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bard sound-wave hit: concentric deep-blue glowing sound rings bursting outward with small glowing music note shapes and soft blue lantern light.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 toan의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/toan.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-mirel",
+      "path": "assets/images/fx/hit/mirel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a holy water hit: a splash of glowing pale-blue and white holy water droplets bursting from a soft silver light, gentle sparkles and a ribbon of blue light.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 mirel의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/mirel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-belk",
+      "path": "assets/images/fx/hit/belk.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a flanged mace smash: a heavy steel impact with green enamel-colored shockwave shaped like an oak leaf crest, steel flashes and dust, sturdy knightly force.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 belk의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/belk.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-orsi",
+      "path": "assets/images/fx/hit/orsi.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a witch barrier burst: glowing translucent green hexagonal barrier shards exploding outward with whipping green vines and fresh leaves.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 orsi의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/orsi.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-kay",
+      "path": "assets/images/fx/hit/kay.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a wind-gust hit: a swirling white and golden wind vortex with streaks, small white feathers and a couple of tiny sealed envelopes spinning in the gust.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 kay의 전용 타격 (효과음 hwiing)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/kay.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-haran",
+      "path": "assets/images/fx/hit/haran.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a desert lance charge hit: a golden sandstorm spiral drilling forward into a burst of sand and dust, a small golden disc glint at the center.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 haran의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/haran.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-gren",
+      "path": "assets/images/fx/hit/gren.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a graveyard keeper cold slash: a pale ghostly blue-grey slash with drifting ghost-fire wisps and the warm small glow of an iron lantern flame, eerie and quiet.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 gren의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/gren.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-mariel",
+      "path": "assets/images/fx/hit/mariel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a potion bottle shatter: pale-blue glass shards and glowing pale-blue liquid splashing outward, a few dried herb leaves and bubbles.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 mariel의 전용 타격 (효과음 jjaenggeurang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/mariel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-ur",
+      "path": "assets/images/fx/hit/ur.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bell resonance hit: bronze bell-shaped golden light rings rippling outward in concentric waves, a deep golden flash in the center.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 ur의 전용 타격 (효과음 daeng)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/ur.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-sel",
+      "path": "assets/images/fx/hit/sel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a halberd sweep hit: a wide horizontal green-white crescent sweep with a sharp axe-blade glint and a few white porcelain-like shards.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 sel의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/sel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-dol",
+      "path": "assets/images/fx/hit/dol.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a coachman whip crack: a coiling leather whip trail ending in a sharp snapping crack spark, curls of grey fog and a warm lantern glow.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 dol의 전용 타격 (효과음 cheolsseok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/dol.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-vivian",
+      "path": "assets/images/fx/hit/vivian.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a silver bullet impact: a bright silver-white bullet streak punching into a burst of holy silver sparkles, a silver ring shockwave and a puff of gunsmoke.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 vivian의 전용 타격 (효과음 tang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/vivian.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-ophel",
+      "path": "assets/images/fx/hit/ophel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a mirror shatter hit: shards of a shattered silver mirror flying outward reflecting violet and pale-blue light, faint shadowy wisps between the shards.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 ophel의 전용 타격 (효과음 jjaenggeurang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/ophel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-giselle",
+      "path": "assets/images/fx/hit/giselle.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a clockwork burst: brass gears, springs and tiny bolts exploding outward with crackling yellow electric sparks and steam puffs.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 giselle의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/giselle.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-astel",
+      "path": "assets/images/fx/hit/astel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a silver pilgrim flash-leap strike: a slender silver blade streak cutting through a radiant golden disc-shaped halo of light, golden motes scattering, heroic and graceful.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 astel의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/astel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-serin",
+      "path": "assets/images/fx/hit/serin.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a star-reader starfall: glowing blue constellation lines connecting bright white stars and falling into a blue-white star burst, silver sparkles.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 serin의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/serin.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-graum",
+      "path": "assets/images/fx/hit/graum.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an unbreakable fortress slam: a massive green-and-steel tower-shield shockwave with stone battlement blocks rising around the impact, dust and stone chunks, heroic weight.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 graum의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/graum.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-rokan",
+      "path": "assets/images/fx/hit/rokan.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shatter strike: a huge jagged crimson greatsword impact that cracks the air into flying stone fragments, crimson energy cracks and white-hot core, heroic power.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 rokan의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/rokan.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-nia",
+      "path": "assets/images/fx/hit/nia.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a dimension-walk ambush: a glowing golden ring portal from which several violet dagger slashes cut out in different directions, violet-black fragments drifting.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 nia의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/nia.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-luciel",
+      "path": "assets/images/fx/hit/luciel.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a white night radiance: a blinding white-gold sun-like lantern burst with long light rays and a halo ring of light, small golden feathers of light.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 luciel의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/luciel.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-bael",
+      "path": "assets/images/fx/hit/bael.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bottled-fire explosion: a glass flask shattering into a swirling alchemical flame burst in green and orange, glass shards and brass glints.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 bael의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/bael.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-bardos",
+      "path": "assets/images/fx/hit/bardos.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a black iron lord strike: a heavy dark iron downward slash wrapped in crimson-black aura, black iron shards and crimson sparks, cold overwhelming authority.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 bardos의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/bardos.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-scorched-hand",
+      "path": "assets/images/fx/hit/scorched-hand.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow-hand grab: five charcoal-black smoky claw streaks closing in with glowing ember cracks and floating embers, black fog wisps.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 scorched-hand의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/scorched-hand.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-belfry-gargoyle",
+      "path": "assets/images/fx/hit/belfry-gargoyle.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a stone gargoyle claw strike: grey stone claw slashes with ember-orange glowing cracks, flying stone shards and a faint bronze bell-toll ring behind.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "person",
+        "hands",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 체스맨 belfry-gargoyle의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/chessmen/cards/belfry-gargoyle.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-armor-bug",
+      "path": "assets/images/fx/hit/keeper-armor-bug.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a rusty armor beetle ram: a burst of rust-red metal plate shards and orange rust dust with a dim ember glow.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 armor-bug의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/armor-bug.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-sting-wasp",
+      "path": "assets/images/fx/hit/keeper-sting-wasp.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a cinder swarm sting: many tiny ember-edged stinging streaks converging into a small burst of burnt-paper ash and orange cinders.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 sting-wasp의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/sting-wasp.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-cave-bat",
+      "path": "assets/images/fx/hit/keeper-cave-bat.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bat swarm bite: dusty purple tattered wing streaks swirling into a burst with ember-orange glints.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 cave-bat의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/cave-bat.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-squishy",
+      "path": "assets/images/fx/hit/keeper-squishy.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soot slime splat: a black soot slime splash with smoke wisps and orange glowing droplets, comical and gooey.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 squishy의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/squishy.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-wandering-dead",
+      "path": "assets/images/fx/hit/keeper-wandering-dead.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a ghostly chill touch: translucent grey-blue ghost wisps spiraling into a cold pale burst with a few broken lantern glass fragments.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 wandering-dead의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/wandering-dead.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-skeleton",
+      "path": "assets/images/fx/hit/keeper-skeleton.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow soldier spear jab: a dark smoky spear-thrust streak hitting an iron-grey impact flash with orange ember sparks.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 skeleton의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/skeleton.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-rock-giant",
+      "path": "assets/images/fx/hit/keeper-rock-giant.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a stone gargoyle claw strike: grey stone claw slashes with ember-orange glowing cracks and flying stone shards.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 rock-giant의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/rock-giant.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-three-viper",
+      "path": "assets/images/fx/hit/keeper-three-viper.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a fog serpent bite: a grey-teal mist serpent strike forming two fang-like streaks with a burst of teal fog and pale glow.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 three-viper의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/three-viper.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-bog-beast",
+      "path": "assets/images/fx/hit/keeper-bog-beast.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow-hand grab: five charcoal-black smoky claw streaks closing in with glowing ember cracks and floating embers.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 bog-beast의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/bog-beast.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-wisp",
+      "path": "assets/images/fx/hit/keeper-wisp.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lantern spirit fire burst: a mischievous blue flame explosion with curling blue fire wisps and iron lantern glints.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 wisp의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/wisp.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-abyss-knight",
+      "path": "assets/images/fx/hit/keeper-abyss-knight.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an abyss knight mace slam: a heavy black iron impact with green-glowing sigil rings and shadow smoke.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 abyss-knight의 전용 타격 (효과음 kung)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/abyss-knight.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-shadow-hound",
+      "path": "assets/images/fx/hit/keeper-shadow-hound.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow hound pounce bite: black smoke claw-and-fang streaks with ember-orange sparks and a smoky flame mane burst.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 shadow-hound의 전용 타격 (효과음 kwajik)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/shadow-hound.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-storm-caster",
+      "path": "assets/images/fx/hit/keeper-storm-caster.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a storm caster ghost-fire blast: a ghostly green flame burst with crackling green lightning and swirling fog.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 storm-caster의 전용 타격 (효과음 beonjjeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/storm-caster.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-blade-wraith",
+      "path": "assets/images/fx/hit/keeper-blade-wraith.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a wraith general greatsword cleave: a huge black-and-crimson slash with ember-orange sparks and torn war-banner-like shadow ribbons.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 blade-wraith의 전용 타격 (효과음 seogeok)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/blade-wraith.webp"
+      ]
+    },
+    {
+      "id": "fx-hit-keeper-ancient-colossus",
+      "path": "assets/images/fx/hit/keeper-ancient-colossus.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x768",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow dragon breath impact: a dark fog explosion laced with golden glowing cracks and gold disc-shaped scale fragments flying.",
+      "avoid": [
+        "text",
+        "letters",
+        "numbers",
+        "characters",
+        "creature",
+        "background",
+        "checkerboard",
+        "logo",
+        "watermark"
+      ],
+      "notes": "전투 효과: 수문장 ancient-colossus의 전용 타격 (효과음 kwang)",
+      "producer": "codex",
+      "requestedAt": "2026-12-13",
+      "references": [
+        "assets/images/keepers/ancient-colossus.webp"
+      ]
+    },
+    {
+      "id": "fx-word-tang",
+      "path": "assets/images/fx/word-tang.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"탕!\" (Hangul 탕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Sharp silver-white letters with a smoky gunpowder burst and a ring of silver sparks, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
+      "avoid": [
+        "english letters",
+        "other words",
+        "wrong hangul",
+        "numbers",
+        "background",
+        "logo",
+        "watermark"
+      ],
+      "notes": "효과음 글자 「탕!」: 총. 한글이 틀리면 다시 그리기",
+      "producer": "codex",
+      "requestedAt": "2026-12-13"
+    },
+    {
+      "id": "fx-word-daeng",
+      "path": "assets/images/fx/word-daeng.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"댕!\" (Hangul 댕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bronze-gold metallic letters with concentric bell ring waves behind, thick dark brown outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
+      "avoid": [
+        "english letters",
+        "other words",
+        "wrong hangul",
+        "numbers",
+        "background",
+        "logo",
+        "watermark"
+      ],
+      "notes": "효과음 글자 「댕!」: 종. 한글이 틀리면 다시 그리기",
+      "producer": "codex",
+      "requestedAt": "2026-12-13"
+    },
+    {
+      "id": "fx-word-jjaenggeurang",
+      "path": "assets/images/fx/word-jjaenggeurang.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쨍그랑!\" (Hangul 쨍 + 그 + 랑 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Pale-blue glassy letters with sharp glass shard edges and flying shards, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
+      "avoid": [
+        "english letters",
+        "other words",
+        "wrong hangul",
+        "numbers",
+        "background",
+        "logo",
+        "watermark"
+      ],
+      "notes": "효과음 글자 「쨍그랑!」: 유리·거울 깨짐. 한글이 틀리면 다시 그리기",
+      "producer": "codex",
+      "requestedAt": "2026-12-13"
+    },
+    {
+      "id": "fx-word-hwiing",
+      "path": "assets/images/fx/word-hwiing.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"휘잉!\" (Hangul 휘 + 잉 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Light white and sky-blue letters swept by curling wind streaks and small feathers, thick dark blue outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
+      "avoid": [
+        "english letters",
+        "other words",
+        "wrong hangul",
+        "numbers",
+        "background",
+        "logo",
+        "watermark"
+      ],
+      "notes": "효과음 글자 「휘잉!」: 바람. 한글이 틀리면 다시 그리기",
+      "producer": "codex",
+      "requestedAt": "2026-12-13"
+    },
+    {
+      "id": "fx-word-cheolsseok",
+      "path": "assets/images/fx/word-cheolsseok.webp",
+      "kind": "fx",
+      "style": "B",
+      "size": "768x512",
+      "transparent": true,
+      "status": "requested",
+      "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"철썩!\" (Hangul 철 + 썩 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bold mustard-yellow and brown letters with a whip-crack spark and motion curve, thick black outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
+      "avoid": [
+        "english letters",
+        "other words",
+        "wrong hangul",
+        "numbers",
+        "background",
+        "logo",
+        "watermark"
+      ],
+      "notes": "효과음 글자 「철썩!」: 채찍. 한글이 틀리면 다시 그리기",
+      "producer": "codex",
+      "requestedAt": "2026-12-13"
     }
   ]
 }
