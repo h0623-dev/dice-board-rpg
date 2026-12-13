@@ -12134,7 +12134,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12151,9 +12151,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "꽃 점술사 루 필드 말 (chessman-card-rue와 같은 인물) — Codex 2D",
+      "notes": "꽃 점술사 루 필드 말 (chessman-card-rue와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 159x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, brand marks. Square transparent sprite, target 384x384. Use image 1 as identity reference. Keep her knowing smile, side braid with tiny flowers, blue gem and navy ribbon, gold-edged bell sleeves, navy waist bow. Continue the white dress to the ankles with gold edging and matching shoes. Six heads tall. Exactly two anatomically natural hands, five short graceful digits each. Viewer left hand delicately pinches the flower stem between thumb and index, other three fingers relaxed. Viewer right hand grips the bottom of the fan of five petal cards against chest with thumb in front and fingers behind. Warm upper-left sunlight, cool blue self shading, soft highlights, clean rich color. No detached effects.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-amon",
@@ -12162,7 +12165,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.\nImage 1 is the character reference. Square 384x384 target, true alpha. Preserve the young man's gentle smile, layered bangs, white cape with blue lining, twin gold clasps, gold chalice and laurel motif, crossed brown belts. Continue armor into matching silver greaves and armored boots. Natural 6.5 heads tall. Warm upper left key light, cool blue shaded facets, soft highlights. Exactly two dark gloved hands, five anatomically natural digits each, wrists connected to forearms. Screen left hand firmly grips the blue hilt below the jeweled gold crossguard, silver blade pointing diagonally up and outward with tip inside frame. Screen right hand wraps around the stem of the upright silver cup, cup foot visible below fingers. Glow confined to cup rim. No text, numbers, logo, signature, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12179,7 +12185,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "성배 기사 아몬 필드 말 (chessman-card-amon와 같은 인물) — Codex 2D",
+      "notes": "성배 기사 아몬 필드 말 (chessman-card-amon와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 225x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -12190,7 +12196,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Yuna: long silky black hair with a blue hair ornament, gentle dark-blue eyes, a white and royal-blue priestess robe with wide sleeves, holding a slender staff topped with a small glowing blue cup. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12207,9 +12213,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "치유 사제 유나 필드 말 (chessman-card-yuna와 같은 인물) — Codex 2D",
+      "notes": "치유 사제 유나 필드 말 (chessman-card-yuna와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 142x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Yuna: long silky black hair with a blue hair ornament, gentle dark-blue eyes, a white and royal-blue priestess robe with wide sleeves, holding a slender staff topped with a small glowing blue cup. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use the supplied card as identity and design reference. Square 384x384 target, true transparent alpha cutout. Keep her warm smile, precise gold tiara with blue diamond, blue jeweled hair ribbon, capelet, brooch and sash. Extend the same white robe with blue and gold trim to her ankles and matching shoes. Adult six to seven heads tall. Both hands grip the same straight wooden shaft as in the card, spaced apart, each wrist connected into a sleeve, four naturally curled fingers and one opposed thumb each. Gold-rimmed blue chalice firmly mounted on shaft. Warm upper left light and cool cel shadows, crisp soft highlights. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, floating particles, outer glow, sticker edging.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-cassius",
@@ -12218,7 +12227,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Cassius: slicked-back silver-blue hair, a monocle, cool blue eyes, a long royal-blue scholar coat with gold page-shaped embroidery, a quill behind his ear, holding a thick open chronicle book whose pages glow and float. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters. Square 384x384 RGBA cutout. Exact card character including serene smile, gold monocle and chain on viewer right, white jabot, sapphire pin, gold-trimmed lapels and wide sleeves, brown belt. Extend coat to calves, dark trousers and neat dark leather boots. 6.5 heads tall, warm upper-left light, cool cel shadows, soft highlights. Exactly two natural hands visibly emerging from cuffs gripping lower outer corners of the open navy gold-bound book as in card, four short distinct fingers on each outer cover with thumb behind. Two glowing blank sheets rising close to book. No signature or other effects.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Cassius: slicked-back silver-blue hair, a monocle, cool blue eyes, a long royal-blue scholar coat with gold page-shaped embroidery, a quill behind his ear, holding a thick open chronicle book whose pages glow and float. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12235,7 +12247,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "기억 서기관 카시우스 필드 말 (chessman-card-cassius와 같은 인물) — Codex 2D",
+      "notes": "기억 서기관 카시우스 필드 말 (chessman-card-cassius와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 147x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -12246,7 +12258,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Nell: long wavy silver hair, a sheer blue blindfold over her eyes, a pale blue robe with star patterns, small silver bells on her wrists, holding a crystal orb with a tiny blue flame inside. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use attached Nell portrait as identity reference. Original fantasy RPG illustration, square 384x384 target, figure height 84%, elegant adult 6.5 heads tall, warm upper-left light, cool cel shadows, soft highlights, clear saturated blues. Match her small serene smile, lavender-silver waves, starry gold-edged hood and blue veil covering eyes, sapphire drops, flared sleeves, navy sash and gold star. Continue the pale blue robe to ankles with matching gold trim, show both blue shoes. Face and torso toward viewer's left. Two natural hands connected to wrists in sleeves cup the single orb at chest, fingertips resting against glass and palms supporting its gold fitting, five anatomically correct digits per hand with natural joints, thumbs partly hidden behind sphere. True transparent alpha, no floor or detached effects. Avoid signature, extra limbs, malformed fingers, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Nell: long wavy silver hair, a sheer blue blindfold over her eyes, a pale blue robe with star patterns, small silver bells on her wrists, holding a crystal orb with a tiny blue flame inside. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12263,7 +12278,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "눈먼 예언자 넬 필드 말 (chessman-card-nell와 같은 인물) — Codex 2D",
+      "notes": "눈먼 예언자 넬 필드 말 (chessman-card-nell와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 173x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -12274,7 +12289,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Ilsa: straight ice-blue hair with blunt bangs, pale cyan eyes, a white and blue fur-trimmed mage coat, a snowflake brooch, holding a short wand tipped with a cold blue crystal and a small frozen cup. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -12291,9 +12306,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "얼음 술사 일사 필드 말 (chessman-card-ilsa와 같은 인물) — Codex 2D",
+      "notes": "얼음 술사 일사 필드 말 (chessman-card-ilsa와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 179x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Ilsa: straight ice-blue hair with blunt bangs, pale cyan eyes, a white and blue fur-trimmed mage coat, a snowflake brooch, holding a short wand tipped with a cold blue crystal and a small frozen cup. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 RGBA cutout. Use the supplied card as identity and design reference. Preserve her composed expression, long flowing straight locks, royal blue cape, gold piping, sash and crystal jewelry. Continue the flared white mage coat with a long blue front panel and gold edging to mid-calf, matching fitted boots visible. Elegant 6.5-head adult proportions. Warm upper-left light and cool blue form shading, crisp soft highlights. Exactly two hands naturally connected to wrists emerging from fur cuffs, five normal fingers per hand, four curled fingers and an opposing thumb gripping each handle. Screen left hand raises short gold and blue wand, screen right holds stem of frosted snowflake goblet upright. All props fully in frame. Isolated figure only, genuine transparent alpha. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, effects outside silhouette.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-bram",
