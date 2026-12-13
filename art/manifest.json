@@ -5401,7 +5401,7 @@
       "path": "assets/images/fx/hit/trainee-spear.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5420,7 +5420,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 trainee-spear의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 체스맨 trainee-spear의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5432,7 +5432,7 @@
       "path": "assets/images/fx/hit/trainee-shield.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5451,7 +5451,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 trainee-shield의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 체스맨 trainee-shield의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5463,7 +5463,7 @@
       "path": "assets/images/fx/hit/trainee-mage.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a clumsy beginner spell hit: a small burst of clear pale crystal shards and tiny wobbly white-yellow stars, a little puff of grey smoke, cute and small-scale.",
@@ -5479,7 +5479,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 trainee-mage의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 trainee-mage의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5494,7 +5494,7 @@
       "path": "assets/images/fx/hit/trainee-scout.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5513,7 +5513,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 trainee-scout의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 체스맨 trainee-scout의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5525,7 +5525,7 @@
       "path": "assets/images/fx/hit/escar.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5544,7 +5544,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 escar의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 escar의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5556,7 +5556,7 @@
       "path": "assets/images/fx/hit/ragen.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5575,7 +5575,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 ragen의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 ragen의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5587,7 +5587,7 @@
       "path": "assets/images/fx/hit/toan.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5606,7 +5606,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 toan의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 toan의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5618,7 +5618,7 @@
       "path": "assets/images/fx/hit/mirel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a holy water hit: a splash of glowing pale-blue and white holy water droplets bursting from a soft silver light, gentle sparkles and a ribbon of blue light.",
@@ -5634,7 +5634,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 mirel의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 mirel의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5649,7 +5649,7 @@
       "path": "assets/images/fx/hit/belk.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5668,7 +5668,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 belk의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 체스맨 belk의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5680,7 +5680,7 @@
       "path": "assets/images/fx/hit/orsi.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5699,7 +5699,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 orsi의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 orsi의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5711,7 +5711,7 @@
       "path": "assets/images/fx/hit/kay.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5730,7 +5730,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 kay의 전용 타격 (효과음 hwiing)",
+      "notes": "전투 효과: 체스맨 kay의 전용 타격 (효과음 hwiing) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5742,7 +5742,7 @@
       "path": "assets/images/fx/hit/haran.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5761,7 +5761,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 haran의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 체스맨 haran의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5773,7 +5773,7 @@
       "path": "assets/images/fx/hit/gren.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a graveyard keeper cold slash: a pale ghostly blue-grey slash with drifting ghost-fire wisps and the warm small glow of an iron lantern flame, eerie and quiet.",
@@ -5789,7 +5789,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 gren의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 gren의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5804,7 +5804,7 @@
       "path": "assets/images/fx/hit/mariel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a potion bottle shatter: pale-blue glass shards and glowing pale-blue liquid splashing outward, a few dried herb leaves and bubbles.",
@@ -5820,7 +5820,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 mariel의 전용 타격 (효과음 jjaenggeurang)",
+      "notes": "전투 효과: 체스맨 mariel의 전용 타격 (효과음 jjaenggeurang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5835,7 +5835,7 @@
       "path": "assets/images/fx/hit/ur.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5854,7 +5854,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 ur의 전용 타격 (효과음 daeng)",
+      "notes": "전투 효과: 체스맨 ur의 전용 타격 (효과음 daeng) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5866,7 +5866,7 @@
       "path": "assets/images/fx/hit/sel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5885,7 +5885,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 sel의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 sel의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5897,7 +5897,7 @@
       "path": "assets/images/fx/hit/dol.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5916,7 +5916,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 dol의 전용 타격 (효과음 cheolsseok)",
+      "notes": "전투 효과: 체스맨 dol의 전용 타격 (효과음 cheolsseok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5928,7 +5928,7 @@
       "path": "assets/images/fx/hit/vivian.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a silver bullet impact: a bright silver-white bullet streak punching into a burst of holy silver sparkles, a silver ring shockwave and a puff of gunsmoke.",
@@ -5944,7 +5944,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 vivian의 전용 타격 (효과음 tang)",
+      "notes": "전투 효과: 체스맨 vivian의 전용 타격 (효과음 tang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5959,7 +5959,7 @@
       "path": "assets/images/fx/hit/ophel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -5978,7 +5978,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 ophel의 전용 타격 (효과음 jjaenggeurang)",
+      "notes": "전투 효과: 체스맨 ophel의 전용 타격 (효과음 jjaenggeurang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -5990,7 +5990,7 @@
       "path": "assets/images/fx/hit/giselle.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a clockwork burst: brass gears, springs and tiny bolts exploding outward with crackling yellow electric sparks and steam puffs.",
@@ -6006,7 +6006,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 giselle의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 체스맨 giselle의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6021,7 +6021,7 @@
       "path": "assets/images/fx/hit/astel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6040,7 +6040,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 astel의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 astel의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6052,7 +6052,7 @@
       "path": "assets/images/fx/hit/serin.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6071,7 +6071,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 serin의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 serin의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6083,7 +6083,7 @@
       "path": "assets/images/fx/hit/graum.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6102,7 +6102,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 graum의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 체스맨 graum의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6114,7 +6114,7 @@
       "path": "assets/images/fx/hit/rokan.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shatter strike: a huge jagged crimson greatsword impact that cracks the air into flying stone fragments, crimson energy cracks and white-hot core, heroic power.",
@@ -6130,7 +6130,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 rokan의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 체스맨 rokan의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6145,7 +6145,7 @@
       "path": "assets/images/fx/hit/nia.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a dimension-walk ambush: a glowing golden ring portal from which several violet dagger slashes cut out in different directions, violet-black fragments drifting.",
@@ -6161,7 +6161,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 nia의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 체스맨 nia의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6176,7 +6176,7 @@
       "path": "assets/images/fx/hit/luciel.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6195,7 +6195,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 luciel의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 체스맨 luciel의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6207,7 +6207,7 @@
       "path": "assets/images/fx/hit/bael.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6226,7 +6226,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 bael의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 체스맨 bael의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6238,7 +6238,7 @@
       "path": "assets/images/fx/hit/bardos.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a black iron lord strike: a heavy dark iron downward slash wrapped in crimson-black aura, black iron shards and crimson sparks, cold overwhelming authority.",
@@ -6254,7 +6254,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 bardos의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 체스맨 bardos의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6269,7 +6269,7 @@
       "path": "assets/images/fx/hit/scorched-hand.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "generatedAt": "2026-12-13",
@@ -6288,7 +6288,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 scorched-hand의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 체스맨 scorched-hand의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6300,7 +6300,7 @@
       "path": "assets/images/fx/hit/belfry-gargoyle.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
       "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a stone gargoyle claw strike: grey stone claw slashes with ember-orange glowing cracks, flying stone shards and a faint bronze bell-toll ring behind.",
@@ -6316,7 +6316,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 체스맨 belfry-gargoyle의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 체스맨 belfry-gargoyle의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6331,9 +6331,12 @@
       "path": "assets/images/fx/hit/keeper-armor-bug.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a rusty armor beetle ram: a burst of rust-red metal plate shards and orange rust dust with a dim ember glow. Image 1 is context only, omit all UI, board and platforms. Match image 2 exactly in outline weight, shading steps, starburst silhouette and restrained highlight bloom. Use image 3 only for rusty iron colors and material. Show a compact white-gold jagged collision flash surrounded by chunky flying angular broken plates with warm upper-left bevels and cool plum shadows, stylized orange dust puffs and ember streaks. Readable at tiny scale. Square 768x768, 6% clear padding all around. No creature, letters, numbers, signature, logo, border, watermark, checkerboard, white or black backdrop.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a rusty armor beetle ram: a burst of rust-red metal plate shards and orange rust dust with a dim ember glow.",
       "avoid": [
         "text",
@@ -6346,7 +6349,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 armor-bug의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 수문장 armor-bug의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6358,9 +6361,12 @@
       "path": "assets/images/fx/hit/keeper-sting-wasp.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a cinder swarm sting: many tiny ember-edged stinging streaks converging into a small burst of burnt-paper ash and orange cinders. Reference 1 battle-now.webp is gameplay context only. Reference 2 impact.webp is the exact style guide for line weight, cel steps, tight bloom, sharp white-yellow flash and orange sparks. Reference 3 sting-wasp.webp supplies colors and swarm motion only. Cluster tapering, slightly curved needle-like speed strokes in several converging volleys, charcoal plum with fiery amber edges, separated by clear alpha gaps. Flick curled torn ash flakes with pale mauve facets and smoldering edges around the compact jagged flash. Clean bold contours, soft highlights, cool shadows, readable at small scale. Square 768x768, 6% clear margin on all sides including sparks. Original artwork. No text, letters, numbers, characters, creatures, insects, hands, weapons, UI, platforms, border, logo, watermark, signature, scenery, black or white backdrop or checkerboard.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a cinder swarm sting: many tiny ember-edged stinging streaks converging into a small burst of burnt-paper ash and orange cinders.",
       "avoid": [
         "text",
@@ -6373,7 +6379,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 sting-wasp의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 수문장 sting-wasp의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6385,9 +6391,9 @@
       "path": "assets/images/fx/hit/keeper-cave-bat.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bat swarm bite: dusty purple tattered wing streaks swirling into a burst with ember-orange glints.",
       "avoid": [
         "text",
@@ -6400,21 +6406,27 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 cave-bat의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 수문장 cave-bat의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/cave-bat.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a bat swarm bite: dusty purple tattered wing streaks swirling into a burst with ember-orange glints. Avoid: text, letters, numbers, characters, creature, background, checkerboard, logo, watermark. Original HD anime game art, clean outlines, soft highlights. Square 768x768. Reference 1 is context only, omit all UI, platforms, figures, frames and scenery. Match reference 2 exactly in outline weight, cel steps, compact bloom and starburst readability. Use reference 3 for palette only. A white-hot jagged flash with orange ember sparks, surrounded by swooping torn scalloped energy trails in smoky plum, dusty violet and bright lilac, converging like opposing fang slashes. No literal wings, bats, mouths, signature or sound lettering. Keep clear alpha gaps and 6% transparent padding all around.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-squishy",
       "path": "assets/images/fx/hit/keeper-squishy.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soot slime splat: a black soot slime splash with smoke wisps and orange glowing droplets, comical and gooey. Image 1 is gameplay context only. Image 2 is the precise set reference for line weight, shading steps, starburst and tight bloom. Image 3 supplies only the glossy charcoal purple-black goo, curling smoke and ember-orange palette. A small white-hot jagged yellow-orange impact flash punches through the middle of a much larger explosive radial black splat with thick rounded elastic lobes and flying molten orange drops. Warm upper-left highlights, cool blue-violet shaded edges, crisp bold contours. Clean original 2D art, 768x768 square, 7% clear alpha padding on every side. No face, eyes, limbs, props, UI, platform, frame, signature, brands, black or white backdrop. Avoid: text, letters, numbers, characters, creature, background, checkerboard, logo, watermark.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soot slime splat: a black soot slime splash with smoke wisps and orange glowing droplets, comical and gooey.",
       "avoid": [
         "text",
@@ -6427,7 +6439,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 squishy의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 수문장 squishy의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6439,9 +6451,9 @@
       "path": "assets/images/fx/hit/keeper-wandering-dead.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a ghostly chill touch: translucent grey-blue ghost wisps spiraling into a cold pale burst with a few broken lantern glass fragments.",
       "avoid": [
         "text",
@@ -6454,21 +6466,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 wandering-dead의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 수문장 wandering-dead의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/wandering-dead.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a ghostly chill touch: translucent grey-blue ghost wisps spiraling into a cold pale burst with a few broken lantern glass fragments. Square 768x768. Image 1 is context only, never draw the screen, UI or platforms. Match image 2 impact sprite precisely in outline weight, sharp uneven radial spikes, cel layers and tight luminous bloom. Image 3 is palette and motif reference only: echo the tattered smoky folds in swirling tapered spectral trails, slate blue and silvery lavender with deep blue-violet outlines, vivid ice cyan around the brilliant white impact center. A few angular reflective glass splinters with tiny warm upper-left glints, no lantern itself. Keep clear alpha gaps between wisps, all tips inside a 6% transparent margin. No border, signature, black or white backdrop. Avoid: text, letters, numbers, characters, creature, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-skeleton",
       "path": "assets/images/fx/hit/keeper-skeleton.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow soldier spear jab: a dark smoky spear-thrust streak hitting an iron-grey impact flash with orange ember sparks.",
       "avoid": [
         "text",
@@ -6481,21 +6496,27 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 skeleton의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 수문장 skeleton의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/skeleton.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original 768x768 transparent RGBA battle hit sprite for an anime fantasy mobile dice board RPG. Reference 1 battle-now is scale context only, omit all scenery and UI. Reference 2 impact is the exact set style guide: match bold clean dark outline thickness, sharp irregular layered starburst silhouette, vivid 2–3 step cel shading, soft highlights and tight glow around a white-hot core. Reference 3 skeleton provides only palette and attack motif. Shadow soldier spear jab: a tapered dark smoky indigo-charcoal thrust streak shoots diagonally from lower left into a centered spiky iron-grey and silver impact flash with cool blue shadows, warm upper-left glints and vivid orange ember sparks flying out. Suggest a piercing jab through motion alone. Clear at small scale. Single isolated effect, fully contained with 6% clear margin on every side, genuine alpha transparency. No character, creature, face, hands, weapon, ground, pedestal, frame, scenery, background color, checkerboard, text, letters, numbers, logo, signature or watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-rock-giant",
       "path": "assets/images/fx/hit/keeper-rock-giant.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original 768x768 transparent RGBA sprite. Reference 1 is gameplay context only, omit the entire screen, UI and platforms. Match reference 2 impact sprite's outline weight, sharp graphic starburst shapes, shading steps and tight luminous bloom. Use reference 3 only for stone palette and ember fissures. Clean anime linework, warm upper-left highlights, cool shadows. Three distinct parallel sweeping tapered grey rock slash trails from upper right to lower left crossing one central white-gold impact flash, split by blazing orange fissures. A few chunky faceted stone chips and vivid sparks fly outward. Keep legible at small scale. No physical talons, limbs, face, props, frame, signature or black or white backdrop. Leave 6% clear padding on all sides. Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a stone gargoyle claw strike: grey stone claw slashes with ember-orange glowing cracks and flying stone shards. Avoid text, letters, numbers, characters, creature, background, checkerboard, logo, watermark.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a stone gargoyle claw strike: grey stone claw slashes with ember-orange glowing cracks and flying stone shards.",
       "avoid": [
         "text",
@@ -6508,7 +6529,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 rock-giant의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 수문장 rock-giant의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6520,9 +6541,12 @@
       "path": "assets/images/fx/hit/keeper-three-viper.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a fog serpent bite: a grey-teal mist serpent strike forming two fang-like streaks with a burst of teal fog and pale glow. Reference 1 is gameplay context only, omit all UI, platforms and scene. Match reference 2 impact.webp exactly in outline weight, cel steps and tight light bloom. Reference 3 gives silver-grey, blue shadow, luminous mint and teal palette and curling vapor shapes only. Show exactly two long curved tapering silver-white energy trails plunging side by side from above into a single jagged white-hot turquoise impact star, flanked by swirling grey-teal fog curls and sparse sparks. Strong clean silhouette readable at small scale. No literal snake, creature, face, mouth, body, objects, letters, numbers, logo, watermark, signature, frame, black or white backdrop or checkerboard. Square 768x768 RGBA sprite, 6% clear padding on all sides.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a fog serpent bite: a grey-teal mist serpent strike forming two fang-like streaks with a burst of teal fog and pale glow.",
       "avoid": [
         "text",
@@ -6535,7 +6559,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 three-viper의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 수문장 three-viper의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6547,9 +6571,12 @@
       "path": "assets/images/fx/hit/keeper-bog-beast.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow-hand grab: five charcoal-black smoky claw streaks closing in with glowing ember cracks and floating embers. Reference 1 is gameplay context only, omit all UI, stage and scenery. Match reference 2 impact sprite's contour weight, crisp stepped highlights, glow falloff and jagged white-gold central flash. Reference 3 supplies only charcoal-purple smoke and orange fissure materials. Arrange exactly five distinct curved tapering smoke slashes radially around the flash, tips converging inward, with clear transparent gaps between their swirling outer tails. Abstract kinetic shapes only, no anatomy, no creature. Readable at thumbnail size. Square 768x768, clear 6% padding on every side. No border, letters, numbers, signature, logos, watermark, checkerboard or opaque backdrop.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow-hand grab: five charcoal-black smoky claw streaks closing in with glowing ember cracks and floating embers.",
       "avoid": [
         "text",
@@ -6562,7 +6589,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 bog-beast의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 수문장 bog-beast의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6574,9 +6601,9 @@
       "path": "assets/images/fx/hit/keeper-wisp.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lantern spirit fire burst: a mischievous blue flame explosion with curling blue fire wisps and iron lantern glints.",
       "avoid": [
         "text",
@@ -6589,21 +6616,27 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 wisp의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 수문장 wisp의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/wisp.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a lantern spirit fire burst: a mischievous blue flame explosion with curling blue fire wisps and iron lantern glints. Reference 1 is context only, omit all scene, UI and platforms. Reference 2 is the precise set style target: match outline weight, stepped color bands, limited bloom, dynamic sharp impact silhouette and four-point sparks. From reference 3 use only the cobalt and electric cyan spirit fire and a few dark bronze iron flecks with warm gold bevel glints. A white-hot jagged central flash explodes into pointed rays interwoven with bold hooked, curling blue flame tongues, playful asymmetric pinwheel motion. Deep midnight blue ink edges, crisp clean anime linework, soft highlights. No literal lantern, eyes, face, body, frame, signature, other IP, solid backdrop or broad haze. Square 768x768, clear 6% transparent margins on all sides including sparks. Avoid: text, letters, numbers, characters, creature, background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-abyss-knight",
       "path": "assets/images/fx/hit/keeper-abyss-knight.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an abyss knight mace slam: a heavy black iron impact with green-glowing sigil rings and shadow smoke. Reference 1 battle-now is context only. Match reference 2 impact.webp in silhouette rhythm, outline weight, layered jagged starburst, crisp highlights and controlled bloom. Reference 3 abyss-knight supplies the charcoal violet iron, gold bevels and acid green diamond motif. A white-hot lime flash blasts black iron splinters radially through two foreshortened luminous elliptical shock rings marked with geometric diamond flares, with compact curling purple-black smoke behind. Warm upper-left highlights, cool shadows. Keep clear negative space and 6% transparent margin all sides. Square 768x768. No UI, frame, platform, letters, numbers, sound effects, runes resembling writing, logos, signatures, watermark, creatures, black or white backdrop or checkerboard.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: an abyss knight mace slam: a heavy black iron impact with green-glowing sigil rings and shadow smoke.",
       "avoid": [
         "text",
@@ -6616,7 +6649,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 abyss-knight의 전용 타격 (효과음 kung)",
+      "notes": "전투 효과: 수문장 abyss-knight의 전용 타격 (효과음 kung) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6628,9 +6661,12 @@
       "path": "assets/images/fx/hit/keeper-shadow-hound.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "tool": "image_gen",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow hound pounce bite: black smoke claw-and-fang streaks with ember-orange sparks and a smoky flame mane burst. Image 1 is battle context only, omit all UI, figures and platforms. Match image 2 impact sprite precisely in outline weight, cel layers and localized glow. Image 3 supplies charcoal, cool muted violet-blue smoke curls and fiery orange accents only. Three sweeping parallel diagonal black claw trails with ember cutting edges and opposing fang-shaped shadow spikes snap into a sharp white-gold impact star, smoky flame tufts whipping outward. Clear at small size. Original clean anime game art, soft highlights, warm upper-left accents, cool shadows. Square 768x768, keep all tips within inner 90%. No creature, face, jaws, lettering, numbers, border, backdrop, checkerboard, logo, signature, watermark or existing IP.",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow hound pounce bite: black smoke claw-and-fang streaks with ember-orange sparks and a smoky flame mane burst.",
       "avoid": [
         "text",
@@ -6643,7 +6679,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 shadow-hound의 전용 타격 (효과음 kwajik)",
+      "notes": "전투 효과: 수문장 shadow-hound의 전용 타격 (효과음 kwajik) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6655,9 +6691,9 @@
       "path": "assets/images/fx/hit/keeper-storm-caster.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a storm caster ghost-fire blast: a ghostly green flame burst with crackling green lightning and swirling fog.",
       "avoid": [
         "text",
@@ -6670,21 +6706,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 storm-caster의 전용 타격 (효과음 beonjjeok)",
+      "notes": "전투 효과: 수문장 storm-caster의 전용 타격 (효과음 beonjjeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/storm-caster.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create a single original 768x768 transparent RGBA battle hit sprite for an anime fantasy mobile dice board RPG. Reference 1 is for readability context only. Match reference 2 impact sprite's bold dark contour weight, clean 2–3 step cel shading, saturated color, compact glow, tiny four-point sparks and explosive silhouette. Reference 3 supplies motifs only. A storm caster ghost-fire blast! Hot white jagged impact core exploding radially into vivid yellow-lime and emerald curling ghost flames like the staff fire, with sharp forked green lightning crackling outward and two sweeping wisps of swirling blue-violet fog like the caster's spectral tail. Crisp manga special-move energy, soft highlights from upper left and cool shadows. Centered, readable small, leave a clear 7% transparent margin beyond every tip. True alpha including gaps. No character, creature, face, hands, weapons, staff, scene, UI, platform, ground, frame, black or white backdrop, checkerboard, text, lettering, numbers, logos, watermark, signature or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-blade-wraith",
       "path": "assets/images/fx/hit/keeper-blade-wraith.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a wraith general greatsword cleave: a huge black-and-crimson slash with ember-orange sparks and torn war-banner-like shadow ribbons.",
       "avoid": [
         "text",
@@ -6697,21 +6736,27 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 blade-wraith의 전용 타격 (효과음 seogeok)",
+      "notes": "전투 효과: 수문장 blade-wraith의 전용 타격 (효과음 seogeok) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/keepers/blade-wraith.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original square 768x768 RGBA transparent fantasy game FX sprite. Reference 1 is gameplay context only, omit the entire scene, UI, people and platforms. Precisely match reference 2 impact sprite's bold clean dark outline weight, 2-3 step cel shading, crisp saturated shapes and restrained soft highlight bloom. Reference 3 supplies only the crimson cape and cool black armor palette and cleaving energy motif. Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a wraith general greatsword cleave: a huge black-and-crimson slash with ember-orange sparks and torn war-banner-like shadow ribbons. A decisive curved diagonal slash from upper right to lower left through a compact white-hot angular starburst, ragged shadow trails with crimson folds. Readable at thumbnail size. Keep every tip and spark inside with 6% clear padding. No letters, numbers, creatures, faces, objects, frame, checkerboard, solid backdrop, logo, watermark, signature or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-hit-keeper-ancient-colossus",
       "path": "assets/images/fx/hit/keeper-ancient-colossus.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create a single original 768x768 transparent RGBA anime fantasy mobile RPG battle hit sprite. Image 1 is gameplay context only. Match image 2 precisely in bold dark outline thickness, clean 2–3 step cel shading, saturation, bright white-hot jagged flash and tight soft glow. Image 3 supplies palette and motifs only. Shadow dragon breath impact: an explosive burst of dark indigo and deep plum fog with curling pointed violet smoke tufts, split by branching luminous golden cracks radiating from one brilliant white-gold starburst core. A few gold disc-shaped scale fragments like the chest scales in image 3 fly outward at different angles with warm upper-left highlights and cool shadows. Sharp energetic silhouette readable at small size. Center the complete effect with 7% clear padding all sides, no clipping. True alpha transparency outside and between sparks. No scenery, screen, UI, ground, platforms, borders, solid backdrop, checkerboard, character, creature, face, hands, weapon, lettering, sound effect text, numbers, symbols, signature, brand, logo or watermark.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a shadow dragon breath impact: a dark fog explosion laced with golden glowing cracks and gold disc-shaped scale fragments flying.",
       "avoid": [
         "text",
@@ -6724,7 +6769,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 수문장 ancient-colossus의 전용 타격 (효과음 kwang)",
+      "notes": "전투 효과: 수문장 ancient-colossus의 전용 타격 (효과음 kwang) / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13",
       "references": [
@@ -6736,9 +6781,9 @@
       "path": "assets/images/fx/word-tang.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"탕!\" (Hangul 탕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Sharp silver-white letters with a smoky gunpowder burst and a ring of silver sparks, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -6749,18 +6794,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「탕!」: 총. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「탕!」: 총. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original 3:2 landscape 768x512 transparent game FX sprite. Reference 1 is battle context only, never draw the screen, UI, characters, platforms, scenery or props. Match reference 2 impact.webp in outline weight, vivid crisp stepped cel shading, sharp tapered rays and tight luminous bloom, translated to cool silver and navy. Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"탕!\" (Hangul 탕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Sharp silver-white letters with a smoky gunpowder burst and a ring of silver sparks, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. 탕 has ㅌ with three horizontal bars connected on the left at upper left, ㅏ at upper right with one short stroke pointing right, and a single round ㅇ underneath. Keep every stroke distinct. Keep the entire burst and spark tips inside frame. No English letters, other words, wrong Hangul, numbers, background fill, black or white backdrop, checkerboard, frame, logo, watermark or signature.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-daeng",
       "path": "assets/images/fx/word-daeng.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"댕!\" (Hangul 댕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bronze-gold metallic letters with concentric bell ring waves behind, thick dark brown outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -6771,18 +6819,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「댕!」: 종. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「댕!」: 종. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"댕!\" (Hangul 댕 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bronze-gold metallic letters with concentric bell ring waves behind, thick dark brown outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Single syllable block: open-right ㄷ at upper left, ㅐ (two uprights connected by one horizontal bar) upper right, round ㅇ centered below. Keep counters open. Reference 1 is context only. Match reference 2's bold line weight, vivid cel shading steps and restrained luminous highlights on the gold wave arcs. Warm upper left lighting, crisp clean anime fantasy game art. Center on landscape 3:2 canvas 768x512, clear margin all sides. No English letters, other words, wrong Hangul, numbers, background, black or white matte, checkerboard, logo, watermark, signature, scene, UI, characters, props, platforms, frame or border.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-jjaenggeurang",
       "path": "assets/images/fx/word-jjaenggeurang.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쨍그랑!\" (Hangul 쨍 + 그 + 랑 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Pale-blue glassy letters with sharp glass shard edges and flying shards, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -6793,18 +6844,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「쨍그랑!」: 유리·거울 깨짐. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「쨍그랑!」: 유리·거울 깨짐. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쨍그랑!\" (Hangul 쨍 + 그 + 랑 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Pale-blue glassy letters with sharp glass shard edges and flying shards, thick dark navy outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Reference 1 is overlay context only. Exclude all scenery, UI, people, props and platforms. Match reference 2's outline weight, vivid anime fantasy cel shading steps and restrained luminous highlights, in icy cyan with cool blue shadows and upper-left glints. Original standalone 3:2 landscape 768x512 sprite. Preserve clear Hangul counters and strokes, especially 쨍 (ㅉ + ㅐ + ㅇ), 그 (ㄱ + ㅡ), 랑 (ㄹ + ㅏ + ㅇ). One line: 쨍그랑! Keep every shard inside the frame. No canvas border, signature, solid backdrop or checkerboard. Avoid: english letters, other words, wrong hangul, numbers, background, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-hwiing",
       "path": "assets/images/fx/word-hwiing.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"휘잉!\" (Hangul 휘 + 잉 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Light white and sky-blue letters swept by curling wind streaks and small feathers, thick dark blue outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -6815,18 +6869,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「휘잉!」: 바람. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「휘잉!」: 바람. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original transparent 3:2 landscape 768x512 fantasy anime RPG battle overlay sprite. Image 1 is context only, never draw the screen, UI, characters, objects or platforms. Image 2 is the same set's style reference: match its bold clean ink weight, vivid stepped cel shading and tight soft highlight bloom in a cool wind palette, light from upper left. Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"휘잉!\" (Hangul 휘 + 잉 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Light white and sky-blue letters swept by curling wind streaks and small feathers, thick dark blue outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Keep every tip inside frame. Preserve 휘 (ㅎ above ㅜ with tall ㅣ on right) and 잉 (ㅇ beside ㅣ with ㅇ below) clearly readable. Avoid english letters, other words, wrong hangul, numbers, background, logo, watermark, signature, frame, existing IP, black or white fill behind artwork, checkerboard.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-cheolsseok",
       "path": "assets/images/fx/word-cheolsseok.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create a single original 768x512 landscape 3:2 transparent overlay. Image 1 (battle-now.webp) is usage context only. Image 2 (impact.webp) is the style reference for outline weight, sharp cel shading steps and localized spark glow. Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"철썩!\" (Hangul 철 + 썩 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bold mustard-yellow and brown letters with a whip-crack spark and motion curve, thick black outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. 철 has ㅊ ㅓ ㄹ and 썩 has double ㅆ ㅓ ㄱ. Keep both syllables clearly readable. Clean lines, vivid color, warm upper-left highlights, cool deep shadows. Fit all tips inside the canvas. No English letters, other words, wrong Hangul, numbers, background, black or white backdrop, checkerboard, logo, watermark, signature, frame, UI, people, props, platforms or existing IP.",
+      "tool": "image_gen",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"철썩!\" (Hangul 철 + 썩 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bold mustard-yellow and brown letters with a whip-crack spark and motion curve, thick black outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -6837,7 +6897,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「철썩!」: 채찍. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「철썩!」: 채찍. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     }
