@@ -5024,9 +5024,9 @@
       "path": "assets/images/fx/slash.webp",
       "kind": "fx",
       "style": "B",
-      "size": "1024x512",
+      "size": "768x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A huge sharp crescent sword slash arc sweeping from lower left to upper right, a thick white-hot core edge fading into gold and orange flame-like trailing edge, a few thin parallel speed streaks following the arc, small sparkles at the tip.",
       "avoid": [
         "text",
@@ -5040,18 +5040,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 검 휘두르기 궤적",
+      "notes": "전투 효과: 검 휘두르기 궤적 / 게임용 768x384로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Original HD anime fantasy game FX sprite, wide 2:1 landscape 1024x512. Reference 1 is overlay context only, omit the entire screen, people, platforms and UI. Match reference 2 exactly in dark burgundy outline weight, crisp cel color steps, soft highlights and tight luminous bloom, but replace its explosion silhouette entirely with a long curved slash. Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A huge sharp crescent sword slash arc sweeping from lower left to upper right, a thick white-hot core edge fading into gold and orange flame-like trailing edge, a few thin parallel speed streaks following the arc, small sparkles at the tip. Taper both ends to fine points, with crimson outer accents and tiny four-point glints. Keep every spark and both tips inside the canvas with 5% transparent padding. No frame, pedestal, signature, brand or existing IP. Avoid: text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-impact",
       "path": "assets/images/fx/impact.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A comic-book impact starburst explosion: a jagged spiky star shape with many sharp uneven points, layered white center, bright yellow, orange and red outer rings, thick dark outline around the outer spikes, a few flying debris chips and small stars around it.",
       "avoid": [
         "text",
@@ -5065,18 +5068,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 맞은 자리 폭발 (모든 공격 공통)",
+      "notes": "전투 효과: 맞은 자리 폭발 (모든 공격 공통) / 게임용 512x512로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A comic-book impact starburst explosion: a jagged spiky star shape with many sharp uneven points, layered white center, bright yellow, orange and red outer rings, thick dark outline around the outer spikes, a few flying debris chips and small stars around it. Square 768x768. Attached battle screenshot is for color and scale context only. Draw only the isolated FX sprite. Original HD anime game art, clean confident ink, crisp cel layers and restrained soft highlights, warm upper-left accents, cool dark ink shadows. Dynamic asymmetrical silhouette readable even at thumbnail size. Keep every spark and tip within the central 88% of the canvas with real transparent padding. Avoid: text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark, signature, sound effect lettering, UI, platforms, frame, existing IP or brand imitation.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-shockwave",
       "path": "assets/images/fx/shockwave.webp",
       "kind": "fx",
       "style": "B",
-      "size": "1024x512",
+      "size": "768x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Draw a hollow horizontal ellipse of orange-white energy with big billowing tan dust puffs and flying brown boulders erupting UP from the rear rim. Ground slam shockwave. Center of ellipse open transparent, thin branching jagged lava-orange fissures radiating outward along the invisible floor from the front rim. Low 3/4 view. NO starburst, NO central explosion, NO diagonal orbit. Reference 2 is for ink thickness, glow and colors ONLY, completely change silhouette. Reference 1 context only. requested Wide 2:1 canvas, 1024x512. Image 1 is only game context. Image 2 is the matching set reference: match its bold dark wine outline thickness, crisp shading steps, orange-gold-white highlights and tight bloom, faceted stones with warm upper-left highlights and cool shadows. Emphasize the wide elliptical energy hoop, with clear transparent gaps between jagged light fissures. Keep every spark inside 5% clear margins. Original clean anime game art. No ground disc, platform, UI, frame, text, letters, numbers, characters, props, background, black or white backdrop, checkerboard, logo, signature or watermark.",
+      "tool": "image_gen",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A ground-pound shockwave seen from a low three-quarter view: a flat glowing orange-white ring burst spreading over the ground, radiating cracks of glowing lava-orange light, chunks of brown stone and dust clouds flying upward from the ring.",
       "avoid": [
         "text",
@@ -5090,7 +5099,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 내려찍기(지팡이·둔기) 충격파",
+      "notes": "전투 효과: 내려찍기(지팡이·둔기) 충격파 / 게임용 768x384로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5099,9 +5108,12 @@
       "path": "assets/images/fx/magic.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A magic spell burst: a glowing violet and cyan magic circle with simple geometric rune ticks (no letters), exploding with a bright white-blue star flash in the center, glowing orbs and sparkles flying outward, thin light rays. Image 1 is gameplay context only. Image 2 is the exact set style reference: match its dark tapered outlines, cel shading steps, four-point gleams and localized bloom, in cool spell colors with rich blue #2F6FD6 accents, soft highlights from upper left. Original anime fantasy art. Keep the circle face-on with transparent gaps between luminous strokes, dramatic uneven length spikes, clear at small size. Square 768x768 with 6% clear padding on every side including all rays. Avoid: text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark, UI, platforms, props, border, signature, existing IP.",
+      "tool": "image_gen",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A magic spell burst: a glowing violet and cyan magic circle with simple geometric rune ticks (no letters), exploding with a bright white-blue star flash in the center, glowing orbs and sparkles flying outward, thin light rays.",
       "avoid": [
         "text",
@@ -5115,7 +5127,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 마법(성배 계열) 폭발",
+      "notes": "전투 효과: 마법(성배 계열) 폭발 / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5124,9 +5136,12 @@
       "path": "assets/images/fx/claw.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. Three parallel diagonal monster claw slash marks tearing through the air from upper right to lower left, each mark a tapered blade-like stripe with a hot magenta-white core and dark crimson-purple edges, ragged torn edges and small dark-red sparks. Reference 1 (battle-now.webp) is gameplay context only. Reference 2 (impact.webp) defines the exact outline thickness, crisp cel shading steps, and tight highlight bloom of this original effect set. Match its rendering in magenta, without the explosion shape. Exactly three clearly separated slashes, the middle longest, transparent gaps, sharp tips fully inside a 6% clear margin. Square 768x768 RGBA. Avoid: text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark, signature, frame, UI, actual claws, hands or props.",
+      "tool": "image_gen",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. Three parallel diagonal monster claw slash marks tearing through the air from upper right to lower left, each mark a tapered blade-like stripe with a hot magenta-white core and dark crimson-purple edges, ragged torn edges and small dark-red sparks.",
       "avoid": [
         "text",
@@ -5140,7 +5155,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 괴물 할퀴기",
+      "notes": "전투 효과: 괴물 할퀴기 / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5149,9 +5164,9 @@
       "path": "assets/images/fx/thrust.webp",
       "kind": "fx",
       "style": "B",
-      "size": "1024x384",
+      "size": "768x288",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A piercing thrust streak pointing right: a long narrow cone of light that is thin on the left and ends in a sharp bright spear-tip flash on the right, white-cyan core with icy blue edges, a ring of air pressure wave around the tip, thin speed lines.",
       "avoid": [
         "text",
@@ -5165,18 +5180,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 찌르기·총검 일직선 궤적",
+      "notes": "전투 효과: 찌르기·총검 일직선 궤적 / 게임용 768x288로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A piercing thrust streak pointing right: a long narrow cone of light that is thin on the left and ends in a sharp bright spear-tip flash on the right, white-cyan core with icy blue edges, a ring of air pressure wave around the tip, thin speed lines. Wide 1024x384 horizontal sprite. Image 1 is battle context only. Image 2 is the matching set reference: match its exact contour weight, crisp angular color steps and tight soft bloom, translated to navy outlines and vivid ice blues. Straight horizontal axis, one foreshortened elliptical pressure ring near the right-hand flare. Keep all tips and sparks inside with clear alpha padding all around. Original clean anime linework with soft highlights. No UI, platform, frame, props, signature or existing IP. Avoid: text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-cross-slash",
       "path": "assets/images/fx/cross.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. An X-shaped double cross slash: two crossing sharp slash arcs with white-hot cores and gold-orange edges, a bright star flash where they cross, small sparks scattering. Image 1 is gameplay context only, omit all UI, platforms and figures. Match image 2 precisely for ink thickness, dark burgundy contours, cel shading steps and soft highlight bloom. Keep the central flash compact so two long sweeping tapered diagonals dominate, clearly readable at small scale. Square 768x768, all tips and sparks contained within the middle 88%, clear alpha around all edges. Avoid text, letters, numbers, characters, background, black background, white background, checkerboard, logo, watermark, signature, frame.",
+      "tool": "image_gen",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. An X-shaped double cross slash: two crossing sharp slash arcs with white-hot cores and gold-orange edges, a bright star flash where they cross, small sparks scattering.",
       "avoid": [
         "text",
@@ -5190,7 +5211,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 돌진 연속 베기",
+      "notes": "전투 효과: 돌진 연속 베기 / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5199,9 +5220,12 @@
       "path": "assets/images/fx/sparks.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Image 1 (art/refs/battle/battle-now.webp) is gameplay context only. Image 2 (assets/images/fx/impact.webp) is the style reference. Match its outline weight, crisp cel color steps and localized soft glow exactly for a distinct companion spark sprite. Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A spray of hit sparks bursting outward from the center: many short sharp yellow-white light streaks and tiny glowing fragments, a small bright flash in the middle, a few four-point star glints. Keep the flash compact and leave generous transparent gaps between the separate tapered sparks. Vary lengths, angles and spacing, with golden orange and dark burgundy edges. Original clean anime game art. Square 768x768, all tips inside with 7% clear margins. No large solid explosion, no UI, platforms, props, border, letters, text, numbers, signature, logo, watermark, black or white backdrop or checkerboard.",
+      "tool": "image_gen",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A spray of hit sparks bursting outward from the center: many short sharp yellow-white light streaks and tiny glowing fragments, a small bright flash in the middle, a few four-point star glints.",
       "avoid": [
         "text",
@@ -5215,7 +5239,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 맞을 때 튀는 불꽃",
+      "notes": "전투 효과: 맞을 때 튀는 불꽃 / 게임용 512x512로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5224,9 +5248,9 @@
       "path": "assets/images/fx/shield.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x768",
+      "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A defensive magic barrier seen from the front: a round translucent glowing shield made of hexagonal light panels, cyan-blue with a bright white rim and gold lantern-light glow in the center, a few panels cracking with white light flares.",
       "avoid": [
         "text",
@@ -5240,18 +5264,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "전투 효과: 방어 빛 방패",
+      "notes": "전투 효과: 방어 빛 방패 / 게임용 512x512로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Battle hit effect sprite for an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot white core. One single effect only, no characters, no weapons, no ground, no background scenery. Fully transparent background (alpha channel), effect centered with a small empty margin. A defensive magic barrier seen from the front: a round translucent glowing shield made of hexagonal light panels, cyan-blue with a bright white rim and gold lantern-light glow in the center, a few panels cracking with white light flares. Reference 1 (battle-now.webp) is gameplay context only. Reference 2 (impact.webp) is the exact FX set style guide for ink weight, cel steps, tapered four-point sparks and tight bloom. Original clean anime art with warm upper-left highlights and deep blue shadow edges. Large readable honeycomb facets with genuinely see-through interiors, intense luminous seams and a compact golden impact flash. No literal lantern, UI, frame, platform, text, letters, numbers, signature, logo, watermark, black or white backdrop or checkerboard. Keep every spark inside a clear 6% margin. Square 768x768.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-kwang",
       "path": "assets/images/fx/word-kwang.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쾅!\" (Hangul 쾅 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bold explosive red-orange letters with yellow inner gradient, thick black outline and white outer stroke, jagged burst behind. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Landscape 3:2, target 768x512. Reference 1 battle-now.webp is only for readability context. Reference 2 impact.webp is the same set, match its burst line weight, crisp cel-shaded angular red, orange, gold and white color steps and selective luminous highlights exactly. Original anime fantasy game art, warm highlights from upper left. Keep the oversized lettering dominant in front. Precisely “쾅!” with ㅋ (two horizontal strokes joined at right) over ㅗ on left, ㅏ on right, round ㅇ underneath, all in one syllable block followed by !. Keep every tip within 5% clear margins. No English letters, other words, wrong Hangul, numbers, background, black or white canvas, checkerboard, logo, signature, watermark, frame, UI, scenery, people, props or platforms.\n\nEdit the generated 쾅! game sprite. Keep the exact Korean lettering “쾅!”, shape, colors, highlights, shards, and jagged burst. Remove all surrounding fog, diffuse glow and colored background between and beyond the points and sparks. Crisp die-cut silhouette with completely transparent empty space outside every spike, spark and arc, alpha zero. Shrink the entire effect slightly to leave 6% clear transparent margin on all four sides. 3:2 landscape. No new elements or text.",
+      "tool": "image_gen",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쾅!\" (Hangul 쾅 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Bold explosive red-orange letters with yellow inner gradient, thick black outline and white outer stroke, jagged burst behind. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -5262,7 +5292,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「쾅!」: 큰 타격. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「쾅!」: 큰 타격. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -5271,9 +5301,9 @@
       "path": "assets/images/fx/word-seogeok.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"서걱!\" (Hangul 서 + 걱 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Sharp slanted cyan-white letters with blade-like cut edges, thick dark navy outline and white outer stroke, speed streaks. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -5284,18 +5314,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「서걱!」: 베기. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「서걱!」: 베기. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"서걱!\" (Hangul 서 + 걱 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Sharp slanted cyan-white letters with blade-like cut edges, thick dark navy outline and white outer stroke, speed streaks. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Reference 1 is battle overlay context only. Match reference 2 impact sprite in bold line weight, vivid stepped cel shading and tight luminous highlights, using the requested icy cyan palette with upper-left highlights and blue shadows. Original fantasy game sprite, landscape 3:2 for 768x512. Keep all tips and streaks fully inside with transparent space on all four sides. No explosion, scene, UI, people, props, platform, frame, black or white backdrop, checkerboard, signature or existing IP. Avoid: english letters, other words, wrong hangul, numbers, background, logo, watermark.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-kung",
       "path": "assets/images/fx/word-kung.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쿵!\" (Hangul 쿵 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Heavy chunky brown-orange letters with stone texture and cracks, thick black outline and white outer stroke, small dust puffs. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -5306,18 +5339,21 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「쿵!」: 내려찍기. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「쿵!」: 내려찍기. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"쿵!\" (Hangul 쿵 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Heavy chunky brown-orange letters with stone texture and cracks, thick black outline and white outer stroke, small dust puffs. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Landscape 3:2 sprite for 768x512. Render exactly “쿵!” as a single Hangul block (ㅋ over ㅜ over ㅇ with a clear round hole) and one exclamation point. Reference 1 is game context only. Match reference 2's bold contour weight, vivid cel shading steps and subtle luminous highlights on the stone facets, warm top-left lighting, cool deep shadows. Keep the small dust puffs low on both sides. Clean original anime fantasy game art. No explosion behind lettering, no characters, props, board, platform, UI, frame, English letters, extra words, incorrect Hangul, numbers, brand, logo, watermark, signature, solid backdrop or checkerboard. All edges fully inside canvas. Strict flat sticker cutout. NO outer glow, NO halo, NO haze or drop shadow, all light confined inside the orange letter faces. Alpha zero immediately outside the crisp white keyline and inside the hole of ㅇ. Separate the three Hangul components with distinct black lines, visibly show the downward central stem of ㅜ. Leave 8% completely empty transparent padding all around.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-beonjjeok",
       "path": "assets/images/fx/word-beonjjeok.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"번쩍!\" (Hangul 번 + 쩍 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Glowing violet and white letters with light rays and sparkles, thick dark purple outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -5328,18 +5364,24 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「번쩍!」: 마법. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「번쩍!」: 마법. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original 3:2 landscape 768x512 transparent game FX sprite. Reference 1 is battle context only, omit the entire screen, UI, people, props and platforms. Match reference 2's bold contour weight, crisp saturated anime fantasy cel shading steps, sharp four-point sparkles and restrained luminous bloom, translated to violet magic with upper-left highlights. Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"번쩍!\" (Hangul 번 + 쩍 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Glowing violet and white letters with light rays and sparkles, thick dark purple outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin. Keep all rays inside canvas with 6% clear space. No frame, black or white backdrop, checkerboard, English letters, other words, wrong Hangul, numbers, background, logo, watermark or signature.",
+      "tool": "image_gen"
     },
     {
       "id": "fx-word-kwajik",
       "path": "assets/images/fx/word-kwajik.webp",
       "kind": "fx",
       "style": "B",
-      "size": "768x512",
+      "size": "512x341",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one original transparent 768x512 landscape RPG overlay. Image 1 is battle context only. Image 2 is style reference for crisp anime ink weight, vivid cel shading and restrained luminous highlights from upper left. Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"콰직!\" (Hangul 콰 + 직 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Torn crimson and black letters with ragged claw-mark edges, thick black outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin on all sides. Preserve clear letter structure 콰 (ㅋ + ㅘ) 직 (ㅈ + ㅣ + final ㄱ). No English letters, other words, wrong Hangul, numbers, background, logo, watermark, signature, frame, characters, UI, platforms, burst or separate decorations. No black, white or checkerboard backdrop.",
+      "tool": "image_gen",
       "prompt": "Manga sound-effect lettering for an anime mobile game battle: exactly the Korean word \"콰직!\" (Hangul 콰 + 직 then an exclamation mark), written correctly and legibly, huge dynamic hand-drawn comic lettering slightly tilted upward to the right. Torn crimson and black letters with ragged claw-mark edges, thick black outline and white outer stroke. Only this word, nothing else. Fully transparent background (alpha channel), small empty margin.",
       "avoid": [
         "english letters",
@@ -5350,7 +5392,7 @@
         "logo",
         "watermark"
       ],
-      "notes": "효과음 글자 「콰직!」: 할퀴기·결정타. 한글이 틀리면 다시 그리기",
+      "notes": "효과음 글자 「콰직!」: 할퀴기·결정타. 한글이 틀리면 다시 그리기 / 게임용 512x341로 줄임",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     }

@@ -366,7 +366,7 @@ export class BattleStage {
   /** 방어 쪽: 대표 캐릭터가 막는 자세(뒤로 살짝 기울고 앞에 빛 방패) */
   private guard(speed: number): void {
     const hero = this.heroes[1];
-    if (this.fx.sprite(FX.shield, SIDE_X - 70, PLATFORM_Y - 70, { width: 170, hold: 1500, alpha: 0.9 }, speed)) {
+    if (this.fx.sprite(FX.shield, SIDE_X - 70, PLATFORM_Y - 70, { width: 170, hold: 1500, alpha: 0.6 }, speed)) {
       if (hero) this.scene.tweens.add({ targets: hero, angle: 6, duration: 160 / speed, yoyo: true, hold: 1300 / speed });
       return;
     }
