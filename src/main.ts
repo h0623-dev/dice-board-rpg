@@ -3,6 +3,7 @@ import { BootScene } from './game/BootScene';
 import { ChronicleScene } from './game/ChronicleScene';
 import { CollectionScene } from './game/CollectionScene';
 import { FieldScene } from './game/FieldScene';
+import { GuideScene } from './game/GuideScene';
 import { LobbyScene } from './game/LobbyScene';
 import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
@@ -19,7 +20,7 @@ const game = new Game({
   height: gameHeight(window.innerWidth, window.innerHeight),
   backgroundColor: '#1c130c',
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene],
+  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, GuideScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
 });

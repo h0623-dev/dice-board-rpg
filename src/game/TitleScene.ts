@@ -109,7 +109,8 @@ export class TitleScene extends Scene {
   /** 왼쪽 위: 내 연대기 (등유 지갑) */
   private chronicleButton(): void {
     const save = loadSave();
-    button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 300, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
+    button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 280, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
+    button(this, 306, 16, '규칙', () => this.scene.start('guide'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
   }
 
   private fullscreenButton(): void {

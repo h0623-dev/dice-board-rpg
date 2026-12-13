@@ -195,6 +195,12 @@ export class FieldScene extends Scene {
     shade.on('pointerup', close);
   }
 
+  /** 규칙 안내를 판 위에 띄움 (판과 턴 시계는 멈춤) */
+  private openGuide(): void {
+    this.scene.pause();
+    this.scene.launch('guide', { from: 'field' });
+  }
+
   /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
   private recordGame(): { oil: number; wallet: number } | null {
     if (this.humans.size === 0) return null;
@@ -262,6 +268,7 @@ export class FieldScene extends Scene {
       [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => void (this.speed = this.speed === 1 ? 3 : 1)],
       ['진행 기록 보기', () => this.showLog()],
+      ['규칙 안내', () => this.openGuide()],
       ['처음 화면으로', () => this.confirmLeave()],
     ];
     const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
