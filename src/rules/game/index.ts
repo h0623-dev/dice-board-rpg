@@ -7,3 +7,4 @@ export * from './setup';
 export * from './legal';
 export * from './bot';
 export * from './simulate';
+export * from './result';

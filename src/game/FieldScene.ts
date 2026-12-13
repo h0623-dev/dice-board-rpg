@@ -4,6 +4,9 @@ import {
   TILE_NAMES,
   applyAction,
   botAction,
+  timeoutAction,
+  gameResult,
+  matchGp,
   chessman,
   createGame,
   currentPlayer,
@@ -51,6 +54,8 @@ export interface FieldData {
   seed?: number;
   /** 대기방에서 정한 게임 설정 (없으면 기본 편성 4명). seed는 위 seed로 바꿔 씀 */
   config?: GameConfig;
+  /** 턴 제한 시간(초). 사람 차례에 이 시간이 지나면 자동 굴림 [제안]. 비우면 제한 없음 */
+  turnTime?: number | null;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -84,7 +89,7 @@ export class FieldScene extends Scene {
   private overlay!: BattleStage;
   /** 카메라를 마지막으로 맞춘 차례 (턴·플레이어·대기 종류가 바뀌면 그 유닛으로) */
   private focusKey = '';
-  private logLines: { text: string; color: string }[] = [];
+  private logLines: { text: string; color: string; turn: boolean }[] = [];
   private ticker!: GameObjects.Text;
   private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
@@ -98,13 +103,18 @@ export class FieldScene extends Scene {
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
   private rollBtn!: GameObjects.Container;
   private rollAction: Action | null = null;
+  /** 턴 제한 시간: 남은 초, 1초 시계, 시계를 건 상태 (같은 상태에서 다시 그려도 처음부터 세지 않게) */
+  private clockLeft = 0;
+  private clock: Phaser.Time.TimerEvent | null = null;
+  private clockFor: GameState | null = null;
+  private clockBadge!: GameObjects.Container;
 
   constructor() {
     super('field');
   }
 
   init(data: FieldData): void {
-    this.data0 = { humans: data.humans ?? [0], players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config };
+    this.data0 = { humans: data.humans ?? [0], players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.turnTime ?? null };
     this.humans = new Set(this.data0.humans);
     this.busy = false;
     this.submenu = null;
@@ -112,6 +122,8 @@ export class FieldScene extends Scene {
     this.popup = null;
     this.logLines = [];
     this.focusKey = '';
+    this.clock = null;
+    this.clockFor = null;
   }
 
   create(): void {
@@ -133,6 +145,7 @@ export class FieldScene extends Scene {
     this.drawTopBar();
     this.drawTicker();
     this.drawRollButton();
+    this.drawClock();
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
@@ -271,28 +284,124 @@ export class FieldScene extends Scene {
     return new Promise((r) => this.time.delayedCall(760 / this.speed, r));
   }
 
+  // ─── 턴 제한 시간 ─────────────────────────────────
+
+  /** 판 오른쪽 위 모래시계 원: 사람 차례에만 남은 초를 보여 줌 */
+  private drawClock(): void {
+    const [x, y] = [this.BOARD.x + this.BOARD.w - 52, this.BOARD.y + 52];
+    const ring = this.add.circle(0, 0, 38, 0x1c120a, 0.88).setStrokeStyle(3, COLOR.brass);
+    const label = text(this, 0, -4, '', 30, COLOR.ink, { fontStyle: '900' }).setOrigin(0.5);
+    const unit = text(this, 0, 22, '초', 15, COLOR.muted).setOrigin(0.5);
+    this.clockBadge = this.add.container(x, y, [ring, label, unit]).setDepth(940).setVisible(false);
+  }
+
+  /** 사람이 고를 차례가 새로 오면 처음부터 셈 (같은 상태면 이어서) */
+  private startClock(): void {
+    const limit = this.data0.turnTime;
+    if (!limit || this.state.pending.kind === 'over') return this.stopClock();
+    if (this.clockFor === this.state && this.clock) return;
+    this.stopClock();
+    this.clockFor = this.state;
+    this.clockLeft = limit;
+    this.showClock();
+    this.clock = this.time.addEvent({
+      delay: 1000,
+      repeat: limit - 1,
+      callback: () => {
+        this.clockLeft -= 1;
+        this.showClock();
+        if (this.clockLeft <= 0) this.timeUp();
+      },
+    });
+  }
+
+  private stopClock(): void {
+    this.clock?.remove();
+    this.clock = null;
+    this.clockFor = null;
+    this.clockBadge?.setVisible(false);
+  }
+
+  private showClock(): void {
+    const [ring, label] = this.clockBadge.list as [GameObjects.Arc, GameObjects.Text];
+    const hurry = this.clockLeft <= 5;
+    label.setText(String(Math.max(0, this.clockLeft))).setColor(hurry ? '#ff6b5a' : COLOR.ink);
+    ring.setStrokeStyle(3, hurry ? 0xff6b5a : COLOR.brass);
+    this.clockBadge.setVisible(true);
+    if (hurry) this.tweens.add({ targets: this.clockBadge, scale: 1.15, duration: 120, yoyo: true });
+  }
+
+  /** 시간이 다 됨: 열린 창을 닫고 대신 행동 (차례 시작이면 굴림) */
+  private timeUp(): void {
+    this.stopClock();
+    if (this.busy || this.state.pending.kind === 'over') return;
+    this.menu && this.toggleMenu();
+    this.toast('시간 초과 · 자동으로 진행합니다');
+    this.act(timeoutAction(this.state));
+  }
+
   /** 판 아래 한 줄: 가장 최근 일 */
   private drawTicker(): void {
     // 가죽 띠 위에 연대기 한 줄
-    this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9).setOrigin(0).setDepth(400);
+    // 띠를 누르면 진행 기록 창
+    this.add
+      .rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9)
+      .setOrigin(0)
+      .setDepth(400)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerup', () => this.showLog());
+    text(this, this.BOARD.x + this.BOARD.w - 12, this.BOARD.y + this.BOARD.h - 19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(401);
     this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 2, COLOR.brass).setOrigin(0).setDepth(400);
     this.ticker = text(this, this.BOARD.x + 14, this.BOARD.y + this.BOARD.h - 19, '', 19).setOrigin(0, 0.5).setDepth(401);
   }
 
   private log(e: GameEvent): void {
     const color = EVENT_COLOR[e.type] ?? COLOR.ink;
-    this.logLines.push({ text: e.text, color });
-    if (this.logLines.length > 200) this.logLines.shift();
+    this.logLines.push({ text: e.text, color, turn: e.type === 'turn' });
+    if (this.logLines.length > 300) this.logLines.shift();
     this.ticker?.setText(e.text).setColor(color).setFontSize(19);
-    if (this.ticker) fitText(this.ticker, this.BOARD.w - 28, 15);
+    if (this.ticker) fitText(this.ticker, this.BOARD.w - 100, 15);
   }
 
+  /** 진행 기록 창: 판 전체를 덮고, 위아래로 끌어 지난 일을 봄 (처음엔 가장 최근이 보이게 맨 아래) */
   private showLog(): void {
-    const lines = this.logLines.slice(-24);
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, this.BOARD.w, this.BOARD.h, 0x1a1009, 0.95).setOrigin(0)];
-    parts.push(text(this, 20, 16, '진행 기록 (누르면 닫힘)', 18, COLOR.gold));
-    lines.forEach((l, i) => parts.push(fitText(text(this, 20, 50 + i * 24, l.text, 16, l.color), this.BOARD.w - 40)));
-    this.openPopup(this.add.container(this.BOARD.x, this.BOARD.y, parts), parts[0] as GameObjects.Rectangle);
+    const { x: bx, y: by, w: bw, h: bh } = this.BOARD;
+    const head = 64;
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, bh, 0x1a1009, 0.96).setOrigin(0).setInteractive()];
+    parts.push(text(this, 20, head / 2, `진행 기록 · ${this.state.turn.number}턴째`, 20, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    parts.push(text(this, 20, bh - 20, '위아래로 끌어서 보기', 16, COLOR.muted).setOrigin(0, 0.5));
+    parts.push(this.add.rectangle(12, head, bw - 24, 2, COLOR.brass).setOrigin(0));
+    // 기록 줄: 턴 시작 줄은 굵게, 앞에 틈
+    const list = this.add.container(0, 0);
+    let y = 0;
+    for (const l of this.logLines) {
+      if (l.turn && y > 0) y += 10;
+      const t = text(this, l.turn ? 20 : 34, y, l.text, l.turn ? 19 : 17, l.turn ? COLOR.gold : l.color, { fontStyle: l.turn ? 'bold' : 'normal', wordWrap: { width: bw - 60 } });
+      list.add(t);
+      y += t.height + 6;
+    }
+    const view = { top: head + 8, h: bh - head - 48 };
+    const minY = Math.min(view.top, view.top + view.h - y);
+    list.y = minY;
+    const maskShape = this.make.graphics({}, false).fillRect(bx, by + view.top, bw, view.h);
+    list.setMask(maskShape.createGeometryMask());
+    parts.push(list);
+    const c = this.add.container(bx, by, parts);
+    c.add(button(this, bw - 128, 8, '닫기', () => this.closePopup(), { w: 116, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    // 끌어서 스크롤
+    let last: number | null = null;
+    const bg = parts[0] as GameObjects.Rectangle;
+    bg.on('pointerdown', (p: Phaser.Input.Pointer) => (last = p.y));
+    bg.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (last === null || !p.isDown) return;
+      list.y = Phaser.Math.Clamp(list.y + p.y - last, minY, view.top);
+      last = p.y;
+    });
+    bg.on('pointerup', () => (last = null));
+    bg.on('pointerout', () => (last = null));
+    c.once('destroy', () => maskShape.destroy());
+    this.popup?.destroy();
+    this.popup = c.setDepth(700);
   }
 
   private showTileTip(id: TileId | null, x: number, y: number, sticky: boolean): void {
@@ -384,6 +493,8 @@ export class FieldScene extends Scene {
     this.focusPending();
     if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (아래)');
 
+    if (human && !this.busy) this.startClock();
+    else this.stopClock();
     if (s.pending.kind === 'over') this.showGameOver();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => this.step(botAction(this.state)));
   }
@@ -439,6 +550,7 @@ export class FieldScene extends Scene {
   private async step(a: Action): Promise<void> {
     if (this.busy) return;
     this.busy = true;
+    this.stopClock();
     this.updateRollButton(null, '');
     this.tileChoice = null;
     this.board.highlight([]);
@@ -687,30 +799,51 @@ export class FieldScene extends Scene {
 
   // ─── 끝 ───────────────────────────────────────────
 
+  /** 결과 화면: 순위 · 남은 거리 · 전투 승 · 얻은 등유(GP) (기획서 3절 결과, 15절 보상) */
   private showGameOver(): void {
     if (this.gameOver) return;
     const s = this.state;
+    const rows = gameResult(s);
     const cx = this.BOARD.x + this.BOARD.w / 2;
     const cy = this.BOARD.y + this.BOARD.h / 2;
-    // 8명까지: 줄 간격을 줄이고 상자를 늘림
-    const ranking = s.ranking ?? [];
-    const rowH = ranking.length > 4 ? 34 : 42;
-    const boxH = 210 + ranking.length * rowH;
-    const top = -boxH / 2;
-    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
-    const winSide = this.teamMode() && ranking.length ? s.players[ranking[0]].alliance : null;
-    parts.push(text(this, 0, top + 40, winSide === null ? '게임 끝' : `게임 끝 · ${SIDE_NAMES[winSide]} 승리!`, 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
-    ranking.forEach((pid, i) => {
-      const p = s.players[pid];
-      const y = top + 100 + i * rowH;
-      parts.push(this.add.rectangle(-200, y, 18, 18, playerColor(pid)).setOrigin(0, 0.5));
-      const side = winSide === null ? '' : `${SIDE_NAMES[p.alliance]} · `;
-      parts.push(text(this, -170, y, `${i + 1}위  ${side}${p.name}  · 전투 승 ${p.battleWins}`, ranking.length > 4 ? 20 : 22).setOrigin(0, 0.5));
+    const bw = Math.min(680, this.BOARD.w - 24);
+    const rowH = rows.length > 4 ? 46 : 54;
+    const boxH = Math.min(this.BOARD.h - 16, 268 + rows.length * rowH);
+    const [left, top] = [-bw / 2, -boxH / 2];
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
+    const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
+    parts.push(text(this, 0, top + 38, winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`, 34, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · 판당 등유 ${matchGp(s)}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
+    // 표 머리
+    const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
+    const hy = top + 116;
+    parts.push(text(this, col.rank, hy, '순위', 17, COLOR.muted).setOrigin(0, 0.5));
+    parts.push(text(this, col.name, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
+    parts.push(text(this, col.dist, hy, '남은 거리', 17, COLOR.muted).setOrigin(0.5));
+    parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
+    parts.push(text(this, col.gp, hy, '등유', 17, COLOR.muted).setOrigin(1, 0.5));
+    parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
+    rows.forEach((r, i) => {
+      const y = hy + 22 + rowH / 2 + i * rowH;
+      const mine = this.humans.has(r.player);
+      if (i === 0 || (winSide !== null && r.alliance === winSide)) parts.push(this.add.rectangle(left + 16, y - rowH / 2 + 3, bw - 32, rowH - 6, COLOR.goldN, 0.14).setOrigin(0));
+      parts.push(text(this, col.rank, y, `${r.rank}위`, 22, i === 0 ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      parts.push(this.add.rectangle(col.name - 28, y, 18, 18, playerColor(r.player)).setOrigin(0, 0.5).setStrokeStyle(1, COLOR.outline));
+      const side = winSide === null ? '' : `${SIDE_NAMES[r.alliance]} · `;
+      parts.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - 64));
+      parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
+      parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
+      parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
+    parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
-    const by = boxH / 2 - 80;
-    this.gameOver.add(button(this, -200, by, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: 190, h: 56, align: 'center' }));
-    this.gameOver.add(button(this, 10, by, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: 190, h: 56, color: COLOR.subtle, align: 'center' }));
+    const by = boxH / 2 - 72;
+    const bwid = (bw - 48 - 24) / 3;
+    this.gameOver.add(button(this, left + 24, by, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
+    this.gameOver.add(button(this, left + 36 + bwid, by, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    this.gameOver.setScale(0.85).setAlpha(0);
+    this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
   }
 }
 

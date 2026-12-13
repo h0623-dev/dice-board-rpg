@@ -134,3 +134,21 @@ function nearestBomb(s: GameState, lead: UnitState, items: Extract<Action, { typ
   const bombs = items.filter((a) => a.item === 'trap-bomb' && a.unit === lead.id && a.tile);
   return [...bombs].sort((a, b) => distanceToGoal(s.map, b.tile!) - distanceToGoal(s.map, a.tile!))[0];
 }
+
+/**
+ * 턴 제한 시간이 지났을 때 대신 하는 행동 [제안] (기획서 5절 "넘기면 자동 굴림").
+ * 차례 시작이면 첫 유닛을 굴리고, 전투 카드는 내지 않고, 공격 선택은 공격하지 않음.
+ * 그런 행동이 없으면(강제 전투 등) 봇과 같게 고름. 갈림길은 도착에 가까운 쪽.
+ */
+export function timeoutAction(s: GameState): Action {
+  const legal = legalActions(s);
+  const pick =
+    s.pending.kind === 'turn'
+      ? legal.find((a) => a.type === 'roll')
+      : s.pending.kind === 'battle-card'
+        ? legal.find((a) => a.type === 'card' && a.item === null)
+        : s.pending.kind === 'attack'
+          ? legal.find((a) => a.type === 'attack' && a.target === null)
+          : undefined;
+  return pick ?? botAction(s);
+}

@@ -46,14 +46,19 @@ export const RULE_ORDER: readonly RulePreset[] = ['standard', 'manner', 'chaos']
 /** 소환수치 상한 (체스맨 1장당) [원작 문화 100·120·150] + 200·무제한. null = 무제한 */
 export const SUMMON_CAPS: readonly (number | null)[] = [100, 120, 150, 200, null];
 
+/** 턴 제한 시간(초) [제안: 기획서 5·14절 10/20/30초]. null = 제한 없음 */
+export const TURN_TIMES: readonly (number | null)[] = [null, 10, 20, 30];
+
 export interface RoomSettings {
+  /** 턴 제한 시간(초). null = 제한 없음. 예전에 저장된 방에는 없을 수 있음 */
+  turnTime?: number | null;
   mapId: string;
   summonCap: number | null;
   rule: RulePreset;
   mode: MatchMode;
 }
 
-export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo' };
+export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
 
 /** 자리별 기본 이름 (자리 6칸) */
 export const SEAT_NAMES = ['아린', '보람', '세온', '도윤', '하늘', '미루'];
