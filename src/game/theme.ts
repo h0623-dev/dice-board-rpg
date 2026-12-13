@@ -34,6 +34,21 @@ export const COLOR = {
 /** 자리별 깃발 색: 0~3번은 네 등불 기사단(검 진홍 · 성배 파랑 · 지팡이 초록 · 원반 금색), 4~7번은 그 밖의 깃발 */
 export const PLAYER_COLORS = [0xc8373a, 0x2f6fd6, 0x3c9a4a, 0xd8a531, 0x7b4bb5, 0x1f8a8a, 0xd9772b, 0x8a8f98];
 
+/**
+ * 판 위 플레이어 색: 같은 편 번호(alliance)로 정함.
+ * 개인전은 사람마다 번호가 달라 모두 다른 색, 팀전은 같은 편이면 같은 색 (붉은 편 = 진홍, 푸른 편 = 파랑).
+ * 필드 화면이 게임을 시작할 때 usePlayerColors로 정해 둠.
+ */
+let playerColorMap: number[] = [...PLAYER_COLORS];
+
+export function usePlayerColors(alliances: readonly number[]): void {
+  playerColorMap = alliances.map((a) => PLAYER_COLORS[a % PLAYER_COLORS.length]);
+}
+
+export function playerColor(pid: number): number {
+  return playerColorMap[pid] ?? PLAYER_COLORS[pid % PLAYER_COLORS.length];
+}
+
 /** art/STYLE_GUIDE.md 3절 속성 색 */
 export const ATTR_COLORS: Record<Attribute, number> = { sword: 0xc8373a, cup: 0x2f6fd6, wand: 0x3c9a4a, disk: 0xd8a531, none: 0x8a8f98 };
 

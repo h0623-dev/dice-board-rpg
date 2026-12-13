@@ -22,6 +22,7 @@ import {
   unitsAt,
   type Action,
   type ChessmanDef,
+  SIDE_NAMES,
   type GameConfig,
   type GameEvent,
   type GameState,
@@ -41,7 +42,7 @@ import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { sfx } from './sfx';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
-import { ATTR_COLORS, COLOR, PLAYER_COLORS, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
+import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -116,6 +117,7 @@ export class FieldScene extends Scene {
   create(): void {
     const config = this.data0.config ? { ...this.data0.config, seed: this.data0.seed! } : sampleConfig(this.data0.seed!, this.data0.players);
     const { state, events } = createGame(config);
+    usePlayerColors(state.players.map((p) => p.alliance));
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
     this.L = portraitLayout(this.scale.height, state.players.length, this.scale.width);
@@ -154,6 +156,11 @@ export class FieldScene extends Scene {
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+  }
+
+  /** 팀전인가 (같은 편 번호를 나눠 가진 플레이어가 있음) */
+  private teamMode(): boolean {
+    return new Set(this.state.players.map((p) => p.alliance)).size < this.state.players.length;
   }
 
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
@@ -212,7 +219,7 @@ export class FieldScene extends Scene {
     const s = this.state;
     const now = s.pending.kind === 'over' ? null : currentPlayer(s);
     const label = now === null ? '게임 끝' : `${s.turn.number}턴 · ${s.players[now].name}의 차례`;
-    const color = now === null ? COLOR.brass : PLAYER_COLORS[now % PLAYER_COLORS.length];
+    const color = now === null ? COLOR.brass : playerColor(now);
     // 양피지 이름판 + 왼쪽에 그 플레이어 깃발 색
     const t = fitText(text(this, 10, 24, label, 20, COLOR.paperInk, { fontStyle: 'bold' }).setOrigin(0.5), this.scale.width - 230);
     const w = t.width + 56;
@@ -251,10 +258,10 @@ export class FieldScene extends Scene {
 
   /** 차례 시작 배너: 판 가운데에 그 플레이어 색 군기 띠가 펼쳐지고 「○○, 진군!」이 튀어나왔다 사라짐 */
   private turnBanner(pid: number): Promise<void> {
-    const color = PLAYER_COLORS[pid % PLAYER_COLORS.length];
+    const color = playerColor(pid);
     const [cx, cy] = [this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + (this.BOARD.h - 40) * 0.42];
     const band = ribbon(this, this.BOARD.w - 20, 112, color);
-    const order = orderName(pid);
+    const order = this.teamMode() ? SIDE_NAMES[this.state.players[pid].alliance] : orderName(pid);
     const sub = text(this, 0, -28, `${this.state.turn.number}턴${order ? ` · ${order}` : ''}`, 18, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
     const big = text(this, 0, 12, `${this.state.players[pid].name}, 진군!`, 42, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
     const c = this.add.container(cx, cy, [band, sub, big]).setDepth(320).setScale(1, 0);
@@ -323,7 +330,7 @@ export class FieldScene extends Scene {
     const s = this.state;
     const u = s.units.find((x) => x.id === unitId);
     if (!u) return;
-    const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
+    const color = playerColor(u.owner);
     const h = 120 + u.members.length * 96;
     const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + (this.BOARD.h - h) / 2];
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
@@ -533,7 +540,7 @@ export class FieldScene extends Scene {
     // 이름표는 제목줄(규칙 엔진 글)과 같게 대표(공격 자리) 이름으로. 주사위를 굴리는 팀원은 앞에 크게 섬
     return {
       name: `${s.players[u.owner].name} ${this.shortUnit(u)}`,
-      color: PLAYER_COLORS[u.owner % PLAYER_COLORS.length],
+      color: playerColor(u.owner),
       members: u.members.map((x) => ({ chessman: x.chessman, roller: x === m, slot: x.slot })),
       hero: u.members.some((x) => chessman(x.chessman).tier === 'hero'),
       keeper: null,
@@ -691,12 +698,14 @@ export class FieldScene extends Scene {
     const boxH = 210 + ranking.length * rowH;
     const top = -boxH / 2;
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, 520, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
-    parts.push(text(this, 0, top + 40, '게임 끝', 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
+    const winSide = this.teamMode() && ranking.length ? s.players[ranking[0]].alliance : null;
+    parts.push(text(this, 0, top + 40, winSide === null ? '게임 끝' : `게임 끝 · ${SIDE_NAMES[winSide]} 승리!`, 34, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
     ranking.forEach((pid, i) => {
       const p = s.players[pid];
       const y = top + 100 + i * rowH;
-      parts.push(this.add.rectangle(-200, y, 18, 18, PLAYER_COLORS[pid % PLAYER_COLORS.length]).setOrigin(0, 0.5));
-      parts.push(text(this, -170, y, `${i + 1}위  ${p.name}  · 전투 승 ${p.battleWins}`, ranking.length > 4 ? 20 : 22).setOrigin(0, 0.5));
+      parts.push(this.add.rectangle(-200, y, 18, 18, playerColor(pid)).setOrigin(0, 0.5));
+      const side = winSide === null ? '' : `${SIDE_NAMES[p.alliance]} · `;
+      parts.push(text(this, -170, y, `${i + 1}위  ${side}${p.name}  · 전투 승 ${p.battleWins}`, ranking.length > 4 ? 20 : 22).setOrigin(0, 0.5));
     });
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     const by = boxH / 2 - 80;

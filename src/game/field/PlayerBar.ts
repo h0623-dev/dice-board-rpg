@@ -2,7 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { currentPlayer, playerDistance, type GameState } from '../../rules';
 import type { Rect } from '../layout';
 import { bannerChip } from '../chrome';
-import { PLAYER_COLORS, fitText, text } from '../theme';
+import { playerColor, fitText, text } from '../theme';
 
 /** 플레이어에게 걸린 효과 (아이템 카드 이름에서 따옴: 전령의 군화, 정전 나팔, 보급로 차단) */
 const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '군화', truce: '정전', collapse: '차단' };
@@ -31,7 +31,7 @@ export class PlayerBar {
     s.players.forEach((p, i) => {
       const [x, y] = [(i % this.cols) * (w + gap), Math.floor(i / this.cols) * (h + 6) + 3];
       const active = p.id === now;
-      const color = PLAYER_COLORS[p.id % PLAYER_COLORS.length];
+      const color = playerColor(p.id);
       const sc = this.scene;
       const drop = active ? 2 : 0;
       this.root.add(bannerChip(sc, x, y + drop, w, h, color, active));

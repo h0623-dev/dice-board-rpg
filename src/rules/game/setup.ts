@@ -37,11 +37,12 @@ export interface GameConfig {
 }
 
 export const MIN_PLAYERS = 2;
-export const MAX_PLAYERS = 8;
+/** 인원 2~6명 (사용자 결정 2026-12-13. 원작은 2~8명) */
+export const MAX_PLAYERS = 6;
 
 export function validateConfig(c: GameConfig): string[] {
   const errors = validateMap(c.map).map((e) => `맵: ${e}`);
-  if (c.players.length < MIN_PLAYERS || c.players.length > MAX_PLAYERS) errors.push('인원은 2~8명이어야 합니다');
+  if (c.players.length < MIN_PLAYERS || c.players.length > MAX_PLAYERS) errors.push(`인원은 ${MIN_PLAYERS}~${MAX_PLAYERS}명이어야 합니다`);
   for (const p of c.players) {
     const ids = p.units.flatMap((u) => u.members.map((m) => m.chessman));
     if (p.units.length === 0) errors.push(`${p.name}: 유닛이 없습니다`);

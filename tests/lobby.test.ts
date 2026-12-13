@@ -14,6 +14,7 @@ import {
   gridFromUnits,
   roomConfig,
   roomProblems,
+  seatsForMode,
   simulate,
   summonCost,
   unitsFromGrid,
@@ -66,29 +67,58 @@ describe('대기방', () => {
     const seats: Seat[] = defaultSeats(7);
     seats[2].kind = 'empty';
     seats[5].kind = 'human';
-    const room: RoomSettings = { mapId: MAPS[1].id, summonCap: null, rule: 'manner' };
+    const room: RoomSettings = { mapId: MAPS[1].id, summonCap: null, rule: 'manner', mode: 'solo' };
     expect(roomProblems(room, seats)).toEqual([]);
     const { config, humans } = roomConfig(room, seats, 11);
     expect(config.players.map((p) => p.name)).toEqual(['아린', '보람', '도윤', '미루']);
     expect(humans).toEqual([0, 3]);
+    // 개인전: 같은 편 번호 = 자리 번호 (모두 달라서 말 색도 모두 다름)
+    expect(config.players.map((p) => p.alliance)).toEqual([0, 1, 3, 5]);
     expect(config.map.id).toBe(MAPS[1].id);
     expect(config.itemPool!.some((i) => MANNER_BANNED.includes(i))).toBe(false);
     const { state } = createGame(config);
     expect(state.players).toHaveLength(4);
   });
 
-  it('플레이어가 1명뿐이거나 편성이 상한을 넘으면 시작 못 함', () => {
-    const seats = defaultSeats(3).map((s, i) => ({ ...s, kind: i === 0 ? ('human' as const) : ('empty' as const) }));
-    expect(roomProblems({ mapId: MAPS[0].id, summonCap: null, rule: 'standard' }, seats).join()).toContain('2명 이상');
-    const two = defaultSeats(3, null);
-    two[0].units = [{ members: [{ chessman: 'ragen', slot: 'attack' }] }];
-    expect(roomProblems({ mapId: MAPS[0].id, summonCap: 100, rule: 'standard' }, two).join()).toContain('아린');
+  it('자리는 6칸, 7명 이상은 못 만듦', () => {
+    expect(defaultSeats(1)).toHaveLength(6);
+    const seven = [...defaultSeats(1), { ...defaultSeats(2)[0], name: '일곱' }].map((s) => ({ ...s, kind: 'bot' as const }));
+    expect(roomProblems({ mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo' }, seven).join()).toContain('최대 6명');
+    expect(() => createGame(roomConfig({ mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo' }, seven, 1).config)).toThrow('2~6명');
   });
 
-  it('8명 막템전도 끝까지 진행됨', () => {
+  it('팀전 2:2 / 3:3: 인원과 편 나누기, 같은 편 번호', () => {
+    for (const [mode, need] of [['2v2', 4], ['3v3', 6]] as const) {
+      const room: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode };
+      const seats = seatsForMode(defaultSeats(9), mode);
+      expect(seats.filter((s) => s.kind !== 'empty')).toHaveLength(need);
+      expect(roomProblems(room, seats)).toEqual([]);
+      const { config } = roomConfig(room, seats, 3);
+      expect(config.players.map((p) => p.alliance)).toEqual(Array.from({ length: need }, (_, i) => i % 2));
+      const { state } = createGame(config);
+      expect(new Set(state.players.map((p) => p.alliance)).size).toBe(2);
+      expect(simulate(config).finished).toBe(true);
+      // 한쪽으로 몰리면 시작 못 함
+      const lopsided = seats.map((s) => ({ ...s, side: 0 }));
+      expect(roomProblems(room, lopsided).join()).toContain(`편마다 ${need / 2}명씩`);
+      // 인원이 모자라면 시작 못 함
+      const short = seats.map((s, i) => (i === 0 ? { ...s, kind: 'empty' as const } : s));
+      expect(roomProblems(room, short).join()).toContain(`${need}명이어야`);
+    }
+  });
+
+  it('플레이어가 1명뿐이거나 편성이 상한을 넘으면 시작 못 함', () => {
+    const seats = defaultSeats(3).map((s, i) => ({ ...s, kind: i === 0 ? ('human' as const) : ('empty' as const) }));
+    expect(roomProblems({ mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo' }, seats).join()).toContain('2명 이상');
+    const two = defaultSeats(3, null);
+    two[0].units = [{ members: [{ chessman: 'ragen', slot: 'attack' }] }];
+    expect(roomProblems({ mapId: MAPS[0].id, summonCap: 100, rule: 'standard', mode: 'solo' }, two).join()).toContain('아린');
+  });
+
+  it('6명 막템전도 끝까지 진행됨', () => {
     const seats = defaultSeats(21).map((s) => ({ ...s, kind: 'bot' as const }));
     for (const mapId of MAPS.map((m) => m.id)) {
-      const { config } = roomConfig({ mapId, summonCap: 150, rule: 'chaos' }, seats.map((s) => ({ ...s, units: autoFormation(new Rng(s.name.length + 5), 150) })), 5);
+      const { config } = roomConfig({ mapId, summonCap: 150, rule: 'chaos', mode: 'solo' }, seats.map((s) => ({ ...s, units: autoFormation(new Rng(s.name.length + 5), 150) })), 5);
       expect(simulate(config).finished).toBe(true);
     }
   });

@@ -2,7 +2,7 @@
 
 ## 프로젝트
 
-- 웹 기반 2~8인 주사위 보드게임. 기획서는 [docs/game-design.md](docs/game-design.md).
+- 웹 기반 2~6인 주사위 보드게임 (개인전, 팀전 2:2·3:3 — 사용자 결정 2026-12-13, 원작은 2~8인). 기획서는 [docs/game-design.md](docs/game-design.md).
 - **[절대 규칙] 표준 레퍼런스는 「주사위의 잔영 : 포립」** (2001년 소프트맥스, 4LEAF 서비스 원작. 사용자 지시 2026-12-11). 팬 리메이크 영상·2018 카카오판은 원작 자료가 없는 부분만 보조로 참고하고, 원작과 다르면 원작을 따릅니다. 어느 자료를 따랐는지 [docs/reference-analysis.md](docs/reference-analysis.md)에 적습니다.
 - **규칙과 수치는 원작을 그대로 따릅니다** (사용자 요청). 단, 게임 제목, 캐릭터, 세계관 고유명사, 아이템 이름, 아트, 음악, UI 모양, 맵 배치를 그대로 옮기지 않습니다 (화면의 정보 배치 순서는 참고 가능). 기준은 [docs/reference-analysis.md](docs/reference-analysis.md).
 - 테마: **A안 「등불 전쟁 연대기」 확정** (사용자 결정 2026-12-11, 2안 화면 장식 + 4안 캐릭터 혼합). 세계관·이름·화면 장식은 [docs/game-design.md](docs/game-design.md) 2·4·12·13·18절, 전문은 [docs/theme-blend-proposals.md](docs/theme-blend-proposals.md) A절.

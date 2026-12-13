@@ -5,7 +5,7 @@ import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type Wo
 import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
-import { COLOR, PLAYER_COLORS, TILE_STYLE, button, personalName, text } from '../theme';
+import { COLOR, playerColor, TILE_STYLE, button, personalName, text } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
@@ -380,7 +380,7 @@ export class BoardView {
     m.dots.clear();
     for (const u of s.units) {
       const p = this.layout.pos[u.tile];
-      m.dots.fillStyle(PLAYER_COLORS[u.owner % PLAYER_COLORS.length], 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x1a1009, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
+      m.dots.fillStyle(playerColor(u.owner), 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x1a1009, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
     }
   }
 
@@ -542,7 +542,7 @@ export class BoardView {
   /** 유닛 하나: 플레이어 색 받침 + 팀원 전원이 서 있음 (공격 자리가 맨 앞). 몇 팀이 모여도 같은 크기 */
   private makeUnit(u: UnitState): GameObjects.Container {
     const unit = this.layout.unit;
-    const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
+    const color = playerColor(u.owner);
     const parts: GameObjects.GameObject[] = [];
     const n = u.members.length;
     parts.push(this.scene.add.ellipse(0, 0, unit * (n === 1 ? 0.56 : 0.86), unit * (n === 1 ? 0.56 : 0.86) * this.layout.squash, color, 0.95).setStrokeStyle(2, COLOR.outline));

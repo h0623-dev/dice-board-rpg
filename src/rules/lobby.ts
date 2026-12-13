@@ -19,7 +19,18 @@ export interface Seat {
   kind: SeatKind;
   name: string;
   units: UnitConfig[];
+  /** 팀전에서 편 (0 = 붉은 편, 1 = 푸른 편). 개인전에서는 쓰지 않음 */
+  side: number;
 }
+
+/** 경기 방식: 개인전(2~6명) / 2:2 / 3:3 (사용자 결정 2026-12-13) */
+export type MatchMode = 'solo' | '2v2' | '3v3';
+
+export const MODE_ORDER: readonly MatchMode[] = ['solo', '2v2', '3v3'];
+export const MODE_NAMES: Record<MatchMode, string> = { solo: '개인전', '2v2': '팀전 2:2', '3v3': '팀전 3:3' };
+/** 팀전 인원 (편마다 절반) */
+export const MODE_SIZE: Record<Exclude<MatchMode, 'solo'>, number> = { '2v2': 4, '3v3': 6 };
+export const SIDE_NAMES = ['붉은 편', '푸른 편'];
 
 export type RulePreset = 'standard' | 'manner' | 'chaos';
 
@@ -39,12 +50,13 @@ export interface RoomSettings {
   mapId: string;
   summonCap: number | null;
   rule: RulePreset;
+  mode: MatchMode;
 }
 
-export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard' };
+export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo' };
 
-/** 자리별 기본 이름 */
-export const SEAT_NAMES = ['아린', '보람', '세온', '도윤', '하늘', '미루', '다온', '이솔'];
+/** 자리별 기본 이름 (자리 6칸) */
+export const SEAT_NAMES = ['아린', '보람', '세온', '도윤', '하늘', '미루'];
 
 /** 상한 안에 드는 체스맨 (소환수치 낮은 순) */
 export function eligibleChessmen(cap: number | null): ChessmanDef[] {
@@ -139,8 +151,15 @@ export { SLOT_ORDER };
 export function roomProblems(room: RoomSettings, seats: readonly Seat[]): string[] {
   const active = seats.filter((s) => s.kind !== 'empty');
   const problems: string[] = [];
-  if (active.length < MIN_PLAYERS) problems.push(`플레이어가 ${MIN_PLAYERS}명 이상이어야 합니다`);
-  if (active.length > MAX_PLAYERS) problems.push(`플레이어는 최대 ${MAX_PLAYERS}명입니다`);
+  if (room.mode === 'solo') {
+    if (active.length < MIN_PLAYERS) problems.push(`플레이어가 ${MIN_PLAYERS}명 이상이어야 합니다`);
+    if (active.length > MAX_PLAYERS) problems.push(`플레이어는 최대 ${MAX_PLAYERS}명입니다`);
+  } else {
+    const need = MODE_SIZE[room.mode];
+    const counts = [0, 1].map((side) => active.filter((s) => s.side === side).length);
+    if (active.length !== need) problems.push(`${MODE_NAMES[room.mode]}은 ${need}명이어야 합니다 (지금 ${active.length}명)`);
+    else if (counts[0] !== need / 2) problems.push(`편마다 ${need / 2}명씩이어야 합니다 (지금 ${SIDE_NAMES[0]} ${counts[0]} · ${SIDE_NAMES[1]} ${counts[1]})`);
+  }
   for (const s of active) for (const p of formationProblems(s.units, room.summonCap)) problems.push(`${s.name}: ${p}`);
   return problems;
 }
@@ -152,7 +171,8 @@ export function roomConfig(room: RoomSettings, seats: readonly Seat[], seed: num
   const config: GameConfig = {
     seed,
     map: mapById(room.mapId),
-    players: active.map((s) => ({ name: s.name, units: structuredClone(s.units) })),
+    // 개인전은 자리 번호를, 팀전은 편을 같은 편 번호로 (말 색도 이 번호로 정함)
+    players: active.map((s) => ({ name: s.name, units: structuredClone(s.units), alliance: room.mode === 'solo' ? seats.indexOf(s) : s.side })),
     summonCap: room.summonCap,
     itemPool: preset.itemPool,
     startHand: preset.startHand,
@@ -161,12 +181,27 @@ export function roomConfig(room: RoomSettings, seats: readonly Seat[], seed: num
   return { config, humans };
 }
 
-/** 처음 여는 대기방: 나(사람) + 봇 3명, 나머지 빈 자리. 편성은 자동 */
+/** 처음 여는 대기방: 나(사람) + 봇 3명, 나머지 빈 자리. 편성은 자동. 편은 번갈아 */
 export function defaultSeats(seed: number, cap: number | null = DEFAULT_ROOM.summonCap): Seat[] {
   const rng = new Rng(seed);
   return SEAT_NAMES.map((name, i) => ({
     kind: i === 0 ? 'human' : i < 4 ? 'bot' : 'empty',
     name,
     units: autoFormation(rng, cap),
+    side: i % 2,
+  }));
+}
+
+/**
+ * 경기 방식을 바꿀 때 자리 맞추기: 팀전이면 앞에서부터 필요한 인원만 남기고(빈 자리는 봇으로 채움)
+ * 편을 번갈아 나눔. 개인전으로 돌아오면 그대로 둠.
+ */
+export function seatsForMode(seats: readonly Seat[], mode: MatchMode): Seat[] {
+  if (mode === 'solo') return seats.map((s) => ({ ...s }));
+  const need = MODE_SIZE[mode];
+  return seats.map((s, i) => ({
+    ...s,
+    kind: i < need ? (s.kind === 'empty' ? 'bot' : s.kind) : 'empty',
+    side: i % 2,
   }));
 }

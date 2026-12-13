@@ -4,6 +4,11 @@ import {
   DEFAULT_ROOM,
   MAPS,
   MAX_DEPLOY,
+  MAX_PLAYERS,
+  MODE_NAMES,
+  MODE_ORDER,
+  MODE_SIZE,
+  SIDE_NAMES,
   RULE_ORDER,
   RULE_PRESETS,
   Rng,
@@ -18,6 +23,7 @@ import {
   mapById,
   roomConfig,
   roomProblems,
+  seatsForMode,
   summonCost,
   unitsFromGrid,
   withinCap,
@@ -112,17 +118,20 @@ export class LobbyScene extends Scene {
     const { room, seats } = this.st;
     const c = this.main;
     const active = seats.filter((s) => s.kind !== 'empty');
+    const team = room.mode !== 'solo';
+    const limit = room.mode === 'solo' ? MAX_PLAYERS : MODE_SIZE[room.mode];
 
     c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
     c.add(button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     c.add(text(this, 136, 32, '대기방', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
-    c.add(text(this, W - 16, 32, `인원 ${active.length}/8`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    c.add(text(this, W - 16, 32, `인원 ${active.length}/${limit}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
 
     // 방 정보: 누를 때마다 다음 값으로
     c.add(text(this, 18, 76, '방 정보', 18, COLOR.muted, { fontStyle: 'bold' }));
     const map = mapById(room.mapId);
     const capText = room.summonCap === null ? '무제한' : `1장당 ${room.summonCap} 이하`;
     const settings: [string, () => void][] = [
+      [`경기 방식 · ${MODE_NAMES[room.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ' (2~6명)'}`, () => this.cycleMode()],
       [`맵 · ${map.name}`, () => this.cycleMap()],
       [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
       [`룰 · ${RULE_PRESETS[room.rule].name}`, () => this.cycleRule()],
@@ -130,14 +139,16 @@ export class LobbyScene extends Scene {
     settings.forEach(([label, go], i) => {
       c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: W - 24, h: 52, color: COLOR.subtle, size: 19 }));
     });
-    c.add(fitText(text(this, 18, 286, `${RULE_PRESETS[room.rule].name}: ${RULE_PRESETS[room.rule].summary}`, 17, COLOR.muted), W - 36));
+    c.add(fitText(text(this, 18, 342, `${RULE_PRESETS[room.rule].name}: ${RULE_PRESETS[room.rule].summary}`, 17, COLOR.muted), W - 36));
 
-    // 플레이어 칸 8개
+    // 플레이어 칸 (개인전 6칸, 팀전은 그 인원만)
     const humans = active.filter((s) => s.kind === 'human').length;
-    c.add(text(this, 18, 318, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   칸을 눌러 사람·봇·빈 자리`, 17, COLOR.muted, { fontStyle: 'bold' }));
+    const how = team ? '편 단추로 편 바꾸기' : '칸을 눌러 사람·봇·빈 자리';
+    c.add(fitText(text(this, 18, 374, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   ${how}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
+    const shown = team ? seats.slice(0, limit) : seats;
     // 긴 화면은 칸 사이를 넓힘
-    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 346) / seats.length)));
-    seats.forEach((s, i) => this.seatRow(s, i, 346 + i * step));
+    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 402) / seats.length)));
+    shown.forEach((s, i) => this.seatRow(s, i, 402 + i * step, team));
 
     // 시작
     const problems = roomProblems(room, seats);
@@ -146,27 +157,35 @@ export class LobbyScene extends Scene {
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
   }
 
-  private seatRow(s: Seat, i: number, y: number): void {
+  /** 팀전이면 편 색, 개인전이면 자리 색 (판 위 말 색과 같음) */
+  private seatColor(s: Seat, i: number): number {
+    return this.st.room.mode === 'solo' ? PLAYER_COLORS[i] : PLAYER_COLORS[s.side];
+  }
+
+  private seatRow(s: Seat, i: number, y: number, team: boolean): void {
     const c = this.main;
     const W = this.scale.width;
     const empty = s.kind === 'empty';
     const row: GameObjects.GameObject[] = [];
     row.push(this.add.rectangle(12, y, W - 24, 84, COLOR.panelDark, empty ? 0.5 : 0.92).setOrigin(0).setStrokeStyle(1, COLOR.line));
-    row.push(bannerChip(this, 20, y + 8, 40, 68, PLAYER_COLORS[i], false).setAlpha(empty ? 0.4 : 1));
+    row.push(bannerChip(this, 20, y + 8, 40, 68, this.seatColor(s, i), false).setAlpha(empty ? 0.4 : 1));
     row.push(text(this, 72, y + 6, s.name, 20, empty ? COLOR.muted : COLOR.ink, { fontStyle: 'bold' }));
     row.push(button(this, 72, y + 34, KIND_NAMES[s.kind], () => this.cycleKind(i), { w: 112, h: 44, size: 18, align: 'center', color: KIND_COLORS[s.kind] }));
     if (!empty) {
       // 팀마다 얼굴, 팀 사이는 띄움
+      // 팀전은 편 단추 자리를 내려고 얼굴을 조금 작게
+      const face = team ? 40 : 46;
       let x = 198;
       s.units.forEach((u) => {
         for (const slot of SLOT_ORDER) {
           const m = u.members.find((mm) => mm.slot === slot);
           if (!m) continue;
-          row.push(...chessmanFace(this, m.chessman, x, y + 8, 46, ATTR_COLORS[chessman(m.chessman).attribute]));
-          x += 50;
+          row.push(...chessmanFace(this, m.chessman, x, y + 8, face, ATTR_COLORS[chessman(m.chessman).attribute]));
+          x += face + 4;
         }
-        x += 12;
+        x += team ? 8 : 12;
       });
+      if (team) row.push(button(this, 420, y + 14, SIDE_NAMES[s.side], () => this.toggleSide(i), { w: 136, h: 56, size: 20, align: 'center', color: PLAYER_COLORS[s.side] }));
       const problems = formationProblems(s.units, this.st.room.summonCap);
       const count = s.units.reduce((n, u) => n + u.members.length, 0);
       row.push(text(this, 198, y + 60, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 17, problems.length ? BAD : COLOR.muted, { fontStyle: 'bold' }));
@@ -197,9 +216,26 @@ export class LobbyScene extends Scene {
     this.changed();
   }
 
+  private cycleMode(): void {
+    const i = MODE_ORDER.indexOf(this.st.room.mode);
+    const mode = MODE_ORDER[(i + 1) % MODE_ORDER.length];
+    this.st.room.mode = mode;
+    this.st.seats = seatsForMode(this.st.seats, mode);
+    const rng = new Rng(Date.now() % 1_000_000_000);
+    for (const s of this.st.seats) if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) s.units = autoFormation(rng, this.st.room.summonCap);
+    this.changed();
+  }
+
+  private toggleSide(i: number): void {
+    const s = this.st.seats[i];
+    s.side = 1 - s.side;
+    this.changed();
+  }
+
   private cycleKind(i: number): void {
     const s = this.st.seats[i];
-    s.kind = NEXT_KIND[s.kind];
+    // 팀전은 인원이 정해져 있어 사람·봇만 바꿈
+    s.kind = this.st.room.mode === 'solo' ? NEXT_KIND[s.kind] : s.kind === 'human' ? 'bot' : 'human';
     if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) {
       s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap);
     }
@@ -248,7 +284,7 @@ export class LobbyScene extends Scene {
     parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive());
     parts.push(leather(this, 0, 0, W, H));
     parts.push(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
-    parts.push(this.add.rectangle(14, 10, 14, 44, PLAYER_COLORS[this.editing]).setOrigin(0));
+    parts.push(this.add.rectangle(14, 10, 14, 44, this.seatColor(seat, this.editing)).setOrigin(0));
     parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
     parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
     parts.push(

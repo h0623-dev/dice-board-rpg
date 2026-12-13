@@ -4,7 +4,7 @@ import { assetId } from '../assets';
 import type { Rect } from '../layout';
 import { parchment } from '../chrome';
 import { chessmanFace } from '../portrait';
-import { COLOR, PLAYER_COLORS, SLOT_SHORT, button, fitText, hex, mix, personalName, text } from '../theme';
+import { COLOR, playerColor, SLOT_SHORT, button, fitText, hex, mix, personalName, text } from '../theme';
 
 export interface MenuButton {
   label: string;
@@ -112,7 +112,7 @@ export class Dock {
   private renderUnit(u: UnitState, x: number, y: number, w: number, onTap: () => void): void {
     const sc = this.scene;
     const h = 70;
-    const color = PLAYER_COLORS[u.owner % PLAYER_COLORS.length];
+    const color = playerColor(u.owner);
     const bg = sc.add.rectangle(x, y, w, h, COLOR.paperDark).setOrigin(0).setStrokeStyle(2, COLOR.brass).setInteractive({ useHandCursor: true });
     bg.on('pointerdown', onTap);
     this.add(bg);

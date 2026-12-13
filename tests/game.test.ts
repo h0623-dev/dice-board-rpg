@@ -146,7 +146,7 @@ describe('시작', () => {
     const tooMany = [solo('ragen'), solo('belk'), solo('toan'), solo('kay'), solo('escar')];
     expect(() => createGame({ seed: 1, map, players: [{ name: 'A', units: tooMany }, { name: 'B', units: [solo('belk')] }] })).toThrow('최대 4장');
     expect(() => createGame({ seed: 1, map, players: [{ name: 'A', units: [solo('bardos')] }, { name: 'B', units: [solo('belk')] }], summonCap: 150 })).toThrow('상한');
-    expect(() => createGame({ seed: 1, map, players: [{ name: 'A', units: [solo('ragen')] }] })).toThrow('2~8명');
+    expect(() => createGame({ seed: 1, map, players: [{ name: 'A', units: [solo('ragen')] }] })).toThrow('2~6명');
   });
 });
 
