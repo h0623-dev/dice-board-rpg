@@ -11310,7 +11310,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Use the two supplied card illustrations only as style and composition references. Match their line weight, cel shading, colors, waist-up crop and character scale exactly. Draw a new character, never the reference people. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, clever young face. Waist-up portrait of Brix, an original clockwork scout tinkerer around 20: messy light-brown hair under brass goggles, freckles, gold eyes, a gold and brown tinkerer vest full of gears and tools, a clockwork brass owl drone on his shoulder, holding a large brass wrench, grinning with the brass owl drone flapping beside him. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Portrait 3:4 for 576x768, normal 6–7 head proportions, about 85–90% frame height, warm upper-left light and cool blue shadows. Simple gold #D8A531 gradient. One small mechanical owl spreading its wings on the shoulder at viewer right. On viewer left his bare right hand firmly grips the straight handle of a single large upright open-ended brass wrench, four naturally curled fingers and one opposed thumb, wrist visibly connected to forearm. Other arm relaxed at his side with hand outside bottom crop. Clean legible silhouette. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters, signatures, UI, extra limbs or fingers.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, clever young face. Waist-up portrait of Brix, an original clockwork scout tinkerer around 20: messy light-brown hair under brass goggles, freckles, gold eyes, a gold and brown tinkerer vest full of gears and tools, a clockwork brass owl drone on his shoulder, holding a large brass wrench, grinning with the brass owl drone flapping beside him. Background: simple golden yellow gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11334,7 +11337,10 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Create one opaque vertical 3:4 card artwork for 576x768. Images 1 and 2 are style references only. Match their line weight, flat clean anime cel colors, controlled highlights, scale, viewpoint and waist-up framing exactly. Design a completely different adult character. Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, fierce handsome face. Waist-up portrait of Kaelen, an original crimson order grand master hero, a commanding man around 35: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword, holding the burning sword before him with commanding resolve. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Mature angular jaw, swept-back hair with loose ponytail. Natural 6-7 head proportions, fills about 85-90% of height. Warm upper left light, cool shadows. One gloved hand clearly joined to his bent forearm grips the hilt below the guard, four naturally curled fingers and opposing thumb, sword blade rising diagonally beside his face. Other arm relaxed with hand below crop. Keep flames along blade only. Simple #C8373A to dark red backdrop. No extra limbs, distorted hands, numbers, logos, signature, UI, chibi, photorealism or existing characters.",
+      "tool": "image_gen",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, fierce handsome face. Waist-up portrait of Kaelen, an original crimson order grand master hero, a commanding man around 35: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword, holding the burning sword before him with commanding resolve. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind his head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11358,7 +11364,7 @@
       "style": "B",
       "size": "576x768",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, cold beautiful face. Waist-up portrait of Vesper, an original dueling empress hero, an elegant woman around 28: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier, holding the rapier upright in salute with a cold elegant smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border.",
       "avoid": [
         "text",
@@ -11373,7 +11379,10 @@
       ],
       "notes": "피의 결투 여제 베스퍼 — 영웅·sword, 능력치 2/4/2/2 (79종 확장, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Anime style fantasy game character card illustration, Japanese anime and Korean manhwa look, clean crisp line art, cel shading with soft highlights, vibrant saturated colors, large expressive eyes, cold beautiful face. Waist-up portrait of Vesper, an original dueling empress hero, an elegant woman around 28: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier, holding the rapier upright in salute with a cold elegant smile. Hero rank: ornate detailed costume, dramatic golden rim light, magical particles. Background: simple crimson to dark red gradient with soft glowing light behind her head and small sparkles. Gacha game character art quality, centered, no text, no letters, no watermark, no frame, no border. Both supplied images are style references only. Match their line weight, restrained cel highlights, character scale and sparse sparkle gradient exactly, with a completely new identity and outfit. Vertical 3:4, 576x768, opaque full bleed, waist-up filling about 85% of height, full hat visible, natural 6–7 head proportions. Warm upper left light, cool shadows. One visible black-gloved hand connected to her bent sleeve, anatomically natural four fingers wrapped firmly around the grip and one opposing thumb. Simple clear gold cup guard above the fist, pommel below, thin straight blade rising beside her face. Other arm relaxed with hand below crop. No signatures, UI, tags or rank symbols. Avoid text, numbers, logo, watermark, frame, border, chibi proportions, realistic photo, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-card-aurel",
