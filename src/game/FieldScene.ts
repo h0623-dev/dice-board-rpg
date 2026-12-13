@@ -525,7 +525,8 @@ export class FieldScene extends Scene {
     return {
       name: `${s.players[u.owner].name} ${this.shortUnit(u)}`,
       color: PLAYER_COLORS[u.owner % PLAYER_COLORS.length],
-      members: u.members.map((x) => ({ chessman: x.chessman, roller: x === m })),
+      members: u.members.map((x) => ({ chessman: x.chessman, roller: x === m, slot: x.slot })),
+      hero: u.members.some((x) => chessman(x.chessman).tier === 'hero'),
       keeper: null,
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
@@ -538,7 +539,7 @@ export class FieldScene extends Scene {
     if (t.kind === 'unit') return this.fighterForUnit(before, after, t.id, 'defender');
     const k = before.keepers.find((x) => x.id === t.id) ?? after.keepers.find((x) => x.id === t.id)!;
     const def = keeperDef(k.keeper);
-    return { name: `그림자 군단 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false, style: 'claw' };
+    return { name: `그림자 군단 ${def.name}`, color: 0x8d0801, members: [], keeper: assetId.keeper(k.keeper), short: def.name, attrColor: ATTR_COLORS[def.attribute], human: false, style: 'claw', hero: false };
   }
 
   // ─── 사람 차례의 버튼 ──────────────────────────────

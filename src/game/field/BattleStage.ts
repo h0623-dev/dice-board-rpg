@@ -7,13 +7,18 @@ import { drum, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, pillLabel, text } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
+import { playCutIn, type CutInFace } from './CutIn';
+import { chessman } from '../../rules';
+import { personalName } from '../theme';
 
 export interface Fighter {
   name: string;
   /** 플레이어 색 (수문장이면 진홍) */
   color: number;
   /** 유닛이면 팀원 전원 (roller = 이번 전투에서 주사위를 굴리는 체스맨) */
-  members: { chessman: string; roller: boolean }[];
+  members: { chessman: string; roller: boolean; slot: 'attack' | 'defense' | 'intellect' }[];
+  /** 팀에 영웅 등급이 있음 (컷인을 길게) */
+  hero: boolean;
   /** 수문장 그림 키 (유닛이면 null) */
   keeper: string | null;
   /** 그림이 없을 때 쓸 이름과 속성 색 */
@@ -69,6 +74,12 @@ export class BattleStage {
   /** 양쪽에서 앞에 크게 선 캐릭터 (휘두를 때 이 그림을 기울임) */
   private heroes: [GameObjects.Components.Transform | null, GameObjects.Components.Transform | null] = [null, null];
   private styles: [AttackStyle, AttackStyle] = ['sword', 'sword'];
+  private fightersNow: [Fighter, Fighter] | null = null;
+  private pendingSupport: GameObjects.Image | null = null;
+  /** 지력 자리 팀원 그림 (3인 팀에서 점수에 지력을 보탤 때 빛을 쏨) */
+  private supports: [GameObjects.Image | null, GameObjects.Image | null] = [null, null];
+  /** 컷인은 전투마다 쪽별로 한 번 (동점으로 다시 굴릴 때는 생략) */
+  private cutDone: [boolean, boolean] = [false, false];
   private lastRoll: BattleRoll | null = null;
   /** 공격 쪽이 사람이면 단추를 눌러야 굴림, 아니면 잠깐 뒤 저절로 눌림 */
   private manual = false;
@@ -118,6 +129,9 @@ export class BattleStage {
     this.root.add(text(this.scene, 0, SCORE_Y + 8, ':', 42, COLOR.gold, { fontStyle: 'bold', stroke: '#2a1a06', strokeThickness: 6 }).setOrigin(0.5));
 
     this.styles = [attacker.style, defender.style];
+    this.fightersNow = [attacker, defender];
+    this.cutDone = [false, false];
+    this.supports = [null, null];
     this.crews = [this.platform(attacker, -SIDE_X, '공격', 0, true), this.platform(defender, SIDE_X, '방어', 120, false)];
     // 주사위를 굴리는 팀원(또는 수문장)이 맨 마지막에 들어 있음
     this.heroes = this.crews.map((c) => (c.last as unknown as GameObjects.Components.Transform | null) ?? null) as [GameObjects.Components.Transform | null, GameObjects.Components.Transform | null];
@@ -151,7 +165,9 @@ export class BattleStage {
     g.lineStyle(5, f.color, 1).strokePoints(hexAt(0, PLATFORM_R * 0.86), true);
     g.lineStyle(3, 0x1a1410, 1).strokePoints(top, true);
     box.add(g);
+    this.pendingSupport = null;
     const crew = this.scene.add.container(0, 0, this.fighters(f));
+    this.supports[faceRight ? 0 : 1] = this.pendingSupport;
     // 말 그림은 모두 왼쪽을 보고 그려져 있어, 왼쪽(공격) 발판의 캐릭터는 뒤집어 서로 마주 보게
     if (faceRight) crew.each((o: GameObjects.GameObject) => o instanceof GameObjects.Image && o.setFlipX(true));
     box.add(crew);
@@ -179,7 +195,11 @@ export class BattleStage {
     const roller = f.members.find((m) => m.roller) ?? f.members[0];
     const others = f.members.filter((m) => m !== roller);
     const spots = others.length === 2 ? [{ x: -46, y: -14 }, { x: 46, y: -14 }] : [{ x: 40, y: -12 }];
-    others.forEach((m, i) => out.push(...this.figure(m.chessman, spots[i].x, PLATFORM_Y + spots[i].y, 112, 0.75)));
+    others.forEach((m, i) => {
+      const fig = this.figure(m.chessman, spots[i].x, PLATFORM_Y + spots[i].y, 112, 0.75);
+      if (m.slot === 'intellect' && fig[0] instanceof GameObjects.Image) this.pendingSupport = fig[0];
+      out.push(...fig);
+    });
     out.push(...this.figure(roller.chessman, 0, PLATFORM_Y + 12, 150, 1));
     return out;
   }
@@ -212,12 +232,19 @@ export class BattleStage {
     const views = sides.map((side, i) => this.layDice(side, i === 0 ? -SIDE_X : SIDE_X));
     await this.wait(300 / speed);
     await this.pressRoll(speed);
+    // 공격 쪽: 컷인 → 대표 캐릭터가 휘두름 → 주사위 → (지력 자리가 점수를 보탬)
+    await this.cutIn(0, false, speed);
     await this.attack(0, speed);
     await this.wait(200 / speed);
     for (let i = 0; i < 2; i++) {
+      // 방어 쪽: 컷인 → 막는 자세로 주사위
+      if (i === 1) {
+        await this.cutIn(1, false, speed);
+        this.guard(speed);
+      }
       await Promise.all(views[i].map((d, k) => d.tumble(sides[i].dice[k], (650 + k * 330) / speed, DIE * 0.6, k === 0)));
       await this.wait(260 / speed);
-      this.setScore(i, sides[i].total, true);
+      await this.scoreUp(i as 0 | 1, sides[i], speed);
       await this.wait(520 / speed);
     }
     this.drawDetails(r);
@@ -278,6 +305,101 @@ export class BattleStage {
         btn.disc.setInteractive({ useHandCursor: true }).once('pointerup', go);
       } else this.scene.time.delayedCall(550 / speed, go);
     });
+  }
+
+  /**
+   * 컷인 (CutIn.ts). 영웅이 있는 팀은 늘 길게, 아니면 짧게. force = 큰 점수 차로 이긴 마지막 일격 앞
+   */
+  private async cutIn(i: 0 | 1, force: boolean, speed: number): Promise<void> {
+    const f = this.fightersNow?.[i];
+    if (!f) return;
+    if (!force && this.cutDone[i]) return;
+    this.cutDone[i] = true;
+    const faces: CutInFace[] = f.keeper
+      ? [{ texture: f.keeper, chessman: null, name: f.short }]
+      : [...f.members]
+          .sort((a, b) => Number(b.roller) - Number(a.roller))
+          .map((m) => {
+            const card = assetId.card(m.chessman);
+            return { texture: this.scene.textures.exists(card) ? card : assetId.piece(m.chessman), chessman: m.chessman, name: personalName(chessman(m.chessman).name) };
+          });
+    const long = force || f.hero;
+    await playCutIn(this.scene, this.root, { faces, color: f.color, side: i, long, width: Math.min(this.board.area.w, 720), y: PLATFORM_Y - 70, speed: long ? speed : speed * 1.1 });
+  }
+
+  /**
+   * 점수: 주사위 합 → (3인 팀이면) 지력 자리 팀원이 빛을 쏘아 「+지력」을 보탬 → 남은 보정까지 더한 최종값.
+   * 지력 자리가 없거나 고정값이면 원작처럼 최종값으로 한 번에
+   */
+  private async scoreUp(i: 0 | 1, side: SideRoll, speed: number): Promise<void> {
+    const support = this.supports[i];
+    const sum = side.dice.reduce((a, v, k) => a + (side.removed.includes(k) ? 0 : v), 0);
+    if (!support || side.intellect <= 0 || side.fixed !== null) {
+      this.setScore(i, side.total, true);
+      return;
+    }
+    this.setScore(i, sum, true);
+    await this.wait(260 / speed);
+    // 지력 자리 팀원이 뛰며 빛 구슬을 점수로 보냄
+    const crewX = (i === 0 ? -1 : 1) * SIDE_X;
+    const sx = crewX + support.x;
+    const sy = support.y - support.displayHeight * 0.7;
+    this.scene.tweens.add({ targets: support, y: support.y - 16, duration: 120 / speed, yoyo: true });
+    const orb = this.scene.add.circle(sx, sy, 12, 0xfff1c2).setStrokeStyle(4, 0x7fd0ff);
+    const label = text(this.scene, sx, sy - 26, `+${side.intellect} 지력`, 22, '#bfe8ff', { fontStyle: 'bold', stroke: '#0b2238', strokeThickness: 6 }).setOrigin(0.5);
+    this.root.add([orb, label]);
+    sfx.whoosh(this.scene);
+    this.scene.tweens.add({ targets: label, y: sy - 70, alpha: { from: 1, to: 0 }, duration: 900 / speed, ease: 'Quad.easeOut', onComplete: () => label.destroy() });
+    await this.tw({ targets: orb, x: (i === 0 ? -1 : 1) * SCORE_X, y: SCORE_Y, duration: 360 / speed, ease: 'Sine.easeIn' });
+    orb.destroy();
+    this.ring((i === 0 ? -1 : 1) * SCORE_X, SCORE_Y, 0x7fd0ff, 0.8, speed);
+    this.setScore(i, sum + side.intellect, true);
+    if (side.total !== sum + side.intellect) {
+      await this.wait(300 / speed);
+      this.setScore(i, side.total, true);
+    }
+  }
+
+  /** 방어 쪽: 대표 캐릭터가 막는 자세(뒤로 살짝 기울고 앞에 빛 방패) */
+  private guard(speed: number): void {
+    const hero = this.heroes[1];
+    const shield = this.scene.add.ellipse(SIDE_X - 70, PLATFORM_Y - 70, 46, 150, 0x9fd8ff, 0.35).setStrokeStyle(5, 0xe6f6ff, 0.9).setScale(0.3, 0.6).setAlpha(0);
+    this.root.add(shield);
+    this.scene.tweens.add({ targets: shield, scaleX: 1, scaleY: 1, alpha: 1, duration: 200 / speed, ease: 'Back.easeOut' });
+    this.scene.tweens.add({ targets: shield, alpha: 0, delay: 1500 / speed, duration: 300 / speed, onComplete: () => shield.destroy() });
+    if (hero) this.scene.tweens.add({ targets: hero, angle: 6, duration: 160 / speed, yoyo: true, hold: 1300 / speed });
+  }
+
+  /**
+   * 마지막 일격: 팀원이 둘 이상이면 모두가 차례로 달려들어 함께 내려침 (합동 일격), 혼자면 평소 동작
+   */
+  private async finalBlow(a: 0 | 1, speed: number): Promise<void> {
+    const crew = this.crews?.[a];
+    if (!crew) return;
+    const figs = crew.list.filter((o): o is GameObjects.Image => o instanceof GameObjects.Image);
+    if (figs.length < 2) return this.attack(a, speed);
+    const t = (1 - a) as 0 | 1;
+    const d = a === 0 ? 1 : -1;
+    const tx = (t === 0 ? -1 : 1) * SIDE_X;
+    const hy = PLATFORM_Y - 70;
+    const ms = (n: number) => n / speed;
+    if (crew.parentContainer) this.root.bringToTop(crew.parentContainer);
+    const base = figs.map((f) => ({ x: f.x, y: f.y }));
+    sfx.whoosh(this.scene);
+    // 셋이 조금씩 엇갈려 달려듦
+    await Promise.all(
+      figs.map((f, k) =>
+        this.tw({ targets: f, x: base[k].x + d * (270 + k * 12), y: base[k].y - 30 + k * 18, angle: d * 18, duration: ms(220), delay: ms(k * 70), ease: 'Quad.easeIn' }),
+      ),
+    );
+    this.crescent(tx, hy, 92, -125, 35, d, 0xffe9a8, speed);
+    this.crescent(tx, hy, 74, 125, -35, d, 0x8fd3ff, speed);
+    this.ring(tx, PLATFORM_Y + 8, 0xffd36b, 1.5, speed);
+    this.spark(tx, hy, 0xffffff, speed);
+    this.hit(t, 1.8, speed);
+    this.scene.cameras.main.shake(ms(200), 0.008);
+    await this.wait(ms(220));
+    await Promise.all(figs.map((f, k) => this.tw({ targets: f, x: base[k].x, y: base[k].y, angle: 0, duration: ms(260), ease: 'Quad.easeOut' })));
   }
 
   /** 트윈 하나가 끝날 때까지 기다림 */
@@ -530,7 +652,14 @@ export class BattleStage {
     // 이긴 쪽이 마지막 일격을 넣으면 진 쪽 캐릭터가 흰 빛으로 사라짐. 결사 돌격은 양쪽이 함께 사라짐
     const winner = words.indexOf('승리');
     const vanishLosers = () => words.forEach((w, i) => (w === '패배' || w === '결사 돌격') && this.vanish(i));
-    const strike = winner >= 0 ? this.wait(240 / speed).then(() => this.attack(winner as 0 | 1, speed * 1.25)) : this.wait(260);
+    // 큰 점수 차(7 이상 = 출발점으로 돌아가는 차이)로 이기면 이긴 쪽 긴 컷인. 마지막 일격은 팀원 모두가 함께 (합동 일격)
+    const gap = Math.abs(this.lastRoll.attacker.total - this.lastRoll.defender.total);
+    const strike =
+      winner >= 0
+        ? this.wait(240 / speed)
+            .then(() => (gap >= 7 ? this.cutIn(winner as 0 | 1, true, speed) : undefined))
+            .then(() => this.finalBlow(winner as 0 | 1, speed * 1.25))
+        : this.wait(260);
     words.forEach((w, i) => {
       // 밀랍 인장: 이긴 쪽은 그 깃발 색, 진 쪽은 잿빛
       const win = w === '승리';
