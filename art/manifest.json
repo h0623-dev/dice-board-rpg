@@ -11762,7 +11762,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Square 384x384 transparent alpha cutout, 84% figure height. Match the supplied Brann portrait precisely, including smirk, gold piping, laced shirt, leather bracer, three sheathed knives, buckle, curved silver blade and gold guard. His right hand on viewer left wraps around the hilt as in the card, four naturally curled fingers and one opposing thumb, wrist connected to bent arm. Blade rests behind head across shoulder. His other arm hangs naturally with relaxed loosely closed hand, five anatomically correct digits per hand. Dark brown trousers tucked into brown leather boots. Adult 6.5 heads tall. Crisp expressive anime features, soft highlights, warm upper left light and cool shaded folds. No extra hands, deformed fingers, floor, shadow, signature, UI or decorative effects. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11779,7 +11782,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "선술집 해결사 브란 필드 말 (chessman-card-brann와 같은 인물) — Codex 2D",
+      "notes": "선술집 해결사 브란 필드 말 (chessman-card-brann와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 135x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
@@ -11790,7 +11793,10 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Tessa: short copper-red hair with one small braid, bright blue eyes, a simple steel breastplate over a crimson tabard, a short cape, holding a slightly too-big knightly arming sword in both hands. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Reference image 1 is Tessa's identity and design reference. Square 384x384 composition, 84% figure height. Match her eager smiling expression, cowlick, braid on viewer right with gold tie, silver pauldrons, gold-edged crimson cape and tunic, brown belt and pouch. Continue tabard to knees over dark leggings and sturdy brown boots. Same upright straight steel sword just left of face, entire tip visible, curved gold crossguard, brown grip and round gold pommel. Two bare hands stacked on that single handle, right above left, each with four naturally curled fingers and one opposing thumb, wrists clearly attached to separate sleeves. Natural 6 to 7 heads tall. Warm upper left light, cool shaded planes, soft highlights, rich clear color. True alpha cutout. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signatures, UI, extra hands, deformed fingers.",
+      "tool": "image_gen",
       "prompt": "Game board piece sprite of Tessa: short copper-red hair with one small braid, bright blue eyes, a simple steel breastplate over a crimson tabard, a short cape, holding a slightly too-big knightly arming sword in both hands. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11807,7 +11813,7 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "견습 기사 테사 필드 말 (chessman-card-tessa와 같은 인물) — Codex 2D",
+      "notes": "견습 기사 테사 필드 말 (chessman-card-tessa와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 145x323)",
       "producer": "codex",
       "requestedAt": "2026-12-13"
     },
