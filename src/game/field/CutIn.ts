@@ -40,7 +40,7 @@ const EYES: Record<string, [number, number]> = {
   'trainee-shield': [0.47, 0.17],
   'trainee-spear': [0.5, 0.2],
   ur: [0.5, 0.17],
-  vivian: [0.42, 0.2],
+  vivian: [0.44, 0.25],
 };
 
 export interface CutInFace {
