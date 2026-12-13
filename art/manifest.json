@@ -11824,7 +11824,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Ivo: wild purple-black hair, a crimson and black diamond-patterned jester coat with bells on the collar, a half-mask pushed up on his head, mischievous gold eyes, a curved dagger in each hand. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11841,9 +11841,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "쌍검 광대 이보 필드 말 (chessman-card-ivo와 같은 인물) — Codex 2D",
+      "notes": "쌍검 광대 이보 필드 말 (chessman-card-ivo와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 164x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Ivo: wild purple-black hair, a crimson and black diamond-patterned jester coat with bells on the collar, a half-mask pushed up on his head, mischievous gold eyes, a curved dagger in each hand. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally. Use image 1 as identity and costume reference. Preserve the sly smile, tousled bangs, tilted white gold-edged mask, two-tone jester cap, gold bells, split crimson and black gold-trimmed tails, crossed belts, ruffled cuffs and fingerless gloves. Complete with fitted dark trousers and dark leather boots with gold accents. Both hands firmly grasp matching curved silver daggers with gold guards and round gold pommels, one per hand, blades angled outward clear of body. Natural compact fists with four curled fingers and one opposing thumb each, connected wrists. No balancing or floating objects. 6.5 heads tall, expressive eyes, warm upper left light, cool cel shadows on clothing, soft highlights. Square 384x384 target, 84% figure height, true alpha. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters, signature, effects.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-karn",
@@ -11852,7 +11855,7 @@
       "style": "B",
       "size": "384x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Game board piece sprite of Karn: cropped grey-streaked black hair, a thick neat beard, burn scars on his forearms, a sleeveless leather jerkin with crimson trim, a heavy single-edged cleaver sword glowing orange along its edge as if fresh from the forge. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.",
       "avoid": [
         "text",
@@ -11869,9 +11872,12 @@
         "chibi proportions",
         "existing game or anime characters"
       ],
-      "notes": "대장장이 검사 칸 필드 말 (chessman-card-karn와 같은 인물) — Codex 2D",
+      "notes": "대장장이 검사 칸 필드 말 (chessman-card-karn와 같은 인물) — Codex 2D / 원본 384x384 → 384x384 투명 webp (인물 176x323)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-13",
+      "finalPrompt": "Game board piece sprite of Karn: cropped grey-streaked black hair, a thick neat beard, burn scars on his forearms, a sleeveless leather jerkin with crimson trim, a heavy single-edged cleaver sword glowing orange along its edge as if fresh from the forge. Full body standing pose, three-quarter view turned slightly to the left, anime style with clean dark-brown outline and cel shading, the same face, hair, outfit and weapon as the attached card illustration. Bold readable silhouette when shown small. Transparent background, the whole figure visible with the feet about 8% above the bottom edge, centered horizontally.\nUse the supplied original card as the identity and design reference. Square 384x384 sprite, adult 6.5 heads tall, expressive amber eyes, cheek scar and gruff half-smile. Preserve his pose, exact colors, belt, pouch, cream rag and split crimson-edged leather apron over dark trousers and sturdy brown work boots. Keep the entire sword visible across the back of his shoulders, straight grip aligned with blade behind head, orange upper edge. His raised right hand grips the hilt as pictured with four curled fingers and one opposing thumb. His left arm hangs relaxed in a loose fist. Exactly two connected hands, five natural digits each, no intersections. Warm upper-left light, cool shaded planes, crisp saturated anime colors and soft highlights. True alpha, no halo, no signature, no UI. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, existing game or anime characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-piece-selene",
