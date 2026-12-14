@@ -139,6 +139,9 @@ export class FieldScene extends Scene {
   private lastViewer = 0;
   private gameOver: GameObjects.Container | null = null;
   private replayTag: GameObjects.Text | null = null;
+  private skipBtn: GameObjects.Container | null = null;
+  /** 다시보기: 끝으로 건너뛰기를 눌렀나 */
+  private skipReplay = false;
   /** 깃발 꽂는 중 (결과 화면을 두 번 띄우지 않게) */
   private ending = false;
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
@@ -170,6 +173,8 @@ export class FieldScene extends Scene {
     this.submenu = null;
     this.gameOver = null;
     this.replayTag = null;
+    this.skipBtn = null;
+    this.skipReplay = false;
     this.ending = false;
     this.popup = null;
     this.tipBox = null;
@@ -696,6 +701,15 @@ export class FieldScene extends Scene {
   private nextAction(): Action | null {
     const r = this.data0.replay;
     if (!r) return botActionFor(this.data0.botLevel)(this.state);
+    // 끝으로 건너뛰기: 마지막 하나 앞까지는 연출 없이 바로, 마지막 행동만 보여 줌 (깃발·결과 창)
+    if (this.skipReplay && this.replayAt < r.actions.length - 1) {
+      let st = this.state;
+      for (; this.replayAt < r.actions.length - 1; this.replayAt++) st = applyAction(st, r.actions[this.replayAt]).state;
+      this.state = st;
+      this.board.sync(st);
+      this.playerBar.render(st, this.humans, this.flagCuts());
+      this.drawTurnPill();
+    }
     const a = r.actions[this.replayAt] ?? null;
     if (a) this.replayAt += 1;
     this.drawReplayTag();
@@ -709,6 +723,17 @@ export class FieldScene extends Scene {
     this.replayTag?.destroy();
     const label = `▶ 다시보기 · ${this.replayAt}/${r.actions.length}`;
     this.replayTag = text(this, this.BOARD.x + 10, this.BOARD.y + 10, label, 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#8c2f24dd', padding: { x: 10, y: 6 } }).setDepth(930);
+    if (!this.skipBtn && !this.skipReplay && this.replayAt < r.actions.length) {
+      this.skipBtn = button(this, this.BOARD.x + this.BOARD.w - 196, this.BOARD.y + 8, '끝으로 건너뛰기', () => {
+        this.skipReplay = true;
+        this.skipBtn?.destroy();
+        this.skipBtn = null;
+      }, { w: 186, h: 48, size: 18, align: 'center', color: COLOR.subtle }).setDepth(930);
+    }
+    if (this.skipBtn && this.replayAt >= r.actions.length) {
+      this.skipBtn.destroy();
+      this.skipBtn = null;
+    }
   }
 
   /** 사람 차례 시작이면 둥근 굴리기 단추에 굴릴 유닛을 정함 (카메라가 비추는 첫 유닛) */
