@@ -1,15 +1,17 @@
 # 온라인 대전 서버(클라우드플레어 작업자)를 배포합니다.
-# 저장소 비밀 값 CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 가 있을 때만 올립니다 (docs/online-server.md).
+# 저장소 비밀 값 CLOUDFLARE_API_TOKEN_DICE, CLOUDFLARE_ACCOUNT_ID_DICE 가 있을 때만 올립니다 (docs/online-server.md).
 name: Server
 
 on:
   push:
-    branches: [main]
+    # main-1ol1pj: 개발 가지에서도 서버를 먼저 올려 시험 (서버는 공개 사이트와 따로)
+    branches: [main, main-1ol1pj]
     paths:
       - 'server/**'
       - 'src/net/**'
       - 'src/rules/**'
       - 'package-lock.json'
+      - '.github/workflows/server.yml'
   workflow_dispatch:
 
 permissions:
@@ -24,8 +26,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_DICE }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID_DICE }}
     steps:
       - name: 비밀 값 확인
         id: check

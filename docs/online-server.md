@@ -28,7 +28,7 @@ npx vite-node scripts/net-smoke.ts   # 두 기기 시험
 2. 클라우드플레어 화면 → 내 프로필 → API 토큰 → 토큰 만들기 → 「작업자 편집(Edit Cloudflare Workers)」 틀로 만들기. 토큰 값은 한 번만 보입니다.
 3. 계정 번호(Account ID): 클라우드플레어 첫 화면 오른쪽 아래, 또는 작업자 화면 오른쪽.
 4. GitHub 저장소 → Settings → Secrets and variables → Actions
-   - Secrets에 `CLOUDFLARE_API_TOKEN`(2번 토큰), `CLOUDFLARE_ACCOUNT_ID`(3번 번호)
+   - Secrets에 `CLOUDFLARE_API_TOKEN_DICE`(2번 토큰), `CLOUDFLARE_ACCOUNT_ID_DICE`(3번 번호) — 같은 계정의 다른 게임과 헷갈리지 않게 `_DICE`를 붙임 (2026-12-14 등록)
    - 저장소에 토큰을 적거나 Claude에게 붙여 넣지 않습니다.
 5. Actions → Server → Run workflow 로 첫 배포. 끝나면 주소가 `https://dice-board-rpg.<계정 이름>.workers.dev` 로 나옵니다.
 6. 같은 화면의 Variables에 `SERVER_URL` = 5번 주소. 그다음 `main` 배포부터 공개 사이트의 온라인 메뉴가 열립니다.
