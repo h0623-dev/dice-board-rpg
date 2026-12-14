@@ -147,7 +147,7 @@ export class LobbyScene extends Scene {
     const turnText = room.turnTime ? `${room.turnTime}초 (넘기면 자동 굴림)` : '없음';
     const settings: [string, () => void][] = [
       [`경기 방식 · ${MODE_NAMES[room.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ' (2~6명)'}`, () => this.cycleMode()],
-      [`맵 · ${map.name}`, () => this.cycleMap()],
+      [`맵 · ${room.randomMap ? '무작위 (시작할 때 정함)' : map.name}`, () => this.cycleMap()],
       [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
       [`룰 · ${roomRule(room).name}`, () => this.cycleRule()],
       [`턴 제한 시간 · ${turnText}`, () => this.cycleTurnTime()],
@@ -174,7 +174,7 @@ export class LobbyScene extends Scene {
     // 시작
     const problems = roomProblems(room, seats);
     if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
-    else c.add(text(this, 20, H - 132, `${map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}`, 17, COLOR.muted));
+    else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}`, 17, COLOR.muted));
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
   }
 
@@ -216,8 +216,14 @@ export class LobbyScene extends Scene {
   }
 
   private cycleMap(): void {
-    const i = MAPS.findIndex((m) => m.id === this.st.room.mapId);
-    this.st.room.mapId = MAPS[(i + 1) % MAPS.length].id;
+    // 맵 1 → … → 맵 6 → 무작위 → 맵 1
+    const room = this.st.room;
+    const i = MAPS.findIndex((m) => m.id === room.mapId);
+    if (room.randomMap) {
+      room.randomMap = false;
+      room.mapId = MAPS[0].id;
+    } else if (i === MAPS.length - 1) room.randomMap = true;
+    else room.mapId = MAPS[i + 1].id;
     this.changed();
   }
 

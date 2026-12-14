@@ -178,3 +178,14 @@ describe('대기방·편성 저장', () => {
     expect(parseFormationSlots('x')).toEqual([null, null, null]);
   });
 });
+
+describe('무작위 맵', () => {
+  it('시드에 따라 맵이 달라지고, 저장 글을 거쳐도 남음', async () => {
+    const { DEFAULT_ROOM: room0, defaultSeats: seats0, roomConfig, parseLobbyState } = await import('../src/rules');
+    const room = { ...room0, randomMap: true };
+    const seats = seats0(1);
+    const maps = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((seed) => roomConfig(room, seats, seed).config.map.id));
+    expect(maps.size).toBeGreaterThan(1);
+    expect(parseLobbyState(JSON.stringify({ room, seats }), 1)!.room.randomMap).toBe(true);
+  });
+});

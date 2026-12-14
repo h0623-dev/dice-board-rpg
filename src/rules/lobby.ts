@@ -86,6 +86,8 @@ export interface RoomSettings {
   botLevel?: BotLevel;
   /** 전투 없음: 상대와 싸우지 않고 달리기만 (수문장은 그대로) */
   noBattle?: boolean;
+  /** 맵 무작위: 시작할 때마다 시드로 맵을 고름 (mapId는 무시) */
+  randomMap?: boolean;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
@@ -206,7 +208,7 @@ export function roomConfig(room: RoomSettings, seats: readonly Seat[], seed: num
   const preset = roomRule(room);
   const config: GameConfig = {
     seed,
-    map: mapById(room.mapId),
+    map: room.randomMap ? MAPS[seed % MAPS.length] : mapById(room.mapId),
     // 개인전은 자리 번호를, 팀전은 편을 같은 편 번호로 (말 색도 이 번호로 정함)
     players: active.map((s) => ({ name: s.name, units: structuredClone(s.units), alliance: room.mode === 'solo' ? seats.indexOf(s) : s.side })),
     summonCap: room.summonCap,
@@ -279,6 +281,7 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
       ...(typeof r.customHand === 'number' && CUSTOM_HANDS.includes(r.customHand) ? { customHand: r.customHand } : {}),
       ...(r.botLevel === 'easy' || r.botLevel === 'normal' ? { botLevel: r.botLevel } : {}),
       ...(r.noBattle === true ? { noBattle: true } : {}),
+      ...(r.randomMap === true ? { randomMap: true } : {}),
     };
     const kinds: SeatKind[] = ['human', 'bot', 'empty'];
     const seats: Seat[] = v.seats.map((s, i) => ({
