@@ -162,7 +162,7 @@ export class ChronicleScene extends Scene {
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}   등유 +${e.oil}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 250 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 250 : W - 64));
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });

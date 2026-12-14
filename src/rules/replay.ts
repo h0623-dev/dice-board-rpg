@@ -118,6 +118,8 @@ export interface OngoingGame {
   lobby: boolean;
   /** 오늘의 도전 판이면 그 날짜 */
   daily?: string;
+  /** 지금까지 진행한 시간 (밀리초, 등유 지급 조건) */
+  playedMs?: number;
 }
 
 /** 저장된 글 → 하다 만 판. 깨졌거나 맵이 없거나 행동이 없으면 null */
@@ -136,6 +138,7 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       ...(v.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
       lobby: v.lobby === true,
       ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
+      ...(typeof v.playedMs === 'number' && v.playedMs >= 0 ? { playedMs: v.playedMs } : {}),
     };
   } catch {
     return null;

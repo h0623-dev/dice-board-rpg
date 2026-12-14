@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { CHAPTERS, MAPS, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -26,6 +26,20 @@ describe('내 연대기 · 등유 지갑', () => {
     expect(save.entries[0].at).toBe('t6');
     const watched = addGame(save, chronicleEntry(done(9), [], 'x'));
     expect(watched).toBe(save);
+  });
+
+  it('1명당 1분 30초보다 빨리 끝난 판은 등유 없음, 판 수·승리는 셈 [원작]', () => {
+    const s = done(2);
+    expect(minPlaySeconds(4)).toBe(360);
+    const fast = chronicleEntry(s, [0], 't', 359_999);
+    expect(fast.oil).toBe(0);
+    expect(fast.short).toBe(true);
+    const ok = chronicleEntry(s, [0], 't', 360_000);
+    expect(ok.oil).toBeGreaterThan(0);
+    expect(ok.short).toBeUndefined();
+    const save = addGame(emptySave(), fast);
+    expect(save.oil).toBe(0);
+    expect(save.games).toBe(1);
   });
 
   it('기록은 최근 50판까지만, 판 수·승리 수는 계속 셈', () => {

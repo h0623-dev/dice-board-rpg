@@ -28,6 +28,15 @@ export interface ChronicleEntry {
   oil: number;
   /** 사람이 낸 체스맨 (예전 기록엔 없음) */
   chessmen?: string[];
+  /** 최소 진행 시간보다 빨리 끝나 등유를 받지 못함 [원작] */
+  short?: boolean;
+}
+
+/** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
+export const MIN_PLAY_SECONDS_PER_PLAYER = 90;
+
+export function minPlaySeconds(players: number): number {
+  return MIN_PLAY_SECONDS_PER_PLAYER * players;
 }
 
 export interface ChronicleSave {
@@ -137,7 +146,8 @@ function parseStats(v: unknown): Record<string, ChessmanStat> {
 }
 
 /** 끝난 판 → 연대기 한 줄 */
-export function chronicleEntry(s: GameState, humans: readonly number[], at: string): ChronicleEntry {
+/** playedMs: 이 판을 실제로 진행한 시간 (주면 최소 진행 시간 검사) */
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number): ChronicleEntry {
   const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
   const rows: ChronicleRow[] = gameResult(s).map((r) => ({
     name: r.name,
@@ -149,7 +159,9 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
     gp: r.gp,
   }));
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil: rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0), chessmen };
+  const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
+  const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}) };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */

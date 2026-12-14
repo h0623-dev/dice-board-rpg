@@ -20,6 +20,7 @@ import {
   gameSummary,
   type DailyRecord,
   chronicleEntry,
+  minPlaySeconds,
   markChapterSeen,
   gameResult,
   matchGp,
@@ -114,6 +115,8 @@ export class FieldScene extends Scene {
   private fromLobby = false;
   /** 이 판을 시작한 시각 (하다 만 판 저장용) */
   private startedAt = '';
+  /** 이 판을 진행한 시간 (화면이 돌아가는 동안만, 이어 하기면 이어서) */
+  private playedMs = 0;
   private replayAt = 0;
   /** 소환사가 고른 기사단 (내 연대기). 없으면 자리 번호대로 */
   private myOrder: { pid: number; order: number } | null = null;
@@ -167,6 +170,7 @@ export class FieldScene extends Scene {
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily }
       : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel, daily: data.daily };
     this.startedAt = new Date().toISOString();
+    this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
     this.actions = [];
     this.replayAt = 0;
@@ -281,6 +285,12 @@ export class FieldScene extends Scene {
 
   /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
   /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
+  /** 진행 시간: 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만) */
+  update(_time: number, delta: number): void {
+    if (!this.state || this.data0.replay || this.state.pending.kind === 'over') return;
+    this.playedMs += Math.min(delta, 1000);
+  }
+
   private saveOngoing(): void {
     if (this.humans.size === 0 || this.data0.replay) return;
     if (this.state.pending.kind === 'over') return storeOngoing(null);
@@ -292,14 +302,15 @@ export class FieldScene extends Scene {
       ...(this.data0.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
       lobby: this.fromLobby,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
+      playedMs: Math.round(this.playedMs),
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
-    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString());
+    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs);
     let after = addGame(before, entry);
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;
@@ -307,7 +318,7 @@ export class FieldScene extends Scene {
     if (day && mine) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -1199,7 +1210,7 @@ export class FieldScene extends Scene {
       parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);

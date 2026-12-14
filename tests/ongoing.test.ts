@@ -26,6 +26,13 @@ describe('하다 만 판 이어 하기', () => {
     expect(resumeState(back!)).toEqual(state);
   });
 
+  it('진행 시간(등유 지급 조건)도 이어 받음, 이상한 값은 버림', () => {
+    const { g } = halfway(4, 10);
+    expect(parseOngoing(JSON.stringify({ ...g, playedMs: 95_000 }))!.playedMs).toBe(95_000);
+    expect(parseOngoing(JSON.stringify({ ...g, playedMs: -5 }))!.playedMs).toBeUndefined();
+    expect(parseOngoing(JSON.stringify(g))!.playedMs).toBeUndefined();
+  });
+
   it('깨진 글·행동 없음·모르는 맵은 null', () => {
     expect(parseOngoing(null)).toBeNull();
     expect(parseOngoing('{')).toBeNull();
