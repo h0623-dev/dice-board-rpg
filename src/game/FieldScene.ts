@@ -3,7 +3,8 @@ import {
   GAUGE_FULL,
   TILE_NAMES,
   applyAction,
-  botAction,
+  botActionFor,
+  type BotLevel,
   timeoutAction,
   CHAPTERS,
   rivalryTitle,
@@ -70,6 +71,8 @@ export interface FieldData {
   turnTime?: number | null;
   /** 판 기록 다시보기: 이 기록대로 돌림 (사람 없음, 연대기에 적지 않음) */
   replay?: ReplayRecord;
+  /** 봇 실력 [제안]. 비우면 보통 */
+  botLevel?: BotLevel;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -601,7 +604,7 @@ export class FieldScene extends Scene {
   /** 봇 차례의 다음 행동. 다시보기면 기록에서 차례로 (기록이 끝나면 멈춤) */
   private nextAction(): Action | null {
     const r = this.data0.replay;
-    if (!r) return botAction(this.state);
+    if (!r) return botActionFor(this.data0.botLevel)(this.state);
     const a = r.actions[this.replayAt] ?? null;
     if (a) this.replayAt += 1;
     this.drawReplayTag();

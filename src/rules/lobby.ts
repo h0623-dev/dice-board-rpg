@@ -4,6 +4,7 @@ import { ITEM_IDS, MANNER_BANNED, MAX_HAND, START_HAND } from './data/items';
 import { MAPS, mapById } from './data/maps';
 import type { GameConfig, UnitConfig } from './game/setup';
 import { MAX_PLAYERS, MIN_PLAYERS } from './game/setup';
+import type { BotLevel } from './game/bot';
 import { Rng } from './rng';
 import { MAX_DEPLOY, MAX_TEAM_SIZE, validateTeam } from './team';
 import type { ChessmanDef, ItemId, Slot } from './types';
@@ -81,6 +82,8 @@ export interface RoomSettings {
   customItems?: ItemId[];
   /** 사용자 지정 룰: 시작 손패 장수 (없으면 3장) */
   customHand?: number;
+  /** 봇 실력 [제안] (없으면 보통) */
+  botLevel?: BotLevel;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };

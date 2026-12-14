@@ -20,6 +20,8 @@ import {
   SLOT_ORDER,
   SUMMON_CAPS,
   TURN_TIMES,
+  BOT_LEVELS,
+  BOT_LEVEL_NAMES,
   autoFormation,
   chessman,
   defaultSeats,
@@ -148,6 +150,7 @@ export class LobbyScene extends Scene {
       [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
       [`룰 · ${roomRule(room).name}`, () => this.cycleRule()],
       [`턴 제한 시간 · ${turnText}`, () => this.cycleTurnTime()],
+      [`봇 실력 · ${BOT_LEVEL_NAMES[room.botLevel ?? 'normal']}`, () => this.cycleBotLevel()],
     ];
     settings.forEach(([label, go], i) => {
       // 사용자 지정 룰이면 룰 줄 오른쪽에 카드 고르기 단추
@@ -155,16 +158,16 @@ export class LobbyScene extends Scene {
       c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split ? W - 254 : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
       if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
     });
-    c.add(fitText(text(this, 18, 402, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
+    c.add(fitText(text(this, 18, 462, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
 
     // 플레이어 칸 (개인전 6칸, 팀전은 그 인원만)
     const humans = active.filter((s) => s.kind === 'human').length;
     const how = team ? '편 단추로 편 바꾸기' : '칸을 눌러 사람·봇·빈 자리';
-    c.add(fitText(text(this, 18, 434, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   ${how}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
+    c.add(fitText(text(this, 18, 494, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   ${how}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
     const shown = team ? seats.slice(0, limit) : seats;
     // 긴 화면은 칸 사이를 넓힘
-    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 462) / seats.length)));
-    shown.forEach((s, i) => this.seatRow(s, i, 462 + i * step, team));
+    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 522) / seats.length)));
+    shown.forEach((s, i) => this.seatRow(s, i, 522 + i * step, team));
 
     // 시작
     const problems = roomProblems(room, seats);
@@ -229,6 +232,12 @@ export class LobbyScene extends Scene {
   private cycleTurnTime(): void {
     const i = TURN_TIMES.indexOf(this.st.room.turnTime ?? null);
     this.st.room.turnTime = TURN_TIMES[(i + 1) % TURN_TIMES.length];
+    this.changed();
+  }
+
+  private cycleBotLevel(): void {
+    const i = BOT_LEVELS.indexOf(this.st.room.botLevel ?? 'normal');
+    this.st.room.botLevel = BOT_LEVELS[(i + 1) % BOT_LEVELS.length];
     this.changed();
   }
 
@@ -346,7 +355,7 @@ export class LobbyScene extends Scene {
     this.save();
     const seed = Date.now() % 1_000_000_000;
     const { config, humans } = roomConfig(this.st.room, this.st.seats, seed);
-    this.scene.start('field', { humans, seed, config, turnTime: this.st.room.turnTime ?? null } satisfies FieldData);
+    this.scene.start('field', { humans, seed, config, turnTime: this.st.room.turnTime ?? null, botLevel: this.st.room.botLevel ?? 'normal' } satisfies FieldData);
   }
 
   // ─── 편성 ─────────────────────────────────────────

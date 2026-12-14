@@ -45,3 +45,27 @@ describe('턴 제한 시간 대신 행동', () => {
     }
   });
 });
+
+describe('봇 실력', () => {
+  it('쉬운 봇도 규칙 안에서만 두고 판이 끝남, 보통 봇이 대체로 이김', async () => {
+    const { easyBotAction, botAction, legalActions, createGame, applyAction, sampleConfig, currentPlayer, gameResult } = await import('../src/rules');
+    let normalWins = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      let state = createGame(sampleConfig(seed, 2)).state;
+      let n = 0;
+      while (state.pending.kind !== 'over' && n < 6000) {
+        // 0번 = 보통, 1번 = 쉬움 (전투 카드 단계는 고르는 쪽이 따로 있어 행동 주인으로 판단)
+        const p = state.pending;
+        const who = p.kind === 'battle-card' ? (p as { player?: number }).player ?? currentPlayer(state) : currentPlayer(state);
+        const a = who === 1 ? easyBotAction(state) : botAction(state);
+        expect(legalActions(state)).toContainEqual(a);
+        state = applyAction(state, a).state;
+        n++;
+      }
+      expect(state.pending.kind).toBe('over');
+      if (gameResult(state)[0].player === 0) normalWins++;
+    }
+    console.log('보통 승', normalWins);
+    expect(normalWins).toBeGreaterThan(20);
+  });
+});
