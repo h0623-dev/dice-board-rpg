@@ -123,3 +123,29 @@ describe('대기방', () => {
     }
   });
 });
+
+describe('사용자 지정 룰 (카드별 켜기·끄기)', () => {
+  it('켠 카드만 나오고 시작 손패 장수를 따름, 카드를 다 끄면 시작 못 함', async () => {
+    const { roomRule, toggleCustomItem, ITEM_IDS } = await import('../src/rules');
+    const seats: Seat[] = defaultSeats(3);
+    let room: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'custom', mode: 'solo' };
+    expect(roomRule(room).itemPool).toHaveLength(21);
+    room = toggleCustomItem(room, 'swap');
+    room = toggleCustomItem(room, 'trap-bomb');
+    room = { ...room, customHand: 5 };
+    expect(roomRule(room).summary).toBe('카드 19종, 시작 손패 5장');
+    const { config } = roomConfig(room, seats, 5);
+    expect(config.itemPool).not.toContain('swap');
+    expect(config.startHand).toBe(5);
+    // 시뮬레이션 한 판: 손에 들어오는 카드는 모두 켠 카드
+    const end = simulate(config);
+    for (const p of end.state.players) for (const it of p.hand) expect(['swap', 'trap-bomb']).not.toContain(it);
+    // 다시 켜기
+    expect(toggleCustomItem(room, 'swap').customItems).toContain('swap');
+    // 모두 끔
+    let none = room;
+    for (const id of ITEM_IDS) if ((none.customItems ?? ITEM_IDS).includes(id)) none = toggleCustomItem(none, id);
+    expect(roomRule(none).itemPool).toHaveLength(0);
+    expect(roomProblems(none, seats).join()).toContain('카드를 1종 이상');
+  });
+});

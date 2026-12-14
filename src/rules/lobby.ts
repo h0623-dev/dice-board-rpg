@@ -32,16 +32,37 @@ export const MODE_NAMES: Record<MatchMode, string> = { solo: '개인전', '2v2':
 export const MODE_SIZE: Record<Exclude<MatchMode, 'solo'>, number> = { '2v2': 4, '3v3': 6 };
 export const SIDE_NAMES = ['붉은 편', '푸른 편'];
 
-export type RulePreset = 'standard' | 'manner' | 'chaos';
+export type RulePreset = 'standard' | 'manner' | 'chaos' | 'custom';
 
 /** 룰 프리셋 [개선: 원작의 비공식 매너전 문화를 공식 옵션으로] (기획서 14절) */
 export const RULE_PRESETS: Record<RulePreset, { name: string; summary: string; itemPool: readonly ItemId[]; startHand: number }> = {
   standard: { name: '정식전', summary: '카드 21종 모두, 시작 손패 3장', itemPool: ITEM_IDS, startHand: START_HAND },
   manner: { name: '매너전', summary: '방해 카드 8종(연막·보급로 차단·화약·소집령·표식) 빼고 시작 3장', itemPool: ITEM_IDS.filter((i) => !MANNER_BANNED.includes(i)), startHand: START_HAND },
   chaos: { name: '막템전', summary: '카드 21종 모두, 시작 손패 5장', itemPool: ITEM_IDS, startHand: MAX_HAND },
+  // 사용자 지정은 방 설정의 customItems·customHand를 씀 (아래 roomRule). 이 값은 처음 고를 때의 기본값
+  custom: { name: '사용자 지정', summary: '카드별로 켜고 끔', itemPool: ITEM_IDS, startHand: START_HAND },
 };
 
-export const RULE_ORDER: readonly RulePreset[] = ['standard', 'manner', 'chaos'];
+export const RULE_ORDER: readonly RulePreset[] = ['standard', 'manner', 'chaos', 'custom'];
+
+/** 사용자 지정 룰에서 고를 수 있는 시작 손패 장수 */
+export const CUSTOM_HANDS: readonly number[] = [0, 1, 2, 3, 4, 5];
+
+/** 방의 실제 카드 목록과 시작 손패 (사용자 지정이면 방에 저장한 값) */
+export function roomRule(room: RoomSettings): { name: string; summary: string; itemPool: readonly ItemId[]; startHand: number } {
+  if (room.rule !== 'custom') return RULE_PRESETS[room.rule];
+  const pool = ITEM_IDS.filter((i) => (room.customItems ?? ITEM_IDS).includes(i));
+  const hand = room.customHand ?? START_HAND;
+  return { name: RULE_PRESETS.custom.name, summary: `카드 ${pool.length}종, 시작 손패 ${hand}장`, itemPool: pool, startHand: hand };
+}
+
+/** 사용자 지정 카드 하나 켜기·끄기 (목록 순서는 카드 순서대로) */
+export function toggleCustomItem(room: RoomSettings, id: ItemId): RoomSettings {
+  const now = new Set(room.customItems ?? ITEM_IDS);
+  if (now.has(id)) now.delete(id);
+  else now.add(id);
+  return { ...room, customItems: ITEM_IDS.filter((i) => now.has(i)) };
+}
 
 /** 소환수치 상한 (체스맨 1장당) [원작 문화 100·120·150] + 200·무제한. null = 무제한 */
 export const SUMMON_CAPS: readonly (number | null)[] = [100, 120, 150, 200, null];
@@ -56,6 +77,10 @@ export interface RoomSettings {
   summonCap: number | null;
   rule: RulePreset;
   mode: MatchMode;
+  /** 사용자 지정 룰: 켠 카드 (없으면 21종 모두) */
+  customItems?: ItemId[];
+  /** 사용자 지정 룰: 시작 손패 장수 (없으면 3장) */
+  customHand?: number;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
@@ -165,6 +190,7 @@ export function roomProblems(room: RoomSettings, seats: readonly Seat[]): string
     if (active.length !== need) problems.push(`${MODE_NAMES[room.mode]}은 ${need}명이어야 합니다 (지금 ${active.length}명)`);
     else if (counts[0] !== need / 2) problems.push(`편마다 ${need / 2}명씩이어야 합니다 (지금 ${SIDE_NAMES[0]} ${counts[0]} · ${SIDE_NAMES[1]} ${counts[1]})`);
   }
+  if (roomRule(room).itemPool.length === 0) problems.push('사용자 지정 룰: 카드를 1종 이상 켜야 합니다');
   for (const s of active) for (const p of formationProblems(s.units, room.summonCap)) problems.push(`${s.name}: ${p}`);
   return problems;
 }
@@ -172,7 +198,7 @@ export function roomProblems(room: RoomSettings, seats: readonly Seat[]): string
 /** 대기방 → 게임 설정. 빈 자리는 빼고, 사람 자리 번호(게임 안 플레이어 번호)를 함께 돌려줌 */
 export function roomConfig(room: RoomSettings, seats: readonly Seat[], seed: number): { config: GameConfig; humans: number[] } {
   const active = seats.filter((s) => s.kind !== 'empty');
-  const preset = RULE_PRESETS[room.rule];
+  const preset = roomRule(room);
   const config: GameConfig = {
     seed,
     map: mapById(room.mapId),
