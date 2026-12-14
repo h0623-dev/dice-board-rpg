@@ -1,0 +1,488 @@
+// 온라인 대기방 + 판 진행 (서버 쪽, 플랫폼과 무관한 순수 로직). 클라우드플레어 방 객체가 이 클래스를 감쌈.
+// 판은 서버가 규칙 엔진으로 직접 돌림: 사람은 행동을 보내고, 서버가 검사해 모두에게 같은 행동을 돌려줌.
+import {
+  DEFAULT_ROOM,
+  MAPS,
+  MODE_NAMES,
+  MODE_SIZE,
+  MAX_PLAYERS,
+  Rng,
+  SEAT_NAMES,
+  applyAction,
+  autoFormation,
+  botActionFor,
+  createGame,
+  formationProblems,
+  mapById,
+  parseLobbyState,
+  parseUnits,
+  roomConfig,
+  roomProblems,
+  roomRule,
+  timeoutAction,
+  type Action,
+  type GameConfig,
+  type GameState,
+  type RoomSettings,
+  type Seat,
+} from '../rules';
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanText, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
+
+export interface RoomHooks {
+  send(client: string, msg: RoomOut): void;
+  /** 대기실 방 목록에 알림 (null = 방이 닫힘) */
+  report(summary: RoomSummary | null): void;
+  now(): number;
+  /** 타이머 하나: ms 뒤 tick() 부름. null = 끔 */
+  setTimer(ms: number | null): void;
+  /** 0 이상 1 미만 */
+  random(): number;
+}
+
+/** 봇 행동 사이 쉬는 시간 (ms) */
+export const BOT_DELAY = 700;
+/** 사람들이 연출을 다 보기를 기다리는 최대 시간 (ms) */
+export const SYNC_WAIT = 15_000;
+/** 차례 시계에 더 주는 여유 (통신 지연, ms) */
+export const CLOCK_GRACE = 2_000;
+/** 연결이 끊긴 사람을 기다리는 시간 (ms). 지나면 자동 진행 */
+export const DROP_GRACE = 10_000;
+/** 채팅 간격 (ms) */
+const CHAT_GAP = 400;
+
+interface SeatState extends Seat {
+  client: string | null;
+  ready: boolean;
+}
+
+interface Member {
+  client: string;
+  name: string;
+  seat: number | null;
+  connected: boolean;
+  /** 이 사람 화면이 연출을 마친 행동 번호 */
+  synced: number;
+  leftAt: number;
+  lastChat: number;
+}
+
+interface Game {
+  seed: number;
+  config: GameConfig;
+  humans: number[];
+  /** 플레이어 번호 → 자리 번호 */
+  seatOfPlayer: number[];
+  state: GameState;
+  actions: Action[];
+  lastAt: number;
+  /** 시계를 건 행동 번호 */
+  clockAt: number | null;
+  deadline: number | null;
+}
+
+export class RoomCore {
+  readonly seats: SeatState[];
+  settings: RoomSettings = { ...DEFAULT_ROOM };
+  readonly members = new Map<string, Member>();
+  host: string | null = null;
+  readonly chat: ChatLine[] = [];
+  game: Game | null = null;
+  private rng: Rng;
+
+  constructor(
+    readonly id: string,
+    readonly number: number,
+    readonly title: string,
+    private readonly password: string,
+    private readonly hooks: RoomHooks,
+  ) {
+    this.seats = SEAT_NAMES.map((name, i) => ({ kind: 'empty', name, units: [], side: i % 2, client: null, ready: false }));
+    this.rng = new Rng(Math.floor(hooks.random() * 1_000_000_000));
+  }
+
+  get phase(): 'waiting' | 'playing' {
+    return this.game ? 'playing' : 'waiting';
+  }
+
+  /** 팀전이면 그 인원, 개인전이면 6 */
+  private seatLimit(): number {
+    return this.settings.mode === 'solo' ? MAX_PLAYERS : MODE_SIZE[this.settings.mode];
+  }
+
+  // ─── 들어오고 나감 ─────────────────────────────────
+
+  join(client: string, rawName: string, password: string): void {
+    const old = this.members.get(client);
+    if (old) {
+      old.connected = true;
+      if (old.seat === null && !this.game) this.takeSeat(old);
+      this.welcome(old);
+      this.system(`${old.name} 님이 다시 들어왔습니다`);
+      this.changed();
+      this.pump();
+      return;
+    }
+    if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
+    const name = this.uniqueName(cleanText(rawName, NAME_MAX) || '손님');
+    const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0 };
+    if (!this.game) {
+      if (this.freeSeat() === null) return this.hooks.send(client, { t: 'denied', text: '자리가 다 찼습니다' });
+      this.takeSeat(m);
+    }
+    this.members.set(client, m);
+    if (!this.host && m.seat !== null) this.host = client;
+    this.welcome(m);
+    this.system(m.seat === null ? `${name} 님이 구경하러 왔습니다` : `${name} 님이 들어왔습니다`);
+    this.changed();
+  }
+
+  leave(client: string): void {
+    const m = this.members.get(client);
+    if (!m) return;
+    if (this.game && m.seat !== null) {
+      // 판 도중: 자리는 남기고 연결만 끊김 (돌아오면 이어서, 늦으면 자동 진행)
+      m.connected = false;
+      m.leftAt = this.hooks.now();
+      this.system(`${m.name} 님의 연결이 끊겼습니다`);
+    } else {
+      this.members.delete(client);
+      if (m.seat !== null) this.freeUp(m.seat);
+      this.system(`${m.name} 님이 나갔습니다`);
+    }
+    if (this.host === client) this.pickHost();
+    if (this.game && ![...this.members.values()].some((x) => x.connected && x.seat !== null)) this.abort();
+    if (!this.game && ![...this.members.values()].some((x) => x.connected)) {
+      this.hooks.setTimer(null);
+      this.hooks.report(null);
+      return;
+    }
+    this.changed();
+    this.pump();
+  }
+
+  private uniqueName(name: string): string {
+    const taken = new Set([...this.members.values()].map((m) => m.name));
+    if (!taken.has(name)) return name;
+    for (let i = 2; ; i++) if (!taken.has(`${name}${i}`)) return `${name}${i}`;
+  }
+
+  private freeSeat(): number | null {
+    const i = this.seats.findIndex((s, i) => s.kind === 'empty' && i < this.seatLimit());
+    if (i >= 0) return i;
+    // 팀전은 봇 자리를 사람에게 내줌
+    const b = this.seats.findIndex((s, i) => s.kind === 'bot' && i < this.seatLimit());
+    return b >= 0 ? b : null;
+  }
+
+  private takeSeat(m: Member): void {
+    const i = this.freeSeat();
+    if (i === null) return;
+    const s = this.seats[i];
+    Object.assign(s, { kind: 'human', name: m.name, client: m.client, ready: false, units: s.kind === 'bot' ? s.units : [] });
+    m.seat = i;
+  }
+
+  private freeUp(i: number): void {
+    const team = this.settings.mode !== 'solo';
+    Object.assign(this.seats[i], {
+      kind: team && i < this.seatLimit() ? 'bot' : 'empty',
+      name: SEAT_NAMES[i],
+      client: null,
+      ready: false,
+      units: team ? autoFormation(this.rng, this.settings.summonCap) : [],
+    });
+  }
+
+  private pickHost(): void {
+    const next = this.seats.find((s) => s.kind === 'human' && s.client && this.members.get(s.client)?.connected);
+    this.host = next?.client ?? null;
+  }
+
+  // ─── 받은 글 ───────────────────────────────────────
+
+  message(client: string, msg: RoomIn): void {
+    const m = this.members.get(client);
+    if (!m) return;
+    const err = (text: string) => this.hooks.send(client, { t: 'error', text });
+    const isHost = this.host === client;
+    switch (msg.t) {
+      case 'chat': {
+        const text = cleanText(msg.text, CHAT_MAX);
+        const now = this.hooks.now();
+        if (!text || now - m.lastChat < CHAT_GAP) return;
+        m.lastChat = now;
+        return this.say({ from: m.name, text, at: now });
+      }
+      case 'settings': {
+        if (!isHost) return err('방장만 바꿀 수 있습니다');
+        if (this.game) return err('판이 끝난 뒤에 바꿀 수 있습니다');
+        const room = parseLobbyState(JSON.stringify({ room: msg.settings, seats: this.seats.map(({ kind, name, units, side }) => ({ kind, name, units, side })) }), 1)?.room;
+        if (!room) return err('방 설정이 올바르지 않습니다');
+        delete room.series; // 연전은 온라인에서 아직 없음
+        if (room.mode !== 'solo') {
+          const need = MODE_SIZE[room.mode];
+          if (this.seats.some((s, i) => s.kind === 'human' && i >= need)) return err(`${MODE_NAMES[room.mode]}은 앞 ${need}자리만 씁니다. 뒷자리 사람이 있어 바꿀 수 없습니다`);
+        }
+        const modeChanged = room.mode !== this.settings.mode;
+        this.settings = room;
+        this.seats.forEach((s, i) => {
+          if (room.mode !== 'solo') {
+            const need = MODE_SIZE[room.mode];
+            if (i >= need && s.kind === 'bot') this.freeUp(i);
+            if (i >= need) s.kind = 'empty';
+            else if (s.kind === 'empty') Object.assign(s, { kind: 'bot', units: autoFormation(this.rng, room.summonCap) });
+            if (modeChanged) s.side = i % 2;
+          }
+          if (s.kind === 'bot' && formationProblems(s.units, room.summonCap).length) s.units = autoFormation(this.rng, room.summonCap);
+          s.ready = false;
+        });
+        return this.changed();
+      }
+      case 'seat-kind': {
+        if (!isHost) return err('방장만 바꿀 수 있습니다');
+        const s = this.seats[msg.seat];
+        if (this.game || !s || s.kind === 'human' || msg.seat >= this.seatLimit()) return;
+        if (msg.kind === 'bot') Object.assign(s, { kind: 'bot', name: SEAT_NAMES[msg.seat], units: autoFormation(this.rng, this.settings.summonCap) });
+        else if (this.settings.mode === 'solo') Object.assign(s, { kind: 'empty', units: [] });
+        return this.changed();
+      }
+      case 'formation': {
+        if (this.game || m.seat === null) return;
+        const units = parseUnits(msg.units);
+        if (!units) return err('편성이 올바르지 않습니다');
+        Object.assign(this.seats[m.seat], { units, ready: false });
+        return this.changed();
+      }
+      case 'side': {
+        const s = this.seats[msg.seat];
+        if (this.game || !s || this.settings.mode === 'solo') return;
+        if (!(s.client === client || (isHost && s.kind === 'bot'))) return err('내 자리나 봇 자리만 바꿀 수 있습니다');
+        s.side = 1 - s.side;
+        this.seats.forEach((x) => (x.ready = false));
+        return this.changed();
+      }
+      case 'ready': {
+        if (this.game || m.seat === null) return;
+        this.seats[m.seat].ready = msg.ready === true;
+        return this.changed();
+      }
+      case 'start':
+        if (!isHost) return err('방장만 시작할 수 있습니다');
+        return this.start(err);
+      case 'act':
+        return this.act(m, msg.at, msg.action, err);
+      case 'synced':
+        if (typeof msg.at === 'number' && msg.at > m.synced) m.synced = msg.at;
+        return this.pump();
+    }
+  }
+
+  /** 시작할 수 없는 까닭 (없으면 빈 목록) */
+  startProblems(): string[] {
+    const out = roomProblems(this.settings, this.seats);
+    const waiting = this.seats.filter((s) => s.kind === 'human' && s.client !== this.host && !s.ready).map((s) => s.name);
+    if (waiting.length) out.push(`준비를 기다리는 중: ${waiting.join(', ')}`);
+    return out;
+  }
+
+  private start(err: (t: string) => void): void {
+    if (this.game) return;
+    const problems = this.startProblems();
+    if (problems.length) return err(problems[0]);
+    const seed = Math.floor(this.hooks.random() * 1_000_000_000);
+    const { config, humans } = roomConfig(this.settings, this.seats, seed);
+    const seatOfPlayer = this.seats.flatMap((s, i) => (s.kind === 'empty' ? [] : [i]));
+    this.game = { seed, config, humans, seatOfPlayer, state: createGame(config).state, actions: [], lastAt: this.hooks.now(), clockAt: null, deadline: null };
+    for (const m of this.members.values()) {
+      m.synced = -1;
+      if (m.connected) this.sendGame(m);
+    }
+    this.system('판이 시작됐습니다');
+    this.changed();
+    this.pump();
+  }
+
+  private act(m: Member, at: number, action: Action, err: (t: string) => void): void {
+    const g = this.game;
+    if (!g || m.seat === null) return;
+    const p = g.state.pending;
+    if (p.kind === 'over') return;
+    if (g.seatOfPlayer[p.player] !== m.seat) return err('내 차례가 아닙니다');
+    if (at !== g.actions.length) return; // 늦게 온 글 (이미 자동 진행됨)
+    if (!this.apply(action, false)) err('할 수 없는 행동입니다');
+  }
+
+  /** 행동을 규칙 엔진에 넣고 모두에게 알림. 규칙에 어긋나면 false */
+  private apply(action: Action, auto: boolean): boolean {
+    const g = this.game!;
+    let next: GameState;
+    try {
+      next = applyAction(g.state, action).state;
+    } catch {
+      return false;
+    }
+    const at = g.actions.length;
+    g.state = next;
+    g.actions.push(action);
+    g.lastAt = this.hooks.now();
+    g.clockAt = null;
+    g.deadline = null;
+    this.broadcast({ t: 'action', at, action, ...(auto ? { auto: true } : {}) });
+    this.pump();
+    return true;
+  }
+
+  // ─── 판 진행 (봇·시계·끊긴 사람) ──────────────────
+
+  /** 다음에 할 일을 정함: 지금 할 수 있으면 하고, 아니면 타이머를 맞춤 */
+  tick(): void {
+    this.pump();
+  }
+
+  private pump(): void {
+    const g = this.game;
+    if (!g) return;
+    const p = g.state.pending;
+    if (p.kind === 'over') return this.finish();
+    const now = this.hooks.now();
+    const at = g.actions.length;
+    const seat = this.seats[g.seatOfPlayer[p.player]];
+    const m = seat.client ? this.members.get(seat.client) : undefined;
+    if (seat.kind === 'human' && m && !m.connected && now < m.leftAt + DROP_GRACE) return this.hooks.setTimer(m.leftAt + DROP_GRACE - now);
+    if (seat.kind !== 'human' || !m || !m.connected) {
+      // 봇, 또는 끊긴 사람: 모두 연출을 다 봤거나 오래 기다렸으면 둠
+      const due = Math.max(g.lastAt + BOT_DELAY, this.allSynced(at) ? now : g.lastAt + SYNC_WAIT);
+      if (now < due) return this.hooks.setTimer(due - now);
+      const action = seat.kind === 'bot' ? botActionFor(this.settings.botLevel ?? 'normal')(g.state) : timeoutAction(g.state);
+      this.apply(action, seat.kind === 'human');
+      return;
+    }
+    // 사람 차례: 그 사람 화면이 따라오면 시계를 검
+    if (g.clockAt !== at) {
+      const start = m.synced >= at ? now : g.lastAt + SYNC_WAIT;
+      if (now < start) return this.hooks.setTimer(start - now);
+      g.clockAt = at;
+      const limit = this.settings.turnTime ?? null;
+      g.deadline = limit ? now + limit * 1000 + CLOCK_GRACE : null;
+      if (limit) this.broadcast({ t: 'clock', at, seconds: limit });
+    }
+    if (g.deadline === null) return this.hooks.setTimer(null);
+    if (now < g.deadline) return this.hooks.setTimer(g.deadline - now);
+    this.apply(timeoutAction(g.state), true);
+  }
+
+  private allSynced(at: number): boolean {
+    return [...this.members.values()].every((m) => !m.connected || m.seat === null || m.synced >= at);
+  }
+
+  private finish(): void {
+    this.hooks.setTimer(null);
+    this.game = null;
+    this.broadcast({ t: 'ended' });
+    this.afterGame();
+    this.system('판이 끝났습니다');
+    this.changed();
+  }
+
+  /** 사람이 모두 나간 판: 그만둠 */
+  private abort(): void {
+    this.hooks.setTimer(null);
+    this.game = null;
+    this.broadcast({ t: 'ended' });
+    this.afterGame();
+  }
+
+  private afterGame(): void {
+    for (const m of [...this.members.values()]) {
+      if (!m.connected) {
+        this.members.delete(m.client);
+        if (m.seat !== null) this.freeUp(m.seat);
+      }
+    }
+    this.seats.forEach((s) => (s.ready = false));
+    for (const m of this.members.values()) if (m.seat === null) this.takeSeat(m);
+    if (!this.host || !this.members.get(this.host)) this.pickHost();
+  }
+
+  // ─── 보내기 ────────────────────────────────────────
+
+  private welcome(m: Member): void {
+    this.hooks.send(m.client, { t: 'room', room: this.view(m.client) });
+    for (const line of this.chat) this.hooks.send(m.client, { t: 'chat', line });
+    if (this.game) this.sendGame(m);
+  }
+
+  private sendGame(m: Member): void {
+    const g = this.game!;
+    const you = m.seat === null ? null : g.seatOfPlayer.indexOf(m.seat);
+    this.hooks.send(m.client, {
+      t: 'game',
+      game: {
+        seed: g.seed,
+        config: g.config,
+        humans: g.humans,
+        you: you === null || you < 0 ? null : you,
+        actions: [...g.actions],
+        turnTime: this.settings.turnTime ?? null,
+        botLevel: this.settings.botLevel ?? 'normal',
+      },
+    });
+  }
+
+  view(client: string): RoomView {
+    return {
+      id: this.id,
+      number: this.number,
+      title: this.title,
+      settings: this.settings,
+      seats: this.seats.map((s) => ({
+        kind: s.kind,
+        name: s.name,
+        units: s.units,
+        side: s.side,
+        ready: s.ready,
+        connected: s.kind !== 'human' || !!(s.client && this.members.get(s.client)?.connected),
+        you: s.client === client,
+        host: !!s.client && s.client === this.host,
+      })),
+      phase: this.phase,
+      locked: !!this.password,
+    };
+  }
+
+  summary(): RoomSummary {
+    const map = this.settings.randomMap ? null : mapById(this.settings.mapId);
+    return {
+      id: this.id,
+      number: this.number,
+      title: this.title,
+      mapName: map?.name ?? `무작위 (${MAPS.length}개 중)`,
+      mode: MODE_NAMES[this.settings.mode],
+      players: this.seats.filter((s) => s.kind !== 'empty').length,
+      max: this.seatLimit(),
+      cap: this.settings.summonCap,
+      rule: roomRule(this.settings).name,
+      status: this.phase,
+      locked: !!this.password,
+    };
+  }
+
+  private broadcast(msg: RoomOut): void {
+    for (const m of this.members.values()) if (m.connected) this.hooks.send(m.client, msg);
+  }
+
+  private changed(): void {
+    for (const m of this.members.values()) if (m.connected) this.hooks.send(m.client, { t: 'room', room: this.view(m.client) });
+    this.hooks.report(this.summary());
+  }
+
+  private say(line: ChatLine): void {
+    this.chat.push(line);
+    if (this.chat.length > CHAT_KEEP) this.chat.shift();
+    this.broadcast({ t: 'chat', line });
+  }
+
+  private system(text: string): void {
+    this.say({ from: '', text, system: true, at: this.hooks.now() });
+  }
+}

@@ -260,7 +260,7 @@ export function seatsForMode(seats: readonly Seat[], mode: MatchMode): Seat[] {
 // ─── 이 기기에 저장 [제안] ─────────────────────────────
 
 /** 저장된 편성이 모양이 맞고 아는 체스맨만 쓰나 (규칙 검사는 formationProblems가 따로) */
-function parseUnits(v: unknown): UnitConfig[] | null {
+export function parseUnits(v: unknown): UnitConfig[] | null {
   if (!Array.isArray(v) || v.length > MAX_DEPLOY) return null;
   const known = new Set(CHESSMEN.map((c) => c.id));
   const slots = new Set<Slot>(['attack', 'defense', 'intellect']);

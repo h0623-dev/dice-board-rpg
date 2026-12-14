@@ -1,0 +1,120 @@
+// 온라인 대전 주고받는 글 (클라이언트·서버 공용). 화면·서버 플랫폼 코드는 넣지 않음.
+import type { Action, BotLevel, GameConfig, RoomSettings, SeatKind, UnitConfig } from '../rules';
+
+export const NAME_MAX = 12;
+export const TITLE_MAX = 24;
+export const CHAT_MAX = 200;
+export const CHAT_KEEP = 50;
+/** 한 번에 받는 글 크기 (바이트) */
+export const MESSAGE_MAX = 16_000;
+
+export interface RoomSummary {
+  id: string;
+  /** 대기실에서 보이는 방 번호 */
+  number: number;
+  title: string;
+  mapName: string;
+  mode: string;
+  players: number;
+  max: number;
+  cap: number | null;
+  rule: string;
+  status: 'waiting' | 'playing';
+  locked: boolean;
+}
+
+export interface ChatLine {
+  from: string;
+  text: string;
+  /** 귓속말이면 받는 사람 */
+  to?: string;
+  /** 알림 (입장·퇴장 등) */
+  system?: boolean;
+  at: number;
+}
+
+export interface SeatView {
+  kind: SeatKind;
+  name: string;
+  units: UnitConfig[];
+  side: number;
+  ready: boolean;
+  connected: boolean;
+  /** 이 글을 받는 사람의 자리 */
+  you: boolean;
+  host: boolean;
+}
+
+export interface RoomView {
+  id: string;
+  number: number;
+  title: string;
+  settings: RoomSettings;
+  seats: SeatView[];
+  phase: 'waiting' | 'playing';
+  locked: boolean;
+}
+
+export interface GameStart {
+  seed: number;
+  config: GameConfig;
+  /** 사람 플레이어 번호 */
+  humans: number[];
+  /** 이 글을 받는 사람의 플레이어 번호 (구경이면 null) */
+  you: number | null;
+  /** 지금까지의 행동 (다시 들어오면 이만큼 바로 돌림) */
+  actions: Action[];
+  turnTime: number | null;
+  botLevel: BotLevel;
+}
+
+export type LobbyIn = { t: 'chat'; text: string; to?: string } | { t: 'create'; title: string; password?: string } | { t: 'quick' };
+
+export type LobbyOut =
+  | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[] }
+  | { t: 'rooms'; rooms: RoomSummary[] }
+  | { t: 'users'; users: string[] }
+  | { t: 'chat'; line: ChatLine }
+  | { t: 'go'; roomId: string; password?: string }
+  | { t: 'error'; text: string };
+
+export type RoomIn =
+  | { t: 'settings'; settings: RoomSettings }
+  | { t: 'seat-kind'; seat: number; kind: 'bot' | 'empty' }
+  | { t: 'formation'; units: UnitConfig[] }
+  | { t: 'side'; seat: number }
+  | { t: 'ready'; ready: boolean }
+  | { t: 'start' }
+  | { t: 'chat'; text: string }
+  | { t: 'act'; at: number; action: Action }
+  | { t: 'synced'; at: number };
+
+export type RoomOut =
+  | { t: 'room'; room: RoomView }
+  | { t: 'chat'; line: ChatLine }
+  | { t: 'error'; text: string }
+  | { t: 'game'; game: GameStart }
+  | { t: 'action'; at: number; action: Action; auto?: boolean }
+  /** 사람 차례 시계: 이 행동 번호에서 남은 초 */
+  | { t: 'clock'; at: number; seconds: number }
+  | { t: 'ended' }
+  /** 들어오지 못함 (방이 없음·비밀번호·자리 없음) */
+  | { t: 'denied'; text: string };
+
+/** 이름·제목 다듬기: 앞뒤 공백, 제어 문자 빼고 길이 자름 */
+export function cleanText(v: unknown, max: number): string {
+  if (typeof v !== 'string') return '';
+  // eslint-disable-next-line no-control-regex
+  return v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, max);
+}
+
+/** 받은 글을 JSON으로 (크기·모양이 이상하면 null) */
+export function parseMessage(raw: unknown): { t: string } & Record<string, unknown> | null {
+  if (typeof raw !== 'string' || raw.length > MESSAGE_MAX) return null;
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return v && typeof v === 'object' && typeof (v as { t?: unknown }).t === 'string' ? (v as { t: string } & Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}

@@ -1,0 +1,251 @@
+import { describe, expect, it } from 'vitest';
+import { Rng, applyAction, botAction, createGame, type Action, type GameState } from '../src/rules';
+import { LobbyCore } from '../src/net/lobby-core';
+import { BOT_DELAY, DROP_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
+import { cleanText, parseMessage, type LobbyOut, type RoomOut } from '../src/net/protocol';
+
+/** 가짜 시계·타이머로 방 하나를 돌림 */
+function harness(password = '') {
+  let now = 1_000;
+  let timer: number | null = null;
+  const inbox = new Map<string, RoomOut[]>();
+  const reports: unknown[] = [];
+  const rng = new Rng(11);
+  const room = new RoomCore('r1', 7, '시험 방', password, {
+    send: (c, m) => (inbox.get(c) ?? inbox.set(c, []).get(c)!).push(structuredClone(m)),
+    report: (s) => reports.push(s),
+    now: () => now,
+    setTimer: (ms) => (timer = ms === null ? null : now + ms),
+    random: () => rng.next(),
+  });
+  const advance = (ms: number) => {
+    const end = now + ms;
+    while (timer !== null && timer <= end) {
+      now = timer;
+      timer = null;
+      room.tick();
+    }
+    now = end;
+  };
+  const last = <T extends RoomOut['t']>(c: string, t: T) => [...(inbox.get(c) ?? [])].reverse().find((m) => m.t === t) as Extract<RoomOut, { t: T }> | undefined;
+  const all = <T extends RoomOut['t']>(c: string, t: T) => (inbox.get(c) ?? []).filter((m) => m.t === t) as Extract<RoomOut, { t: T }>[];
+  return { room, inbox, reports, advance, last, all, get now() { return now; } };
+}
+
+/** 받은 행동으로 클라이언트 쪽 상태를 다시 만듦 */
+function clientState(h: ReturnType<typeof harness>, c: string): { state: GameState; actions: Action[] } {
+  const g = h.last(c, 'game')!.game;
+  let state = createGame(g.config).state;
+  const actions = [...g.actions];
+  for (const a of h.all(c, 'action')) if (a.at === actions.length) actions.push(a.action);
+  for (const a of actions) state = applyAction(state, a).state;
+  return { state, actions };
+}
+
+describe('온라인 대기방', () => {
+  it('들어오면 자리에 앉고, 첫 사람이 방장', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    const view = h.last('b', 'room')!.room;
+    expect(view.seats.filter((s) => s.kind === 'human').map((s) => s.name)).toEqual(['아린', '보람']);
+    expect(view.seats.find((s) => s.you)!.name).toBe('보람');
+    expect(view.seats.find((s) => s.host)!.name).toBe('아린');
+    expect(h.last('a', 'chat')!.line.text).toContain('보람');
+  });
+
+  it('비밀번호가 틀리면 못 들어옴, 같은 이름은 번호를 붙임', () => {
+    const h = harness('1234');
+    h.room.join('a', '아린', '1234');
+    h.room.join('x', '침입', '0000');
+    expect(h.last('x', 'denied')!.text).toContain('비밀번호');
+    h.room.join('b', '아린', '1234');
+    expect(h.last('b', 'room')!.room.seats.find((s) => s.you)!.name).toBe('아린2');
+  });
+
+  it('방장만 설정·시작, 준비 안 된 사람이 있으면 시작 못 함', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('b', { t: 'start' });
+    expect(h.last('b', 'error')!.text).toContain('방장');
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: h.last('a', 'room')!.room.seats[2].units });
+    h.room.message('a', { t: 'start' });
+    expect(h.last('a', 'error')!.text).toContain('준비');
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    expect(h.room.phase).toBe('playing');
+    expect(h.last('a', 'game')!.game.you).toBe(0);
+    expect(h.last('b', 'game')!.game.you).toBe(1);
+  });
+
+  it('한 판을 끝까지: 사람 둘 + 봇 둘, 모두 같은 행동을 받고 상태가 같음', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: 10 } });
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    h.room.message('a', { t: 'seat-kind', seat: 3, kind: 'bot' });
+    const units = h.last('a', 'room')!.room.seats[2].units;
+    const other = h.last('a', 'room')!.room.seats[3].units;
+    h.room.message('a', { t: 'formation', units });
+    h.room.message('b', { t: 'formation', units: other });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    let guard = 0;
+    while (h.room.phase === 'playing' && guard++ < 5000) {
+      for (const c of ['a', 'b']) {
+        const { state, actions } = clientState(h, c);
+        h.room.message(c, { t: 'synced', at: actions.length });
+        const g = h.last(c, 'game')!.game;
+        if (state.pending.kind !== 'over' && state.pending.player === g.you) h.room.message(c, { t: 'act', at: actions.length, action: botAction(state) });
+      }
+      h.advance(BOT_DELAY);
+    }
+    expect(h.room.phase).toBe('waiting');
+    expect(h.last('a', 'ended')).toBeTruthy();
+    const A = clientState(h, 'a');
+    const B = clientState(h, 'b');
+    expect(A.state.pending.kind).toBe('over');
+    expect(A.state).toEqual(B.state);
+    // 판이 끝나면 준비가 풀림
+    expect(h.last('b', 'room')!.room.seats.every((s) => !s.ready)).toBe(true);
+  });
+
+  it('남의 차례·이상한 행동은 받지 않음, 시간이 다 되면 자동 진행', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: 10 } });
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    const units = h.last('a', 'room')!.room.seats[2].units;
+    h.room.message('a', { t: 'formation', units });
+    h.room.message('b', { t: 'formation', units });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    const first = clientState(h, 'a').state;
+    const p = first.pending.kind === 'over' ? -1 : first.pending.player;
+    const mover = p === 0 ? 'a' : p === 1 ? 'b' : null;
+    if (mover) {
+      const notMover = mover === 'a' ? 'b' : 'a';
+      h.room.message(notMover, { t: 'act', at: 0, action: botAction(first) });
+      expect(h.last(notMover, 'error')!.text).toContain('차례');
+      h.room.message(mover, { t: 'act', at: 0, action: { type: 'branch', tile: 'nowhere' } });
+      expect(h.last(mover, 'error')!.text).toContain('할 수 없는');
+      // 아무도 안 따라와도 기다리다 시계를 걸고, 시간이 다 되면 자동
+      h.advance(SYNC_WAIT + 10_000 + 3_000);
+      expect(h.all('a', 'action').some((a) => a.at === 0 && a.auto)).toBe(true);
+    }
+  });
+
+  it('판 도중 끊긴 사람은 잠시 기다렸다 자동 진행, 다시 들어오면 판을 이어 받음', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    const bot = h.last('a', 'room')!.room.seats[2].units;
+    h.room.message('a', { t: 'formation', units: bot });
+    h.room.message('b', { t: 'formation', units: bot });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    h.room.leave('b');
+    expect(h.room.phase).toBe('playing');
+    h.advance(DROP_GRACE + SYNC_WAIT * 4);
+    const before = h.all('a', 'action').length;
+    expect(before).toBeGreaterThan(0);
+    h.room.join('b', '보람', '');
+    const g = h.last('b', 'game')!.game;
+    expect(g.you).toBe(1);
+    expect(g.actions.length).toBe(h.all('a', 'action').length);
+  });
+
+  it('사람이 모두 나가면 판을 그만두고 방을 닫음', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.message('a', { t: 'seat-kind', seat: 1, kind: 'bot' });
+    h.room.message('a', { t: 'formation', units: h.last('a', 'room')!.room.seats[1].units });
+    h.room.message('a', { t: 'start' });
+    h.room.leave('a');
+    expect(h.room.phase).toBe('waiting');
+    expect(h.reports.at(-1)).toBeNull();
+  });
+
+  it('팀전으로 바꾸면 앞자리를 봇으로 채우고, 뒷자리 사람이 있으면 거절', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, mode: '2v2' } });
+    const seats = h.last('a', 'room')!.room.seats;
+    expect(seats.slice(0, 4).map((s) => s.kind)).toEqual(['human', 'bot', 'bot', 'bot']);
+    expect(seats.slice(4).every((s) => s.kind === 'empty')).toBe(true);
+    // 다시 개인전 → 6자리, 다섯째에 사람이 앉은 뒤 팀전 2:2는 거절
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, mode: 'solo' } });
+    for (const c of ['b', 'c', 'd', 'e']) h.room.join(c, c, '');
+    expect(h.last('b', 'room')!.room.seats.findIndex((s) => s.you)).toBeGreaterThanOrEqual(4);
+    // 빈자리가 없으면 봇 자리를 내줌
+    expect(h.last('e', 'room')!.room.seats.filter((s) => s.kind === 'human')).toHaveLength(5);
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, mode: '2v2' } });
+    expect(h.last('a', 'error')!.text).toContain('뒷자리');
+  });
+});
+
+describe('온라인 대기실', () => {
+  function lobby() {
+    const inbox = new Map<string, LobbyOut[]>();
+    const created: string[] = [];
+    let n = 0;
+    const core = new LobbyCore({
+      send: (c, m) => (inbox.get(c) ?? inbox.set(c, []).get(c)!).push(structuredClone(m)),
+      createRoom: async (info) => (created.push(info.title), true),
+      now: () => 10_000 + n++ * 1_000,
+      randomId: () => `room${created.length}`,
+    });
+    const last = <T extends LobbyOut['t']>(c: string, t: T) => [...(inbox.get(c) ?? [])].reverse().find((m) => m.t === t) as Extract<LobbyOut, { t: T }> | undefined;
+    return { core, last, created };
+  }
+
+  it('접속자 목록·전체 채팅·귓속말', async () => {
+    const l = lobby();
+    l.core.join('a', '아린');
+    l.core.join('b', '아린');
+    expect(l.last('b', 'welcome')!.name).toBe('아린2');
+    expect(l.last('a', 'users')!.users).toEqual(['아린', '아린2']);
+    await l.core.message('a', { t: 'chat', text: '  안녕하세요 ' });
+    expect(l.last('b', 'chat')!.line).toMatchObject({ from: '아린', text: '안녕하세요' });
+    await l.core.message('b', { t: 'chat', text: '쉿', to: '아린' });
+    expect(l.last('a', 'chat')!.line).toMatchObject({ from: '아린2', to: '아린', text: '쉿' });
+    await l.core.message('b', { t: 'chat', text: '누구?', to: '없는사람' });
+    expect(l.last('b', 'error')!.text).toContain('없습니다');
+    l.core.leave('b');
+    expect(l.last('a', 'users')!.users).toEqual(['아린']);
+  });
+
+  it('방 만들기 → 방 보고로 목록에 뜨고, 빠른 입장은 들어갈 수 있는 방으로', async () => {
+    const l = lobby();
+    l.core.join('a', '아린');
+    l.core.join('b', '보람');
+    await l.core.message('a', { t: 'create', title: '초보 환영' });
+    expect(l.created).toEqual(['초보 환영']);
+    const go = l.last('a', 'go')!;
+    l.core.report(go.roomId, { id: go.roomId, number: 1, title: '초보 환영', mapName: 'x', mode: '개인전', players: 1, max: 6, cap: null, rule: '정식전', status: 'waiting', locked: false });
+    expect(l.last('b', 'rooms')!.rooms.map((r) => r.title)).toEqual(['초보 환영']);
+    await l.core.message('b', { t: 'quick' });
+    expect(l.last('b', 'go')!.roomId).toBe(go.roomId);
+    l.core.report(go.roomId, null);
+    expect(l.last('b', 'rooms')!.rooms).toEqual([]);
+    // 들어갈 방이 없으면 새로 만듦
+    await l.core.message('b', { t: 'quick' });
+    expect(l.created.at(-1)).toBe('보람의 방');
+  });
+});
+
+describe('주고받는 글', () => {
+  it('글자 다듬기·크기 제한', () => {
+    expect(cleanText('  이름\u0000​  ', 12)).toBe('이름');
+    expect(cleanText('가'.repeat(30), 12)).toHaveLength(12);
+    expect(cleanText(5, 12)).toBe('');
+    expect(parseMessage('{"t":"chat","text":"a"}')).toEqual({ t: 'chat', text: 'a' });
+    expect(parseMessage('{"x":1}')).toBeNull();
+    expect(parseMessage('x'.repeat(20_000))).toBeNull();
+  });
+});

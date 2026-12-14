@@ -1,0 +1,117 @@
+// 온라인 대기실 (서버 쪽, 플랫폼과 무관한 순수 로직): 접속자 목록, 방 목록, 전체 채팅·귓속말, 방 만들기, 빠른 입장.
+// 원작 대기실 구성 (docs/game-design.md 3절). 클라우드플레어 대기실 객체가 이 클래스를 감쌈.
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type RoomSummary } from './protocol';
+
+export interface LobbyHooks {
+  send(client: string, msg: LobbyOut): void;
+  /** 방 객체를 만들고 번호·제목·비밀번호를 넣음. 실패하면 false */
+  createRoom(info: { id: string; number: number; title: string; password: string }): Promise<boolean>;
+  now(): number;
+  /** 방 주소용 무작위 글자 */
+  randomId(): string;
+}
+
+const CHAT_GAP = 400;
+const CREATE_GAP = 3_000;
+
+interface User {
+  name: string;
+  lastChat: number;
+  lastCreate: number;
+}
+
+export class LobbyCore {
+  readonly users = new Map<string, User>();
+  readonly rooms = new Map<string, RoomSummary>();
+  readonly chat: ChatLine[] = [];
+  private next = 1;
+
+  constructor(private readonly hooks: LobbyHooks) {}
+
+  join(client: string, rawName: string): void {
+    const prev = this.users.get(client);
+    const name = prev?.name ?? this.uniqueName(cleanText(rawName, NAME_MAX) || '손님');
+    this.users.set(client, prev ?? { name, lastChat: 0, lastCreate: 0 });
+    this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat });
+    if (!prev) this.broadcast({ t: 'users', users: this.userList() });
+  }
+
+  leave(client: string): void {
+    if (!this.users.delete(client)) return;
+    this.broadcast({ t: 'users', users: this.userList() });
+  }
+
+  async message(client: string, msg: LobbyIn): Promise<void> {
+    const u = this.users.get(client);
+    if (!u) return;
+    const now = this.hooks.now();
+    switch (msg.t) {
+      case 'chat': {
+        const text = cleanText(msg.text, CHAT_MAX);
+        if (!text || now - u.lastChat < CHAT_GAP) return;
+        u.lastChat = now;
+        const to = cleanText(msg.to, NAME_MAX);
+        if (to) {
+          const target = [...this.users.entries()].find(([, x]) => x.name === to);
+          if (!target) return this.hooks.send(client, { t: 'error', text: `${to} 님은 대기실에 없습니다` });
+          const line: ChatLine = { from: u.name, to, text, at: now };
+          this.hooks.send(target[0], { t: 'chat', line });
+          if (target[0] !== client) this.hooks.send(client, { t: 'chat', line });
+          return;
+        }
+        const line: ChatLine = { from: u.name, text, at: now };
+        this.chat.push(line);
+        if (this.chat.length > CHAT_KEEP) this.chat.shift();
+        return this.broadcast({ t: 'chat', line });
+      }
+      case 'create': {
+        if (now - u.lastCreate < CREATE_GAP) return this.hooks.send(client, { t: 'error', text: '잠시 뒤에 다시 만들어 주세요' });
+        u.lastCreate = now;
+        const title = cleanText(msg.title, TITLE_MAX) || `${u.name}의 방`;
+        const password = cleanText(msg.password, NAME_MAX);
+        return this.create(client, title, password);
+      }
+      case 'quick': {
+        const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max);
+        open.sort((a, b) => b.players - a.players || a.number - b.number);
+        if (open[0]) return this.hooks.send(client, { t: 'go', roomId: open[0].id });
+        // 들어갈 방이 없으면 새로 만듦
+        return this.create(client, `${u.name}의 방`, '');
+      }
+    }
+  }
+
+  private async create(client: string, title: string, password: string): Promise<void> {
+    const id = this.hooks.randomId();
+    const number = this.next;
+    this.next = this.next >= 999 ? 1 : this.next + 1;
+    const ok = await this.hooks.createRoom({ id, number, title, password });
+    if (!ok) return this.hooks.send(client, { t: 'error', text: '방을 만들지 못했습니다' });
+    this.hooks.send(client, { t: 'go', roomId: id, ...(password ? { password } : {}) });
+  }
+
+  /** 방 객체가 알려 온 방 상태 (gone = 닫힘) */
+  report(id: string, summary: RoomSummary | null): void {
+    if (summary) this.rooms.set(id, summary);
+    else if (!this.rooms.delete(id)) return;
+    this.broadcast({ t: 'rooms', rooms: this.roomList() });
+  }
+
+  roomList(): RoomSummary[] {
+    return [...this.rooms.values()].sort((a, b) => a.number - b.number);
+  }
+
+  userList(): string[] {
+    return [...this.users.values()].map((u) => u.name).sort((a, b) => a.localeCompare(b, 'ko'));
+  }
+
+  private uniqueName(name: string): string {
+    const taken = new Set([...this.users.values()].map((u) => u.name));
+    if (!taken.has(name)) return name;
+    for (let i = 2; ; i++) if (!taken.has(`${name}${i}`)) return `${name}${i}`;
+  }
+
+  private broadcast(msg: LobbyOut): void {
+    for (const id of this.users.keys()) this.hooks.send(id, msg);
+  }
+}
