@@ -42,7 +42,7 @@ export interface RoomHooks {
 /** 봇 행동 사이 쉬는 시간 (ms) */
 export const BOT_DELAY = 700;
 /** 사람들이 연출을 다 보기를 기다리는 최대 시간 (ms) */
-export const SYNC_WAIT = 15_000;
+export const SYNC_WAIT = 30_000;
 /** 차례 시계에 더 주는 여유 (통신 지연, ms) */
 export const CLOCK_GRACE = 2_000;
 /** 연결이 끊긴 사람을 기다리는 시간 (ms). 지나면 자동 진행 */

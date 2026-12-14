@@ -1,0 +1,249 @@
+import { GameObjects, Scene } from 'phaser';
+import {
+  BOT_LEVELS,
+  BOT_LEVEL_NAMES,
+  MAPS,
+  MODE_NAMES,
+  MODE_ORDER,
+  Rng,
+  RULE_ORDER,
+  SIDE_NAMES,
+  SUMMON_CAPS,
+  TURN_TIMES,
+  autoFormation,
+  formationCost,
+  formationProblems,
+  mapById,
+  ownedIds,
+  roomRule,
+  unownedInFormation,
+  type RoomSettings,
+  type UnitConfig,
+} from '../rules';
+import type { RoomView, SeatView } from '../net/protocol';
+import { leather } from './chrome';
+import type { FieldData } from './FieldScene';
+import { ONLINE_UNITS_KEY, online, type RoomSession } from './net';
+import { chatColor, chatText } from './OnlineLobbyScene';
+import { loadSave } from './save';
+import { textInput } from './textInput';
+import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
+
+const BAD = '#ff8a8a';
+const OK = '#9be37a';
+
+/** 온라인 대기방 [원작: 플레이어 목록 · 체스맨 정보 · 방 정보 · 준비/시작 · 채팅] */
+export class OnlineRoomScene extends Scene {
+  private session!: RoomSession;
+  private off: (() => void) | null = null;
+  private body!: GameObjects.Container;
+  private owned: ReadonlySet<string> = new Set();
+  private sentAuto = false;
+
+  constructor() {
+    super('online-room');
+  }
+
+  create(): void {
+    const s = online.room;
+    if (!s) return void this.scene.start('online');
+    this.session = s;
+    this.sentAuto = false;
+    this.owned = ownedIds(loadSave());
+    const { width: W, height: H } = this.scale;
+    leather(this, 0, 0, W, H);
+    this.body = this.add.container(0, 0);
+    // 편성 창에서 돌아왔으면 그 편성을 보냄
+    const units = this.registry.get(ONLINE_UNITS_KEY) as UnitConfig[] | undefined;
+    if (units) {
+      this.registry.remove(ONLINE_UNITS_KEY);
+      s.send({ t: 'formation', units });
+      this.sentAuto = true;
+    }
+    // 채팅 입력
+    const input = textInput(this, 12, H - 160, W - 150, 56, { max: 200, placeholder: '방 안 채팅' });
+    const sendChat = () => {
+      const v = input.field.value.trim();
+      if (v) s.send({ t: 'chat', text: v });
+      input.field.value = '';
+    };
+    input.field.addEventListener('keydown', (e) => e.key === 'Enter' && sendChat());
+    button(this, W - 128, H - 160, '보내기', sendChat, { w: 116, h: 56, size: 19, align: 'center' });
+    this.off = s.on(() => this.draw());
+    this.events.once('shutdown', () => this.off?.());
+    this.draw();
+  }
+
+  private draw(): void {
+    const s = this.session;
+    if (s.denied) {
+      const why = s.denied;
+      online.room?.close();
+      online.room = null;
+      this.registry.set('online-notice', why);
+      return void this.scene.start('online');
+    }
+    // 판이 시작됨 (또는 진행 중인 판에 들어옴) → 판 화면으로
+    if (s.game && !s.ended && (s.started || s.view?.phase === 'playing')) {
+      s.started = false;
+      return void this.scene.start('field', { humans: [], online: true } satisfies FieldData);
+    }
+    if (s.error) {
+      this.toast(s.error);
+      s.error = '';
+    }
+    this.body.removeAll(true);
+    const v = s.view;
+    const { width: W } = this.scale;
+    const c = this.body;
+    c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
+    c.add(button(this, 10, 8, '◀ 나가기', () => this.leave(), { w: 130, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    if (!v) {
+      c.add(text(this, W / 2, 200, s.status === 'closed' ? '연결이 끊겼어요' : '방에 들어가는 중…', 22, COLOR.ink).setOrigin(0.5));
+      return;
+    }
+    c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 300));
+    c.add(text(this, W - 16, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    // 처음 들어와 편성이 비었으면 가진 카드로 자동 편성
+    const me = v.seats.find((x) => x.you);
+    if (me && me.units.length === 0 && !this.sentAuto) {
+      this.sentAuto = true;
+      s.send({ t: 'formation', units: autoFormation(new Rng(Date.now() % 1_000_000_000), v.settings.summonCap, this.owned) });
+    }
+    this.drawSettings(v);
+    this.drawSeats(v);
+    this.drawChatAndStart(v);
+  }
+
+  private drawSettings(v: RoomView): void {
+    const { width: W } = this.scale;
+    const host = this.session.amHost();
+    const r = v.settings;
+    const team = r.mode !== 'solo';
+    const set = (next: Partial<RoomSettings>) => this.session.send({ t: 'settings', settings: { ...r, ...next } });
+    const cycle = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length];
+    // 사용자 지정 룰은 카드 고르기 창이 있어 온라인에서는 아직 빼 둠
+    const rules = RULE_ORDER.filter((x) => x !== 'custom');
+    const rows: [string, () => void][] = [
+      [`경기 방식 · ${MODE_NAMES[r.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ''}`, () => set({ mode: cycle(MODE_ORDER, r.mode) })],
+      [
+        `맵 · ${r.randomMap ? '무작위' : mapById(r.mapId).name}`,
+        () => {
+          const next = cycle<string | null>([...MAPS.map((m) => m.id), null], r.randomMap ? null : r.mapId);
+          set(next === null ? { randomMap: true } : { randomMap: false, mapId: next });
+        },
+      ],
+      [`소환수치 상한 · ${r.summonCap === null ? '무제한' : `1장당 ${r.summonCap} 이하`} · 룰 · ${roomRule(r).name}`, () => set({ summonCap: cycle(SUMMON_CAPS, r.summonCap) })],
+      [`턴 제한 · ${r.turnTime ? `${r.turnTime}초` : '없음'} · 봇 · ${BOT_LEVEL_NAMES[r.botLevel ?? 'normal']} · 전투 ${r.noBattle ? '없음' : '있음'}`, () => set({ turnTime: cycle(TURN_TIMES, r.turnTime ?? null) })],
+    ];
+    rows.forEach(([label, go], i) => {
+      const y = 76 + i * 58;
+      if (host) this.body.add(button(this, 12, y, `${label}   ▶`, go, { w: W - 24, h: 50, color: COLOR.subtle, size: 18 }));
+      else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), W - 40));
+    });
+    if (host) {
+      // 작은 단추: 룰 · 봇 실력 · 전투
+      const y = 76 + rows.length * 58;
+      const bw = (W - 24 - 16) / 3;
+      this.body.add(button(this, 12, y, `룰 바꾸기`, () => set({ rule: cycle(rules, r.rule === 'custom' ? 'standard' : r.rule) }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 20 + bw, y, `봇 실력 바꾸기`, () => set({ botLevel: cycle(BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 28 + bw * 2, y, r.noBattle ? '전투 켜기' : '전투 끄기', () => set({ noBattle: !r.noBattle }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+    }
+  }
+
+  private seatTop(): number {
+    return 76 + 5 * 58 + 6;
+  }
+
+  private drawSeats(v: RoomView): void {
+    const { width: W } = this.scale;
+    const host = this.session.amHost();
+    const team = v.settings.mode !== 'solo';
+    const limit = team ? (v.settings.mode === '2v2' ? 4 : 6) : 6;
+    const top = this.seatTop();
+    const rowH = 70;
+    v.seats.slice(0, limit).forEach((seat, i) => {
+      const y = top + i * (rowH + 6);
+      const color = team ? PLAYER_COLORS[seat.side] : PLAYER_COLORS[i];
+      this.body.add(this.add.rectangle(12, y, W - 24, rowH, seat.you ? 0x3a2a14 : COLOR.panelDark).setOrigin(0).setStrokeStyle(seat.you ? 2 : 1, seat.you ? COLOR.goldN : COLOR.line));
+      this.body.add(this.add.rectangle(12, y, 12, rowH, color).setOrigin(0));
+      if (seat.kind === 'empty') {
+        this.body.add(text(this, 40, y + rowH / 2, '빈 자리', 19, COLOR.muted).setOrigin(0, 0.5));
+        if (host && !team) this.body.add(button(this, W - 156, y + 11, '봇 넣기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'bot' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+        return;
+      }
+      const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : ''].filter(Boolean).join(' · ');
+      this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
+      this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
+      if (seat.kind === 'human' && !seat.host) this.body.add(text(this, W - 330, y + rowH / 2, seat.ready ? '준비 완료' : '준비 중', 18, seat.ready ? OK : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      // 오른쪽 단추: 내 자리 = 편성, 방장 = 봇 빼기, 팀전 = 편 바꾸기
+      let bx = W - 156;
+      if (seat.you) this.body.add(button(this, bx, y + 11, '편성', () => this.editFormation(seat, v), { w: 136, h: 48, size: 19, align: 'center' }));
+      else if (host && seat.kind === 'bot' && !team) this.body.add(button(this, bx, y + 11, '봇 빼기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'empty' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+      bx -= 132;
+      if (team && (seat.you || (host && seat.kind === 'bot')))
+        this.body.add(button(this, bx, y + 11, SIDE_NAMES[seat.side], () => this.session.send({ t: 'side', seat: i }), { w: 124, h: 48, size: 17, align: 'center', color: PLAYER_COLORS[seat.side] }));
+    });
+  }
+
+  private formationLine(seat: SeatView, v: RoomView): string {
+    const n = seat.units.reduce((t, u) => t + u.members.length, 0);
+    if (n === 0) return '편성 없음';
+    const problems = formationProblems(seat.units, v.settings.summonCap);
+    return problems.length ? `⚠ ${problems[0]}` : `${n}장 · 팀 ${seat.units.length} · 합 ${formationCost(seat.units)}`;
+  }
+
+  private formationOk(seat: SeatView, v: RoomView): boolean {
+    return seat.units.length > 0 && formationProblems(seat.units, v.settings.summonCap).length === 0;
+  }
+
+  private drawChatAndStart(v: RoomView): void {
+    const { width: W, height: H } = this.scale;
+    const s = this.session;
+    const team = v.settings.mode !== 'solo';
+    const limit = team ? (v.settings.mode === '2v2' ? 4 : 6) : 6;
+    const top = this.seatTop() + limit * 76 + 4;
+    const lineH = 26;
+    const fit = Math.max(1, Math.floor((H - 172 - top) / lineH));
+    const me = s.view?.seats.find((x) => x.you);
+    s.chat.slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, top + i * lineH, chatText(l), 17, chatColor(l, me?.name ?? '')), W - 36)));
+    // 맨 아래: 방장은 시작, 나머지는 준비
+    const mine = me && !me.host ? me : null;
+    const myProblems = me ? [...formationProblems(me.units, v.settings.summonCap), ...unownedInFormation(me.units, this.owned).map((n) => `가지지 않은 카드 ${n}`)] : [];
+    if (s.amHost()) {
+      const waiting = v.seats.filter((x) => x.kind === 'human' && !x.host && !x.ready).map((x) => x.name);
+      const humans = v.seats.filter((x) => x.kind !== 'empty').length;
+      const why = myProblems[0] ?? (humans < 2 ? '2명 이상이어야 합니다 (봇을 넣어도 됨)' : waiting.length ? `준비를 기다리는 중: ${waiting.join(', ')}` : '');
+      this.body.add(button(this, 12, H - 92, why ? `시작 못 함 — ${why}` : '전투 시작!', () => s.send({ t: 'start' }), { w: W - 24, h: 80, size: why ? 19 : 30, align: 'center', disabled: !!why }));
+    } else if (mine) {
+      const why = myProblems[0] ?? '';
+      this.body.add(
+        button(this, 12, H - 92, why ? `준비 못 함 — ${why}` : mine.ready ? '준비 취소' : '준비', () => s.send({ t: 'ready', ready: !mine.ready }), {
+          w: W - 24,
+          h: 80,
+          size: why ? 19 : 30,
+          align: 'center',
+          color: mine.ready ? COLOR.subtle : 0x2f8a4a,
+          disabled: !!why && !mine.ready,
+        }),
+      );
+    }
+  }
+
+  /** 편성은 혼자 하기 대기방의 편성 창을 빌려 씀 (가진 카드만, 저장 칸도 함께) */
+  private editFormation(seat: SeatView, v: RoomView): void {
+    this.scene.start('lobby', { editFor: { units: seat.units, cap: v.settings.summonCap, name: seat.name, back: 'online-room' } });
+  }
+
+  private leave(): void {
+    online.room?.close();
+    online.room = null;
+    this.scene.start('online');
+  }
+
+  private toast(msg: string): void {
+    const W = this.scale.width;
+    const t = fitText(text(this, W / 2, this.scale.height - 200, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(150), W - 40);
+    this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 400, onComplete: () => t.destroy() });
+  }
+}

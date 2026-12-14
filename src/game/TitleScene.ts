@@ -96,7 +96,7 @@ export class TitleScene extends Scene {
     }
     if (ongoing) {
       const map = MAPS.find((mm) => mm.id === ongoing.record.mapId);
-      button(this, 100, by - 84, `↻ 하다 만 판 이어 하기 · ${map?.name ?? ''}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
+      button(this, 100, by - 160, `↻ 하다 만 판 이어 하기 · ${map?.name ?? ''}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
         w: 520,
         h: 64,
         size: 21,
@@ -104,6 +104,8 @@ export class TitleScene extends Scene {
         color: 0x8a5a1c,
       });
     }
+    // 온라인 대전: 대기실 (방 목록·채팅)
+    button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
       [0x7b4bb5, 0xa98ae0],

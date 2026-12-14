@@ -45,11 +45,13 @@ import {
   type Seat,
   type SeatKind,
   type Slot,
+  type UnitConfig,
 } from '../rules';
 import { bannerChip, leather } from './chrome';
 import { assetId } from './assets';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
+import { ONLINE_UNITS_KEY } from './net';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text } from './theme';
 
@@ -79,6 +81,15 @@ const PICK_TOP = 146;
  * 방 정보(맵·소환수치 상한·룰) + 플레이어 칸 8개(사람·봇·빈 자리, 각자 체스맨 편성) → 전투 시작.
  * 한 기기에서 여러 명이 할 때는 사람 칸을 여러 개 두면 됨. 온라인 대기실·채팅은 서버 단계에서.
  */
+/** 온라인 대기방에서 편성만 빌려 쓸 때 */
+interface EditFor {
+  units: UnitConfig[];
+  cap: number | null;
+  name: string;
+  /** 완료를 누르면 돌아갈 장면 */
+  back: string;
+}
+
 export class LobbyScene extends Scene {
   private st!: LobbyState;
   private main!: GameObjects.Container;
@@ -88,6 +99,7 @@ export class LobbyScene extends Scene {
   /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
   private editing = 0;
   private owned: ReadonlySet<string> = new Set();
+  private editOnly: EditFor | null = null;
   private grid: FormationGrid = [];
   private scrollY = 0;
   private maxScroll = 0;
@@ -97,21 +109,26 @@ export class LobbyScene extends Scene {
     super('lobby');
   }
 
-  create(): void {
-    const saved = (this.registry.get(LOBBY_KEY) as LobbyState | undefined) ?? loadLobby(Date.now() % 1_000_000_000) ?? undefined;
-    this.st = saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) };
+  create(data?: { editFor?: EditFor }): void {
+    // 온라인 대기방에서 편성만 하러 왔으면: 내 자리 하나만 두고 편성 창을 바로 엶
+    this.editOnly = data?.editFor ?? null;
+    const saved = this.editOnly ? undefined : ((this.registry.get(LOBBY_KEY) as LobbyState | undefined) ?? loadLobby(Date.now() % 1_000_000_000) ?? undefined);
+    this.st = this.editOnly
+      ? { room: { ...DEFAULT_ROOM, summonCap: this.editOnly.cap }, seats: [{ kind: 'human', name: this.editOnly.name, units: structuredClone(this.editOnly.units), side: 0 }] }
+      : (saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) });
     // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
     const me = loadSave().name;
     if (me && !saved) this.st.seats[0].name = me;
     // 사람 자리는 가진 카드만 [원작: 보유 카드로 편성]. 처음 판이면 가진 카드로 다시 편성
     this.owned = ownedIds(loadSave());
-    if (!saved) for (const s of this.st.seats) if (s.kind === 'human') s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.owned);
+    if (!saved && !this.editOnly) for (const s of this.st.seats) if (s.kind === 'human') s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.owned);
     this.editor = null;
     this.picker = null;
     this.pickList = null;
     leather(this, 0, 0, this.scale.width, this.scale.height);
     this.main = this.add.container(0, 0);
-    this.drawMain();
+    if (this.editOnly) this.openEditor(0);
+    else this.drawMain();
 
     // 고르기 목록 위아래 밀기
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
@@ -128,6 +145,7 @@ export class LobbyScene extends Scene {
   }
 
   private save(): void {
+    if (this.editOnly) return;
     this.registry.set(LOBBY_KEY, this.st);
     storeLobby(this.st);
   }
@@ -415,6 +433,11 @@ export class LobbyScene extends Scene {
 
   private closeEditor(): void {
     this.commit();
+    if (this.editOnly) {
+      this.registry.set(ONLINE_UNITS_KEY, this.st.seats[0].units);
+      this.scene.start(this.editOnly.back);
+      return;
+    }
     this.editor?.destroy();
     this.editor = null;
     this.drawMain();
@@ -432,7 +455,7 @@ export class LobbyScene extends Scene {
     parts.push(this.add.rectangle(14, 10, 14, 44, this.seatColor(seat, this.editing)).setOrigin(0));
     parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
     parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
-    if (seat.kind === 'human') {
+    if (seat.kind === 'human' && !this.editOnly) {
       parts.push(
         button(this, W - 300, 8, '불씨 보관소', () => {
           this.commit();

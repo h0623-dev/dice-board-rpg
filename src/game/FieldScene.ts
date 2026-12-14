@@ -72,6 +72,8 @@ import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeRepl
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
+import { online, type RoomSession } from './net';
+import { chatText } from './OnlineLobbyScene';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 
 export interface FieldData {
@@ -93,6 +95,8 @@ export interface FieldData {
   daily?: string;
   /** 연전 중이면 지난 판까지의 순위 [제안] */
   series?: Series;
+  /** 온라인 대전: 판 설정과 행동은 지금 방 연결(online.room)에서 받음 */
+  online?: true;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -147,6 +151,16 @@ export class FieldScene extends Scene {
   private tipBox: GameObjects.Container | null = null;
   private speed = 1;
   private busy = false;
+  /** 온라인 대전 연결 (혼자 하기면 null) */
+  private net: RoomSession | null = null;
+  /** 서버 행동 중 몇 번째까지 화면에 돌렸나 */
+  private netAt = 0;
+  /** 내 행동을 보내고 서버 답을 기다리는 중 */
+  private netWait = false;
+  /** 다 따라잡았다고 서버에 알린 행동 번호 */
+  private netSynced = -1;
+  private netChat = 0;
+  private netClock = 0;
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
@@ -173,6 +187,13 @@ export class FieldScene extends Scene {
   }
 
   init(data: FieldData): void {
+    const g = data.online ? online.room?.game : null;
+    this.net = g ? online.room : null;
+    this.netAt = 0;
+    this.netWait = false;
+    this.netSynced = -1;
+    this.netChat = this.net?.chat.length ?? 0;
+    if (g) data = { humans: g.you === null ? [] : [g.you], seed: g.seed, config: g.config, turnTime: g.turnTime, botLevel: g.botLevel };
     const r = data.resume;
     this.resumeFrom = r ?? null;
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
@@ -216,6 +237,16 @@ export class FieldScene extends Scene {
       this.actions = [...this.resumeFrom.record.actions];
       events.push({ type: 'setup', text: `↻ 하다 만 판을 이어 합니다 (${state.turn.number}턴)` });
     }
+    // 온라인: 이미 지난 행동을 소리 없이 돌려 지금 자리까지
+    if (this.net) {
+      for (const a of this.net.actions) state = applyAction(state, a).state;
+      this.actions = [...this.net.actions];
+      this.netAt = this.actions.length;
+      if (this.netAt > 0) events.push({ type: 'setup', text: `↻ 진행 중인 판에 들어왔습니다 (${state.turn.number}턴)` });
+      if (this.humans.size === 0) events.push({ type: 'setup', text: '구경 중입니다' });
+      const off = this.net.on(() => this.onNet());
+      this.events.once('shutdown', off);
+    }
     // 방 설정 알림
     if (state.noBattle) events.push({ type: 'setup', text: '전투 없음 방: 상대와는 싸우지 않습니다 (수문장은 싸움)' });
     if (this.data0.botLevel === 'easy' && !this.data0.replay) events.push({ type: 'setup', text: '봇 실력: 쉬움' });
@@ -254,7 +285,7 @@ export class FieldScene extends Scene {
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
-    if (chapter && this.humans.size > 0 && !this.resumeFrom && !save.seenChapters.includes(state.map.id)) {
+    if (chapter && this.humans.size > 0 && !this.resumeFrom && !this.net && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
@@ -303,7 +334,7 @@ export class FieldScene extends Scene {
   }
 
   private saveOngoing(): void {
-    if (this.humans.size === 0 || this.data0.replay) return;
+    if (this.humans.size === 0 || this.data0.replay || this.net) return;
     if (this.state.pending.kind === 'over') return storeOngoing(null);
     storeOngoing({
       version: 1,
@@ -355,11 +386,13 @@ export class FieldScene extends Scene {
 
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
   private home(): string {
+    if (this.net) return 'online-room';
     return this.fromLobby ? 'lobby' : 'title';
   }
 
   /** 게임 중 처음으로 가기는 한 번 더 확인 (실수로 눌러 판이 날아가지 않게) */
   private confirmLeave(): void {
+    if (this.net && this.state.pending.kind !== 'over') return this.confirmLeaveOnline();
     if (this.state.pending.kind === 'over') {
       this.scene.start(this.home());
       return;
@@ -373,6 +406,71 @@ export class FieldScene extends Scene {
     c.add(button(this, W / 2 - 250, H / 2 + 10, this.fromLobby ? '대기방으로' : '처음으로', () => (storeOngoing(null), this.scene.start(this.home())), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 온라인 판을 나가기: 방에서 나와 대기실로. 남은 내 차례는 서버가 자동으로 진행 */
+  private confirmLeaveOnline(): void {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
+    const box = this.add.rectangle(W / 2, H / 2, 600, 250, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const msg = text(this, W / 2, H / 2 - 70, '판을 나가 대기실로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const sub = text(this, W / 2, H / 2 - 34, '남은 내 차례는 자동으로 진행됩니다', 17, COLOR.muted).setOrigin(0.5);
+    const c = this.add.container(0, 0, [shade, box, msg, sub]).setDepth(980);
+    const leave = () => {
+      online.room?.close();
+      online.room = null;
+      this.scene.start('online');
+    };
+    c.add(button(this, W / 2 - 250, H / 2 + 20, '나가기', leave, { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 + 10, H / 2 + 20, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
+    shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 온라인: 서버에서 새 소식 (행동·시계·채팅·오류) */
+  private onNet(): void {
+    const n = this.net;
+    if (!n || !this.state) return;
+    // 판 중 채팅은 진행 기록 한 줄로
+    if (n.chat.length < this.netChat) this.netChat = 0;
+    for (const l of n.chat.slice(this.netChat)) this.log({ type: 'setup', text: `💬 ${chatText(l)}` });
+    this.netChat = n.chat.length;
+    if (n.error) {
+      if (this.netWait) this.netWait = false;
+      this.toast(n.error);
+      n.error = '';
+      if (!this.busy) this.refresh();
+      return;
+    }
+    if (n.denied || n.status === 'closed') this.toast(n.denied || '연결이 끊겼습니다');
+    else if (n.status === 'retrying') this.toast('연결이 끊겨 다시 붙는 중…');
+    // 같은 판에 다시 붙으면 서버가 행동 목록을 처음부터 다시 보냄: 이미 돌린 만큼은 건너뜀
+    this.pumpNet();
+    // 시계가 새로 왔으면 남은 초를 맞춤
+    if (!this.busy && n.clock && n.clock.at === this.netAt && this.clock && n.clock.got !== this.netClock) {
+      this.netClock = n.clock.got;
+      this.stopClock();
+      this.refresh();
+    }
+  }
+
+  /** 받은 행동을 하나씩 화면에 돌림. 다 따라잡으면 서버에 알림 (봇은 모두 따라잡은 뒤에 둠) */
+  private pumpNet(): void {
+    const n = this.net;
+    if (!n || this.busy || !this.state) return;
+    if (this.netAt < n.actions.length) {
+      const at = this.netAt++;
+      this.netWait = false;
+      this.submenu = null;
+      this.closePopup();
+      if (n.auto.has(at)) this.log({ type: 'setup', text: '⏳ 시간 초과 · 자동으로 진행' });
+      void this.step(n.actions[at]);
+      return;
+    }
+    if (this.netSynced !== this.netAt) {
+      this.netSynced = this.netAt;
+      n.send({ t: 'synced', at: this.netAt });
+    }
   }
 
   /** ☰ 메뉴: 오른쪽 위에서 내려오는 단추 묶음 */
@@ -488,7 +586,10 @@ export class FieldScene extends Scene {
 
   /** 사람이 고를 차례가 새로 오면 처음부터 셈 (같은 상태면 이어서) */
   private startClock(): void {
-    const limit = this.data0.turnTime;
+    let limit = this.data0.turnTime;
+    // 온라인: 서버 시계가 이 차례 것이면 남은 초를 따름
+    const nc = this.net?.clock;
+    if (limit && nc && nc.at === this.netAt) limit = Math.max(1, Math.round(nc.seconds - (Date.now() - nc.got) / 1000));
     if (!limit || this.state.pending.kind === 'over') return this.stopClock();
     if (this.clockFor === this.state && this.clock) return;
     this.stopClock();
@@ -527,6 +628,8 @@ export class FieldScene extends Scene {
     this.stopClock();
     if (this.busy || this.state.pending.kind === 'over') return;
     this.menu && this.toggleMenu();
+    // 온라인: 시간 초과는 서버가 대신 둠
+    if (this.net) return this.toast('시간 초과 · 곧 자동으로 진행합니다');
     this.toast('시간 초과 · 자동으로 진행합니다');
     this.act(timeoutAction(this.state));
   }
@@ -708,7 +811,7 @@ export class FieldScene extends Scene {
         if (!this.busy && !this.handoff) this.showHandoff(who);
       } else this.lastViewer = who;
     }
-    const ready = human && !this.busy && !this.handoff;
+    const ready = human && !this.busy && !this.handoff && !this.netWait;
     const view = ready ? this.humanMenu() : this.waitingMenu(who);
     this.renderPanel(view);
     this.playerBar.render(s, this.humans, this.flagCuts());
@@ -723,6 +826,7 @@ export class FieldScene extends Scene {
     else this.stopClock();
     if (ready) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
+    else if (this.net) this.pumpNet();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
       // 기다리는 사이 무르기 등으로 사람 차례가 됐으면 봇이 두지 않음
       const now = this.pendingPlayer();
@@ -734,7 +838,7 @@ export class FieldScene extends Scene {
 
   /** 한 수 무르기 [제안]: 사람이 있고 오늘의 도전·다시보기가 아닌 판, 사람이 고른 적이 있을 때 */
   private canUndo(): boolean {
-    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy) return false;
+    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy || this.net) return false;
     if (this.state.pending.kind === 'over') return false;
     return this.lastHumanIndex() >= 0;
   }
@@ -877,9 +981,16 @@ export class FieldScene extends Scene {
   }
 
   private act(a: Action): void {
-    if (this.busy) return;
+    if (this.busy || this.netWait) return;
     this.submenu = null;
     this.closePopup();
+    // 온라인: 서버에 보내고, 서버가 돌려준 행동을 받아 돌림
+    if (this.net) {
+      this.netWait = true;
+      this.net.send({ t: 'act', at: this.netAt, action: a });
+      this.refresh();
+      return;
+    }
     void this.step(a);
   }
 
@@ -1285,7 +1396,10 @@ export class FieldScene extends Scene {
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     const by = boxH / 2 - 72;
     const bwid = (bw - 48 - 24) / 3;
-    if (this.data0.replay) {
+    if (this.net) {
+      // 온라인: 같은 방 대기 화면으로 (다시 하기는 방장이 새로 시작)
+      this.gameOver.add(button(this, left + 24, by, '대기방으로', () => this.scene.start('online-room'), { w: bwid * 2 + 12, h: 56, align: 'center', size: 19 }));
+    } else if (this.data0.replay) {
       // 다시보기: 처음부터 다시 · 연대기로
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, '연대기로', () => this.scene.start('chronicle'), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));

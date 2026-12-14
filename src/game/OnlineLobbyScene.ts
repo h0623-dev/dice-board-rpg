@@ -1,0 +1,285 @@
+import { GameObjects, Scene } from 'phaser';
+import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/protocol';
+import { leather } from './chrome';
+import { LobbySession, RoomSession, online, serverUrl } from './net';
+import { loadSave } from './save';
+import { textInput } from './textInput';
+import { COLOR, button, fitText, text } from './theme';
+
+const LIST_TOP = 184;
+const ROW_H = 96;
+const BAD = '#ff8a8a';
+
+/**
+ * 온라인 대기실 [원작 구성: 방 목록 · 접속자 · 채팅 · 방 만들기 · 빠른 입장].
+ * 로그인 없이 소환사 이름으로 들어감 (사용자 결정 2026-12-14).
+ */
+export class OnlineLobbyScene extends Scene {
+  private session: LobbySession | null = null;
+  private off: (() => void) | null = null;
+  private head!: GameObjects.Container;
+  private list!: GameObjects.Container;
+  private chatBox!: GameObjects.Container;
+  private dialog: GameObjects.Container | null = null;
+  private scrollY = 0;
+  private maxScroll = 0;
+  private listBottom = 0;
+  private drag: { y: number; start: number; moved: boolean } | null = null;
+
+  constructor() {
+    super('online');
+  }
+
+  create(): void {
+    const { width: W, height: H } = this.scale;
+    this.dialog = null;
+    this.scrollY = 0;
+    this.listBottom = Math.round(H * 0.5);
+    leather(this, 0, 0, W, H);
+    this.list = this.add.container(0, 0);
+    // 목록 밖으로 밀린 방은 가림
+    const shape = this.make.graphics({}, false).fillRect(0, LIST_TOP, W, this.listBottom - LIST_TOP);
+    this.list.setMask(shape.createGeometryMask());
+    this.head = this.add.container(0, 0);
+    this.chatBox = this.add.container(0, 0);
+    this.events.once('shutdown', () => this.off?.());
+
+    if (!serverUrl()) return this.notice('온라인 서버가 아직 준비되지 않았어요.\n서버를 배포한 뒤에 열립니다.');
+    const name = loadSave().name;
+    if (!name) return this.askName();
+    this.connect(name);
+  }
+
+  private connect(name: string): void {
+    // 방에서 돌아왔으면 방 연결은 닫고, 대기실 연결은 다시 씀
+    online.room?.close();
+    online.room = null;
+    if (!online.lobby || online.lobby.status === 'closed') {
+      online.lobby?.close();
+      online.lobby = new LobbySession(name);
+    }
+    this.session = online.lobby;
+    this.session.go = null;
+    this.off = this.session.on(() => this.update2());
+    this.drawStatic();
+    this.update2();
+    // 방에서 쫓겨나거나 들어가지 못했으면 그 까닭
+    const why = this.registry.get('online-notice') as string | undefined;
+    if (why) {
+      this.registry.remove('online-notice');
+      this.toast(why);
+    }
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!this.dialog && p.y > LIST_TOP && p.y < this.listBottom) this.drag = { y: p.y, start: this.scrollY, moved: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
+      this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
+  }
+
+  /** 이름이 없으면 먼저 적음 (연대기의 소환사 이름과 같음) */
+  private askName(): void {
+    const { width: W, height: H } = this.scale;
+    text(this, W / 2, H / 2 - 120, '온라인에서 쓸 이름을 적어 주세요', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5);
+    const box = textInput(this, 60, H / 2 - 60, W - 120, 64, { max: NAME_MAX, placeholder: '소환사 이름' });
+    const go = () => {
+      const v = box.field.value.trim();
+      if (!v) return;
+      box.destroy();
+      this.children.removeAll(true);
+      leather(this, 0, 0, W, H);
+      this.list = this.add.container(0, 0);
+      this.head = this.add.container(0, 0);
+      this.chatBox = this.add.container(0, 0);
+      this.connect(v);
+    };
+    box.field.addEventListener('keydown', (e) => e.key === 'Enter' && go());
+    button(this, 60, H / 2 + 30, '들어가기', go, { w: W - 120, h: 64, size: 24, align: 'center' });
+    button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+  }
+
+  private notice(msg: string): void {
+    const { width: W, height: H } = this.scale;
+    button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+    text(this, W / 2, H / 2, msg, 22, COLOR.ink, { align: 'center', lineSpacing: 10 }).setOrigin(0.5);
+  }
+
+  // ─── 그리기 ────────────────────────────────────────
+
+  /** 바뀌지 않는 것: 머리 줄, 단추, 채팅 입력 */
+  private drawStatic(): void {
+    const { width: W, height: H } = this.scale;
+    this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0).setDepth(-1);
+    button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+    text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
+    button(this, 12, 76, '방 만들기', () => this.createDialog(), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
+    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.session?.send({ t: 'quick' }), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
+    text(this, 18, 156, '방 목록 — 누르면 들어감 (진행 중이면 구경)', 17, COLOR.muted, { fontStyle: 'bold' });
+    this.add.rectangle(0, this.listBottom, W, 2, COLOR.brass).setOrigin(0);
+    // 채팅 입력: 「@이름 할 말」은 귓속말
+    const input = textInput(this, 12, H - 74, W - 150, 60, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
+    const sendChat = () => {
+      const v = input.field.value.trim();
+      if (!v) return;
+      const m = v.match(/^@(\S+)\s+(.+)$/);
+      this.session?.send(m ? { t: 'chat', text: m[2], to: m[1] } : { t: 'chat', text: v });
+      input.field.value = '';
+    };
+    input.field.addEventListener('keydown', (e) => e.key === 'Enter' && sendChat());
+    button(this, W - 128, H - 74, '보내기', sendChat, { w: 116, h: 60, size: 20, align: 'center' });
+  }
+
+  /** 받은 내용이 바뀔 때마다 */
+  private update2(): void {
+    const s = this.session;
+    if (!s) return;
+    if (s.go) {
+      const go = s.go;
+      s.go = null;
+      return this.enterRoom(go.roomId, go.password ?? '');
+    }
+    const { width: W } = this.scale;
+    this.head.removeAll(true);
+    const status = s.status === 'open' ? `접속 ${s.users.length}명` : s.status === 'closed' ? '연결 끊김' : '연결 중…';
+    this.head.add(text(this, W - 16, 32, status, 19, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    if (s.status === 'closed') this.head.add(button(this, W - 250, 8, '다시 연결', () => this.reconnect(), { w: 120, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+    if (s.error) {
+      this.toast(s.error);
+      s.error = '';
+    }
+    this.drawRooms(s.rooms);
+    this.drawChat(s);
+  }
+
+  private drawRooms(rooms: RoomSummary[]): void {
+    const { width: W } = this.scale;
+    this.list.removeAll(true);
+    if (rooms.length === 0) this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
+    rooms.forEach((r, i) => {
+      const y = LIST_TOP + i * (ROW_H + 8);
+      const playing = r.status === 'playing';
+      const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x2a1c12 : COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line);
+      bg.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.drag?.moved && this.pickRoom(r));
+      this.list.add(bg);
+      this.list.add(text(this, 28, y + 14, `${r.number}`, 30, COLOR.gold, { fontStyle: '900' }));
+      this.list.add(fitText(text(this, 100, y + 14, `${r.title}${r.locked ? '  (비밀방)' : ''}`, 21, COLOR.ink, { fontStyle: 'bold' }), W - 300));
+      const cap = r.cap === null ? '상한 없음' : `상한 ${r.cap}`;
+      this.list.add(fitText(text(this, 100, y + 52, `${r.mapName} · ${r.mode} · ${cap} · ${r.rule}`, 17, COLOR.muted), W - 300));
+      this.list.add(text(this, W - 28, y + 22, `${r.players}/${r.max}`, 24, COLOR.ink, { fontStyle: '900' }).setOrigin(1, 0));
+      this.list.add(text(this, W - 28, y + 58, playing ? '진행 중 · 구경' : r.players >= r.max ? '꽉 참' : '대기 중', 17, playing ? '#9fc3ff' : r.players >= r.max ? BAD : '#9be37a', { fontStyle: 'bold' }).setOrigin(1, 0));
+    });
+    this.maxScroll = Math.max(0, rooms.length * (ROW_H + 8) - (this.listBottom - LIST_TOP));
+    this.setScroll(this.scrollY);
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.list.setY(-this.scrollY);
+  }
+
+  private drawChat(s: LobbySession): void {
+    const { width: W, height: H } = this.scale;
+    this.chatBox.removeAll(true);
+    const top = this.listBottom + 10;
+    const names = s.users.join(', ');
+    this.chatBox.add(fitText(text(this, 18, top, `접속자 ${s.users.length}명 · ${names}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
+    const lineH = 28;
+    const area = H - 86 - (top + 36);
+    const fit = Math.max(1, Math.floor(area / lineH));
+    s.chat.slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 36 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
+  }
+
+  // ─── 방 ────────────────────────────────────────────
+
+  private pickRoom(r: RoomSummary): void {
+    if (r.locked) return this.passwordDialog(r);
+    this.enterRoom(r.id, '');
+  }
+
+  private enterRoom(roomId: string, password: string): void {
+    const name = this.session?.name || loadSave().name || '손님';
+    online.room?.close();
+    online.room = new RoomSession(roomId, name, password);
+    this.scene.start('online-room');
+  }
+
+  private createDialog(): void {
+    const { width: W, height: H } = this.scale;
+    this.closeDialog();
+    const c = this.add.container(0, 0).setDepth(100);
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
+    c.add(this.add.rectangle(40, H / 2 - 220, W - 80, 400, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
+    c.add(text(this, W / 2, H / 2 - 180, '방 만들기', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    const name = this.session?.name ?? '';
+    const title = textInput(this, 70, H / 2 - 130, W - 140, 60, { max: TITLE_MAX, placeholder: `방 제목 (비우면 「${name}의 방」)` });
+    const pw = textInput(this, 70, H / 2 - 56, W - 140, 60, { max: NAME_MAX, placeholder: '비밀번호 (비우면 누구나)' });
+    c.add([title, pw]);
+    const make = () => {
+      this.session?.send({ t: 'create', title: title.field.value, password: pw.field.value });
+      this.closeDialog();
+    };
+    c.add(button(this, 70, H / 2 + 40, '만들기', make, { w: (W - 160) / 2, h: 64, size: 22, align: 'center' }));
+    c.add(button(this, 90 + (W - 160) / 2, H / 2 + 40, '그만두기', () => this.closeDialog(), { w: (W - 160) / 2, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
+    this.dialog = c;
+  }
+
+  private passwordDialog(r: RoomSummary): void {
+    const { width: W, height: H } = this.scale;
+    this.closeDialog();
+    const c = this.add.container(0, 0).setDepth(100);
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
+    c.add(this.add.rectangle(40, H / 2 - 170, W - 80, 300, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
+    c.add(fitText(text(this, W / 2, H / 2 - 130, `${r.number}번 「${r.title}」 비밀번호`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), W - 120));
+    const pw = textInput(this, 70, H / 2 - 90, W - 140, 60, { max: NAME_MAX, placeholder: '비밀번호' });
+    c.add(pw);
+    const go = () => {
+      const v = pw.field.value;
+      this.closeDialog();
+      this.enterRoom(r.id, v);
+    };
+    pw.field.addEventListener('keydown', (e) => e.key === 'Enter' && go());
+    c.add(button(this, 70, H / 2 + 10, '들어가기', go, { w: (W - 160) / 2, h: 64, size: 22, align: 'center' }));
+    c.add(button(this, 90 + (W - 160) / 2, H / 2 + 10, '그만두기', () => this.closeDialog(), { w: (W - 160) / 2, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
+    this.dialog = c;
+  }
+
+  private closeDialog(): void {
+    this.dialog?.destroy();
+    this.dialog = null;
+  }
+
+  private reconnect(): void {
+    online.lobby?.close();
+    online.lobby = null;
+    this.off?.();
+    this.scene.restart();
+  }
+
+  private leave(): void {
+    online.lobby?.close();
+    online.lobby = null;
+    this.scene.start('title');
+  }
+
+  private toast(msg: string): void {
+    const W = this.scale.width;
+    const t = fitText(text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(150), W - 40);
+    this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 400, onComplete: () => t.destroy() });
+  }
+}
+
+export function chatText(l: ChatLine): string {
+  if (l.system) return `· ${l.text}`;
+  if (l.to) return `${l.from} → ${l.to} (귓속말): ${l.text}`;
+  return `${l.from}: ${l.text}`;
+}
+
+export function chatColor(l: ChatLine, me: string): string {
+  if (l.system) return COLOR.muted;
+  if (l.to) return '#e7a8ff';
+  return l.from === me ? COLOR.gold : COLOR.ink;
+}

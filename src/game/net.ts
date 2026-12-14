@@ -1,0 +1,287 @@
+// 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
+import type { Action } from '../rules';
+import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
+
+const CLIENT_KEY = 'dbr-client';
+/** 편성 창(혼자 하기 대기방의 편성 화면)에서 온라인 대기방으로 돌아올 때 넘기는 편성 (registry 열쇠) */
+export const ONLINE_UNITS_KEY = 'online-units';
+const SERVER_KEY = 'dbr-server';
+
+/** 서버 주소: 이 기기에 적어 둔 주소 > 빌드 때 정한 주소 > 개발 서버면 이 컴퓨터 */
+export function serverUrl(): string {
+  try {
+    const own = localStorage.getItem(SERVER_KEY);
+    if (own) return own;
+  } catch {
+    /* 막힌 브라우저 */
+  }
+  const built = (import.meta.env.VITE_SERVER_URL as string | undefined) ?? '';
+  if (built) return built;
+  return import.meta.env.DEV ? `http://${location.hostname}:8787` : '';
+}
+
+/** 이 기기 번호 (다시 들어올 때 같은 자리로). 계정이 아니라 기기마다 무작위 */
+export function clientId(): string {
+  try {
+    let id = localStorage.getItem(CLIENT_KEY);
+    if (!id || !/^[A-Za-z0-9_-]{8,40}$/.test(id)) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+      localStorage.setItem(CLIENT_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'guest' + Math.floor(Math.random() * 1e9);
+  }
+}
+
+export type LinkStatus = 'connecting' | 'open' | 'retrying' | 'closed';
+
+/** 웹소켓 하나: 끊기면 몇 번 다시 붙음 */
+class Link<In, Out extends { t: string }> {
+  status: LinkStatus = 'connecting';
+  private ws: WebSocket | null = null;
+  private tries = 0;
+  private closedByMe = false;
+  private ping: ReturnType<typeof setInterval> | null = null;
+
+  constructor(
+    private readonly url: string,
+    private readonly onMessage: (m: Out) => void,
+    private readonly onStatus: (s: LinkStatus, why?: string) => void,
+  ) {
+    this.open();
+  }
+
+  private open(): void {
+    const ws = new WebSocket(this.url);
+    this.ws = ws;
+    ws.onopen = () => {
+      this.tries = 0;
+      this.set('open');
+      // 오래 조용하면 끊는 중간 장비가 있어 가끔 신호를 보냄
+      this.ping = setInterval(() => this.send({ t: 'ping' } as unknown as In), 25_000);
+    };
+    ws.onmessage = (ev) => {
+      try {
+        this.onMessage(JSON.parse(String(ev.data)) as Out);
+      } catch {
+        /* 모르는 글 */
+      }
+    };
+    ws.onclose = (ev) => {
+      if (this.ping) clearInterval(this.ping);
+      this.ping = null;
+      if (this.ws !== ws) return;
+      // 4000번대: 서버가 일부러 닫음 (새 연결·거절·없는 방) → 다시 붙지 않음
+      if (this.closedByMe || ev.code >= 4000 || this.tries >= 6) return this.set('closed', ev.reason);
+      this.tries += 1;
+      this.set('retrying');
+      setTimeout(() => !this.closedByMe && this.open(), Math.min(8000, 500 * 2 ** this.tries));
+    };
+  }
+
+  private set(s: LinkStatus, why?: string): void {
+    this.status = s;
+    this.onStatus(s, why);
+  }
+
+  send(m: In): void {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(m));
+  }
+
+  close(): void {
+    this.closedByMe = true;
+    this.ws?.close(1000);
+    this.set('closed');
+  }
+}
+
+type Listener = () => void;
+
+function query(params: Record<string, string>): string {
+  return Object.entries(params)
+    .filter(([, v]) => v)
+    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+    .join('&');
+}
+
+function wsBase(): string {
+  return serverUrl().replace(/^http/, 'ws').replace(/\/$/, '');
+}
+
+// ─── 대기실 ─────────────────────────────────────────────
+
+export class LobbySession {
+  name = '';
+  rooms: RoomSummary[] = [];
+  users: string[] = [];
+  chat: ChatLine[] = [];
+  status: LinkStatus = 'connecting';
+  error = '';
+  /** 들어갈 방 (만들기·빠른 입장의 답) */
+  go: { roomId: string; password?: string } | null = null;
+  private link: Link<LobbyIn, LobbyOut>;
+  private listeners = new Set<Listener>();
+
+  constructor(name: string) {
+    this.link = new Link(
+      `${wsBase()}/lobby?${query({ client: clientId(), name })}`,
+      (m) => this.receive(m),
+      (s) => ((this.status = s), this.emit()),
+    );
+  }
+
+  private receive(m: LobbyOut): void {
+    switch (m.t) {
+      case 'welcome':
+        Object.assign(this, { name: m.name, rooms: m.rooms, users: m.users, chat: [...m.chat] });
+        break;
+      case 'rooms':
+        this.rooms = m.rooms;
+        break;
+      case 'users':
+        this.users = m.users;
+        break;
+      case 'chat':
+        this.chat.push(m.line);
+        if (this.chat.length > 80) this.chat.shift();
+        break;
+      case 'go':
+        this.go = { roomId: m.roomId, ...(m.password ? { password: m.password } : {}) };
+        break;
+      case 'error':
+        this.error = m.text;
+        break;
+    }
+    this.emit();
+  }
+
+  send(m: LobbyIn): void {
+    this.link.send(m);
+  }
+
+  on(fn: Listener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(): void {
+    for (const fn of [...this.listeners]) fn();
+  }
+
+  close(): void {
+    this.listeners.clear();
+    this.link.close();
+  }
+}
+
+// ─── 방 ────────────────────────────────────────────────
+
+export class RoomSession {
+  view: RoomView | null = null;
+  chat: ChatLine[] = [];
+  status: LinkStatus = 'connecting';
+  error = '';
+  denied = '';
+  /** 진행 중이거나 막 끝난 판 */
+  game: GameStart | null = null;
+  /** 판의 행동 (서버가 보낸 차례대로) */
+  actions: Action[] = [];
+  /** 이 행동 번호가 자동 진행(시간 초과·끊김)이었나 */
+  auto = new Set<number>();
+  clock: { at: number; seconds: number; got: number } | null = null;
+  ended = false;
+  /** 새 판이 시작됨 (장면이 판 화면으로 넘어갈 때 지움) */
+  started = false;
+  private link: Link<RoomIn, RoomOut>;
+  private listeners = new Set<Listener>();
+
+  constructor(
+    readonly roomId: string,
+    name: string,
+    password = '',
+  ) {
+    this.link = new Link(
+      `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password })}`,
+      (m) => this.receive(m),
+      (s, why) => {
+        if (s === 'open') this.chat = []; // 다시 붙으면 서버가 채팅을 처음부터 다시 보냄
+        this.status = s;
+        if (s === 'closed' && why && !this.denied) this.denied = why;
+        this.emit();
+      },
+    );
+  }
+
+  private receive(m: RoomOut): void {
+    switch (m.t) {
+      case 'room':
+        this.view = m.room;
+        break;
+      case 'chat':
+        this.chat.push(m.line);
+        if (this.chat.length > 80) this.chat.shift();
+        break;
+      case 'error':
+        this.error = m.text;
+        break;
+      case 'denied':
+        this.denied = m.text;
+        break;
+      case 'game': {
+        // 같은 판에 다시 붙었으면 행동 목록만 바꿈 (앞부분은 같음)
+        const same = this.game && this.game.seed === m.game.seed && !this.ended;
+        this.game = m.game;
+        this.actions = [...m.game.actions];
+        if (!same) {
+          this.auto.clear();
+          this.ended = false;
+          this.clock = null;
+          this.started = true;
+        }
+        break;
+      }
+      case 'action':
+        if (m.at === this.actions.length) this.actions.push(m.action);
+        if (m.auto) this.auto.add(m.at);
+        break;
+      case 'clock':
+        this.clock = { at: m.at, seconds: m.seconds, got: Date.now() };
+        break;
+      case 'ended':
+        this.ended = true;
+        break;
+    }
+    this.emit();
+  }
+
+  /** 내 자리 */
+  mySeat(): number {
+    return this.view?.seats.findIndex((s) => s.you) ?? -1;
+  }
+
+  amHost(): boolean {
+    return !!this.view?.seats.some((s) => s.you && s.host);
+  }
+
+  send(m: RoomIn): void {
+    this.link.send(m);
+  }
+
+  on(fn: Listener): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  private emit(): void {
+    for (const fn of [...this.listeners]) fn();
+  }
+
+  close(): void {
+    this.listeners.clear();
+    this.link.close();
+  }
+}
+
+/** 지금 연결 (장면 사이에 하나씩만) */
+export const online: { lobby: LobbySession | null; room: RoomSession | null } = { lobby: null, room: null };
