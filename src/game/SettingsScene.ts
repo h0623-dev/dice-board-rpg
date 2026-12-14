@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { haptics } from './device';
+import { appInstall, haptics } from './device';
 import { LOBBY_KEY } from './LobbyScene';
 import { sfx } from './sfx';
 import { loadSpeed, storeSpeed, storeTipsSeen } from './save';
@@ -49,11 +49,30 @@ export class SettingsScene extends Scene {
       storeTipsSeen(new Set());
       this.toast('도움말을 다시 켰어요');
     });
+    // 홈 화면에 추가 [제안]: 앱처럼 전체 화면으로, 한 번 연 뒤에는 인터넷 없이도
+    const inst = appInstall.state;
+    const instNote = {
+      installed: '이미 앱으로 열려 있어요',
+      available: '홈 화면 아이콘으로 앱처럼 열기 · 인터넷 없이도 열림',
+      ios: '사파리 아래 공유 단추 → 「홈 화면에 추가」',
+      none: '브라우저 메뉴의 「홈 화면에 추가」나 「앱 설치」를 써 주세요',
+    }[inst];
+    row(
+      '홈 화면에 추가',
+      inst === 'installed' ? '추가됨' : inst === 'available' ? '추가하기' : '방법 보기',
+      instNote,
+      inst === 'installed'
+        ? null
+        : () => {
+            if (inst === 'available') void appInstall.prompt().then((ok) => (ok ? this.toast('홈 화면에 추가했어요') : undefined, this.draw()));
+            else this.toast(instNote);
+          },
+    );
     y += 24;
     c.add(text(this, 20, y, '이 기기에 저장된 것', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     c.add(
-      text(this, 20, y, '연대기·등유 지갑·칭호, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 다른 기기와는 나누지 않아요 (계정 저장은 서버 단계).', 17, COLOR.muted, {
+      text(this, 20, y, '연대기·등유 지갑·칭호·가진 카드, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 다른 기기와는 나누지 않아요 (계정 저장은 서버 단계).', 17, COLOR.muted, {
         wordWrap: { width: W - 40, useAdvancedWrap: true },
         lineSpacing: 6,
       }),
@@ -74,7 +93,7 @@ export class SettingsScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 600, 270, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 70, '연대기·등유·다시보기·편성 저장까지\n이 기기의 기록을 모두 지울까요?\n되돌릴 수 없어요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 70, '연대기·등유·가진 카드·다시보기·편성 저장까지\n이 기기의 기록을 모두 지울까요?\n되돌릴 수 없어요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(60);
     c.add(
       button(this, W / 2 - 280, H / 2 + 40, '모두 지우기', () => {

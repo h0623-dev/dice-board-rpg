@@ -92,3 +92,39 @@ export async function shareText(title: string, body: string, url: string): Promi
     return 'failed';
   }
 }
+
+/** 홈 화면에 추가 (설치형 웹앱). 크롬 계열은 브라우저가 주는 설치 창, 아이폰은 공유 단추 안내 */
+interface InstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+let deferredInstall: InstallPromptEvent | null = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstall = e as InstallPromptEvent;
+  });
+  window.addEventListener('appinstalled', () => (deferredInstall = null));
+}
+
+export type InstallState = 'installed' | 'available' | 'ios' | 'none';
+
+export const appInstall = {
+  get state(): InstallState {
+    if (typeof window === 'undefined') return 'none';
+    const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (standalone) return 'installed';
+    if (deferredInstall) return 'available';
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return 'ios';
+    return 'none';
+  },
+
+  /** 브라우저 설치 창을 띄움. 설치했으면 true */
+  async prompt(): Promise<boolean> {
+    const e = deferredInstall;
+    if (!e) return false;
+    deferredInstall = null;
+    await e.prompt();
+    return (await e.userChoice).outcome === 'accepted';
+  },
+};
