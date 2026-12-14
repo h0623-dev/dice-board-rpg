@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { currentPlayer, playerDistance, type GameState } from '../../rules';
+import { currentPlayer, distanceToGoal, playerDistance, type GameState } from '../../rules';
 import type { Rect } from '../layout';
 import { bannerChip } from '../chrome';
 import { playerColor, fitText, text } from '../theme';
@@ -28,6 +28,7 @@ export class PlayerBar {
     const gap = 6;
     const w = (this.rect.w - gap * (this.cols - 1)) / this.cols;
     const h = this.rect.h / Math.ceil(s.players.length / this.cols) - 6;
+    const total = Math.max(1, distanceToGoal(s.map, s.map.start));
     s.players.forEach((p, i) => {
       const [x, y] = [(i % this.cols) * (w + gap), Math.floor(i / this.cols) * (h + 6) + 3];
       const active = p.id === now;
@@ -48,7 +49,11 @@ export class PlayerBar {
         this.root.add(sc.add.rectangle(bx, by, bw, 22, 0x1a0e06, 0.9).setStrokeStyle(1, 0xf0c060));
         this.root.add(label.setPosition(bx, by));
       });
-      this.root.add(fitText(text(sc, x + w / 2, y + drop + h - 9, `${playerDistance(s, p.id)}칸 · 승${p.battleWins} · 카드${p.hand.length}`, 16, '#fff3d6', { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(0.5, 1), w - 18, 14));
+      // 진행 막대: 출발에서 도착까지 온 만큼 (가장 앞선 유닛 기준)
+      const done = Math.max(0, Math.min(1, 1 - playerDistance(s, p.id) / total));
+      this.root.add(sc.add.rectangle(x + 10, y + drop + h - 5, w - 20, 4, 0x000000, 0.45).setOrigin(0));
+      this.root.add(sc.add.rectangle(x + 10, y + drop + h - 5, (w - 20) * done, 4, 0xffe08a).setOrigin(0));
+      this.root.add(fitText(text(sc, x + w / 2, y + drop + h - 11, `${playerDistance(s, p.id)}칸 · 승${p.battleWins} · 카드${p.hand.length}`, 16, '#fff3d6', { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(0.5, 1), w - 18, 14));
     });
   }
 }
