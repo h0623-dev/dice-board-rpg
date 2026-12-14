@@ -1,4 +1,18 @@
-import { emptyReplays, emptySave, parseOngoing, parseReplays, parseSave, type ChronicleSave, type OngoingGame, type ReplaySave } from '../rules';
+import {
+  emptyReplays,
+  emptySave,
+  parseFormationSlots,
+  parseLobbyState,
+  parseOngoing,
+  parseReplays,
+  parseSave,
+  type ChronicleSave,
+  type OngoingGame,
+  type ReplaySave,
+  type RoomSettings,
+  type Seat,
+  type UnitConfig,
+} from '../rules';
 
 /** 내 연대기·등유 지갑을 이 기기(브라우저)에 저장 */
 const KEY = 'dbr-chronicle';
@@ -74,5 +88,43 @@ export function storeSpeed(v: number): void {
     localStorage.setItem(SPEED_KEY, String(v));
   } catch {
     // 막힌 브라우저: 이번 판만
+  }
+}
+
+/** 대기방 설정·자리 (새로 열어도 그대로) */
+const LOBBY_STORE = 'dbr-lobby';
+
+export function loadLobby(seed: number): { room: RoomSettings; seats: Seat[] } | null {
+  try {
+    return parseLobbyState(localStorage.getItem(LOBBY_STORE), seed);
+  } catch {
+    return null;
+  }
+}
+
+export function storeLobby(st: { room: RoomSettings; seats: Seat[] }): void {
+  try {
+    localStorage.setItem(LOBBY_STORE, JSON.stringify(st));
+  } catch {
+    /* 이번만 기억 */
+  }
+}
+
+/** 내 편성 저장 칸 */
+const FORMATIONS_KEY = 'dbr-formations';
+
+export function loadFormations(): (UnitConfig[] | null)[] {
+  try {
+    return parseFormationSlots(localStorage.getItem(FORMATIONS_KEY));
+  } catch {
+    return parseFormationSlots(null);
+  }
+}
+
+export function storeFormations(slots: (UnitConfig[] | null)[]): void {
+  try {
+    localStorage.setItem(FORMATIONS_KEY, JSON.stringify(slots));
+  } catch {
+    /* 저장 못 함 */
   }
 }

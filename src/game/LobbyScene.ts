@@ -44,7 +44,7 @@ import {
 } from '../rules';
 import { bannerChip, leather } from './chrome';
 import { assetId } from './assets';
-import { loadSave } from './save';
+import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text } from './theme';
@@ -93,7 +93,7 @@ export class LobbyScene extends Scene {
   }
 
   create(): void {
-    const saved = this.registry.get(LOBBY_KEY) as LobbyState | undefined;
+    const saved = (this.registry.get(LOBBY_KEY) as LobbyState | undefined) ?? loadLobby(Date.now() % 1_000_000_000) ?? undefined;
     this.st = saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) };
     // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
     const me = loadSave().name;
@@ -121,6 +121,7 @@ export class LobbyScene extends Scene {
 
   private save(): void {
     this.registry.set(LOBBY_KEY, this.st);
+    storeLobby(this.st);
   }
 
   // ─── 대기방 ───────────────────────────────────────
@@ -430,6 +431,33 @@ export class LobbyScene extends Scene {
       parts.push(text(this, 18, by + 32, problems.slice(0, 3).map((p) => `⚠ ${p}`).join('\n'), 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
     } else parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
 
+    // 내 편성 저장 칸 3개 [제안]: 왼쪽 = 불러오기, 오른쪽 = 지금 편성 저장
+    const slots = loadFormations();
+    const sw = Math.floor((W - 32 - 2 * 8) / 3);
+    const sy = H - 92 - 72;
+    parts.push(text(this, 18, sy - 28, '내 편성 저장 칸 — 칸을 누르면 불러오기, 「저장」은 지금 편성을 그 칸에', 17, COLOR.muted));
+    slots.forEach((f, k) => {
+      const x = 16 + k * (sw + 8);
+      const info = f ? `${f.reduce((n, u) => n + u.members.length, 0)}장 · 합 ${formationCost(f)}` : '비어 있음';
+      parts.push(
+        button(this, x, sy, `칸 ${k + 1} · ${info}`, () => {
+          if (!f) return;
+          this.grid = gridFromUnits(structuredClone(f));
+          this.commit();
+          this.drawEditor();
+        }, { w: sw - 68, h: 60, size: 17, align: 'center', color: f ? 0x6a4a18 : COLOR.subtle, disabled: !f }),
+      );
+      parts.push(
+        button(this, x + sw - 64, sy, '저장', () => {
+          const units = unitsFromGrid(this.grid);
+          if (units.length === 0) return;
+          const next = loadFormations();
+          next[k] = structuredClone(units);
+          storeFormations(next);
+          this.drawEditor();
+        }, { w: 64, h: 60, size: 17, align: 'center', color: COLOR.subtle }),
+      );
+    });
     parts.push(
       button(
         this,

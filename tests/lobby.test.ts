@@ -149,3 +149,32 @@ describe('사용자 지정 룰 (카드별 켜기·끄기)', () => {
     expect(roomProblems(none, seats).join()).toContain('카드를 1종 이상');
   });
 });
+
+describe('대기방·편성 저장', () => {
+  it('대기방 상태가 저장 글을 거쳐 그대로', async () => {
+    const { DEFAULT_ROOM: room0, defaultSeats: seats0, parseLobbyState } = await import('../src/rules');
+    const st = { room: { ...room0, rule: 'custom' as const, customItems: [], customHand: 2, botLevel: 'easy' as const, noBattle: true }, seats: seats0(7) };
+    const back = parseLobbyState(JSON.stringify(st), 1);
+    expect(back).toEqual(st);
+  });
+
+  it('깨진 글·모르는 맵·자리 수가 다르면 null, 모르는 체스맨이 섞인 자리는 자동 편성', async () => {
+    const { DEFAULT_ROOM: room0, defaultSeats: seats0, parseLobbyState, formationProblems } = await import('../src/rules');
+    expect(parseLobbyState('{', 1)).toBeNull();
+    expect(parseLobbyState(JSON.stringify({ room: { ...room0, mapId: 'nope' }, seats: seats0(1) }), 1)).toBeNull();
+    expect(parseLobbyState(JSON.stringify({ room: room0, seats: seats0(1).slice(0, 3) }), 1)).toBeNull();
+    const seats = seats0(1);
+    seats[1].units = [{ members: [{ chessman: 'nobody', slot: 'attack' }] }];
+    const back = parseLobbyState(JSON.stringify({ room: room0, seats }), 1)!;
+    expect(back.seats[1].units.flatMap((u) => u.members.map((m) => m.chessman))).not.toContain('nobody');
+    expect(formationProblems(back.seats[1].units, back.room.summonCap)).toEqual([]);
+  });
+
+  it('편성 저장 칸: 3칸, 빈 칸·깨진 칸은 null', async () => {
+    const { parseFormationSlots, defaultSeats: seats0, FORMATION_SLOTS } = await import('../src/rules');
+    const u = seats0(3)[0].units;
+    expect(parseFormationSlots(null)).toEqual(Array(FORMATION_SLOTS).fill(null));
+    expect(parseFormationSlots(JSON.stringify([u, null, [{ members: [] }]]))).toEqual([u, null, null]);
+    expect(parseFormationSlots('x')).toEqual([null, null, null]);
+  });
+});

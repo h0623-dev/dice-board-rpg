@@ -242,3 +242,74 @@ export function seatsForMode(seats: readonly Seat[], mode: MatchMode): Seat[] {
     side: i % 2,
   }));
 }
+
+// ─── 이 기기에 저장 [제안] ─────────────────────────────
+
+/** 저장된 편성이 모양이 맞고 아는 체스맨만 쓰나 (규칙 검사는 formationProblems가 따로) */
+function parseUnits(v: unknown): UnitConfig[] | null {
+  if (!Array.isArray(v) || v.length > MAX_DEPLOY) return null;
+  const known = new Set(CHESSMEN.map((c) => c.id));
+  const slots = new Set<Slot>(['attack', 'defense', 'intellect']);
+  const out: UnitConfig[] = [];
+  for (const u of v) {
+    const members = (u as Partial<UnitConfig>)?.members;
+    if (!Array.isArray(members) || members.length === 0 || members.length > MAX_TEAM_SIZE) return null;
+    if (!members.every((m) => m && known.has(m.chessman) && slots.has(m.slot))) return null;
+    out.push({ members: members.map((m) => ({ chessman: m.chessman, slot: m.slot })) });
+  }
+  return out;
+}
+
+/** 대기방 상태(방 설정 + 자리)를 저장 글에서 읽음. 깨졌으면 null (그러면 처음 대기방) */
+export function parseLobbyState(raw: string | null, seed: number): { room: RoomSettings; seats: Seat[] } | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as { room?: Partial<RoomSettings>; seats?: Partial<Seat>[] };
+    const r = v?.room;
+    if (!r || !Array.isArray(v.seats) || v.seats.length !== SEAT_NAMES.length) return null;
+    if (!MAPS.some((m) => m.id === r.mapId) || !RULE_ORDER.includes(r.rule as RulePreset) || !MODE_ORDER.includes(r.mode as MatchMode)) return null;
+    const rng = new Rng(seed);
+    const room: RoomSettings = {
+      mapId: r.mapId!,
+      summonCap: SUMMON_CAPS.includes(r.summonCap ?? null) ? (r.summonCap ?? null) : null,
+      rule: r.rule as RulePreset,
+      mode: r.mode as MatchMode,
+      turnTime: TURN_TIMES.includes(r.turnTime ?? null) ? (r.turnTime ?? null) : DEFAULT_ROOM.turnTime,
+      ...(Array.isArray(r.customItems) ? { customItems: r.customItems.filter((id): id is ItemId => ITEM_IDS.includes(id as ItemId)) } : {}),
+      ...(typeof r.customHand === 'number' && CUSTOM_HANDS.includes(r.customHand) ? { customHand: r.customHand } : {}),
+      ...(r.botLevel === 'easy' || r.botLevel === 'normal' ? { botLevel: r.botLevel } : {}),
+      ...(r.noBattle === true ? { noBattle: true } : {}),
+    };
+    const kinds: SeatKind[] = ['human', 'bot', 'empty'];
+    const seats: Seat[] = v.seats.map((s, i) => ({
+      kind: kinds.includes(s?.kind as SeatKind) ? (s!.kind as SeatKind) : 'empty',
+      name: typeof s?.name === 'string' && s.name.trim() ? s.name.slice(0, 12) : SEAT_NAMES[i],
+      // 모르는 체스맨이 섞였으면(데이터가 바뀜) 자동 편성으로
+      units: parseUnits(s?.units) ?? autoFormation(rng, room.summonCap),
+      side: s?.side === 1 ? 1 : 0,
+    }));
+    return { room, seats };
+  } catch {
+    return null;
+  }
+}
+
+/** 내 편성 저장 칸 수 */
+export const FORMATION_SLOTS = 3;
+
+/** 저장 칸들을 읽음. 빈 칸·깨진 칸은 null */
+export function parseFormationSlots(raw: string | null): (UnitConfig[] | null)[] {
+  const out: (UnitConfig[] | null)[] = Array.from({ length: FORMATION_SLOTS }, () => null);
+  if (!raw) return out;
+  try {
+    const v = JSON.parse(raw) as unknown[];
+    if (!Array.isArray(v)) return out;
+    for (let i = 0; i < FORMATION_SLOTS; i++) {
+      const u = parseUnits(v[i]);
+      out[i] = u && u.length > 0 ? u : null;
+    }
+  } catch {
+    /* 빈 칸들 */
+  }
+  return out;
+}
