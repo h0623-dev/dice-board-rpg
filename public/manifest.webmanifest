@@ -1,7 +1,7 @@
 {
   "name": "다이스 소환사 (가제)",
   "short_name": "다이스 소환사",
-  "description": "2~8인 주사위 보드게임",
+  "description": "2~6인 주사위 보드게임",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -10,6 +10,9 @@ import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { GAME_W, gameHeight } from './game/layout';
 
+// 오프라인 저장용으로 받은 파일 목록을 넉넉히 기억 (기본 250개는 그림 수보다 적음)
+performance.setResourceTimingBufferSize?.(5000);
+
 // 화면 글꼴(Pretendard) 글자를 게임 코드가 뜨는 동안 미리 받기 시작
 void loadFonts();
 
@@ -28,6 +31,25 @@ const game = new Game({
 
 // 코드를 받는 동안 보이던 HTML 글자(index.html #boot)는 게임이 뜨면 지움
 game.events.once('ready', () => document.getElementById('boot')?.remove());
+
+// 배포판: 오프라인 실행용 서비스 워커 (한 번 열어 둔 뒤에는 인터넷 없이도 열림). 개발 서버에서는 쓰지 않음
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then((reg) => {
+        // 처음 열 때 이미 받은 코드·그림도 저장해 두게 목록을 넘김 (그림은 게임이 다 받은 뒤에)
+        const send = () => {
+          const page = [...document.querySelectorAll<HTMLScriptElement | HTMLLinkElement>('script[src], link[href]')].map((el) => ('src' in el && el.src ? el.src : (el as HTMLLinkElement).href));
+          reg.active?.postMessage({ type: 'cache-urls', urls: [...page, ...performance.getEntriesByType('resource').map((e) => e.name)] });
+        };
+        send();
+        setTimeout(send, 15000);
+      })
+      .catch(() => undefined);
+  });
+}
 
 // 개발 서버 전용: 브라우저 콘솔에서 게임 상태를 볼 수 있게 (빌드에는 들어가지 않음)
 if (import.meta.env.DEV) (window as unknown as { game: Game }).game = game;
