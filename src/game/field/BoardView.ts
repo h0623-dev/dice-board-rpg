@@ -4,6 +4,7 @@ import { assetId } from '../assets';
 import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
+import { bannerChip } from '../chrome';
 import { sfx } from '../sfx';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
 import { COLOR, playerColor, TILE_STYLE, button, personalName, text } from '../theme';
@@ -665,6 +666,43 @@ export class BoardView {
 
   private pause(ms: number): Promise<void> {
     return new Promise((r) => this.scene.time.delayedCall(ms, r));
+  }
+
+  /**
+   * 게임 끝: 첫 등불 탑(도착 칸)에 이긴 쪽 깃발이 위에서 내려와 꽂힘 (기획서 18절 연출 「게임 끝」).
+   * 깃발은 판에 남음. 카메라가 도착 칸을 비춤.
+   */
+  async plantFlag(tile: TileId, color: number, label: string): Promise<void> {
+    const p = this.layout.pos[tile];
+    if (!p) return;
+    const u = this.layout.unit;
+    const wait = (ms: number) => new Promise<void>((r) => this.scene.time.delayedCall(ms, () => r()));
+    this.focusWorld(p.x, p.y - u * 0.9);
+    const poleH = u * 1.5;
+    const fw = u * 0.62;
+    const pole = this.scene.add.rectangle(0, 0, Math.max(4, u * 0.05), poleH, 0x6b4a22).setOrigin(0.5, 1).setStrokeStyle(1, 0x2a1a0a);
+    const knob = this.scene.add.circle(0, -poleH, u * 0.05, 0xf2c14e);
+    const flag = bannerChip(this.scene, u * 0.03, -poleH + u * 0.04, fw, u * 0.78, color, true);
+    const name = text(this.scene, u * 0.03 + fw / 2, -poleH + u * 0.2, label, 17, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5, 0);
+    if (name.width > fw - 6) name.setScale((fw - 6) / name.width);
+    const c = this.scene.add.container(p.x, p.y - u * 6, [pole, flag, knob, name]).setAlpha(0);
+    // 말 레이어는 다시 그려질 수 있어 판 맨 위에 따로 둠 (깃발은 판이 끝나도 남음)
+    this.world.add(c);
+    // 기다림은 시간으로만 (트윈 대상이 사라져도 멈추지 않게)
+    await wait(350);
+    this.scene.tweens.add({ targets: c, y: p.y - u * 0.05, alpha: 1, duration: 520, ease: 'Quad.easeIn' });
+    await wait(530);
+    c.setPosition(p.x, p.y - u * 0.05).setAlpha(1);
+    sfx.stamp(this.scene);
+    // 꽂힐 때 불씨가 튐
+    for (let i = 0; i < 8; i++) {
+      const e = this.scene.add.image(p.x, p.y, 'fx-dot').setTint(0xffc860).setBlendMode('ADD').setDisplaySize(u * 0.16, u * 0.16);
+      this.world.add(e);
+      const ang = (Math.PI * 2 * i) / 8;
+      this.scene.tweens.add({ targets: e, x: p.x + Math.cos(ang) * u * 0.7, y: p.y + Math.sin(ang) * u * 0.35 - u * 0.3, alpha: 0, duration: 600, ease: 'Quad.easeOut', onComplete: () => e.destroy() });
+    }
+    this.scene.tweens.add({ targets: c, scaleY: 0.92, duration: 80, yoyo: true });
+    await wait(700);
   }
 
   /** 말이 내려앉은 발판에 등불이 켜졌다가 잦아듦 (기획서 18절 연출 「발판에 등불이 하나씩 켜짐」) */

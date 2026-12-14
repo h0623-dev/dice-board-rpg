@@ -110,6 +110,8 @@ export class FieldScene extends Scene {
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
   private gameOver: GameObjects.Container | null = null;
+  /** 깃발 꽂는 중 (결과 화면을 두 번 띄우지 않게) */
+  private ending = false;
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
   private rollBtn!: GameObjects.Container;
   private rollAction: Action | null = null;
@@ -129,6 +131,7 @@ export class FieldScene extends Scene {
     this.busy = false;
     this.submenu = null;
     this.gameOver = null;
+    this.ending = false;
     this.popup = null;
     this.logLines = [];
     this.focusKey = '';
@@ -570,7 +573,7 @@ export class FieldScene extends Scene {
 
     if (human && !this.busy) this.startClock();
     else this.stopClock();
-    if (s.pending.kind === 'over') this.showGameOver();
+    if (s.pending.kind === 'over') void this.endWithFlag();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => this.step(botAction(this.state)));
   }
 
@@ -878,6 +881,22 @@ export class FieldScene extends Scene {
   }
 
   // ─── 끝 ───────────────────────────────────────────
+
+  /** 게임 끝: 도착 칸에 이긴 쪽 깃발을 꽂은 뒤 결과 화면 */
+  private async endWithFlag(): Promise<void> {
+    if (this.gameOver || this.ending) return;
+    this.ending = true;
+    const s = this.state;
+    const rows = gameResult(s);
+    const goal = s.map.tiles.find((t) => t.kind === 'goal');
+    if (goal && rows.length) {
+      const team = this.teamMode();
+      const label = team ? SIDE_NAMES[rows[0].alliance] : rows[0].name;
+      await this.board.plantFlag(goal.id, playerColor(rows[0].player), label);
+    }
+    this.ending = false;
+    this.showGameOver();
+  }
 
   /** 결과 화면: 순위 · 남은 거리 · 전투 승 · 얻은 등유(GP) (기획서 3절 결과, 15절 보상) */
   private showGameOver(): void {
