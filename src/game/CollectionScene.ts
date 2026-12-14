@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { ATTRIBUTE_NAMES, CHESSMEN, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
+import { loadSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
@@ -132,6 +133,9 @@ export class CollectionScene extends Scene {
     const rw = pw - (rx - px) - 20;
     parts.push(text(this, rx, py + 24, c.name, 30, COLOR.ink, { fontStyle: 'bold', wordWrap: { width: rw, useAdvancedWrap: true } }));
     parts.push(text(this, rx, py + 120, `${rankLabel(c)}\n${ATTRIBUTE_NAMES[c.attribute]} 속성\n불씨 무게(소환수치) ${costOf(c)}`, 20, COLOR.gold, { lineSpacing: 8 }));
+    // 내 전적 (연대기의 체스맨별 전적)
+    const mine = loadSave().chessmen[c.id];
+    parts.push(text(this, rx, py + 214, mine ? `내 전적 ${mine.games}판 ${mine.wins}승` : '아직 낸 적 없음', 17, mine ? COLOR.ink : COLOR.muted, { fontStyle: 'bold' }));
     // 필드 말 미리보기
     parts.push(text(this, rx, py + 250, '필드 말', 17, COLOR.muted));
     const piece = assetId.piece(c.id);
