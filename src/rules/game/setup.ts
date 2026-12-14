@@ -32,6 +32,8 @@ export interface GameConfig {
   itemPool?: readonly ItemId[];
   /** 시작 손패 (정식 3장, 막템전 5장) */
   startHand?: number;
+  /** 전투 없음: 상대 유닛과는 싸우지 않음 (수문장 전투는 그대로) [원작 전투 없음 맵 + 제안] */
+  noBattle?: boolean;
   /** 테스트용: 정해 둔 난수 */
   rigged?: number[];
 }
@@ -120,6 +122,7 @@ export function createGame(config: GameConfig): { state: GameState; events: Game
     winner: null,
     ranking: null,
     itemPool,
+    ...(config.noBattle ? { noBattle: true } : {}),
     nextId: map.keepers.length,
   };
   const ctx: Ctx = { s, rng: new GameRng(s.rng, s.rigged), events: [] };

@@ -694,6 +694,8 @@ function encounter(ctx: Ctx, u: UnitState): void {
   const s = ctx.s;
   // [제안] 출발 칸에서는 전투 없음
   if (u.tile === s.map.start) return afterResolution(ctx);
+  // 전투 없음 방: 상대 유닛과는 결투장·약탈자라도 싸우지 않음
+  if (s.noBattle) return afterResolution(ctx);
   const others = unitsAt(s, u.tile).filter((o) => o.id !== u.id && !allied(s, o.owner, u.owner));
   if (others.length === 0) return afterResolution(ctx);
   const truce = (pid: number) => hasPlayerEffect(s.players[pid], 'truce');

@@ -150,6 +150,8 @@ export interface GameState {
   ranking: number[] | null;
   /** 이 방에서 나오는 아이템 (룰 프리셋) */
   itemPool: ItemId[];
+  /** 전투 없음 방: 상대 유닛과 싸우지 않음 (수문장은 그대로) */
+  noBattle?: boolean;
   nextId: number;
 }
 

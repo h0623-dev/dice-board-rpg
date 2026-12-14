@@ -18,6 +18,8 @@ export interface ReplayRecord {
   summonCap: number | null;
   itemPool: ItemId[] | null;
   startHand: number | null;
+  /** 전투 없음 방 (예전 기록엔 없음) */
+  noBattle?: boolean;
   actions: Action[];
 }
 
@@ -40,6 +42,7 @@ export function packReplay(config: GameConfig, actions: readonly Action[], at: s
     summonCap: config.summonCap ?? null,
     itemPool: config.itemPool ? [...config.itemPool] : null,
     startHand: config.startHand ?? null,
+    ...(config.noBattle ? { noBattle: true } : {}),
     actions: structuredClone([...actions]),
   };
 }
@@ -52,6 +55,7 @@ export function replayConfig(r: ReplayRecord): GameConfig {
     summonCap: r.summonCap,
     ...(r.itemPool ? { itemPool: r.itemPool } : {}),
     ...(r.startHand !== null ? { startHand: r.startHand } : {}),
+    ...(r.noBattle ? { noBattle: true } : {}),
   };
 }
 

@@ -84,6 +84,8 @@ export interface RoomSettings {
   customHand?: number;
   /** 봇 실력 [제안] (없으면 보통) */
   botLevel?: BotLevel;
+  /** 전투 없음: 상대와 싸우지 않고 달리기만 (수문장은 그대로) */
+  noBattle?: boolean;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
@@ -210,6 +212,7 @@ export function roomConfig(room: RoomSettings, seats: readonly Seat[], seed: num
     summonCap: room.summonCap,
     itemPool: preset.itemPool,
     startHand: preset.startHand,
+    ...(room.noBattle ? { noBattle: true } : {}),
   };
   const humans = active.flatMap((s, i) => (s.kind === 'human' ? [i] : []));
   return { config, humans };
