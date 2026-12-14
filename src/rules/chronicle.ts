@@ -42,6 +42,8 @@ export interface ChronicleSave {
   name: string;
   /** 프롤로그를 봤나 (처음 실행 때 한 번) */
   prologueSeen: boolean;
+  /** 고른 기사단 (0 진홍 칼날단 · 1 청람 성배단 · 2 녹철 지팡이단 · 3 황금 원반단). null = 안 고름 [제안: 기획서 2-5절, 장식만] */
+  order: number | null;
 }
 
 /** 이름 글자 수 상한 */
@@ -59,10 +61,23 @@ export function withName(save: ChronicleSave, raw: string): ChronicleSave {
   return { ...save, name: cleanName(raw) ?? save.name, prologueSeen: true };
 }
 
+/** 네 등불 기사단 (기획서 2-2절, 속성 순서와 같음) */
+export const ORDERS: readonly { name: string; attribute: string; color: number; motto: string }[] = [
+  { name: '진홍 칼날단', attribute: 'sword', color: 0xc8373a, motto: '불꽃을 검에 입힌다' },
+  { name: '청람 성배단', attribute: 'cup', color: 0x2f6fd6, motto: '불꽃을 잔에 담아 나눈다' },
+  { name: '녹철 지팡이단', attribute: 'wand', color: 0x3c9a4a, motto: '불꽃으로 결계를 친다' },
+  { name: '황금 원반단', attribute: 'disk', color: 0xd8a531, motto: '불꽃을 수레바퀴에 달고 달린다' },
+];
+
+/** 기사단 고르기 (같은 걸 다시 고르면 그대로). 범위 밖이면 null */
+export function withOrder(save: ChronicleSave, order: number | null): ChronicleSave {
+  return { ...save, order: order !== null && Number.isInteger(order) && order >= 0 && order < ORDERS.length ? order : null };
+}
+
 export const MAX_ENTRIES = 50;
 
 export function emptySave(): ChronicleSave {
-  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false };
+  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null };
 }
 
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
@@ -82,6 +97,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       wins: num(v.wins),
       name: typeof v.name === 'string' ? (cleanName(v.name) ?? '') : '',
       prologueSeen: v.prologueSeen === true,
+      order: typeof v.order === 'number' && Number.isInteger(v.order) && v.order >= 0 && v.order < ORDERS.length ? v.order : null,
     };
   } catch {
     return emptySave();

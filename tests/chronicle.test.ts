@@ -100,3 +100,18 @@ describe('전투 제목줄 연대기 문장', () => {
     expect(battleLine(12, '도윤 니아', '그림자 군단 늪지기', true)).toBe('무조건 전투 · 등불 전쟁 12년, 도윤 니아가 그림자 군단 늪지기와 맞섰다');
   });
 });
+
+describe('기사단 고르기', () => {
+  it('0~3만 저장, 예전 저장에는 없음', async () => {
+    const { emptySave, parseSave, withOrder, ORDERS } = await import('../src/rules');
+    expect(ORDERS.map((o) => o.name)).toEqual(['진홍 칼날단', '청람 성배단', '녹철 지팡이단', '황금 원반단']);
+    expect(emptySave().order).toBeNull();
+    const s = withOrder(emptySave(), 2);
+    expect(parseSave(JSON.stringify(s)).order).toBe(2);
+    expect(withOrder(s, 7).order).toBeNull();
+    expect(parseSave(JSON.stringify({ ...emptySave(), order: 'x' })).order).toBeNull();
+    const old = { ...emptySave() } as Record<string, unknown>;
+    delete old.order;
+    expect(parseSave(JSON.stringify(old)).order).toBeNull();
+  });
+});

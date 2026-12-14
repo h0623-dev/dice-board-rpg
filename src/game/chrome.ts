@@ -49,19 +49,29 @@ export function studs(scene: Scene, x: number, y: number, w: number, h: number, 
 }
 
 /** 기사단 깃발 칩: 위에 놋쇠 막대, 아래가 제비 꼬리(가운데가 파인 V) 모양 천. 차례인 깃발은 금테 */
-export function bannerChip(scene: Scene, x: number, y: number, w: number, h: number, color: number, active: boolean): GameObjects.Graphics {
+/**
+ * 깃발 칩. cut = 아래 끝 모양 (기사단 고르기, 장식만): 0 제비 꼬리(기본·진홍 칼날단) · 1 뾰족(청람 성배단) · 2 일자(녹철 지팡이단) · 3 세 갈래(황금 원반단)
+ */
+export function bannerChip(scene: Scene, x: number, y: number, w: number, h: number, color: number, active: boolean, cut = 0): GameObjects.Graphics {
   const notch = Math.min(8, h * 0.14);
   const g = scene.add.graphics();
-  const pts = [
-    { x: x + 3, y: y + 4 },
-    { x: x + w - 3, y: y + 4 },
-    { x: x + w - 3, y: y + h },
-    { x: x + w / 2, y: y + h - notch },
-    { x: x + 3, y: y + h },
-  ];
+  const top = [{ x: x + 3, y: y + 4 }, { x: x + w - 3, y: y + 4 }];
+  const tails: Record<number, { x: number; y: number }[]> = {
+    0: [{ x: x + w - 3, y: y + h }, { x: x + w / 2, y: y + h - notch }, { x: x + 3, y: y + h }],
+    1: [{ x: x + w - 3, y: y + h - notch }, { x: x + w / 2, y: y + h }, { x: x + 3, y: y + h - notch }],
+    2: [{ x: x + w - 3, y: y + h - notch * 0.4 }, { x: x + 3, y: y + h - notch * 0.4 }],
+    3: [
+      { x: x + w - 3, y: y + h },
+      { x: x + (w * 2) / 3, y: y + h - notch },
+      { x: x + w / 2, y: y + h },
+      { x: x + w / 3, y: y + h - notch },
+      { x: x + 3, y: y + h },
+    ],
+  };
+  const pts = [...top, ...(tails[cut] ?? tails[0])];
   g.fillStyle(color, 1).fillPoints(pts, true);
   // 아래쪽을 조금 어둡게 (천이 늘어진 느낌)
-  g.fillStyle(0x000000, 0.16).fillPoints([pts[3], { x: x + w - 3, y: y + h * 0.62 }, pts[2], pts[3], pts[4], { x: x + 3, y: y + h * 0.62 }], true);
+  g.fillStyle(0x000000, 0.16).fillPoints([{ x: x + 3, y: y + h * 0.62 }, { x: x + w - 3, y: y + h * 0.62 }, ...pts.slice(2)], true);
   g.lineStyle(active ? 3 : 1.5, active ? COLOR.goldN : COLOR.brass, 1).strokePoints(pts, true);
   g.fillStyle(COLOR.brass, 1).fillRoundedRect(x, y, w, 6, 3);
   g.fillStyle(COLOR.goldN, 1).fillCircle(x + 2, y + 3, 4).fillCircle(x + w - 2, y + 3, 4);

@@ -22,7 +22,7 @@ export class PlayerBar {
     this.root = scene.add.container(rect.x, rect.y);
   }
 
-  render(s: GameState, humans: ReadonlySet<number>): void {
+  render(s: GameState, humans: ReadonlySet<number>, cuts: ReadonlyMap<number, number> = new Map()): void {
     this.root.removeAll(true);
     const now = s.pending.kind === 'over' ? null : currentPlayer(s);
     const gap = 6;
@@ -34,7 +34,7 @@ export class PlayerBar {
       const color = playerColor(p.id);
       const sc = this.scene;
       const drop = active ? 2 : 0;
-      this.root.add(bannerChip(sc, x, y + drop, w, h, color, active));
+      this.root.add(bannerChip(sc, x, y + drop, w, h, color, active, cuts.get(p.id) ?? 0));
       if (!active && now !== null) this.root.add(sc.add.rectangle(x, y, w, h, 0x000000, 0.18).setOrigin(0));
       const me = humans.size > 0 && humans.size < s.players.length && humans.has(p.id) ? ' (나)' : '';
       const style = { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 };

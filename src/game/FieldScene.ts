@@ -7,6 +7,7 @@ import {
   timeoutAction,
   CHAPTERS,
   rivalryTitle,
+  ORDERS,
   battleLine,
   addGame,
   chronicleEntry,
@@ -85,6 +86,8 @@ const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
 export class FieldScene extends Scene {
   private state!: GameState;
   private humans = new Set<number>();
+  /** 소환사가 고른 기사단 (내 연대기). 없으면 자리 번호대로 */
+  private myOrder: { pid: number; order: number } | null = null;
   private data0!: FieldData;
   private board!: BoardView;
   private dock!: Dock;
@@ -140,6 +143,10 @@ export class FieldScene extends Scene {
     if (!this.data0.config && me && this.humans.has(0)) config.players[0].name = me;
     const { state, events } = createGame(config);
     usePlayerColors(state.players.map((p) => p.alliance));
+    // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
+    const save0 = loadSave();
+    const summoner = [...this.humans].find((i) => state.players[i]?.name === save0.name) ?? [...this.humans][0];
+    this.myOrder = save0.order !== null && summoner !== undefined ? { pid: summoner, order: save0.order } : null;
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
     this.L = portraitLayout(this.scale.height, state.players.length, this.scale.width);
@@ -169,7 +176,7 @@ export class FieldScene extends Scene {
     if (chapter && this.humans.size > 0 && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
-      this.playerBar.render(state, this.humans);
+      this.playerBar.render(state, this.humans, this.flagCuts());
       this.showChapter(() => this.refresh());
     } else this.refresh();
   }
@@ -331,12 +338,17 @@ export class FieldScene extends Scene {
     (this.rollBtn.getAt(this.rollBtn.length - 1) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
   }
 
+  /** 깃발 끝 모양: 소환사만 고른 기사단 모양, 나머지는 기본 (제비 꼬리) */
+  private flagCuts(): ReadonlyMap<number, number> {
+    return new Map(this.myOrder ? [[this.myOrder.pid, this.myOrder.order]] : []);
+  }
+
   /** 차례 시작 배너: 판 가운데에 그 플레이어 색 군기 띠가 펼쳐지고 「○○, 진군!」이 튀어나왔다 사라짐 */
   private turnBanner(pid: number): Promise<void> {
     const color = playerColor(pid);
     const [cx, cy] = [this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + (this.BOARD.h - 40) * 0.42];
     const band = ribbon(this, this.BOARD.w - 20, 112, color);
-    const order = this.teamMode() ? SIDE_NAMES[this.state.players[pid].alliance] : orderName(pid);
+    const order = this.teamMode() ? SIDE_NAMES[this.state.players[pid].alliance] : this.myOrder?.pid === pid ? ORDERS[this.myOrder.order].name : orderName(pid);
     const sub = text(this, 0, -28, `${this.state.turn.number}턴${order ? ` · ${order}` : ''}`, 18, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
     const big = text(this, 0, 12, `${this.state.players[pid].name}, 진군!`, 42, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
     const c = this.add.container(cx, cy, [band, sub, big]).setDepth(320).setScale(1, 0);
@@ -548,7 +560,7 @@ export class FieldScene extends Scene {
     if (who !== null && (human || this.humans.size === 0)) this.lastViewer = who;
     const view = human && !this.busy ? this.humanMenu() : this.waitingMenu(who);
     this.renderPanel(view);
-    this.playerBar.render(s, this.humans);
+    this.playerBar.render(s, this.humans, this.flagCuts());
     this.drawTurnPill();
     this.syncRollButton(human);
     this.board.highlight(view.highlight);

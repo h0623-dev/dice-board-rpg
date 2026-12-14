@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, SIDE_NAMES, chronicleLine, humanWon, mapStats, type ChronicleEntry } from '../rules';
-import { loadSave } from './save';
+import { MAPS, ORDERS, SIDE_NAMES, chronicleLine, humanWon, mapStats, withOrder, type ChronicleEntry } from '../rules';
+import { bannerChip } from './chrome';
+import { loadSave, storeSave } from './save';
 import { COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
@@ -13,7 +14,12 @@ export class ChronicleScene extends Scene {
   private list!: GameObjects.Container;
   private scrollY = 0;
   private maxScroll = 0;
-  private drag: { y: number; start: number } | null = null;
+  private drag: { y: number; start: number; moved?: boolean } | null = null;
+
+  /** 목록을 끌어 밀던 중이면 누르기로 치지 않음 */
+  private get dragMoved(): boolean {
+    return this.drag?.moved === true;
+  }
 
   constructor() {
     super('chronicle');
@@ -37,6 +43,26 @@ export class ChronicleScene extends Scene {
     y += 140;
     add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 52, size: 19, align: 'center', color: COLOR.subtle }));
     y += 72;
+
+    // 기사단 고르기 [제안: 기획서 2-5절] — 차례 배너와 내 깃발 모양만 바뀜 (규칙 영향 없음)
+    const mine = save.order === null ? null : ORDERS[save.order];
+    add(fitText(text(this, 20, y, mine ? `내 기사단 · ${mine.name} — ${mine.motto}` : '내 기사단 (깃발과 차례 배너만 바뀜)', 19, COLOR.muted, { fontStyle: 'bold' }), W - 40));
+    y += 34;
+    const bw = Math.floor((W - 32 - 3 * 8) / 4);
+    ORDERS.forEach((o, i) => {
+      const x = 16 + i * (bw + 8);
+      const on = save.order === i;
+      add(this.add.rectangle(x, y, bw, 112, on ? 0x3a2a14 : 0x000000, on ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(on ? 3 : 1, on ? COLOR.goldN : COLOR.line));
+      add(bannerChip(this, x + bw / 2 - 22, y + 10, 44, 58, o.color, on, i));
+      add(fitText(text(this, x + bw / 2, y + 88, o.name, 17, on ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 8));
+      const hit = add(this.add.rectangle(x, y, bw, 112, 0xffffff, 0.001).setOrigin(0));
+      hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (this.dragMoved) return;
+        storeSave(withOrder(loadSave(), on ? null : i));
+        this.scene.restart();
+      });
+    });
+    y += 128;
 
     // 맵별 성적 (최근 기록 기준)
     add(text(this, 20, y, '맵별 성적 (최근 기록)', 19, COLOR.muted, { fontStyle: 'bold' }));
@@ -68,7 +94,11 @@ export class ChronicleScene extends Scene {
     text(this, W - 16, 42, '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = { y: p.y, start: this.scrollY }));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drag && p.isDown && this.setScroll(this.drag.start - (p.y - this.drag.y)));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
     this.input.on('pointerup', () => (this.drag = null));
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
   }
