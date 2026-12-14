@@ -14087,7 +14087,10 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one original 512x512 transparent RGBA battle hit effect sprite. Reference 1 is gameplay context only. Match reference 2 impact sprite precisely in dark outline thickness, 2-3 step cel shading, tight soft luminous highlights and bloom, clean bold manga fantasy mobile game silhouette. Reference 3 supplies only the honey gold (#D8A531), tangerine orange, ivory and hoop motif. Spinning wheel impact: a brilliant golden ring of motion with spinning spark trails. A compact white-hot jagged impact flash bursts at center inside a dominant nearly circular sweep of gold light, broken into bold tapering clockwise arcs with orange undersides, dark ink contours, tangential streaks and a few four-point glints. Clear transparent gaps between flash and arcs, readable at small size. Warm upper-left highlights. Center the single effect with 7% clear margin on all sides, no clipped sparks. True alpha transparency. No physical wheel or full weapon, character, person, hands, ground, platform, scenery, UI, border, background fill, checkerboard, text, letters, numbers, logo, signature, watermark or existing IP.",
+      "tool": "image_gen",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a spinning wheel impact: a bright golden ring of motion with spinning spark trails.",
       "avoid": [
         "text",
