@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
@@ -66,6 +66,24 @@ export class ChronicleScene extends Scene {
       });
     });
     y += 128;
+
+    // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
+    const feats = achievements(save, MAPS.map((m) => m.id));
+    add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length})`, 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    const fw = Math.floor((W - 32 - 2 * 8) / 3);
+    feats.forEach((f, i) => {
+      const x = 16 + (i % 3) * (fw + 8);
+      const fy = y + Math.floor(i / 3) * 112;
+      const done = f.now >= f.goal;
+      add(this.add.rectangle(x, fy, fw, 104, done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(done ? 2 : 1, done ? COLOR.goldN : COLOR.line));
+      add(fitText(text(this, x + fw / 2, fy + 22, `${done ? '★ ' : ''}${f.name}`, 19, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
+      add(fitText(text(this, x + fw / 2, fy + 52, f.how, 17, COLOR.muted).setOrigin(0.5), fw - 12));
+      // 진행 막대
+      add(this.add.rectangle(x + 12, fy + 78, fw - 24, 12, 0x000000, 0.5).setOrigin(0));
+      add(this.add.rectangle(x + 12, fy + 78, Math.max(0, (fw - 24) * (f.now / f.goal)), 12, done ? COLOR.goldN : COLOR.brass).setOrigin(0));
+    });
+    y += Math.ceil(feats.length / 3) * 112 + 16;
 
     // 맵별 성적 (최근 기록 기준)
     add(text(this, 20, y, '맵별 성적 (최근 기록)', 19, COLOR.muted, { fontStyle: 'bold' }));

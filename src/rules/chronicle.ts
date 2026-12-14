@@ -224,3 +224,32 @@ export function josa(word: string, withFinal: string, without: string): string {
 export function battleLine(turn: number, attacker: string, defender: string, forced = false): string {
   return `${forced ? '무조건 전투 · ' : ''}등불 전쟁 ${turn}년, ${josa(attacker, '이', '가')} ${josa(defender, '과', '와')} 맞섰다`;
 }
+
+/** 칭호 [제안]: 연대기 기록으로 계산 (따로 저장하지 않음, 장식만) */
+export interface Achievement {
+  id: string;
+  name: string;
+  /** 이루는 법 */
+  how: string;
+  /** 지금 값 / 목표 */
+  now: number;
+  goal: number;
+}
+
+export function achievements(save: ChronicleSave, mapIds: readonly string[]): Achievement[] {
+  const battles = save.entries.reduce((t, e) => t + e.rows.filter((r) => r.human).reduce((u, r) => u + r.battleWins, 0), 0);
+  const wonMaps = new Set(save.entries.filter(humanWon).map((e) => e.mapId));
+  const fast = save.entries.some((e) => humanWon(e) && e.turns <= 15);
+  const list: Achievement[] = [
+    { id: 'first-light', name: '첫 등불', how: '한 판 이기기', now: save.wins, goal: 1 },
+    { id: 'ten-marches', name: '열 번의 행군', how: '10판 하기', now: save.games, goal: 10 },
+    { id: 'veteran', name: '백전노장', how: '100판 하기', now: save.games, goal: 100 },
+    { id: 'ten-lights', name: '열 개의 등불', how: '10판 이기기', now: save.wins, goal: 10 },
+    { id: 'duelist', name: '결투가', how: '전투 20번 이기기 (최근 기록)', now: battles, goal: 20 },
+    { id: 'swift', name: '질풍', how: '15턴 안에 이기기', now: fast ? 1 : 0, goal: 1 },
+    { id: 'conqueror', name: '여섯 땅의 정복자', how: '모든 맵에서 이기기 (최근 기록)', now: mapIds.filter((m) => wonMaps.has(m)).length, goal: mapIds.length },
+    { id: 'companions', name: '스무 동료', how: '체스맨 20장을 판에 내기', now: Object.keys(save.chessmen).length, goal: 20 },
+    { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },
+  ];
+  return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
+}

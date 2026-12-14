@@ -146,3 +146,22 @@ describe('체스맨별 전적', () => {
     expect(addGame(emptySave(), chronicleEntry(done(9), [], 'x')).chessmen).toEqual({});
   });
 });
+
+describe('칭호', () => {
+  it('빈 기록은 모두 0, 판을 이기면 첫 등불', async () => {
+    const { achievements, MAPS: maps } = await import('../src/rules');
+    const ids = maps.map((m) => m.id);
+    const empty = achievements(emptySave(), ids);
+    expect(empty.every((a) => a.now === 0)).toBe(true);
+    let save = emptySave();
+    for (let seed = 1; seed <= 6; seed++) {
+      const s = done(seed);
+      save = addGame(save, chronicleEntry(s, [s.ranking![0]], `t${seed}`));
+    }
+    const got = achievements(save, ids);
+    const first = got.find((a) => a.id === 'first-light')!;
+    expect(first.now).toBe(1);
+    expect(got.find((a) => a.id === 'ten-marches')!.now).toBe(6);
+    expect(got.every((a) => a.now <= a.goal)).toBe(true);
+  });
+});
