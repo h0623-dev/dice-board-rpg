@@ -15005,7 +15005,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Pose: swinging the rolled letter baton in a wide sidearm swat to the left while hopping forward, mail bag flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15029,7 +15029,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-rider.webp",
         "assets/images/chessmen/cards/trainee-rider.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Pose: swinging the rolled letter baton in a wide sidearm swat to the left while hopping forward, mail bag flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects, no ground, no shadow, no base. Transparent background, the whole figure visible. Image 1 is the exact standing sprite reference for proportions, line weight, clothes and boots. Image 2 is the face, hand, costume and shading reference. Single landscape 3:2 sprite for 576x384. Keep youthful natural 6-head build, warm upper left highlights and cool cel shadows. Show the instant of full extension, right arm sweeping out towards screen LEFT at shoulder level with the short rolled letter angled out to the far left, thumb opposed to four fingers curled firmly around its lower end. Other arm trails right with a compact relaxed fist. Two anatomically correct hands with five natural digits each, continuous wrists. Both boots airborne, one knee forward and trailing leg kicked back, satchel swinging outward on its strap. Joyful determined smile, gaze left. Preserve tidy dark brown lines and exact palette. No effects, motion marks, signature, borrowed IP, or text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-rider-jump",
@@ -15038,7 +15041,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one full-body jump sprite for a 576x384 landscape transparent RGBA canvas. Match reference 1 standing sprite exactly in proportions, line weight, palette and cel shading, using reference 2 for face and costume details. Same youthful trainee pony courier, tousled golden blond hair under brown courier cap, freckles, vivid blue eyes looking down to screen LEFT, confident open smile. Short olive green gold-trim jacket with brass buttons, rolled cream cuffs, red scarf, brown crossbody leather mail satchel on his right hip, tan pants, tall brown boots. Dynamic three-quarter front view turned toward screen LEFT, leaping through air to the LEFT, torso leaning left, one knee tucked forward and other bent boot kicked back to right, both airborne. His right arm on viewer left lifts high above his cap gripping the lower part of the same short rolled cream letter tied with red bow like a baton poised to strike down to lower left. Use a warm highlight only on parchment. Other arm extends behind to screen right for balance with natural relaxed fingers. Two arms, two anatomically correct hands with five normal digits each, solid grasp. Hair tips and jacket hem fly up. Clean dark brown contours, warm upper-left light, cool shadows, soft highlights, readable silhouette, normal slim anime anatomy. Center entire figure with clear margins. No added cape, effects, glow, motion lines, text, numbers, logos, watermark, signature, frame, border, base, pedestal, ground, cast shadow, scenery, chibi proportions, extra limbs or facing right. True transparent background.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15071,7 +15077,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15095,7 +15101,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-lamplighter.webp",
         "assets/images/chessmen/cards/trainee-lamplighter.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Image 1 is the standing sprite to re-pose, image 2 is the detail reference. Preserve youthful 6–7 heads tall anatomy, exact line weight and clothing including red cravat, brown boots and pouch. Warm upper left highlights, cool shade. One single isolated sprite, 3:2 landscape 576x384, centered with clear margins. His trailing hand firmly grips the long straight pole low behind his hip, hooked end trailing to screen right with tiny attached flame, free arm pumping forward with a compact fist. Exactly two anatomically correct hands, four fingers and one thumb each, connected wrists. No speed marks, glow, detached sparks, signature or UI. True transparent alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-lamplighter-strike",
@@ -15104,7 +15113,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: a straight forward thrust of the long brass lighting pole to the left, the hook tip leading, coat tails flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15128,7 +15137,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-lamplighter.webp",
         "assets/images/chessmen/cards/trainee-lamplighter.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Reference 1 is the standing sprite for proportions and line weight. Reference 2 is the identity, costume and prop detail reference. Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: a straight forward thrust of the long brass lighting pole to the left, the hook tip leading, coat tails flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 target 576x384. A single youthful 6-7 heads tall fantasy anime figure with expressive eyes, soft highlights, moderate saturation, warm upper left light and cool shaded folds. Firm planted forward stride, front knee bent, back leg extended right, chest still visible. One continuous straight horizontal brass shaft at waist height with the original little hooked flame holder at far left. Both hands firmly grasp it spaced apart, front arm reaching left and rear elbow bent, natural wrists, four curled fingers and one opposing thumb per hand, no intersections. Preserve blank badge, scarf, pouch and boots. No motion accents, glow, particles, signature or external IP. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-lamplighter-jump",
@@ -15137,7 +15149,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15161,7 +15173,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-lamplighter.webp",
         "assets/images/chessmen/cards/trainee-lamplighter.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: street lamplighter: neat black hair tied in a short tail, dark eyes, a long navy work coat with a brass name badge, a small flame burning at the hooked tip of the long brass lighting pole he holds. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Reference 1 determines exact silhouette proportions, line weight and costume, reference 2 shows facial and brass hook details. One isolated original sprite on a 3:2 landscape transparent canvas for 576x384. Youthful 6-7 heads tall if standing, warm top-left highlights and cool cel shadows. Keep gold piping, capelet, red cravat, belt pouch, buckled boots. Eyes looking down-left. Right hand raised above his head tightly gripping the single straight pole near its middle, pole almost horizontal above hair with curved lit hook at screen left and plain end to right. Only light is the small attached flame on the brass tip, no effects or motion marks. Other arm swept back with a natural clenched fist. Two anatomically correct hands with five natural digits each including thumb, visible wrists, no clipping. Full boots and entire pole within margins. No signature, brands, existing IP or text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-brann-run",
@@ -15170,7 +15185,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15194,7 +15209,10 @@
       "references": [
         "assets/images/chessmen/pieces/brann.webp",
         "assets/images/chessmen/cards/brann.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Draw one original anime fantasy RPG battle sprite, landscape 3:2 for 576x384 transparent RGBA. Reference 1 is Brann's standing board piece, match his full body scale, adult 6.5 to 7 head proportions, exact outfit down to cuffed brown buckled boots, dark trousers and belt pouch, line weight, palette and cel shading. Reference 2 is his card for exact face, tousled dark auburn hair, short beard, sly green eyes, confident grin, gold edged crimson vest over loose rolled sleeve white lace up shirt, leather bandolier with three small sheathed knives and short broad curved silver falchion with gold guard. Change only pose. Sprint full speed toward screen LEFT in front three-quarter view turned left, eyes left, chest visible, strong forward lean, front leg reaching far left, rear leg pushing off with foot lifted behind to right, airborne mid-stride. Hair and vest tails stream right, no added cape. Move falchion off shoulder for this run: sword arm trails low and back, wrist bracer, hand gripping hilt firmly with blade trailing right clear of body, no swing. Other arm pumps forward, naturally closed fist. Exactly two connected hands, five natural digits each, thumb opposing four curled fingers, accurate joints and length. Clear silhouette at small size, convincing weight. Clean dark brown contours, crisp cel shadows, soft highlights, warm upper left light and cool shaded tones. Center whole figure including both boots and sword tip with clear margins. True transparent alpha. No effects, speed lines, floor, shadow, scenery, base, pedestal, text, numbers, logos, watermark, signature, frame, border, chibi, extra limbs, facing right, other IP or brands.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-brann-strike",
@@ -15203,7 +15221,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one full-body transparent battle sprite, 3:2 landscape for 576x384. Image 1 (standing piece) locks Brann's exact scale, adult 6-7 head proportions, costume, boots, palette and line weight. Image 2 (card) locks his face, tousled dark auburn hair, short beard, sly green eyes, confident grin, gold-trimmed open crimson vest, loose rolled sleeve white laced shirt, leather bandolier with small sheathed knives and exact short broad curved silver falchion with gold guard. Change only the pose. Three-quarter front turned LEFT, eyes looking LEFT, stepping forcefully toward screen LEFT, weight on bent leading leg and rear leg extended. His right hand with brown wrist bracer on screen left has swung the falchion off his shoulder in a quick diagonal slash DOWN toward the lower LEFT, blade tip at lower left clear of boots. Other hand higher on screen right in a throwing flick toward left, still visibly gripping a small throwing knife by its handle just before release, clear of face. Exactly two connected arms, two anatomically correct hands, five natural digits each, natural knuckles and opposing thumbs, handles enclosed by fingers, no intersections. Clean dark brown outline and crisp anime fantasy cel shading with soft highlights, warm upper left light, cool shading on costume, match reference. Bold readable silhouette at small size. Entire figure and both blade tips inside canvas with clear margins, character fills about 84% height. True transparent alpha background. No effects, streaks, ground, shadows under feet, base, pedestal, scenery, text, numbers, logos, watermark, signature, frame, border, extra limbs, chibi or facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Pose: a quick diagonal falchion slash down to the lower left, other hand flicking a small throwing knife. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15236,7 +15257,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -15260,7 +15281,10 @@
       "references": [
         "assets/images/chessmen/pieces/brann.webp",
         "assets/images/chessmen/cards/brann.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Brann: tousled dark auburn hair, a short beard, sly green eyes, an open crimson vest over a loose white shirt with rolled sleeves, a leather bandolier of small knives, holding a short broad falchion resting on his shoulder. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Reference 1 controls full body proportions, boots, palette and line thickness. Reference 2 controls exact face, clothing, sword and details. Draw one 3:2 landscape transparent sprite for 576x384. The shoulder rest describes his idle stance only. Here his bracer-wearing right hand grips the handle firmly above his head with the short blade sweeping back to screen right, his bare left arm flung back for balance with hand in a loose fist. Two anatomically correct hands each with four natural fingers and an opposed thumb. Gaze and leading knee point screen left. Only a crisp metal highlight for light, absolutely no effects, no motion marks, no cape as he has none, vest tails and hair lift. 6.5 heads tall adult proportions, warm upper left sunlight and cool cel shadows, soft highlights, clear expressive eyes, moderate saturation. Leave transparent breathing room around sword and boots. No signature or brand.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-tessa-run",
