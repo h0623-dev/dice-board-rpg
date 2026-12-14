@@ -153,6 +153,7 @@ window.rpump = async (n) => { for (let i = 0; i < n; i++) { const t = performanc
 | `src/game/field/Dice.ts` | 코드로 그리는 6면체·4면체 주사위와 구르기 동작 (`tumble`) |
 | `src/game/sfx.ts` | 코드로 만드는 효과음 (켬/끔은 localStorage `dice-sfx`) |
 | `src/game/field/SidePanel.ts` | 오른쪽 정보판 |
+| `src/net/`, `server/`, `src/game/net.ts`, `src/game/Online*Scene.ts` | 온라인 대전 (2026-12-14). 서버 논리·클라우드플레어 포장·브라우저 연결·대기실/방 화면. 설명과 배포 방법은 [online-server.md](online-server.md). 판 화면은 `FieldData.online`이면 행동을 서버로 보내고 받은 것만 돌림 |
 | `scripts/codex-art.ts` | Codex로 그림 그리기 (PC 전용) |
 | `tests/public-repo.test.ts` | 공개 저장소에 내 컴퓨터 경로가 들어가지 않았는지 검사 |
 

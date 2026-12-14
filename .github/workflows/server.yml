@@ -1,0 +1,53 @@
+# 온라인 대전 서버(클라우드플레어 작업자)를 배포합니다.
+# 저장소 비밀 값 CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID 가 있을 때만 올립니다 (docs/online-server.md).
+name: Server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'src/net/**'
+      - 'src/rules/**'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: 비밀 값 확인
+        id: check
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "클라우드플레어 비밀 값이 없어 배포를 건너뜁니다"; fi
+
+      - uses: actions/checkout@v5
+        if: steps.check.outputs.ok
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ok
+        with:
+          node-version: 22
+
+      - name: Install
+        if: steps.check.outputs.ok
+        run: npm ci --no-audit --no-fund
+
+      - name: 서버 검사
+        if: steps.check.outputs.ok
+        run: npx tsc --noEmit -p server && npx vitest run tests/net.test.ts
+
+      - name: 배포
+        if: steps.check.outputs.ok
+        run: npx wrangler deploy -c server/wrangler.toml
