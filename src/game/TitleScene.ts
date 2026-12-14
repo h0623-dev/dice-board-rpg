@@ -2,7 +2,8 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { loadSave } from './save';
+import { MAPS, resumeState } from '../rules';
+import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 
@@ -86,6 +87,23 @@ export class TitleScene extends Scene {
     text(this, width / 2, by + 50, m.labels[0], 50, '#ffffff', { fontStyle: '900', stroke: '#6a2c00', strokeThickness: 8 }).setOrigin(0.5);
     text(this, width / 2, by + 95, m.subs[0], 20, '#5a2600', { fontStyle: '600' }).setOrigin(0.5);
     this.hit(100, by, 520, 120, go[0]);
+    // 하다 만 판이 있으면 시작 단추 위에 이어 하기
+    // 규칙에 안 맞는 기록(버전이 바뀌는 등)이면 지움
+    let ongoing = loadOngoing();
+    if (ongoing && !resumeState(ongoing)) {
+      storeOngoing(null);
+      ongoing = null;
+    }
+    if (ongoing) {
+      const map = MAPS.find((mm) => mm.id === ongoing.record.mapId);
+      button(this, 100, by - 84, `↻ 하다 만 판 이어 하기 · ${map?.name ?? ''}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
+        w: 520,
+        h: 64,
+        size: 21,
+        align: 'center',
+        color: 0x8a5a1c,
+      });
+    }
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
       [0x7b4bb5, 0xa98ae0],

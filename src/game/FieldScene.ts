@@ -11,6 +11,7 @@ import {
   addReplay,
   packReplay,
   replayConfig,
+  type OngoingGame,
   type ReplayRecord,
   ORDERS,
   battleLine,
@@ -55,7 +56,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadReplays, loadSave, storeReplays, storeSave } from './save';
+import { loadReplays, loadSave, storeOngoing, storeReplays, storeSave } from './save';
 import { sfx } from './sfx';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
@@ -73,6 +74,8 @@ export interface FieldData {
   replay?: ReplayRecord;
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
+  /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
+  resume?: OngoingGame;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -99,6 +102,10 @@ export class FieldScene extends Scene {
   private config!: GameConfig;
   private actions: Action[] = [];
   /** 다시보기에서 다음에 둘 행동 번호 */
+  private resumeFrom: OngoingGame | null = null;
+  private fromLobby = false;
+  /** 이 판을 시작한 시각 (하다 만 판 저장용) */
+  private startedAt = '';
   private replayAt = 0;
   /** 소환사가 고른 기사단 (내 연대기). 없으면 자리 번호대로 */
   private myOrder: { pid: number; order: number } | null = null;
@@ -141,7 +148,13 @@ export class FieldScene extends Scene {
   }
 
   init(data: FieldData): void {
-    this.data0 = { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay };
+    const r = data.resume;
+    this.resumeFrom = r ?? null;
+    this.fromLobby = r ? r.lobby : !!data.config;
+    this.data0 = r
+      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel }
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel };
+    this.startedAt = new Date().toISOString();
     this.actions = [];
     this.replayAt = 0;
     this.humans = new Set(this.data0.humans);
@@ -164,7 +177,15 @@ export class FieldScene extends Scene {
     const me = loadSave().name;
     if (!replay && !this.data0.config && me && this.humans.has(0)) config.players[0].name = me;
     this.config = config;
-    const { state, events } = createGame(config);
+    const created = createGame(config);
+    let state = created.state;
+    const events = created.events;
+    // 이어 하기: 저장된 행동을 소리 없이 다시 돌려 그 자리까지
+    if (this.resumeFrom) {
+      for (const a of this.resumeFrom.record.actions) state = applyAction(state, a).state;
+      this.actions = [...this.resumeFrom.record.actions];
+      events.push({ type: 'setup', text: `↻ 하다 만 판을 이어 합니다 (${state.turn.number}턴)` });
+    }
     usePlayerColors(state.players.map((p) => p.alliance));
     // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
     const save0 = loadSave();
@@ -196,7 +217,7 @@ export class FieldScene extends Scene {
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
-    if (chapter && this.humans.size > 0 && !save.seenChapters.includes(state.map.id)) {
+    if (chapter && this.humans.size > 0 && !this.resumeFrom && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
@@ -237,8 +258,23 @@ export class FieldScene extends Scene {
   }
 
   /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
+  /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
+  private saveOngoing(): void {
+    if (this.humans.size === 0 || this.data0.replay) return;
+    if (this.state.pending.kind === 'over') return storeOngoing(null);
+    storeOngoing({
+      version: 1,
+      record: packReplay(this.config, this.actions, this.startedAt),
+      humans: [...this.humans],
+      turnTime: this.data0.turnTime ?? null,
+      ...(this.data0.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
+      lobby: this.fromLobby,
+    });
+  }
+
   private recordGame(): { oil: number; wallet: number } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
+    storeOngoing(null);
     const before = loadSave();
     const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString());
     const after = addGame(before, entry);
@@ -269,7 +305,7 @@ export class FieldScene extends Scene {
 
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
   private home(): string {
-    return this.data0.config ? 'lobby' : 'title';
+    return this.fromLobby ? 'lobby' : 'title';
   }
 
   /** 게임 중 처음으로 가기는 한 번 더 확인 (실수로 눌러 판이 날아가지 않게) */
@@ -282,9 +318,9 @@ export class FieldScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, this.data0.config ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, this.fromLobby ? '대기방으로' : '처음으로', () => (storeOngoing(null), this.scene.start(this.home())), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
   }
@@ -686,7 +722,10 @@ export class FieldScene extends Scene {
       return;
     }
     this.state = result.state;
-    if (!this.data0.replay) this.actions.push(a);
+    if (!this.data0.replay) {
+      this.actions.push(a);
+      this.saveOngoing();
+    }
     this.renderPanel({ ...this.waitingMenu(null), hint: '진행 중…' }, before);
     await this.present(before, result.state, result.events);
     this.busy = false;
@@ -993,7 +1032,7 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 36 + bwid, by, '연대기로', () => this.scene.start('chronicle'), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
       this.gameOver.add(button(this, left + 24, by, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
-      this.gameOver.add(button(this, left + 36 + bwid, by, this.data0.config ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
     this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     this.gameOver.setScale(0.85).setAlpha(0);

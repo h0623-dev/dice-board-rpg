@@ -2,6 +2,7 @@ import { mapById } from './data/maps';
 import { applyAction } from './game/engine';
 import { createGame, type GameConfig, type PlayerConfig } from './game/setup';
 import type { Action, GameState } from './game/state';
+import type { BotLevel } from './game/bot';
 import type { ItemId } from './types';
 
 /**
@@ -100,4 +101,50 @@ export function parseReplays(raw: string | null): ReplaySave {
 
 export function findReplay(save: ReplaySave, at: string): ReplayRecord | null {
   return save.items.find((r) => r.at === at) ?? null;
+}
+
+/**
+ * 하다 만 판 [제안]: 휴대폰에서 창이 닫히거나 새로 고침돼도 이어서 하도록,
+ * 처음 설정 + 지금까지 행동을 한 판만 저장. 판이 끝나거나 직접 그만두면 지움.
+ */
+export interface OngoingGame {
+  version: 1;
+  record: ReplayRecord;
+  /** 사람이 조작하는 플레이어 번호 */
+  humans: number[];
+  turnTime: number | null;
+  botLevel?: BotLevel;
+  /** 대기방에서 시작한 판인가 (끝나면 대기방으로) */
+  lobby: boolean;
+}
+
+/** 저장된 글 → 하다 만 판. 깨졌거나 맵이 없거나 행동이 없으면 null */
+export function parseOngoing(raw: string | null): OngoingGame | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Partial<OngoingGame>;
+    if (!v || v.version !== 1 || !v.record || !Array.isArray(v.humans) || v.humans.length === 0) return null;
+    const items = parseReplays(JSON.stringify({ version: 1, items: [v.record] })).items;
+    if (items.length === 0 || items[0].actions.length === 0) return null;
+    return {
+      version: 1,
+      record: items[0],
+      humans: v.humans.filter((h): h is number => Number.isInteger(h) && h >= 0),
+      turnTime: typeof v.turnTime === 'number' && v.turnTime > 0 ? v.turnTime : null,
+      ...(v.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
+      lobby: v.lobby === true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** 하다 만 판을 지금 상태까지 다시 돌림. 기록이 규칙에 안 맞으면 null */
+export function resumeState(g: OngoingGame): GameState | null {
+  try {
+    const s = replayToEnd(g.record);
+    return s.pending.kind === 'over' ? null : s;
+  } catch {
+    return null;
+  }
 }
