@@ -14969,7 +14969,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -14993,7 +14993,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-rider.webp",
         "assets/images/chessmen/cards/trainee-rider.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Image 1 is the exact standing sprite, image 2 the matching face and costume detail reference. Draw ONE original transparent 3:2 landscape game sprite for 576x384. Action pose sprite of the same game board piece: trainee pony courier: messy blond hair under a flat brown courier cap, freckles, blue eyes, a short green riding jacket with brass buttons, a big mail bag across his chest, holding a rolled letter tied with red string like a baton. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Keep the same youthful smile and blue eyes looking left, gold piping, red neckerchief, rolled white cuffs, belted tan trousers and tall buckled brown boots. No added cape. Empty fist pumping forward toward screen left, other arm trailing to screen right with hand firmly wrapped around the lower part of the cream scroll behind him, bow above grip. Two clearly attached hands, each four naturally curled fingers and an opposing thumb. Match standing character scale, slender 6-head anatomical proportions, warm upper left sunlight, cool shaded tones, soft highlights. No effects, motion marks, signatures, existing IP or brands. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-rider-strike",
