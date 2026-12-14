@@ -14614,7 +14614,7 @@
       "style": "B",
       "size": "512x512",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soot claw burst: three black-and-ember claw slashes with flying ash and orange sparks.",
       "avoid": [
         "text",
@@ -14633,7 +14633,10 @@
       "requestedAt": "2026-12-13",
       "references": [
         "assets/images/chessmen/cards/soot-hound.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Signature battle hit effect sprite for one character in an anime fantasy mobile dice board RPG, drawn like a flashy manga / gacha game special-move hit effect: bold dark-edged shapes, 2-3 step cel shading, saturated glowing colors, a hot bright core. Match the colors and motifs of the attached character art, but do NOT draw the character, any person, hands or a full weapon - only the burst of the hit itself. One single effect, no ground, no background scenery, no text. Fully transparent background (alpha channel), effect centered with a small empty margin. The effect: a soot claw burst: three black-and-ember claw slashes with flying ash and orange sparks. Image 1 is context only, omit the entire screen, UI and platforms. Match image 2 precisely for outline weight, stepped highlights and tight luminous bloom. Image 3 is palette and motif only. Exactly three distinct, long parallel curved slash trails sweeping from upper right to lower left, with tapered charcoal-black edges, cool purple-grey soot curls and blazing orange ember seams cutting across one compact jagged white-yellow impact flash. Keep three strokes readable at thumbnail scale. Clean original anime art with warm upper-left highlights. Square 512x512, 6% clear padding on every side including sparks. No animal, paw, actual claws, face, letters, numbers, signature, logo, watermark, frame, checkerboard, black or white backdrop or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-archer-run",
@@ -14642,7 +14645,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "tool": "image_gen",
+      "finalPrompt": "Image 1 is the identity and sprite style master. Image 2 supplies face and costume details only. Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 for 576x384. One isolated sprite only. Exact same youthful build and head scale as image 1. Warm upper left light, cool shaded folds, soft highlights. Right arm pumps forward with relaxed fist, left bracer arm trails right gripping the center of the bow, both hands attached with five natural digits each, four curled fingers and one opposing thumb. Entire bow and taut string visible, no nocked arrow. Preserve the outfit exactly, no added cape. True alpha, no motion accents or effects, no signature, no existing franchise designs. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
       "prompt": "Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -14675,7 +14681,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: shooting an arrow forward to the left from a firm stance, bow arm fully extended, string hand pulled back past her cheek. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 for 576x384. Use image 1 as exact model, image 2 for facial and clothing details and mirror its pose to aim screen LEFT. Keep both boots and both bow tips inside canvas with clearance. Same youthful six-head proportions, warm upper-left light and cool cel shadows, subtle highlights. Exactly two connected natural hands with five digits each, compact fingers gripping as in card. One continuous arrow pointing left. No motion accents, effects, signature, existing franchise imagery, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: shooting an arrow forward to the left from a firm stance, bow arm fully extended, string hand pulled back past her cheek. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -14708,7 +14717,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -14732,7 +14741,10 @@
       "references": [
         "assets/images/chessmen/pieces/trainee-archer.webp",
         "assets/images/chessmen/cards/trainee-archer.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Identity-preserving pose change. Image 1 is the original sprite to match exactly in design, scale, line weight and proportions. Image 2 is facial and costume detail reference only. One isolated full-body 2D fantasy RPG sprite, landscape 3:2, target 576x384, true transparent alpha with clear margins on all sides. Action pose sprite of the same game board piece: trainee archer: a short dark-brown bob with a green headband, hazel eyes, a padded tan archer vest with a leather bracer on her left arm, a quiver of plain arrows on her back, holding a simple wooden short bow. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead catching a warm highlight, ready to strike down toward the lower left, hair and headband tails flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects, no ground, no shadow, no base. Transparent background, the whole figure visible.\nHer bracer-wearing left arm on screen right reaches up, hand firmly wrapped around the middle of the raised bow held nearly horizontally above her head, clear of her face. Free right hand in a compact natural fist toward screen left. Exactly two hands attached to wrists, five natural digits per hand, four fingers and opposed thumb. Leading knee lifted left, trailing boot kicked back right. Keep cream rolled sleeves, crossed brown leather strap, silver buckles, olive trousers, cuffed brown boots. Warm upper-left sunlight, soft highlights and cool cel shadows on figure only. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, cape, effects, motion lines, glow, signature, brands, other IP, cropped bow or boots.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-trainee-smith-run",
@@ -14741,7 +14753,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one transparent 3:2 landscape 576x384 RPG battle sprite. Reference 1 is the standing piece, match its exact body proportions, scale, dark brown outline weight, boots and outfit. Reference 2 is the same boy's card, match face, equipment, colors and rendering. Change only pose. Full body trainee blacksmith dashing at full speed toward screen LEFT, three-quarter front view turned LEFT, nose and amber eyes pointing left. Strong forward torso lean, front leg reaching far left, rear leg pushing off stretched back to right with boot lifted, clear mid-stride silhouette. His left arm leads carrying the round scratched iron pot-lid shield with raised rim and central boss, hand hidden gripping behind shield. Right arm trails LOW and BACK toward screen right holding the small rectangular steel forging hammer ready, not swinging. Show brown leather glove firmly wrapped around wooden handle with natural thumb and four curled fingers, proper wrists and joints. Keep both props clearly visible and separate. Short spiky scarlet hair swept back right, soot on cheeks, confident grin, ivory rolled sleeve lace-up linen shirt, brass buckles, worn brown leather apron with pocket and tied sash streaming right, dark trousers and brown lace-up work boots. No added cape. Youthful normal anime proportions, clean cel shading with soft highlights, warm upper left light and cool shading. Readable at small size. Whole figure including both boots and hammer centered with clear margins. Real transparent alpha, absolutely no effects, motion lines, dust, ground, shadows, base, pedestal, scenery, text, numbers, brand, logo, watermark, signature, frame, border, chibi, extra limbs or fingers, facing right or existing IP.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: trainee blacksmith: short spiky red hair, soot smudges on his cheeks, amber eyes, a thick leather apron over a rolled-sleeve linen shirt, heavy work gloves, holding a small forging hammer and a round iron pot-lid shield. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
