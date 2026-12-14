@@ -613,6 +613,7 @@ export class BoardView {
       );
       tok.c.setPosition(p.x, p.y);
       sfx.step(this.scene);
+      this.stepGlow(p.x, p.y);
       this.pieceLayer.sort('y');
       this.pieceLayer.bringToTop(tok.c);
     }
@@ -664,6 +665,20 @@ export class BoardView {
 
   private pause(ms: number): Promise<void> {
     return new Promise((r) => this.scene.time.delayedCall(ms, r));
+  }
+
+  /** 말이 내려앉은 발판에 등불이 켜졌다가 잦아듦 (기획서 18절 연출 「발판에 등불이 하나씩 켜짐」) */
+  private stepGlow(x: number, y: number): void {
+    const u = this.layout.unit;
+    // 발판에 깔리는 따뜻한 빛 (강조 테두리를 지우는 fxLayer와 따로, 판 위 말 아래에)
+    const glow = this.scene.add.image(x, y, 'fx-dot').setTint(0xffb648).setBlendMode('ADD').setAlpha(0);
+    glow.setDisplaySize(u * 1.6, u * 0.95);
+    const ember = this.scene.add.image(x, y - u * 0.05, 'fx-dot').setTint(0xfff1c2).setBlendMode('ADD').setAlpha(0);
+    ember.setDisplaySize(u * 0.3, u * 0.3);
+    this.tileLayer.add([glow, ember]);
+    this.scene.tweens.add({ targets: glow, alpha: 1, duration: 80, yoyo: true, hold: 300, onComplete: () => glow.destroy() });
+    this.scene.tweens.add({ targets: ember, alpha: 1, y: ember.y - u * 0.35, duration: 520, ease: 'Sine.easeOut', onComplete: () => ember.destroy() });
+    this.scene.tweens.add({ targets: ember, alpha: 0, delay: 260, duration: 260 });
   }
 
   // ─── 강조 ─────────────────────────────────────────
