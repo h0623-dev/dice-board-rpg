@@ -16049,7 +16049,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. One single transparent 3:2 landscape sprite for 576x384. Match reference 1 precisely in scale and design, reference 2 for facial and accessory details. 6–7 heads tall, warm upper-left light, cool shadows, soft highlights. No effects, motion lines, particles, signature or new accessories. Both running LEFT, dog slightly ahead at screen left, Lien behind on right. Show her chest and face in left three-quarter view. One gloved fist pumping forward, other arm trailing with gloved hand firmly wrapped around the hilt, curved blade trailing out to screen right, clear of limbs. Exactly five natural digits per hand including thumb. Tiny brass lantern visibly connected by closed chain links to collar ring beneath hound's neck. Keep every paw, boot and blade tip inside frame with margin.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16082,7 +16085,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: a fast low running slash to the left with the hunting sword while her grey lantern hound leaps forward beside her. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16106,7 +16109,10 @@
       "references": [
         "assets/images/chessmen/pieces/lien.webp",
         "assets/images/chessmen/cards/lien.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: a fast low running slash to the left with the hunting sword while her grey lantern hound leaps forward beside her. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Image 1 defines exact sprite scale, line weight and design, image 2 clarifies details. One unified isolated 3:2 landscape battle sprite for 576x384. Lien center, leaning forward with bent leading knee, right gloved fist gripping the wrapped hilt, silver curved blade sweeping low out to screen left, free gloved fist swept behind. Hound leaping left alongside on screen right, little gold lantern securely linked by visible chain to collar ring. Two anatomically correct hands with five natural digits each, four curled fingers and opposed thumb, continuous wrists. Keep all boots, paws, tail, hair and blade inside frame. Six to seven heads tall when upright. Warm top-left light and cool shaded planes, soft highlights. No motion accents, effects, glow spill, lettering, signatures, brands or existing IP. True transparent alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-lien-jump",
@@ -16115,7 +16121,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Single 3:2 landscape transparent sprite for 576x384. Match reference 1 exactly, using 2 for details. Warm upper-left highlights, cool shadows, 6-7 heads tall. Right gloved fist above head firmly wrapped around the hilt with curved silver blade extending back toward upper right, bright metal highlight only, absolutely no effects. Left arm swept back with compact closed gloved fist. Two hands, five natural digits each. Eyes aim down-left, grin. Jacket tails lifted, no added cape. Hound leaping left alongside at lower right with all four paws visible, tiny gold lantern physically linked by short chain to collar ring. Leave clear margins around every extremity. No signature.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Lien: short messy ash-blonde hair, amber wolf-like eyes, a crimson hunting jacket with fur collar, leather gloves, a whistle on a cord, holding a curved hunting sword, a loyal grey lantern hound with a tiny lantern on its collar at her side. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16148,7 +16157,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16172,7 +16181,10 @@
       "references": [
         "assets/images/chessmen/pieces/pia.webp",
         "assets/images/chessmen/cards/pia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create ONE isolated transparent 3:2 landscape 576x384 battle sprite. Reference 1 is the standing sprite to re-pose, match its exact head/body ratio, line weight and rendering. Reference 2 defines facial and costume details. Action pose sprite of the same game board piece: Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book with plain cream pages and plain blue covers. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects of any kind, no ground, no shadow, no base. Transparent background, the whole figure visible. Keep the open book secure close to her lower torso in BOTH hands, four short natural fingers of each hand wrapping over each cover with thumb behind it, wrists visibly connected to the arms inside the wide gold-trimmed sleeves. Ankle-length flowing white choir robe, blue flats, gold trim, blue gem and bow, single curled forelock, joyful singing expression. Both eyes visible looking left. Warm upper left key and cool blue shaded folds, soft highlights. Center figure at 84% canvas height. No floating notes, glow, speed lines, signature or other effects. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-pia-strike",
@@ -16181,7 +16193,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes. Pose: singing forward to the left with the glowing hymn book held out, a wave of light notes pushed forward with one hand. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16205,7 +16217,10 @@
       "references": [
         "assets/images/chessmen/pieces/pia.webp",
         "assets/images/chessmen/cards/pia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create ONE full-body Pia strike sprite, transparent RGBA landscape 3:2 for 576x384. Reference 1 standing board piece defines precise proportions, size, outfit, blue shoes, line weight, coloring and perspective. Reference 2 defines identical face, eyes, hair, costume and plain open blue hymnbook. Same original character, change pose only. Dynamic singing attack directed LEFT, three-quarter front turned 35 degrees toward viewer's LEFT, both bright blue eyes looking left, mouth open singing a powerful joyful high note. Step and lean left with weight on leading foot, trailing heel raised, long white pleated robe and fluffy pale golden blonde curls streaming right, loop of hair and royal blue ribbon intact. Her right arm extends decisively out toward screen LEFT with a naturally open expressive palm pushing the song forward, fingers gently spread. Her left hand emerging from the sleeve on screen right firmly cradles the open royal-blue hymnbook held out at chest height from underneath, fingers wrapping onto the visible blue cover, thumb on pages. Both hands anatomically correct, five natural short fingers each, clearly connected wrists. Keep gold-trimmed wide bell sleeves with blue lining, blue and gold collar and jeweled bow. Clean dark brown anime outlines, cel shading, soft warm upper left highlights, cool lavender folds, vivid readable silhouette. Entire figure centered with air around all extremities, 84% canvas height. Absolutely NO effects, no floating notes, no glow, trails, ground, cast shadow, base, pedestal, background scenery, text, numbers, logos, watermark, signature, frame, border, chibi proportions, extra limbs, facing right or other characters.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-pia-jump",
@@ -16214,7 +16229,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pia: fluffy pale-blonde hair with a blue ribbon, big blue eyes, a white choir robe with a royal-blue collar, holding an open hymn book that glows with floating light notes. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16238,7 +16253,10 @@
       "references": [
         "assets/images/chessmen/pieces/pia.webp",
         "assets/images/chessmen/cards/pia.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one transparent 3:2 landscape 576x384 full-body action sprite for the original fantasy board RPG. Image 1 is the standing piece, match her exact head size relative to body, silhouette details, clean dark brown contour weight and anime cel shading. Image 2 is the same Pia, match her face, big blue eyes, soft singing smile, fluffy pale golden blonde curls with looped ahoge, royal blue hair bow, gold-edged blue choir capelet, jeweled neck bow, long white pleated choir gown with wide gold-edged blue-lined sleeves, blue flats and plain royal blue open hymn book. Change only pose. Pia leaps toward screen LEFT, turned 3/4 left, eyes looking diagonally down-left, poised to strike down toward lower left. Both arms lift the single OPEN book high OVER her head, slightly left of her crown with clear space above her visible face. Show the blue outer covers in a shallow V and warm ivory page edges. Both hands firmly grip opposite outer edges like the card, four naturally proportioned fingers on each cover with thumb behind, anatomically correct wrists connected to arms inside sleeves. Both feet airborne, knees bent under the long billowing robe, leading knee lifted left, trailing foot tucked back right, both blue shoes visible. Hair and cape fly up and right. Natural weight, compact readable silhouette, same non-chibi proportions. Warm upper-left lighting and soft cool folds. Convey charging light only by bright warm highlights on the pages. Absolutely no floating notes, glow effects, particles or motion marks. One centered complete figure including entire book, hair, shoes, transparent margins all around, genuine alpha. No text, numbers, logo, watermark, signature, frame, border, base, pedestal, floor, cast shadow, scenery, extra limbs, detached hands, elongated fingers, clipping or right-facing pose.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-oren-run",
@@ -16247,7 +16265,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Oren: messy navy hair, round spectacles, calm dark-blue eyes, an ink-stained blue scholar coat with many pockets, a rolled star chart under one arm, holding a brass compass that projects small star points. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16271,7 +16289,10 @@
       "references": [
         "assets/images/chessmen/pieces/oren.webp",
         "assets/images/chessmen/cards/oren.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one transparent 576x384 landscape game sprite. Reference 1 is Oren's standing piece, preserve its exact scale, 6–7 head anatomy, costume, line weight and colors. Reference 2 is his card for exact face and prop details. Change only pose. Full body head to boots in left-facing three-quarter view, dashing at full speed towards screen LEFT, focused calm dark-blue eyes looking left through thin round spectacles, torso leaning strongly forward, front leg far forward, rear leg pushing off extended behind with boot airborne. Messy navy hair and long split coat tails stream right. Ink-stained navy scholar coat with gold piping, many flap pockets, brass brooch, cream shirt, brown belts, dark trousers and brown boots exactly as shown. His right hand cups the open brass compass securely low near his waist, drawn back ready, no swinging, star points only on dial. Left hand grips the rolled belted star chart tucked under his left arm. Two properly connected arms, five natural fingers per hand, thumbs opposed, no intersections. Clean dark-brown anime outlines, cel shading with soft highlights, moderate saturation, warm upper-left light and cool shaded folds. Bold readable silhouette centered with clear margins. Real alpha background. No effects, sparks, motion lines, ground, shadow, pedestal, scenery, text, numbers, logos, signature, watermark, frame, border, chibi, extra limbs or facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-oren-strike",
@@ -16280,7 +16301,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Identity-preserve. Draw one transparent landscape 3:2 full-body battle sprite for 576x384. Repose the exact Oren in reference 1 (standing board piece), using reference 2 (card) for precise details. Same young male face, tousled navy hair, thin round gold spectacles, focused calm dark blue eyes, ivory shirt, ink-stained long blue scholar coat with gold piping, many pockets, brass celestial pin, belts, dark trousers and brown boots. Match the piece's 6–7 head proportions, clean dark brown outline weight, anime cel shading, soft warm upper left highlights and cool shadows. Three-quarter view facing and moving LEFT, chest visible. Dynamic decisive forward lunge with bent leading knee, extended rear leg, coat tails sweeping right. His right arm thrusts straight toward screen LEFT at shoulder height, hand firmly cradling the open hinged brass compass from the card, thumb on rim and four fingers curled under the case. Other hand at his waist firmly grips a partially unrolling rolled parchment star chart, loose paper curling to screen right. Star points only printed on chart and compass dial. Exactly two anatomically natural hands joined to their sleeves, five normal fingers each, clear contact with props. Bold readable silhouette, entire figure including boots and props within frame with padding. Real transparent alpha. No effects, projected stars, glow, motion marks, ground, shadow, base, pedestal, scenery, text, numbers, logo, signature, watermark, frame, border, chibi, extra limbs or facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Oren: messy navy hair, round spectacles, calm dark-blue eyes, an ink-stained blue scholar coat with many pockets, a rolled star chart under one arm, holding a brass compass that projects small star points. Pose: thrusting the brass compass forward to the left, star chart unrolling, a line of star points shooting out. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16313,7 +16337,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "tool": "image_gen",
+      "finalPrompt": "Create one 3:2 landscape transparent full-body RPG battle sprite for 576x384. Image 1 is the standing board piece to re-pose, image 2 is the identical character's detailed face and costume reference. Match image 1 exactly in proportions (6–7 heads tall), line weight, colors, equipment, scale and camera. Oren leaps up and LEFT, body and face three-quarter turned toward screen LEFT, focused calm blue eyes looking down-left through round gold spectacles. Both feet airborne, front knee raised bent, rear leg bent back, poised to strike down to lower left. His right hand on screen left lifts the open brass compass high ABOVE his head, supporting its round base securely with natural fingers and opposed thumb. Bright warm glint and star points confined to the compass dial. His left hand firmly wraps around the lower part of the bound rolled star chart tucked under his left arm on screen right. Exactly two hands each with five anatomically correct fingers, natural joints and wrists connected to sleeves, solid objects. Tousled navy hair and long split coat tails flying up behind to the right. Match ink-stained navy scholar coat, gold piping and brooch, pockets, cream shirt, brown straps, belts, dark trousers and brown boots. Clean dark brown outline, anime fantasy cel shading, soft warm upper left highlights and cool shadow tones, readable silhouette at small size. Center full figure with space around every extremity. Real alpha transparency. No effects, particles, streaks, glow, scenery, floor, cast shadow, pedestal, base, text, numbers, frame, border, watermark, logo, signature, extra limbs, chibi, right-facing pose or existing franchise designs.\n\nEdit only the raised brass compass on this transparent Oren jump sprite. Remove the white glowing flare and all rays on and above its rim, restoring the clean solid brass rim and dark blue dial with a flat painted compass rose and red needle. No luminous effects anywhere. Preserve the exact pose, both hands with five fingers each gripping their objects, face, costume, full figure, framing and crisp anime linework unchanged. Keep true alpha transparency everywhere outside the character.",
       "prompt": "Action pose sprite of the same game board piece: Oren: messy navy hair, round spectacles, calm dark-blue eyes, an ink-stained blue scholar coat with many pockets, a rolled star chart under one arm, holding a brass compass that projects small star points. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16346,7 +16373,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16370,7 +16397,10 @@
       "references": [
         "assets/images/chessmen/pieces/hel.webp",
         "assets/images/chessmen/cards/hel.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, all motion marks, effects, signature or scenery. Reference 1 controls full-body proportions, footwear and rendering, reference 2 controls face, beads, robe and lantern details. One original sprite, 576x384 landscape, centered with clear margins. Preserve bald head and six to seven head proportions. Warm upper-left highlights, cool blue cel shadows. His trailing arm on screen right reaches back, hand gripping the TOP of the circular brass handle with thumb and four naturally curled fingers. Continuous short taut linked chain from bottom of ring down to lantern cap, lantern hanging low slightly behind him, blue light confined to glass. Leading arm bent forward with hand concealed within flowing long sleeve. No cropping. Real transparent alpha.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-hel-strike",
@@ -16379,7 +16409,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Pose: swinging the heavy blue chain lantern in a wide arc forward to the left, prayer beads flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16403,7 +16433,10 @@
       "references": [
         "assets/images/chessmen/pieces/hel.webp",
         "assets/images/chessmen/cards/hel.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Action pose sprite of the same game board piece: Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Pose: swinging the heavy blue chain lantern in a wide arc forward to the left, prayer beads flying. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Reference 1 controls full body scale, line weight and palette, reference 2 controls facial and lantern details. Landscape 3:2, target 576x384, 84% figure height, 8% clearance below shoes. 6.5 heads tall. Warm upper-left light, cool shadows, soft highlights. Step into swing, robe trailing right. His right fist at screen left grips the brass ring just like the card, four curled fingers and one opposing thumb, with continuous taut chain extending diagonally DOWN LEFT from ring to lantern cap, lantern swinging well clear of sleeve. Other hand concealed entirely in trailing wide sleeve like standing piece. Keep blue flame inside glass. No effects, motion lines, signature, copied IP or text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-hel-jump",
@@ -16412,7 +16445,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create a single original fantasy anime battle sprite, landscape 3:2, target 576x384, true transparent alpha. Image 1 is the standing board piece to match exactly in proportions, scale, line weight, color and cel shading. Image 2 is the same character's card for face, grip, lantern and costume detail. Change only pose. Hel, slim young adult male monk 6.5 heads tall, clean shaved head with faint blue cup tattoo on forehead, kind tired blue eyes looking down-left, grey-blue hooded robe hood down, pale trimmed wide sleeves, navy sash, prayer beads, dark cloth shoes. Leaping up and traveling toward SCREEN LEFT, left-facing front three-quarter view like the piece, both knees bent, one knee lifted forward and other foot tucked back, both feet airborne. Preparing a downward blow to lower left. His right arm on image left lifts high overhead, fist above and left of his scalp holding the brass ring high, from which an unbroken taut chain hangs down to the heavy ornate blue lantern beside his head on screen left clear of the body. Light confined inside blue glass. Match card grip, four naturally curled fingers and opposing thumb wrapped firmly around handle, ring linked through chain to lantern cap. Other arm sweeps behind to right with hand hidden inside long sleeve. Capelet and robe hems fly up behind to right. Natural anatomy and weight, beautiful clean dark brown outlines, soft warm upper left highlights, cool shadows. Center full figure with all extremities and prop inside frame, bold readable silhouette. No effects, scenery, floor, shadow, pedestal, base, text, numbers, logos, signature, watermark, frame, border, chibi, extra limbs, detached hands, floating objects or facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Hel: a shaved head with a faint blue tattoo of a cup on the forehead, kind tired blue eyes, a grey-blue hooded monk robe, prayer beads, holding a heavy blue lantern on a chain like a censer. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16445,7 +16481,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16469,7 +16505,10 @@
       "references": [
         "assets/images/chessmen/pieces/rue.webp",
         "assets/images/chessmen/cards/rue.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Identity-preserving sprite edit. Image 1 standing piece controls full-body design, proportions, line weight and coloring. Image 2 specifies facial features, braid, costume and hand props. Change only pose. Action pose sprite of the same game board piece: Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2 for 576x384. Center one complete figure with clear margins. Keep her serene smile and eyes looking left. Right hand forward at screen left delicately pinching the tiny blue blossom by the stem, left hand low behind her gripping the base of five fanned ivory gold-edged petal cards. Two hands connected to their sleeves, five naturally articulated fingers each with credible grips. Preserve gold trim, sapphire neck bow, navy waist sash, ankle-length billowing dress, both slippers visible. Warm upper left sunlight, cool cel shadows on fabric, soft highlights. True alpha. No effects at all, no trails, glow halo, signature, existing IP or branding. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rue-strike",
@@ -16478,7 +16517,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Pose: flinging a fan of glowing petal cards forward to the left with a graceful sweep, shawl fluttering. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16502,7 +16541,10 @@
       "references": [
         "assets/images/chessmen/pieces/rue.webp",
         "assets/images/chessmen/cards/rue.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Use case: identity-preserve. Image 1 is the exact standing sprite to re-pose. Image 2 is the detail reference for her face, clothing, hands and props. Action pose sprite of the same game board piece: Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Pose: flinging a fan of glowing petal cards forward to the left with a graceful sweep, shawl fluttering. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Landscape 3:2, target 576x384, transparent RGBA. One isolated figure 84% canvas height, 8% below shoes. Keep the standing sprite's six-head proportions, delicate line weight, soft warm upper left highlights and cool shadows. Capture the instant just before release: her left arm sweeps across and extends toward screen LEFT holding the lower corners of the fan of five ivory gold-edged colorful botanical cards, her other hand close to her chest delicately pinches the tiny blue flower stem. Separate readable hands, five natural fingers each, correct thumb opposition and connected wrists. Confident half smile, look left. Step wide onto the forward foot, trailing foot behind, lavender waves and shawl flowing to screen right. Convey brightness only in painted colors. Absolutely no effects, sparkles, trails, halo, sticker edge or loose objects.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rue-jump",
@@ -16511,7 +16553,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one isolated Rue jump sprite, landscape 3:2 transparent RGBA for 576x384. Match the first reference standing sprite exactly in proportions, fine dark brown line weight and colors, and use the second for face and costume details. Full body anime fantasy game cel shading, soft highlights, warm upper left sunlight, cool shading, 6–7 heads tall. Rue leaps through the air toward screen LEFT, torso three-quarter left leaning forward, her serene half-lidded violet eyes aimed down-left, ready to strike downward. Both knees bent beneath the billowing long skirt, both pointed white gold trimmed shoes airborne, back foot kicked back. Her LEFT hand on screen right lifts the fan of five ivory cards HIGH ABOVE HER HEAD, gripping their overlapping bases, thumb opposed to fingers, painted pink yellow blue violet and pink petal designs bright with reflected light only. Her RIGHT arm reaches toward screen lower left, delicately pinching the stem of one tiny luminous blue flower between thumb and index. Two natural hands with five normal fingers each connected to wrists and sleeves. Long wavy lavender hair braided with tiny blue flowers and gold-edged light blue shawl stream upward to screen right. Preserve white gold-trimmed bell sleeve dress, navy waist sash and bow, blue jewel at collar. Bold readable silhouette, centered with clear space on all sides, no cropping. No effects, particles, aura, scenery, ground, shadow, base, text, numbers, logo, watermark, signature, frame, border, extra limbs, chibi or right-facing pose.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Rue: long lavender hair woven with small blue flowers, half-lidded violet eyes, a light blue shawl over a white dress, tarot-like painted petal cards fanned in one hand, a tiny glowing blue flower in the other. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16544,7 +16589,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16568,7 +16613,10 @@
       "references": [
         "assets/images/chessmen/pieces/amon.webp",
         "assets/images/chessmen/cards/amon.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Image 1 is the standing sprite, primary scale and design reference. Image 2 is the face and equipment detail reference. Create one original 3:2 landscape transparent battle sprite for 576x384. Action pose sprite of the same game board piece: Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Keep 6–7 head proportions, front three-quarter angle slightly from above. His left gloved hand carries the chalice upright by its stem ahead of his chest toward screen left. Right arm swept back, its dark gloved fist closed around the blue sword grip beside the hip, blade trailing to screen right below the flying cape. Two anatomically correct hands each with four naturally curled fingers and one opposing thumb, continuous wrists, distinct intact props. Warm upper-left light, cool shadows on armor, soft highlights, chalice light confined to rim. Absolutely no effects, motion lines, text, numbers, logos, watermark, signature, frame, border, pedestal, scenery, chibi proportions, extra limbs or facing right. Leave clear alpha margins around all extremities and sword tip.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-amon-strike",
@@ -16577,7 +16625,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Pose: a forward sword slash to the left while the glowing chalice in his other hand pours a stream of blue light along the blade. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -16601,7 +16649,10 @@
       "references": [
         "assets/images/chessmen/pieces/amon.webp",
         "assets/images/chessmen/cards/amon.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one transparent 3:2 landscape combat sprite for 576x384. Reference 1 is the standing game piece to match exactly in scale, 6–7 head proportions, line weight, silhouette details and colors. Reference 2 is his card for exact facial likeness and equipment. Redraw only his pose. Amon, young knight with neat dark-blue hair, focused calm silver eyes, silver plate with gold edging, royal blue enamel and gold chalice and laurel chest emblem, brown belts, white mantle with deep royal blue lining flying right. Dynamic forward sword slash towards screen LEFT, face and torso in three-quarter view turned LEFT, eyes looking left, stepping onto bent front leg with trailing leg extended right, believable balance. His right gloved hand on screen left firmly grips the blue hilt behind the jeweled gold guard, silver blade sweeping diagonally down toward far left. His other gloved hand holds a single small silver chalice by its stem near chest level tilted toward blade. Convey blue light from cup along blade only through blue reflections painted inside cup and blade surfaces. Absolutely no external effects, trails, particles or aura. Both hands attached to their respective arms, anatomically correct five digits each with natural closed grips and opposing thumbs. Clean dark brown anime linework, cel shading with soft highlights, warm upper left light and cool shaded planes, clear small-scale silhouette. Show entire figure from hair to both boots including complete sword tip, cape and cup with clear margins. True transparent alpha. No text, numbers, logo, watermark, signature, frame, border, base, pedestal, ground, cast shadow, scenery, chibi proportions, extra limbs or facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-amon-jump",
@@ -16610,7 +16661,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-14",
+      "finalPrompt": "Create one full body Amon jump sprite on true transparent alpha, landscape 3:2 for 576x384. Image 1 standing game piece is the exact model for proportions, outfit, outline weight and rendering. Image 2 card is detail reference for identity, face, armor and props. Change only pose. He is leaping into the air toward screen LEFT, his face and chest turned three quarters left, calm determined silver eyes looking down-left. His right hand raises the knightly sword high above his head, blade swept back diagonally overhead ready to strike down to lower left. His left hand holds the small silver chalice upright by its stem clear of his torso. Both feet airborne, knees bent, leading knee tucked high toward left and trailing boot kicked back, hair and cape flying up and right. Believable weight. Show exactly two naturally connected dark gloved hands each with four fingers curled around its own grip and one opposed thumb, natural short joints. Keep sword guard, blue diamond, blue handle and gold pommel aligned. Neat dark blue hair, young male face, silver plate armor with gold trim and royal-blue enamel, gold chalice and laurels chest emblem, crossed brown belts, white mantle with gold clasps, blue lining. Match the anime fantasy RPG sprite, 6\u20137 heads tall when standing, crisp dark brown linework, bright cel shading with soft warm highlights from upper left, cool blue shading. Suggest charging light only by brilliant highlights within the blade and cup. Strong readable silhouette, whole figure and all props inside canvas with transparent margins. No effects, glow outside objects, motion accents, scenery, ground, cast shadow, base, pedestal, frame, border, text, numbers, logo, watermark, signature, chibi, extra limbs, or facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Amon: neat dark-blue hair, calm silver eyes, silver plate armor with royal-blue enamel and a chalice emblem on the chest, a white mantle, holding a knightly sword in one hand and a small glowing silver chalice in the other. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
