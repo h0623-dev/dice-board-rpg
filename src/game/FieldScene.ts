@@ -367,6 +367,7 @@ export class FieldScene extends Scene {
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ['진행 기록 보기', () => this.showLog()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
+      ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내', () => this.openGuide()],
       ['처음 화면으로', () => this.confirmLeave()],
     ];
@@ -663,9 +664,47 @@ export class FieldScene extends Scene {
     if (human && !this.busy) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
+      // 기다리는 사이 무르기 등으로 사람 차례가 됐으면 봇이 두지 않음
+      const now = this.pendingPlayer();
+      if (this.busy || now === null || this.humans.has(now)) return;
       const next = this.nextAction();
       if (next) void this.step(next);
     });
+  }
+
+  /** 한 수 무르기 [제안]: 사람이 있고 오늘의 도전·다시보기가 아닌 판, 사람이 고른 적이 있을 때 */
+  private canUndo(): boolean {
+    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy) return false;
+    if (this.state.pending.kind === 'over') return false;
+    return this.lastHumanIndex() >= 0;
+  }
+
+  /** 기록을 처음부터 다시 돌려 사람이 마지막으로 고른 행동의 번호를 찾음 */
+  private lastHumanIndex(): number {
+    let st = createGame(this.config).state;
+    let last = -1;
+    this.actions.forEach((a, i) => {
+      const p = st.pending;
+      if (p.kind !== 'over' && this.humans.has(p.player)) last = i;
+      st = applyAction(st, a).state;
+    });
+    return last;
+  }
+
+  /** 사람이 마지막으로 고르기 직전으로 되돌림 (그 뒤 봇 행동도 함께) */
+  private undo(): void {
+    if (!this.canUndo()) return;
+    const cut = this.lastHumanIndex();
+    this.actions = this.actions.slice(0, cut);
+    let st = createGame(this.config).state;
+    for (const a of this.actions) st = applyAction(st, a).state;
+    this.state = st;
+    if (this.overlay.open) this.overlay.close();
+    this.closeTip();
+    this.board.sync(st);
+    this.log({ type: 'setup', text: '↶ 한 수 무름' });
+    this.saveOngoing();
+    this.refresh();
   }
 
   /** 처음 하는 사람 도움말 [제안]: 그 상황을 처음 만나면 한 번만 판 아래쪽에 짧게 */
