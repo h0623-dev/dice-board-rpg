@@ -142,6 +142,8 @@ export class FieldScene extends Scene {
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
+  /** 기기 건네기 가림막 (사람이 2명 이상일 때 다른 사람 차례가 되면) */
+  private handoff: GameObjects.Container | null = null;
   private gameOver: GameObjects.Container | null = null;
   private replayTag: GameObjects.Text | null = null;
   private skipBtn: GameObjects.Container | null = null;
@@ -216,6 +218,7 @@ export class FieldScene extends Scene {
     this.myOrder = save0.order !== null && summoner !== undefined ? { pid: summoner, order: save0.order } : null;
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
+    this.handoff = null;
     this.L = portraitLayout(this.scale.height, state.players.length, this.scale.width);
     this.BOARD = this.L.board;
 
@@ -652,6 +655,35 @@ export class FieldScene extends Scene {
 
   // ─── 진행 ─────────────────────────────────────────
 
+  /** 기기 건네기: 판 전체를 가리고 다음 사람 이름을 크게. 「준비됐어요」를 누르면 그 사람 손패로 */
+  private showHandoff(who: number): void {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const name = this.state.players[who]?.name ?? '';
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive()];
+    parts.push(leather(this, 0, 0, W, H));
+    parts.push(this.add.rectangle(W / 2 - 220, H / 2 - 160, 440, 12, playerColor(who)).setOrigin(0, 0.5));
+    parts.push(fitText(text(this, W / 2, H / 2 - 100, `${name} 차례`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), W - 60));
+    parts.push(
+      text(this, W / 2, H / 2 - 20, `기기를 ${name}에게 건네 주세요.\n다른 사람은 손패를 보지 않게 화면에서 눈을 떼 주세요.`, 20, COLOR.ink, {
+        align: 'center',
+        lineSpacing: 8,
+        wordWrap: { width: W - 60, useAdvancedWrap: true },
+      }).setOrigin(0.5),
+    );
+    const c = this.add.container(0, 0, parts).setDepth(1500);
+    c.add(
+      button(this, W / 2 - 200, H / 2 + 60, '준비됐어요', () => {
+        c.destroy();
+        this.handoff = null;
+        this.lastViewer = who;
+        haptics.buzz(20);
+        this.refresh();
+      }, { w: 400, h: 84, size: 28, align: 'center' }),
+    );
+    this.handoff = c;
+  }
+
   private pendingPlayer(): number | null {
     const p = this.state.pending;
     return p.kind === 'over' ? null : p.player;
@@ -661,8 +693,14 @@ export class FieldScene extends Scene {
     const s = this.state;
     const who = this.pendingPlayer();
     const human = who !== null && this.humans.has(who);
-    if (who !== null && (human || this.humans.size === 0)) this.lastViewer = who;
-    const view = human && !this.busy ? this.humanMenu() : this.waitingMenu(who);
+    if (who !== null && (human || this.humans.size === 0)) {
+      // 한 기기에서 여럿이 할 때: 다른 사람 차례면 가림막을 띄우고, 그 사람이 누른 뒤에야 손패를 바꿔 보여 줌 [제안]
+      if (human && this.humans.size >= 2 && who !== this.lastViewer) {
+        if (!this.busy && !this.handoff) this.showHandoff(who);
+      } else this.lastViewer = who;
+    }
+    const ready = human && !this.busy && !this.handoff;
+    const view = ready ? this.humanMenu() : this.waitingMenu(who);
     this.renderPanel(view);
     this.playerBar.render(s, this.humans, this.flagCuts());
     this.drawTurnPill();
@@ -672,9 +710,9 @@ export class FieldScene extends Scene {
     this.focusPending();
     if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (아래)');
 
-    if (human && !this.busy) this.startClock();
+    if (ready) this.startClock();
     else this.stopClock();
-    if (human && !this.busy) this.maybeTip();
+    if (ready) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
       // 기다리는 사이 무르기 등으로 사람 차례가 됐으면 봇이 두지 않음
