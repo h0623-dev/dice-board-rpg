@@ -146,3 +146,21 @@ export function mapStats(save: ChronicleSave): Map<string, { games: number; wins
 export function markChapterSeen(save: ChronicleSave, mapId: string): ChronicleSave {
   return save.seenChapters.includes(mapId) ? save : { ...save, seenChapters: [...save.seenChapters, mapId] };
 }
+
+/** 받침 있는 글자인지 (한글 음절만, 숫자·영문은 받침 없음으로 봄) */
+function hasFinal(word: string): boolean {
+  const ch = word.trim().slice(-1);
+  const code = ch.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return '013678'.includes(ch);
+  return code % 28 !== 0;
+}
+
+/** 조사 붙이기: josa('로칸', '이', '가') → '로칸이' */
+export function josa(word: string, withFinal: string, without: string): string {
+  return word + (hasFinal(word) ? withFinal : without);
+}
+
+/** 전투 제목줄 연대기 문장 [제안: 기획서 18절 「등불 전쟁 ○년, A가 B와 맞섰다」]. ○년 = 턴 번호 */
+export function battleLine(turn: number, attacker: string, defender: string, forced = false): string {
+  return `${forced ? '무조건 전투 · ' : ''}등불 전쟁 ${turn}년, ${josa(attacker, '이', '가')} ${josa(defender, '과', '와')} 맞섰다`;
+}

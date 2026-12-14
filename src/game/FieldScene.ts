@@ -7,6 +7,7 @@ import {
   timeoutAction,
   CHAPTERS,
   rivalryTitle,
+  battleLine,
   addGame,
   chronicleEntry,
   markChapterSeen,
@@ -664,7 +665,9 @@ export class FieldScene extends Scene {
             const atk = this.fighterForUnit(before, after, e.unit, 'attacker');
             const def = this.fighterForTarget(before, after, e.target);
             const rival = e.target.kind === 'unit' ? rivalryTitle(atk.members.map((m) => m.chessman), def.members.map((m) => m.chessman)) : null;
-            this.overlay.show(atk, def, rival ? `「${rival}」 · ${e.text}` : e.text, this.battleSpot(before, e.target));
+            const line = battleLine(before.turn.number, atk.name, def.name, e.text?.includes('무조건'));
+            // 관계 짝이면 제목줄이 길어지지 않게 「제목」 · 등불 전쟁 ○년 (이름은 양쪽 이름표에 있음)
+            this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.battleSpot(before, e.target));
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김
             this.board.hideUnits(e.target.kind === 'unit' ? [e.unit, e.target.id] : [e.unit]);
             await wait(500);

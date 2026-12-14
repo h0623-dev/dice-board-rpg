@@ -88,3 +88,15 @@ describe('인물 관계 전투 제목줄', () => {
     for (const r of RIVALRIES) for (const id of r.pair) expect(ids.has(id), id).toBe(true);
   });
 });
+
+describe('전투 제목줄 연대기 문장', () => {
+  it('받침에 맞는 조사', async () => {
+    const { battleLine, josa } = await import('../src/rules');
+    expect(josa('로칸', '이', '가')).toBe('로칸이');
+    expect(josa('세린 팀', '과', '와')).toBe('세린 팀과');
+    expect(josa('아린', '과', '와')).toBe('아린과');
+    expect(josa('비비안 루시', '과', '와')).toBe('비비안 루시와');
+    expect(battleLine(4, '아린 로칸', '보람 바르도스')).toBe('등불 전쟁 4년, 아린 로칸이 보람 바르도스와 맞섰다');
+    expect(battleLine(12, '도윤 니아', '그림자 군단 늪지기', true)).toBe('무조건 전투 · 등불 전쟁 12년, 도윤 니아가 그림자 군단 늪지기와 맞섰다');
+  });
+});
