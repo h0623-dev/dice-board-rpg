@@ -20,3 +20,4 @@ export * from './replay';
 export * from './daily';
 export * from './data/chapters';
 export * from './data/guide';
+export * from './shop';

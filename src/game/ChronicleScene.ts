@@ -44,6 +44,9 @@ export class ChronicleScene extends Scene {
     add(text(this, W - 36, y + 34, '지금까지', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     add(text(this, W - 36, y + 80, `${save.games}판 · ${save.wins}승 (${rate}%)`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     y += 140;
+    const cards = Object.values(save.cards).reduce((n, k) => n + k, 0);
+    add(button(this, 16, y, `불씨 보관소 · 가진 카드 ${cards}장`, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' }), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
+    y += 68;
     add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 52, size: 19, align: 'center', color: COLOR.subtle }));
     y += 72;
 

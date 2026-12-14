@@ -23,6 +23,8 @@ import {
   BOT_LEVELS,
   BOT_LEVEL_NAMES,
   autoFormation,
+  ownedIds,
+  unownedInFormation,
   chessman,
   defaultSeats,
   formationCost,
@@ -83,6 +85,7 @@ export class LobbyScene extends Scene {
   private pickList: GameObjects.Container | null = null;
   /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
   private editing = 0;
+  private owned: ReadonlySet<string> = new Set();
   private grid: FormationGrid = [];
   private scrollY = 0;
   private maxScroll = 0;
@@ -98,6 +101,9 @@ export class LobbyScene extends Scene {
     // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
     const me = loadSave().name;
     if (me && !saved) this.st.seats[0].name = me;
+    // 사람 자리는 가진 카드만 [원작: 보유 카드로 편성]. 처음 판이면 가진 카드로 다시 편성
+    this.owned = ownedIds(loadSave());
+    if (!saved) for (const s of this.st.seats) if (s.kind === 'human') s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.owned);
     this.editor = null;
     this.picker = null;
     this.pickList = null;
@@ -172,7 +178,7 @@ export class LobbyScene extends Scene {
     shown.forEach((s, i) => this.seatRow(s, i, 582 + i * step, team));
 
     // 시작
-    const problems = roomProblems(room, seats);
+    const problems = roomProblems(room, seats, this.owned);
     if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
     else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}`, 17, COLOR.muted));
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
@@ -338,7 +344,7 @@ export class LobbyScene extends Scene {
     this.st.room.mode = mode;
     this.st.seats = seatsForMode(this.st.seats, mode);
     const rng = new Rng(Date.now() % 1_000_000_000);
-    for (const s of this.st.seats) if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) s.units = autoFormation(rng, this.st.room.summonCap);
+    for (const s of this.st.seats) if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) s.units = autoFormation(rng, this.st.room.summonCap, this.allowedFor(s));
     this.changed();
   }
 
@@ -352,10 +358,15 @@ export class LobbyScene extends Scene {
     const s = this.st.seats[i];
     // 팀전은 인원이 정해져 있어 사람·봇만 바꿈
     s.kind = this.st.room.mode === 'solo' ? NEXT_KIND[s.kind] : s.kind === 'human' ? 'bot' : 'human';
-    if (s.kind !== 'empty' && formationProblems(s.units, this.st.room.summonCap).length) {
-      s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap);
+    if (s.kind !== 'empty' && (formationProblems(s.units, this.st.room.summonCap).length || (s.kind === 'human' && unownedInFormation(s.units, this.owned).length))) {
+      s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.allowedFor(s));
     }
     this.changed();
+  }
+
+  /** 사람 자리는 가진 카드만, 봇은 모든 카드 */
+  private allowedFor(s: Seat): ReadonlySet<string> | undefined {
+    return s.kind === 'human' ? this.owned : undefined;
   }
 
   private changed(): void {
@@ -364,7 +375,7 @@ export class LobbyScene extends Scene {
   }
 
   private start(): void {
-    if (roomProblems(this.st.room, this.st.seats).length) return;
+    if (roomProblems(this.st.room, this.st.seats, this.owned).length) return;
     this.save();
     const seed = Date.now() % 1_000_000_000;
     const { config, humans } = roomConfig(this.st.room, this.st.seats, seed);
@@ -403,6 +414,14 @@ export class LobbyScene extends Scene {
     parts.push(this.add.rectangle(14, 10, 14, 44, this.seatColor(seat, this.editing)).setOrigin(0));
     parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
     parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
+    if (seat.kind === 'human') {
+      parts.push(
+        button(this, W - 300, 8, '불씨 보관소', () => {
+          this.commit();
+          this.scene.start('shop', { back: 'lobby' });
+        }, { w: 140, h: 48, size: 19, align: 'center', color: 0x6a4a18 }),
+      );
+    }
     parts.push(
       text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나, 2명은 공격+방어, 3명은 공격+방어+지력`, 17, COLOR.muted, {
         wordWrap: { width: W - 36, useAdvancedWrap: true },
@@ -471,7 +490,7 @@ export class LobbyScene extends Scene {
         H - 92,
         '자동 편성',
         () => {
-          this.grid = gridFromUnits(autoFormation(new Rng(Date.now() % 1_000_000_000), cap));
+          this.grid = gridFromUnits(autoFormation(new Rng(Date.now() % 1_000_000_000), cap, this.allowedFor(seat)));
           this.commit();
           this.drawEditor();
         },
@@ -529,6 +548,7 @@ export class LobbyScene extends Scene {
     const used = new Set(this.grid.flat().filter((id): id is string => id !== null));
     const full = used.size >= MAX_DEPLOY && !current;
     const slot = SLOT_ORDER[j];
+    const human = this.st.seats[this.editing].kind === 'human';
 
     const parts: GameObjects.GameObject[] = [];
     parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 0.97).setOrigin(0).setInteractive());
@@ -546,7 +566,8 @@ export class LobbyScene extends Scene {
       );
     }
 
-    const all = [...CHESSMEN].sort((a, b) => summonCost(a) - summonCost(b));
+    // 사람 자리는 가진 카드를 앞에
+    const all = [...CHESSMEN].sort((a, b) => (human ? Number(!this.owned.has(a.id)) - Number(!this.owned.has(b.id)) : 0) || summonCost(a) - summonCost(b));
     const left = (W - (PICK_COLS * PICK_W + (PICK_COLS - 1) * PICK_GAP)) / 2;
     all.forEach((c, i) => {
       const x = left + (i % PICK_COLS) * (PICK_W + PICK_GAP);
@@ -555,6 +576,7 @@ export class LobbyScene extends Scene {
       if (!withinCap(c, cap)) reason = '상한 초과';
       else if (used.has(c.id) && c.id !== current) reason = '출전 중';
       else if (full) reason = `${MAX_DEPLOY}장 꽉 참`;
+      else if (human && !this.owned.has(c.id)) reason = '없는 카드';
       list.add(this.pickCard(c, x, y, slot, c.id === current, reason, () => this.choose(r, j, c.id)));
     });
     const rows = Math.ceil(all.length / PICK_COLS);

@@ -1,0 +1,199 @@
+import { GameObjects, Scene } from 'phaser';
+import {
+  CHESSMEN,
+  MAX_COPIES,
+  RESALE_RATE,
+  buyCard,
+  cardPrice,
+  forSale,
+  marketFor,
+  resalePrice,
+  sellCard,
+  summonCost,
+  weekKey,
+  type ChessmanDef,
+} from '../rules';
+import { TIER_NAMES } from './chessmanInfo';
+import { haptics } from './device';
+import { chessmanPortrait } from './portrait';
+import { loadSave, storeSave } from './save';
+import { sfx } from './sfx';
+import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+
+type Tab = 'owned' | 'basic' | 'normal' | 'hero';
+export interface ShopData {
+  /** 닫으면 돌아갈 화면 */
+  back?: string;
+}
+
+const COLS = 3;
+const CARD_W = 222;
+const CARD_H = 300;
+const GAP = 12;
+const TOP = 206;
+const BAD = '#ff8a8a';
+
+/**
+ * 카드 공방 「불씨 보관소」 [원작: 매직카덴]. 등유로 체스맨 카드를 사고 되팜.
+ * 같은 카드 최대 3장, 되팔기 25% [원작]. 값과 시세는 [제안] (src/rules/shop.ts).
+ */
+export class ShopScene extends Scene {
+  private tab: Tab = 'basic';
+  private back = 'title';
+  private head!: GameObjects.Container;
+  private grid!: GameObjects.Container;
+  private scrollY = 0;
+  private maxScroll = 0;
+  private drag: { y: number; start: number; moved: boolean } | null = null;
+
+  constructor() {
+    super('shop');
+  }
+
+  init(data: ShopData): void {
+    this.back = data?.back ?? 'title';
+  }
+
+  create(): void {
+    this.scrollY = 0;
+    this.add.rectangle(0, 0, this.scale.width, this.scale.height, COLOR.bg).setOrigin(0);
+    this.grid = this.add.container(0, 0);
+    this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    this.head = this.add.container(0, 0).setDepth(11);
+    this.draw();
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (p.y > TOP - 8) this.drag = { y: p.y, start: this.scrollY, moved: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
+      this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.grid.setY(-this.scrollY);
+  }
+
+  private draw(keepScroll = false): void {
+    const W = this.scale.width;
+    const save = loadSave();
+    const week = weekKey(new Date());
+    const market = marketFor(save, week);
+    const owned = Object.values(save.cards).reduce((a, b) => a + b, 0);
+
+    const h = this.head;
+    h.removeAll(true);
+    h.add(button(this, 12, 12, '◀ 돌아가기', () => this.scene.start(this.back), { w: 150, h: 52, color: COLOR.subtle, align: 'center', size: 19 }));
+    h.add(text(this, 178, 38, '불씨 보관소', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    h.add(text(this, W - 18, 38, `등유 ${save.oil}`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    h.add(
+      fitText(
+        text(this, 18, 84, `${week} 주 시세 · 같은 카드 ${MAX_COPIES}장까지 · 되팔면 ${Math.round(RESALE_RATE * 100)}% · 이번 주에 많이 산 카드는 값이 오름`, 17, COLOR.muted),
+        W - 36,
+      ),
+    );
+    const tabs: [Tab, string][] = [
+      ['owned', `가진 카드 ${owned}`],
+      ['basic', TIER_NAMES.basic],
+      ['normal', TIER_NAMES.normal],
+      ['hero', TIER_NAMES.hero],
+    ];
+    const tw = Math.floor((W - 24 - 3 * 8) / 4);
+    tabs.forEach(([t, label], i) =>
+      h.add(
+        button(this, 12 + i * (tw + 8), 110, label, () => ((this.tab = t), this.draw()), {
+          w: tw,
+          h: 52,
+          size: 18,
+          align: 'center',
+          color: this.tab === t ? COLOR.button : COLOR.subtle,
+        }),
+      ),
+    );
+    h.add(fitText(text(this, 18, 178, '마물 카드는 여기서 팔지 않아요 (얻는 방법은 아직 정하지 않음)', 17, COLOR.muted), W - 36));
+
+    this.grid.removeAll(true);
+    const list = CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c))).sort(
+      (a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id),
+    );
+    const left = (W - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
+    list.forEach((c, i) => {
+      const x = left + (i % COLS) * (CARD_W + GAP);
+      const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
+      const have = save.cards[c.id] ?? 0;
+      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil));
+    });
+    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
+    const rows = Math.ceil(list.length / COLS);
+    this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
+    this.setScroll(keepScroll ? this.scrollY : 0);
+  }
+
+  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number): GameObjects.Container {
+    const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
+    parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 140));
+    parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
+    parts.push(text(this, 8, 8, `${have}/${MAX_COPIES}`, 19, have ? '#ffffff' : '#bbbbbb', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }));
+    parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
+    parts.push(fitText(text(this, 10, 172, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move} · 소환 ${summonCost(c)}`, 17, COLOR.muted), CARD_W - 16));
+    parts.push(text(this, 10, 200, price === null ? '팔지 않음' : `값 ${price}`, 20, price !== null && price > oil ? BAD : COLOR.gold, { fontStyle: '900' }));
+    const full = have >= MAX_COPIES;
+    parts.push(
+      button(this, 8, 236, full ? '꽉 참' : '사기', () => this.buy(c), {
+        w: 100,
+        h: 54,
+        size: 19,
+        align: 'center',
+        disabled: price === null || full,
+      }),
+    );
+    parts.push(
+      button(this, 114, 236, resale === null ? '팔기' : `팔기 ${resale}`, () => this.sell(c), {
+        w: 100,
+        h: 54,
+        size: 17,
+        align: 'center',
+        color: COLOR.subtle,
+        disabled: resale === null,
+      }),
+    );
+    parts.push(this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line));
+    return this.add.container(x, y, parts);
+  }
+
+  private buy(c: ChessmanDef): void {
+    if (this.drag?.moved) return;
+    const r = buyCard(loadSave(), c.id, weekKey(new Date()));
+    if (!r.ok) return this.toast(r.reason, true);
+    storeSave(r.save);
+    sfx.stamp(this);
+    haptics.buzz(20);
+    this.toast(`${c.name} 샀어요 (등유 −${r.price})`);
+    this.draw(true);
+  }
+
+  private sell(c: ChessmanDef): void {
+    if (this.drag?.moved) return;
+    const r = sellCard(loadSave(), c.id, weekKey(new Date()));
+    if (!r.ok) return this.toast(r.reason, true);
+    storeSave(r.save);
+    haptics.buzz(20);
+    const left = r.save.cards[c.id] ?? 0;
+    this.toast(left ? `${c.name} 팔았어요 (등유 +${r.price})` : `${c.name} 팔았어요 (등유 +${r.price}) · 이제 없어서 편성에 못 넣어요`);
+    this.draw(true);
+  }
+
+  private toast(msg: string, bad = false): void {
+    const W = this.scale.width;
+    const t = fitText(
+      text(this, W / 2, this.scale.height - 90, msg, 20, bad ? BAD : '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(50),
+      W - 40,
+    );
+    this.tweens.add({ targets: t, alpha: 0, delay: 1600, duration: 400, onComplete: () => t.destroy() });
+  }
+}

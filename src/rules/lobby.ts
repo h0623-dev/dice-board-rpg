@@ -6,6 +6,7 @@ import type { GameConfig, UnitConfig } from './game/setup';
 import { MAX_PLAYERS, MIN_PLAYERS } from './game/setup';
 import type { BotLevel } from './game/bot';
 import { Rng } from './rng';
+import { unownedInFormation } from './shop';
 import { MAX_DEPLOY, MAX_TEAM_SIZE, validateTeam } from './team';
 import type { ChessmanDef, ItemId, Slot } from './types';
 
@@ -121,8 +122,9 @@ function assignSlots(members: ChessmanDef[]): { chessman: string; slot: Slot }[]
 }
 
 /** 자동 편성: 상한 안의 체스맨을 무작위로 골라 최대 4장, 팀으로 묶어 자리까지 정함 */
-export function autoFormation(rng: Rng, cap: number | null): UnitConfig[] {
-  const pool = eligibleChessmen(cap);
+export function autoFormation(rng: Rng, cap: number | null, allowed?: ReadonlySet<string>): UnitConfig[] {
+  // allowed: 가진 카드만 (사람 자리, 카드 공방)
+  const pool = eligibleChessmen(cap).filter((c) => !allowed || allowed.has(c.id));
   for (let i = pool.length - 1; i > 0; i--) {
     const j = rng.int(0, i);
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -185,7 +187,8 @@ export function unitsFromGrid(grid: FormationGrid): UnitConfig[] {
 export { SLOT_ORDER };
 
 /** 방 전체 검사 (시작 단추를 막는 까닭) */
-export function roomProblems(room: RoomSettings, seats: readonly Seat[]): string[] {
+/** owned: 주면 사람 자리는 가진 카드만 쓸 수 있음 (카드 공방) */
+export function roomProblems(room: RoomSettings, seats: readonly Seat[], owned?: ReadonlySet<string>): string[] {
   const active = seats.filter((s) => s.kind !== 'empty');
   const problems: string[] = [];
   if (room.mode === 'solo') {
@@ -199,6 +202,13 @@ export function roomProblems(room: RoomSettings, seats: readonly Seat[]): string
   }
   if (roomRule(room).itemPool.length === 0) problems.push('사용자 지정 룰: 카드를 1종 이상 켜야 합니다');
   for (const s of active) for (const p of formationProblems(s.units, room.summonCap)) problems.push(`${s.name}: ${p}`);
+  if (owned) {
+    for (const s of active) {
+      if (s.kind !== 'human') continue;
+      const missing = unownedInFormation(s.units, owned);
+      if (missing.length) problems.push(`${s.name}: 가지지 않은 카드 — ${missing.join(', ')} (불씨 보관소에서 구하기)`);
+    }
+  }
   return problems;
 }
 
