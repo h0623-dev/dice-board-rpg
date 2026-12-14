@@ -16,6 +16,8 @@ import {
   ORDERS,
   battleLine,
   addGame,
+  addDaily,
+  type DailyRecord,
   chronicleEntry,
   markChapterSeen,
   gameResult,
@@ -58,6 +60,7 @@ import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { loadReplays, loadSave, loadSpeed, storeOngoing, storeReplays, storeSave, storeSpeed } from './save';
 import { sfx } from './sfx';
+import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 
@@ -76,6 +79,8 @@ export interface FieldData {
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
   resume?: OngoingGame;
+  /** 오늘의 도전 판이면 그 날짜 ('YYYY-MM-DD') */
+  daily?: string;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -150,10 +155,10 @@ export class FieldScene extends Scene {
   init(data: FieldData): void {
     const r = data.resume;
     this.resumeFrom = r ?? null;
-    this.fromLobby = r ? r.lobby : !!data.config;
+    this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
     this.data0 = r
-      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel };
+      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily }
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel, daily: data.daily };
     this.startedAt = new Date().toISOString();
     this.speed = loadSpeed();
     this.actions = [];
@@ -207,6 +212,9 @@ export class FieldScene extends Scene {
       this.showTileTip(id, p.x, p.y, true);
     };
     this.board.onTileHover = (id, x, y) => this.showTileTip(id, x, y, false);
+    // 판을 하는 동안 화면이 꺼지지 않게 (장면을 떠나면 풀기)
+    keepScreenOn(true);
+    this.events.once('shutdown', () => keepScreenOn(false));
     this.drawTopBar();
     this.drawTicker();
     this.drawRollButton();
@@ -273,18 +281,23 @@ export class FieldScene extends Scene {
       turnTime: this.data0.turnTime ?? null,
       ...(this.data0.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
       lobby: this.fromLobby,
+      ...(this.data0.daily ? { daily: this.data0.daily } : {}),
     });
   }
 
-  private recordGame(): { oil: number; wallet: number } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
     const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString());
-    const after = addGame(before, entry);
+    let after = addGame(before, entry);
+    // 오늘의 도전: 그날 가장 좋은 순위
+    const day = this.data0.daily;
+    const mine = entry.rows.find((r) => r.human);
+    if (day && mine) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
-    return { oil: entry.oil, wallet: after.oil };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -342,6 +355,7 @@ export class FieldScene extends Scene {
     const [mw, x0, y0] = [260, W - 268, this.L.top.h + 4];
     const items: [string, () => string | void][] = [
       [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
+      ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ['진행 기록 보기', () => this.showLog()],
       ['규칙 안내', () => this.openGuide()],
@@ -391,6 +405,7 @@ export class FieldScene extends Scene {
       if (!a || this.busy) return;
       this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
       sfx.drum(this);
+      haptics.buzz(15);
       this.act(a);
     });
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
@@ -417,6 +432,8 @@ export class FieldScene extends Scene {
     const big = text(this, 0, 12, `${this.state.players[pid].name}, 진군!`, 42, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
     const c = this.add.container(cx, cy, [band, sub, big]).setDepth(320).setScale(1, 0);
     sfx.horn(this);
+    // 내 차례면 짧게 두 번 떨림
+    if (this.humans.has(pid)) haptics.buzz([30, 60, 30]);
     this.tweens.add({ targets: c, scaleY: 1, duration: 150 / this.speed, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 260 / this.speed, delay: 90 / this.speed, ease: 'Back.easeOut' });
     this.tweens.add({ targets: c, alpha: 0, scaleY: 0.2, duration: 220 / this.speed, delay: 900 / this.speed, onComplete: () => c.destroy() });
@@ -985,6 +1002,17 @@ export class FieldScene extends Scene {
     this.showGameOver();
   }
 
+  /** 결과를 글로: 「다이스 소환사 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
+  private async shareResult(rows: ReturnType<typeof gameResult>, winSide: number | null, btn: GameObjects.Container): Promise<void> {
+    const s = this.state;
+    const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
+    const me = rows.find((r) => this.humans.has(r.player));
+    const body = `다이스 소환사 · ${s.map.name} · ${s.turn.number}턴 — ${winner} 승리!${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
+    const how = await shareText('다이스 소환사', body, 'https://h0623-dev.github.io/dice-board-rpg/');
+    const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
+    if (label && how !== 'shared') label.setText(how === 'copied' ? '복사함' : '못 함');
+  }
+
   /** 결과 화면: 순위 · 남은 거리 · 전투 승 · 얻은 등유(GP) (기획서 3절 결과, 15절 보상) */
   private showGameOver(): void {
     if (this.gameOver) return;
@@ -997,6 +1025,7 @@ export class FieldScene extends Scene {
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH);
     const got = this.recordGame();
     sfx.horn(this, true);
+    haptics.buzz([80, 60, 160]);
     const [left, top] = [-bw / 2, -boxH / 2];
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
@@ -1024,7 +1053,7 @@ export class FieldScene extends Scene {
       parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      text(this, 0, boxH / 2 - 132, got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5),
+      fitText(text(this, 0, boxH / 2 - 132, got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
@@ -1035,10 +1064,15 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, '연대기로', () => this.scene.start('chronicle'), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
-      this.gameOver.add(button(this, left + 24, by, '다시 하기', () => this.scene.restart({ ...this.data0, seed: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 24, by, this.data0.daily ? '한 번 더 도전' : '다시 하기', () => this.scene.restart(this.data0.daily ? { ...this.data0 } : { ...this.data0, seed: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
     this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    // 결과 공유 (휴대폰은 공유 창, 아니면 글 복사)
+    if (!this.data0.replay) {
+      const share = button(this, left + bw - 116, top + 14, '공유', () => void this.shareResult(rows, winSide, share), { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+      this.gameOver.add(share);
+    }
     this.gameOver.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
   }

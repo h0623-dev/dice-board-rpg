@@ -17,5 +17,6 @@ export * from './game';
 export * from './lobby';
 export * from './chronicle';
 export * from './replay';
+export * from './daily';
 export * from './data/chapters';
 export * from './data/guide';

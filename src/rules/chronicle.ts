@@ -1,5 +1,6 @@
 // 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
+import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
 import type { GameState } from './game/state';
 
@@ -48,6 +49,8 @@ export interface ChronicleSave {
   order: number | null;
   /** 체스맨별 전적 (사람이 낸 체스맨, 기록이 잘려도 셈) */
   chessmen: Record<string, ChessmanStat>;
+  /** 오늘의 도전 기록 (그날 것만) */
+  daily: DailyRecord | null;
 }
 
 export interface ChessmanStat {
@@ -86,7 +89,7 @@ export function withOrder(save: ChronicleSave, order: number | null): ChronicleS
 export const MAX_ENTRIES = 50;
 
 export function emptySave(): ChronicleSave {
-  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null, chessmen: {} };
+  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null, chessmen: {}, daily: null };
 }
 
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
@@ -108,6 +111,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       prologueSeen: v.prologueSeen === true,
       order: typeof v.order === 'number' && Number.isInteger(v.order) && v.order >= 0 && v.order < ORDERS.length ? v.order : null,
       chessmen: parseStats(v.chessmen),
+      daily: parseDaily(v.daily),
     };
   } catch {
     return emptySave();

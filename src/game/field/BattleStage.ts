@@ -3,6 +3,7 @@ import { judgeBattle, type BattleRoll, type SideRoll } from '../../rules';
 import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
+import { haptics } from '../device';
 import { drum, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, pillLabel, text } from '../theme';
 import type { BoardView } from './BoardView';
@@ -820,6 +821,7 @@ export class BattleStage {
       out.kind === 'win' ? (out.winner === 'attacker' ? ['승리', '패배'] : ['패배', '승리']) : out.kind === 'void' ? ['무효', '무효'] : out.kind === 'mutual-ruin' ? ['결사 돌격', '결사 돌격'] : null;
     if (!words) return;
     sfx.stamp(this.scene);
+    haptics.buzz(40);
     // 이긴 쪽이 마지막 일격을 넣으면 진 쪽 캐릭터가 흰 빛으로 사라짐. 결사 돌격은 양쪽이 함께 사라짐
     const winner = words.indexOf('승리');
     const vanishLosers = () => words.forEach((w, i) => (w === '패배' || w === '결사 돌격') && this.vanish(i));

@@ -2,7 +2,7 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { MAPS, resumeState } from '../rules';
+import { MAPS, dailyConfig, dayKey, resumeState } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
@@ -117,6 +117,19 @@ export class TitleScene extends Scene {
       text(this, x + 80, y + 88, m.subs[k], 17, '#ffffffdd', { fontStyle: '600' }).setOrigin(0.5);
       this.hit(x, y, 160, 120, go[k]);
     });
+    // 오늘의 도전: 날짜마다 정해진 한 판
+    const day = dayKey(new Date());
+    const save = loadSave();
+    const rec = save.daily?.day === day ? save.daily : null;
+    const map = MAPS.find((mm) => mm.id === dailyConfig(day).config.map.id);
+    const label = rec ? `오늘의 도전 · 최고 ${rec.bestRank}위 (${rec.tries}번 함)` : `오늘의 도전 · ${map?.name ?? ''}`;
+    button(this, 100, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: 520, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
+  }
+
+  /** 오늘의 도전 시작: 나는 0번 자리, 소환사 이름으로 */
+  private startDaily(day: string): void {
+    const { config, humans } = dailyConfig(day, loadSave().name);
+    this.scene.start('field', { humans, seed: config.seed, config, turnTime: 30, daily: day } satisfies FieldData);
   }
 
   /** 투명한 누름 영역 (눌렀을 때 살짝 어둡게) */

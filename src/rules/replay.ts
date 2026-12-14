@@ -116,6 +116,8 @@ export interface OngoingGame {
   botLevel?: BotLevel;
   /** 대기방에서 시작한 판인가 (끝나면 대기방으로) */
   lobby: boolean;
+  /** 오늘의 도전 판이면 그 날짜 */
+  daily?: string;
 }
 
 /** 저장된 글 → 하다 만 판. 깨졌거나 맵이 없거나 행동이 없으면 null */
@@ -133,6 +135,7 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       turnTime: typeof v.turnTime === 'number' && v.turnTime > 0 ? v.turnTime : null,
       ...(v.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
       lobby: v.lobby === true,
+      ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
     };
   } catch {
     return null;
