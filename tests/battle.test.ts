@@ -174,3 +174,36 @@ describe('판정 칸', () => {
     expect(rollManaTrial(new Rng(1), 0).success).toBe(false);
   });
 });
+
+describe('이길 확률 어림', () => {
+  it('같은 조건이면 50%, 주사위·고정값이 많으면 높음, 0~1 사이', async () => {
+    const { winChance } = await import('../src/rules');
+    const base = { ...attacker, dice: 2, extraDice: 0, flatBonus: 0, intellect: 0, intellectAttribute: null, fixedTotal: null, slotAttribute: 'none' as const };
+    const same = winChance(base, { ...base }, 'none');
+    expect(same).toBeCloseTo(0.5, 5);
+    const strong = winChance({ ...base, dice: 4 }, base, 'none');
+    expect(strong).toBeGreaterThan(0.8);
+    expect(winChance(base, { ...base, fixedTotal: 24 }, 'none')).toBe(0);
+    expect(winChance({ ...base, fixedTotal: 24 }, base, 'none')).toBeCloseTo(1, 9);
+    const p = winChance(attacker, defender, 'none');
+    expect(p).toBeGreaterThan(0);
+    expect(p).toBeLessThan(1);
+  });
+
+  it('몬테카를로 굴림과 대략 맞음', async () => {
+    const { winChance, buildBattleRoll, judgeBattle, Rng } = await import('../src/rules');
+    const rng = new Rng(7);
+    const d6 = () => rng.die(6);
+    let win = 0;
+    let n = 0;
+    while (n < 20000) {
+      const a = Array.from({ length: Math.max(1, attacker.dice + attacker.extraDice) }, d6);
+      const d = Array.from({ length: Math.max(1, defender.dice + defender.extraDice) }, d6);
+      const out = judgeBattle(buildBattleRoll(attacker, defender, 'none', a, d));
+      if (out.kind === 'tie') continue;
+      n++;
+      if (out.kind === 'win' && out.winner === 'attacker') win++;
+    }
+    expect(Math.abs(win / n - winChance(attacker, defender, 'none'))).toBeLessThan(0.02);
+  });
+});

@@ -232,3 +232,39 @@ export function judgeBattle(roll: BattleRoll): BattleOutcome {
   const diff = Math.abs(attacker.total - defender.total);
   return { kind: 'win', winner, loser: otherSide(winner), diff, loserToStart: diff >= START_RETURN_DIFF };
 }
+
+/** n개 6면체 합의 분포 (합 → 경우의 수 비율) */
+function diceSumDist(n: number): Map<number, number> {
+  let dist = new Map<number, number>([[0, 1]]);
+  for (let i = 0; i < n; i++) {
+    const next = new Map<number, number>();
+    for (const [s, p] of dist) for (let f = 1; f <= 6; f++) next.set(s + f, (next.get(s + f) ?? 0) + p / 6);
+    dist = next;
+  }
+  return dist;
+}
+
+function totalDist(c: Combatant, side: Side, map: Attribute): Map<number, number> {
+  const zero = buildBattleRoll(c, c, map, [], [])[side].total;
+  if (c.fixedTotal !== null) return new Map([[c.fixedTotal, 1]]);
+  const out = new Map<number, number>();
+  for (const [s, p] of diceSumDist(Math.max(1, c.dice + c.extraDice))) out.set(s + zero, p);
+  return out;
+}
+
+/**
+ * 공격 쪽이 이길 확률 어림 [제안: 화면 도움말용]. 굴림과 속성·지력·고정값만 보고,
+ * 전투 카드·노획한 창 같은 판 도중 변수는 넣지 않음. 동점은 다시 굴리므로 빼고 셈.
+ */
+export function winChance(attacker: Combatant, defender: Combatant, map: Attribute): number {
+  const a = totalDist(attacker, 'attacker', map);
+  const d = totalDist(defender, 'defender', map);
+  let win = 0;
+  let tie = 0;
+  for (const [x, px] of a)
+    for (const [y, py] of d) {
+      if (x > y) win += px * py;
+      else if (x === y) tie += px * py;
+    }
+  return tie >= 1 ? 0.5 : Math.min(1, Math.max(0, win / (1 - tie)));
+}

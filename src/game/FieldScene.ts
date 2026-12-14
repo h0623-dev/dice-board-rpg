@@ -37,6 +37,8 @@ import {
   rollerOf,
   sampleConfig,
   unitById,
+  combatantForUnit,
+  winChance,
   unitLabel,
   unitsAt,
   type Action,
@@ -1007,12 +1009,12 @@ export class FieldScene extends Scene {
         view.groups = [{ buttons: p.options.map((tile) => ({ label: `${tile} ${TILE_NAMES[kindAt(s, tile)]} 쪽으로`, onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
-        view.hint = '같은 칸에 상대가 있어요. 싸울까요?';
+        view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';
         view.highlight = [unitById(s, p.unit).tile];
         view.groups = [
           {
             buttons: [
-              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}`, color: 0xb23a48, onClick: () => this.act({ type: 'attack', target }) })),
+              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}${this.chanceText(p.unit, target)}`, color: 0xb23a48, onClick: () => this.act({ type: 'attack', target }) })),
               { label: '싸우지 않음', color: COLOR.subtle, onClick: () => this.act({ type: 'attack', target: null }) },
             ],
           },
@@ -1099,6 +1101,19 @@ export class FieldScene extends Scene {
     }
     this.ending = false;
     this.showGameOver();
+  }
+
+  /** 공격 단추에 붙는 이길 확률 어림 (카드는 빼고 셈) [제안] */
+  private chanceText(unitId: string, target: Target): string {
+    if (target.kind !== 'unit') return '';
+    try {
+      const s = this.state;
+      const me = combatantForUnit(s, unitById(s, unitId), 'attacker', false, '');
+      const foe = combatantForUnit(s, unitById(s, target.id), 'defender', false, '');
+      return ` (${Math.round(winChance(me, foe, s.attribute) * 100)}%)`;
+    } catch {
+      return '';
+    }
   }
 
   /** 판 요약 창: 행동 기록을 다시 돌려 셈 */
