@@ -23,6 +23,8 @@ import {
   BOT_LEVELS,
   BOT_LEVEL_NAMES,
   autoFormation,
+  SERIES_LENGTHS,
+  newSeries,
   ownedIds,
   unownedInFormation,
   chessman,
@@ -163,7 +165,13 @@ export class LobbyScene extends Scene {
     settings.forEach(([label, go], i) => {
       // 사용자 지정 룰이면 룰 줄 오른쪽에 카드 고르기 단추
       const split = i === 3 && room.rule === 'custom';
-      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split ? W - 254 : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
+      // 봇 실력 줄 오른쪽에 연전 판 수 [제안]
+      const seriesRow = i === 5;
+      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split || seriesRow ? W - 254 : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
+      if (seriesRow) {
+        const n = room.series ?? 1;
+        c.add(button(this, W - 232, 102 + i * 60, n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`, () => this.cycleSeries(), { w: 220, h: 52, size: 19, align: 'center', color: n === 1 ? COLOR.subtle : 0x6a4a18 }));
+      }
       if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
     });
     c.add(fitText(text(this, 18, 522, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
@@ -180,7 +188,7 @@ export class LobbyScene extends Scene {
     // 시작
     const problems = roomProblems(room, seats, this.owned);
     if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
-    else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}`, 17, COLOR.muted));
+    else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}${room.series ? ` · 연전 ${room.series}판` : ''}`, 17, COLOR.muted));
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
   }
 
@@ -348,6 +356,14 @@ export class LobbyScene extends Scene {
     this.changed();
   }
 
+  private cycleSeries(): void {
+    const i = SERIES_LENGTHS.indexOf((this.st.room.series ?? 1) as 1 | 3 | 5);
+    const n = SERIES_LENGTHS[(i + 1) % SERIES_LENGTHS.length];
+    if (n === 1) delete this.st.room.series;
+    else this.st.room.series = n;
+    this.changed();
+  }
+
   private toggleSide(i: number): void {
     const s = this.st.seats[i];
     s.side = 1 - s.side;
@@ -379,7 +395,9 @@ export class LobbyScene extends Scene {
     this.save();
     const seed = Date.now() % 1_000_000_000;
     const { config, humans } = roomConfig(this.st.room, this.st.seats, seed);
-    this.scene.start('field', { humans, seed, config, turnTime: this.st.room.turnTime ?? null, botLevel: this.st.room.botLevel ?? 'normal' } satisfies FieldData);
+    const n = this.st.room.series ?? 1;
+    const series = n > 1 ? newSeries(n, structuredClone({ room: this.st.room, seats: this.st.seats })) : undefined;
+    this.scene.start('field', { humans, seed, config, turnTime: this.st.room.turnTime ?? null, botLevel: this.st.room.botLevel ?? 'normal', series } satisfies FieldData);
   }
 
   // ─── 편성 ─────────────────────────────────────────

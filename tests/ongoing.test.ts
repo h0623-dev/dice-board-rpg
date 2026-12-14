@@ -26,6 +26,13 @@ describe('하다 만 판 이어 하기', () => {
     expect(resumeState(back!)).toEqual(state);
   });
 
+  it('연전 중인 판은 지난 판 순위도 이어 받음', () => {
+    const { g } = halfway(4, 10);
+    const series = { total: 3, ranks: [[2, 1, 3]] };
+    expect(parseOngoing(JSON.stringify({ ...g, series }))!.series).toEqual(series);
+    expect(parseOngoing(JSON.stringify({ ...g, series: { total: 9, ranks: [] } }))!.series).toBeUndefined();
+  });
+
   it('진행 시간(등유 지급 조건)도 이어 받음, 이상한 값은 버림', () => {
     const { g } = halfway(4, 10);
     expect(parseOngoing(JSON.stringify({ ...g, playedMs: 95_000 }))!.playedMs).toBe(95_000);

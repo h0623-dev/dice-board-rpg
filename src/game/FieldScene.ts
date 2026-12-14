@@ -3,6 +3,12 @@ import {
   GAUGE_FULL,
   TILE_NAMES,
   applyAction,
+  addSeriesGame,
+  roomConfig,
+  newSeries,
+  seriesDone,
+  seriesStandings,
+  type Series,
   botActionFor,
   type BotLevel,
   timeoutAction,
@@ -85,6 +91,8 @@ export interface FieldData {
   resume?: OngoingGame;
   /** 오늘의 도전 판이면 그 날짜 ('YYYY-MM-DD') */
   daily?: string;
+  /** 연전 중이면 지난 판까지의 순위 [제안] */
+  series?: Series;
 }
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
@@ -169,8 +177,8 @@ export class FieldScene extends Scene {
     this.resumeFrom = r ?? null;
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
     this.data0 = r
-      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel, daily: data.daily };
+      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, series: r.series }
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -306,6 +314,7 @@ export class FieldScene extends Scene {
       lobby: this.fromLobby,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
       playedMs: Math.round(this.playedMs),
+      ...(this.data0.series ? { series: this.data0.series } : {}),
     });
   }
 
@@ -1208,6 +1217,14 @@ export class FieldScene extends Scene {
     if (label && how !== 'shared') label.setText(how === 'copied' ? '복사함' : '못 함');
   }
 
+  /** 연전 다음 판: 같은 자리·편성, 새 시드. 맵 무작위면 맵도 다시 고름 */
+  private nextSeriesGame(series: Series): void {
+    const seed = Date.now() % 1_000_000_000;
+    const lobby = series.lobby;
+    const config = lobby?.room.randomMap ? roomConfig(lobby.room, lobby.seats, seed).config : this.data0.config;
+    this.scene.restart({ ...this.data0, seed, config, series } satisfies FieldData);
+  }
+
   /** 결과 화면: 순위 · 남은 거리 · 전투 승 · 얻은 등유(GP) (기획서 3절 결과, 15절 보상) */
   private showGameOver(): void {
     if (this.gameOver) return;
@@ -1217,7 +1234,8 @@ export class FieldScene extends Scene {
     const cy = this.BOARD.y + this.BOARD.h / 2;
     const bw = Math.min(680, this.BOARD.w - 24);
     const rowH = rows.length > 4 ? 46 : 54;
-    const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH);
+    const series = this.data0.series ? addSeriesGame(this.data0.series, rows) : null;
+    const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH + (series ? 64 : 0));
     const got = this.recordGame();
     sfx.horn(this, true);
     haptics.buzz([80, 60, 160]);
@@ -1250,6 +1268,19 @@ export class FieldScene extends Scene {
     parts.push(
       fitText(text(this, 0, boxH / 2 - 132, got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
+    if (series) {
+      const table = seriesStandings(series, s.players.map((p) => p.name));
+      const done = seriesDone(series);
+      const head = done ? `연전 끝! 우승 ${table.filter((r) => r.place === 1).map((r) => r.name).join(' · ')}` : `연전 ${series.ranks.length}/${series.total}판`;
+      const body = table.map((r) => `${r.place}. ${r.name} ${r.points}점`).join('  ');
+      parts.push(
+        text(this, 0, boxH / 2 - 180, `${head} — ${body}`, 18, done ? COLOR.gold : COLOR.ink, {
+          fontStyle: 'bold',
+          align: 'center',
+          wordWrap: { width: bw - 40, useAdvancedWrap: true },
+        }).setOrigin(0.5),
+      );
+    }
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     const by = boxH / 2 - 72;
@@ -1259,7 +1290,12 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, '연대기로', () => this.scene.start('chronicle'), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
-      this.gameOver.add(button(this, left + 24, by, this.data0.daily ? '한 번 더 도전' : '다시 하기', () => this.scene.restart(this.data0.daily ? { ...this.data0 } : { ...this.data0, seed: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
+      const again: [string, () => void] = series
+        ? seriesDone(series)
+          ? ['새 연전', () => this.nextSeriesGame(newSeries(series.total, series.lobby))]
+          : [`다음 판 ${series.ranks.length + 1}/${series.total}`, () => this.nextSeriesGame(series)]
+        : [this.data0.daily ? '한 번 더 도전' : '다시 하기', () => this.scene.restart(this.data0.daily ? { ...this.data0 } : { ...this.data0, seed: undefined })];
+      this.gameOver.add(button(this, left + 24, by, again[0], again[1], { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
     this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));

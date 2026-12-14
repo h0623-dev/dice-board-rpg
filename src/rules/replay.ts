@@ -4,6 +4,7 @@ import { createGame, type GameConfig, type PlayerConfig } from './game/setup';
 import type { Action, GameState } from './game/state';
 import type { BotLevel } from './game/bot';
 import type { ItemId } from './types';
+import { parseSeries, type Series } from './series';
 
 /**
  * 판 기록 다시보기 [제안: 기획서 16절 「판 기록 다시보기(후순위)」].
@@ -120,6 +121,8 @@ export interface OngoingGame {
   daily?: string;
   /** 지금까지 진행한 시간 (밀리초, 등유 지급 조건) */
   playedMs?: number;
+  /** 연전 중이면 지난 판까지의 순위 */
+  series?: Series;
 }
 
 /** 저장된 글 → 하다 만 판. 깨졌거나 맵이 없거나 행동이 없으면 null */
@@ -139,6 +142,7 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       lobby: v.lobby === true,
       ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
       ...(typeof v.playedMs === 'number' && v.playedMs >= 0 ? { playedMs: v.playedMs } : {}),
+      ...(parseSeries(v.series) ? { series: parseSeries(v.series)! } : {}),
     };
   } catch {
     return null;

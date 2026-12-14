@@ -89,6 +89,8 @@ export interface RoomSettings {
   noBattle?: boolean;
   /** 맵 무작위: 시작할 때마다 시드로 맵을 고름 (mapId는 무시) */
   randomMap?: boolean;
+  /** 연전 판 수 (3·5, 없으면 한 판) [제안] */
+  series?: number;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
@@ -292,6 +294,7 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
       ...(r.botLevel === 'easy' || r.botLevel === 'normal' ? { botLevel: r.botLevel } : {}),
       ...(r.noBattle === true ? { noBattle: true } : {}),
       ...(r.randomMap === true ? { randomMap: true } : {}),
+      ...(r.series === 3 || r.series === 5 ? { series: r.series } : {}),
     };
     const kinds: SeatKind[] = ['human', 'bot', 'empty'];
     const seats: Seat[] = v.seats.map((s, i) => ({
