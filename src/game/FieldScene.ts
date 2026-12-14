@@ -58,7 +58,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadReplays, loadSave, loadSpeed, storeOngoing, storeReplays, storeSave, storeSpeed } from './save';
+import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
@@ -130,6 +130,7 @@ export class FieldScene extends Scene {
   private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
   private popup: GameObjects.Container | null = null;
+  private tipBox: GameObjects.Container | null = null;
   private speed = 1;
   private busy = false;
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
@@ -170,6 +171,7 @@ export class FieldScene extends Scene {
     this.replayTag = null;
     this.ending = false;
     this.popup = null;
+    this.tipBox = null;
     this.logLines = [];
     this.focusKey = '';
     this.clock = null;
@@ -358,6 +360,7 @@ export class FieldScene extends Scene {
       ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ['진행 기록 보기', () => this.showLog()],
+      ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ['규칙 안내', () => this.openGuide()],
       ['처음 화면으로', () => this.confirmLeave()],
     ];
@@ -651,11 +654,41 @@ export class FieldScene extends Scene {
 
     if (human && !this.busy) this.startClock();
     else this.stopClock();
+    if (human && !this.busy) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
       const next = this.nextAction();
       if (next) void this.step(next);
     });
+  }
+
+  /** 처음 하는 사람 도움말 [제안]: 그 상황을 처음 만나면 한 번만 판 아래쪽에 짧게 */
+  private maybeTip(): void {
+    if (this.tipBox || this.data0.replay) return;
+    const p = this.state.pending;
+    const key = p.kind === 'turn' ? (this.state.turn.rolled ? '' : 'turn') : p.kind;
+    const body = TIPS[key];
+    if (!body) return;
+    const seen = loadTipsSeen();
+    if (seen.has(key)) return;
+    seen.add(key);
+    storeTipsSeen(seen);
+    const { x, y, w } = this.BOARD;
+    const bw = w - 32;
+    const lines = text(this, 0, 0, body, 18, COLOR.ink, { wordWrap: { width: bw - 40, useAdvancedWrap: true }, lineSpacing: 6 });
+    const bh = lines.height + 96;
+    const bg = this.add.rectangle(0, 0, bw, bh, 0x1c120a, 0.96).setOrigin(0).setStrokeStyle(2, COLOR.goldN).setInteractive();
+    lines.setPosition(20, 16);
+    // 굴리기 단추(판 오른쪽 아래)를 가리지 않게 판 위쪽에
+    const c = this.add.container(x + 16, y + 16, [bg, lines]).setDepth(650);
+    c.add(button(this, bw - 156, bh - 64, '알겠어요', () => this.closeTip(), { w: 140, h: 52, size: 18, align: 'center' }));
+    c.add(text(this, 20, bh - 38, '도움말 · 메뉴에서 다시 켤 수 있음', 17, COLOR.muted).setOrigin(0, 0.5));
+    this.tipBox = c;
+  }
+
+  private closeTip(): void {
+    this.tipBox?.destroy();
+    this.tipBox = null;
   }
 
   /** 봇 차례의 다음 행동. 다시보기면 기록에서 차례로 (기록이 끝나면 멈춤) */
@@ -727,6 +760,7 @@ export class FieldScene extends Scene {
 
   private async step(a: Action): Promise<void> {
     if (this.busy) return;
+    this.closeTip();
     this.busy = true;
     this.stopClock();
     this.updateRollButton(null, '');
@@ -1077,6 +1111,14 @@ export class FieldScene extends Scene {
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
   }
 }
+
+/** 처음 하는 사람 도움말 (상황 → 글) */
+const TIPS: Record<string, string> = {
+  turn: '내 차례예요. 판 오른쪽 아래 둥근 「굴리기」나 맨 아래 굴리기 단추를 누르면 주사위만큼 말이 움직여요. 손패 카드와 어빌리티는 굴리기 전에 쓸 수 있어요.',
+  branch: '갈림길이에요. 판 위에서 빛나는 칸을 눌러 갈 길을 고르세요. 길마다 도착까지 남은 칸 수와 칸 효과가 달라요.',
+  attack: '같은 칸에 상대가 있어요. 아래에서 공격할 상대를 고르거나 「싸우지 않음」을 누르세요. 공격·방어 주사위 합에 지력과 속성 보정을 더해 큰 쪽이 이겨요.',
+  'battle-card': '전투 카드를 낼 때예요. 아래 손패에서 이번 전투에 쓸 카드를 고르거나 「카드 안 씀」을 누르세요.',
+};
 
 interface MenuView {
   hint: string;

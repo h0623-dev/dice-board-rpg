@@ -128,3 +128,23 @@ export function storeFormations(slots: (UnitConfig[] | null)[]): void {
     /* 저장 못 함 */
   }
 }
+
+/** 처음 하는 사람 도움말: 이미 본 것 */
+const TIPS_KEY = 'dbr-tips';
+
+export function loadTipsSeen(): Set<string> {
+  try {
+    const v = JSON.parse(localStorage.getItem(TIPS_KEY) ?? '[]') as unknown;
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+export function storeTipsSeen(seen: Set<string>): void {
+  try {
+    localStorage.setItem(TIPS_KEY, JSON.stringify([...seen]));
+  } catch {
+    /* 다음에 또 보임 */
+  }
+}
