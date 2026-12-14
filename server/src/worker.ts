@@ -1,0 +1,159 @@
+// 온라인 대전 서버: 클라우드플레어 작업자가 주소를 나눠 주고, 지속 객체가 대기실(하나)과 방(방마다 하나)을 맡음.
+// 실제 규칙은 src/net/*-core.ts (플랫폼과 무관, 테스트는 tests/net.test.ts).
+import { DurableObject } from 'cloudflare:workers';
+import { LobbyCore } from '../../src/net/lobby-core';
+import { RoomCore } from '../../src/net/room-core';
+import { NAME_MAX, TITLE_MAX, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
+
+export interface Env {
+  LOBBY: DurableObjectNamespace<Lobby>;
+  ROOM: DurableObjectNamespace<Room>;
+}
+
+const HEADERS = { 'access-control-allow-origin': '*', 'content-type': 'text/plain; charset=utf-8' };
+const CLIENT_ID = /^[A-Za-z0-9_-]{8,40}$/;
+const ROOM_ID = /^[a-z0-9]{6,20}$/;
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
+    if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    const m = url.pathname.match(/^\/room\/([^/]+)$/);
+    if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
+    return new Response('없는 주소', { status: 404, headers: HEADERS });
+  },
+};
+
+/** 웹소켓 연결 받기: 주소의 client(기기 번호)·name을 검사 */
+function accept(req: Request): { client: string; name: string; socket: WebSocket; response: Response } | Response {
+  if (req.headers.get('upgrade') !== 'websocket') return new Response('웹소켓으로 연결해 주세요', { status: 426, headers: HEADERS });
+  const url = new URL(req.url);
+  const client = url.searchParams.get('client') ?? '';
+  if (!CLIENT_ID.test(client)) return new Response('기기 번호가 올바르지 않습니다', { status: 400, headers: HEADERS });
+  const pair = new WebSocketPair();
+  const [mine, theirs] = [pair[1], pair[0]];
+  mine.accept();
+  return { client, name: cleanText(url.searchParams.get('name'), NAME_MAX), socket: mine, response: new Response(null, { status: 101, webSocket: theirs }) };
+}
+
+function send(ws: WebSocket | undefined, msg: unknown): void {
+  try {
+    ws?.send(JSON.stringify(msg));
+  } catch {
+    /* 이미 닫힘 */
+  }
+}
+
+// ─── 대기실 (하나) ──────────────────────────────────────
+
+export class Lobby extends DurableObject<Env> {
+  private sockets = new Map<string, WebSocket>();
+  private core = new LobbyCore({
+    send: (c, m) => send(this.sockets.get(c), m),
+    createRoom: async (info) => {
+      const stub = this.env.ROOM.get(this.env.ROOM.idFromName(info.id));
+      const res = await stub.fetch('https://room/init', { method: 'POST', body: JSON.stringify(info) });
+      return res.ok;
+    },
+    now: () => Date.now(),
+    randomId: () => crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+  });
+
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === '/report' && req.method === 'POST') {
+      const v = (await req.json()) as { id: string; summary: RoomSummary | null };
+      this.core.report(v.id, v.summary);
+      return new Response('ok');
+    }
+    const a = accept(req);
+    if (a instanceof Response) return a;
+    const { client, name, socket } = a;
+    // 같은 기기가 새로 연결하면 앞 연결은 닫음 (나간 것으로 치지 않음)
+    const old = this.sockets.get(client);
+    this.sockets.set(client, socket);
+    if (old) old.close(4000, '새 연결');
+    this.core.join(client, name);
+    socket.addEventListener('message', (ev) => {
+      const msg = parseMessage(ev.data);
+      if (msg) void this.core.message(client, msg as unknown as LobbyIn);
+    });
+    const gone = () => {
+      if (this.sockets.get(client) !== socket) return;
+      this.sockets.delete(client);
+      this.core.leave(client);
+    };
+    socket.addEventListener('close', gone);
+    socket.addEventListener('error', gone);
+    return a.response;
+  }
+}
+
+// ─── 방 (방마다 하나) ───────────────────────────────────
+
+export class Room extends DurableObject<Env> {
+  private sockets = new Map<string, WebSocket>();
+  private core: RoomCore | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    if (url.pathname === '/init' && req.method === 'POST') {
+      const v = (await req.json()) as { id: string; number: number; title: string; password: string };
+      if (!this.core) this.core = this.makeCore(v.id, v.number, cleanText(v.title, TITLE_MAX), cleanText(v.password, NAME_MAX));
+      return new Response('ok');
+    }
+    const a = accept(req);
+    if (a instanceof Response) return a;
+    const { client, name, socket } = a;
+    if (!this.core) {
+      send(socket, { t: 'denied', text: '없는 방이거나 이미 닫힌 방입니다' });
+      socket.close(4004, '없는 방');
+      return a.response;
+    }
+    const core = this.core;
+    const old = this.sockets.get(client);
+    this.sockets.set(client, socket);
+    if (old) old.close(4000, '새 연결');
+    core.join(client, name, cleanText(url.searchParams.get('pw'), NAME_MAX));
+    socket.addEventListener('message', (ev) => {
+      const msg = parseMessage(ev.data);
+      if (msg && this.core === core) core.message(client, msg as unknown as RoomIn);
+    });
+    const gone = () => {
+      if (this.sockets.get(client) !== socket) return;
+      this.sockets.delete(client);
+      if (this.core === core) core.leave(client);
+    };
+    socket.addEventListener('close', gone);
+    socket.addEventListener('error', gone);
+    return a.response;
+  }
+
+  private makeCore(id: string, number: number, title: string, password: string): RoomCore {
+    const core: RoomCore = new RoomCore(id, number, title, password, {
+      send: (c, m) => {
+        const ws = this.sockets.get(c);
+        send(ws, m);
+        // 못 들어온 사람은 연결을 닫음
+        if (m.t === 'denied' && ws) {
+          this.sockets.delete(c);
+          ws.close(4003, '입장 거절');
+        }
+      },
+      report: (summary) => {
+        if (!summary && this.core === core) this.core = null; // 모두 나간 방은 닫음
+        const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('main'));
+        this.ctx.waitUntil(lobby.fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ id, summary }) }).then(() => undefined, () => undefined));
+      },
+      now: () => Date.now(),
+      setTimer: (ms) => {
+        if (this.timer) clearTimeout(this.timer);
+        this.timer = ms === null ? null : setTimeout(() => core.tick(), Math.max(0, ms));
+      },
+      random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
+    });
+    return core;
+  }
+}
