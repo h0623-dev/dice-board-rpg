@@ -1,8 +1,9 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, ORDERS, SIDE_NAMES, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { loadReplays, loadSave, storeSave } from './save';
-import { COLOR, button, fitText, text } from './theme';
+import { chessmanFace } from './portrait';
+import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
 
@@ -78,6 +79,23 @@ export class ChronicleScene extends Scene {
       y += 54;
     }
     y += 16;
+
+    // 체스맨별 전적 (많이 낸 8장, 기록이 잘려도 셈)
+    const ranked = chessmanRanking(save).slice(0, 8);
+    if (ranked.length > 0) {
+      add(text(this, 20, y, '체스맨별 전적 (많이 낸 순)', 19, COLOR.muted, { fontStyle: 'bold' }));
+      y += 34;
+      for (const { id, stat } of ranked) {
+        const def = chessman(id);
+        add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
+        for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
+        add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
+        const rate = Math.round((stat.wins / stat.games) * 100);
+        add(text(this, W - 32, y + 28, `${stat.games}판 ${stat.wins}승 (${rate}%)`, 19, COLOR.ink).setOrigin(1, 0.5));
+        y += 62;
+      }
+      y += 16;
+    }
 
     // 최근 판
     add(text(this, 20, y, `최근 판 (${save.entries.length})`, 19, COLOR.muted, { fontStyle: 'bold' }));

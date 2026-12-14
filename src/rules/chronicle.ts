@@ -24,6 +24,8 @@ export interface ChronicleEntry {
   rows: ChronicleRow[];
   /** 이 판에서 지갑에 들어간 등유 (사람 몫 합) */
   oil: number;
+  /** 사람이 낸 체스맨 (예전 기록엔 없음) */
+  chessmen?: string[];
 }
 
 export interface ChronicleSave {
@@ -44,6 +46,13 @@ export interface ChronicleSave {
   prologueSeen: boolean;
   /** 고른 기사단 (0 진홍 칼날단 · 1 청람 성배단 · 2 녹철 지팡이단 · 3 황금 원반단). null = 안 고름 [제안: 기획서 2-5절, 장식만] */
   order: number | null;
+  /** 체스맨별 전적 (사람이 낸 체스맨, 기록이 잘려도 셈) */
+  chessmen: Record<string, ChessmanStat>;
+}
+
+export interface ChessmanStat {
+  games: number;
+  wins: number;
 }
 
 /** 이름 글자 수 상한 */
@@ -77,7 +86,7 @@ export function withOrder(save: ChronicleSave, order: number | null): ChronicleS
 export const MAX_ENTRIES = 50;
 
 export function emptySave(): ChronicleSave {
-  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null };
+  return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null, chessmen: {} };
 }
 
 const num = (v: unknown, d = 0): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : d);
@@ -98,10 +107,22 @@ export function parseSave(raw: string | null): ChronicleSave {
       name: typeof v.name === 'string' ? (cleanName(v.name) ?? '') : '',
       prologueSeen: v.prologueSeen === true,
       order: typeof v.order === 'number' && Number.isInteger(v.order) && v.order >= 0 && v.order < ORDERS.length ? v.order : null,
+      chessmen: parseStats(v.chessmen),
     };
   } catch {
     return emptySave();
   }
+}
+
+function parseStats(v: unknown): Record<string, ChessmanStat> {
+  const out: Record<string, ChessmanStat> = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [id, st] of Object.entries(v as Record<string, Partial<ChessmanStat>>)) {
+    if (!st || typeof st !== 'object') continue;
+    const games = num(st.games);
+    if (games > 0) out[id] = { games, wins: Math.min(games, num(st.wins)) };
+  }
+  return out;
 }
 
 /** 끝난 판 → 연대기 한 줄 */
@@ -116,7 +137,8 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
     battleWins: r.battleWins,
     gp: r.gp,
   }));
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil: rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0) };
+  const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil: rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0), chessmen };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */
@@ -135,7 +157,25 @@ export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
     entries: [e, ...save.entries].slice(0, MAX_ENTRIES),
     games: save.games + 1,
     wins: save.wins + (humanWon(e) ? 1 : 0),
+    chessmen: addStats(save.chessmen, e),
   };
+}
+
+function addStats(stats: Record<string, ChessmanStat>, e: ChronicleEntry): Record<string, ChessmanStat> {
+  const out = { ...stats };
+  const won = humanWon(e);
+  for (const id of e.chessmen ?? []) {
+    const v = out[id] ?? { games: 0, wins: 0 };
+    out[id] = { games: v.games + 1, wins: v.wins + (won ? 1 : 0) };
+  }
+  return out;
+}
+
+/** 체스맨별 전적: 많이 낸 순 (같으면 승률 높은 순) */
+export function chessmanRanking(save: ChronicleSave): { id: string; stat: ChessmanStat }[] {
+  return Object.entries(save.chessmen)
+    .map(([id, stat]) => ({ id, stat }))
+    .sort((a, b) => b.stat.games - a.stat.games || b.stat.wins / b.stat.games - a.stat.wins / a.stat.games || a.id.localeCompare(b.id));
 }
 
 /** 연대기 한 쪽에 적히는 글 (기획서 2-4절 엔딩 「○○, ○턴 만에 첫 등불을 밝혔다」) */

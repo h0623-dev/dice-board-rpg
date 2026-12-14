@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, addGame, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { CHAPTERS, MAPS, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -113,5 +113,36 @@ describe('기사단 고르기', () => {
     const old = { ...emptySave() } as Record<string, unknown>;
     delete old.order;
     expect(parseSave(JSON.stringify(old)).order).toBeNull();
+  });
+});
+
+describe('체스맨별 전적', () => {
+  it('사람이 낸 체스맨마다 판 수·승리를 쌓고, 저장 글을 거쳐도 남음', () => {
+    let save = emptySave();
+    const s1 = done(2);
+    const s2 = done(5);
+    const e1 = chronicleEntry(s1, [0], 'a');
+    const e2 = chronicleEntry(s2, [0], 'b');
+    const mine1 = s1.units.filter((u) => u.owner === 0).flatMap((u) => u.members.map((m) => m.chessman));
+    expect(e1.chessmen!.sort()).toEqual([...new Set(mine1)].sort());
+    save = addGame(addGame(save, e1), e2);
+    const back = parseSave(JSON.stringify(save));
+    expect(back.chessmen).toEqual(save.chessmen);
+    for (const id of e1.chessmen!) {
+      const st = back.chessmen[id];
+      expect(st.games).toBe(1 + (e2.chessmen!.includes(id) ? 1 : 0));
+      expect(st.wins).toBeLessThanOrEqual(st.games);
+    }
+    const ranked = chessmanRanking(back);
+    expect(ranked[0].stat.games).toBeGreaterThanOrEqual(ranked[ranked.length - 1].stat.games);
+  });
+
+  it('예전 저장(전적 없음)이나 깨진 값은 빈 전적으로', () => {
+    expect(parseSave(JSON.stringify({ version: 1, oil: 3 })).chessmen).toEqual({});
+    expect(parseSave(JSON.stringify({ version: 1, chessmen: { x: { games: -1 }, y: 'z', w: { games: 2, wins: 9 } } })).chessmen).toEqual({ w: { games: 2, wins: 2 } });
+  });
+
+  it('구경 판(사람 없음)은 전적에 안 들어감', () => {
+    expect(addGame(emptySave(), chronicleEntry(done(9), [], 'x')).chessmen).toEqual({});
   });
 });
