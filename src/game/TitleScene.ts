@@ -147,6 +147,7 @@ export class TitleScene extends Scene {
     const save = loadSave();
     button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 280, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
     button(this, 306, 16, '규칙', () => this.scene.start('guide'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
+    button(this, 426, 16, '설정', () => this.scene.start('settings'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
   }
 
   private fullscreenButton(): void {

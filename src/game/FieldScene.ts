@@ -17,6 +17,7 @@ import {
   battleLine,
   addGame,
   addDaily,
+  gameSummary,
   type DailyRecord,
   chronicleEntry,
   markChapterSeen,
@@ -1036,6 +1037,38 @@ export class FieldScene extends Scene {
     this.showGameOver();
   }
 
+  /** 판 요약 창: 행동 기록을 다시 돌려 셈 */
+  private showSummary(): void {
+    const actions = this.data0.replay ? this.data0.replay.actions : this.actions;
+    const sum = gameSummary(this.config, actions);
+    const rows = gameResult(this.state);
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const bw = W - 40;
+    const rowH = 52;
+    const bh = 170 + rows.length * rowH;
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
+    const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const c = this.add.container(0, 0, [shade, box]).setDepth(990);
+    const top = H / 2 - bh / 2;
+    const left = 20;
+    c.add(text(this, W / 2, top + 32, '판 요약', 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    const cols: [string, number][] = [['전투', left + bw - 400], ['최고점', left + bw - 310], ['카드', left + bw - 220], ['어빌', left + bw - 140], ['이동', left + bw - 56]];
+    const hy = top + 76;
+    c.add(text(this, left + 20, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
+    for (const [label, x] of cols) c.add(text(this, x, hy, label, 17, COLOR.muted).setOrigin(0.5));
+    rows.forEach((r, i) => {
+      const y = hy + 34 + i * rowH;
+      const v = sum[r.player];
+      c.add(this.add.rectangle(left + 20, y, 16, 16, playerColor(r.player)).setOrigin(0, 0.5));
+      c.add(fitText(text(this, left + 44, y, `${r.rank}위 ${r.name}`, 19, COLOR.ink, { fontStyle: this.humans.has(r.player) ? 'bold' : 'normal' }).setOrigin(0, 0.5), cols[0][1] - left - 90));
+      [v.battles, v.bestTotal, v.cards, v.abilities, v.steps].forEach((n, k) => c.add(text(this, cols[k][1], y, `${n}`, 20, COLOR.ink).setOrigin(0.5)));
+    });
+    c.add(text(this, W / 2, top + bh - 80, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸', 16, COLOR.muted).setOrigin(0.5));
+    c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
+    shade.on('pointerdown', () => c.destroy());
+  }
+
   /** 결과를 글로: 「다이스 소환사 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
   private async shareResult(rows: ReturnType<typeof gameResult>, winSide: number | null, btn: GameObjects.Container): Promise<void> {
     const s = this.state;
@@ -1102,6 +1135,8 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
     this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    // 판 요약 (플레이어마다 전투·최고점·카드·어빌리티·이동)
+    this.gameOver.add(button(this, left + 16, top + 14, '판 요약', () => this.showSummary(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     // 결과 공유 (휴대폰은 공유 창, 아니면 글 복사)
     if (!this.data0.replay) {
       const share = button(this, left + bw - 116, top + 14, '공유', () => void this.shareResult(rows, winSide, share), { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });

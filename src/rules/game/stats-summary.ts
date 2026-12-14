@@ -1,0 +1,59 @@
+// 판 요약 [제안]: 처음 설정 + 행동 목록을 다시 돌려 플레이어마다 기록을 셈 (결과 창 「판 요약」)
+import { applyAction } from './engine';
+import { currentPlayer } from './query';
+import { createGame, type GameConfig } from './setup';
+import type { Action, GameState } from './state';
+
+export interface PlayerSummary {
+  player: number;
+  /** 싸운 전투 (공격 + 방어, 수문장 포함) */
+  battles: number;
+  /** 한 번의 전투에서 낸 가장 높은 최종값 */
+  bestTotal: number;
+  /** 낸 아이템·전투 카드 수 */
+  cards: number;
+  /** 쓴 어빌리티 수 */
+  abilities: number;
+  /** 이동 주사위로 나아간 칸 수 합 */
+  steps: number;
+}
+
+function actor(s: GameState): number {
+  const p = s.pending;
+  return 'player' in p ? p.player : currentPlayer(s);
+}
+
+export function gameSummary(config: GameConfig, actions: readonly Action[]): PlayerSummary[] {
+  let state = createGame(config).state;
+  const out: PlayerSummary[] = state.players.map((p) => ({ player: p.id, battles: 0, bestTotal: 0, cards: 0, abilities: 0, steps: 0 }));
+  const ownerOf = (s: GameState, unit?: string) => (unit ? s.units.find((u) => u.id === unit)?.owner : undefined);
+  // 지금 전투의 [공격 쪽, 방어 쪽] 플레이어 (수문장은 undefined)
+  let fight: [number | undefined, number | undefined] = [undefined, undefined];
+  for (const a of actions) {
+    if (state.pending.kind === 'over') break;
+    const who = actor(state);
+    if ((a.type === 'item' || a.type === 'card') && a.item) out[who].cards += 1;
+    if (a.type === 'ability') out[who].abilities += 1;
+    const before = state;
+    const r = applyAction(state, a);
+    for (const e of r.events) {
+      if (e.type === 'battle-start' && e.target) {
+        const atk = ownerOf(before, e.unit) ?? ownerOf(r.state, e.unit);
+        const def = e.target.kind === 'unit' ? (ownerOf(before, e.target.id) ?? ownerOf(r.state, e.target.id)) : undefined;
+        fight = [atk, def];
+        for (const p of fight) if (p !== undefined) out[p].battles += 1;
+      }
+      if (e.type === 'battle-roll' && e.roll) {
+        const [atk, def] = fight;
+        if (atk !== undefined) out[atk].bestTotal = Math.max(out[atk].bestTotal, e.roll.attacker.total);
+        if (def !== undefined) out[def].bestTotal = Math.max(out[def].bestTotal, e.roll.defender.total);
+      }
+      if (e.type === 'move-roll' && e.steps) {
+        const o = ownerOf(before, e.unit);
+        if (o !== undefined) out[o].steps += e.steps;
+      }
+    }
+    state = r.state;
+  }
+  return out;
+}
