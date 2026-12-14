@@ -57,3 +57,22 @@ export function storeOngoing(g: OngoingGame | null): void {
     // 저장 공간이 없으면 이어 하기만 못 함
   }
 }
+
+/** 판 진행 속도 (1 보통 · 3 빠르게). 다음 판에도 그대로 */
+const SPEED_KEY = 'dbr-speed';
+
+export function loadSpeed(): number {
+  try {
+    return localStorage.getItem(SPEED_KEY) === '3' ? 3 : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function storeSpeed(v: number): void {
+  try {
+    localStorage.setItem(SPEED_KEY, String(v));
+  } catch {
+    // 막힌 브라우저: 이번 판만
+  }
+}

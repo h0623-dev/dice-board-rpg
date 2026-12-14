@@ -56,7 +56,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadReplays, loadSave, storeOngoing, storeReplays, storeSave } from './save';
+import { loadReplays, loadSave, loadSpeed, storeOngoing, storeReplays, storeSave, storeSpeed } from './save';
 import { sfx } from './sfx';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
@@ -155,6 +155,7 @@ export class FieldScene extends Scene {
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel }
       : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel };
     this.startedAt = new Date().toISOString();
+    this.speed = loadSpeed();
     this.actions = [];
     this.replayAt = 0;
     this.humans = new Set(this.data0.humans);
@@ -186,6 +187,9 @@ export class FieldScene extends Scene {
       this.actions = [...this.resumeFrom.record.actions];
       events.push({ type: 'setup', text: `↻ 하다 만 판을 이어 합니다 (${state.turn.number}턴)` });
     }
+    // 방 설정 알림
+    if (state.noBattle) events.push({ type: 'setup', text: '전투 없음 방: 상대와는 싸우지 않습니다 (수문장은 싸움)' });
+    if (this.data0.botLevel === 'easy' && !this.data0.replay) events.push({ type: 'setup', text: '봇 실력: 쉬움' });
     usePlayerColors(state.players.map((p) => p.alliance));
     // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
     const save0 = loadSave();
@@ -338,7 +342,7 @@ export class FieldScene extends Scene {
     const [mw, x0, y0] = [260, W - 268, this.L.top.h + 4];
     const items: [string, () => string | void][] = [
       [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
-      [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => void (this.speed = this.speed === 1 ? 3 : 1)],
+      [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ['진행 기록 보기', () => this.showLog()],
       ['규칙 안내', () => this.openGuide()],
       ['처음 화면으로', () => this.confirmLeave()],
