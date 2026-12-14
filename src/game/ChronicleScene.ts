@@ -1,7 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, chronicleLine, humanWon, mapStats, withOrder, type ChronicleEntry } from '../rules';
+import { MAPS, ORDERS, SIDE_NAMES, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
-import { loadSave, storeSave } from './save';
+import { loadReplays, loadSave, storeSave } from './save';
 import { COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
@@ -12,6 +12,7 @@ const TOP = 84;
  */
 export class ChronicleScene extends Scene {
   private list!: GameObjects.Container;
+  private replays: ReplaySave = { version: 1, items: [] };
   private scrollY = 0;
   private maxScroll = 0;
   private drag: { y: number; start: number; moved?: boolean } | null = null;
@@ -28,6 +29,7 @@ export class ChronicleScene extends Scene {
   create(): void {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
+    this.replays = loadReplays();
     this.scrollY = 0;
     this.list = this.add.container(0, 0);
     let y = TOP + 12;
@@ -112,7 +114,7 @@ export class ChronicleScene extends Scene {
   private entry(e: ChronicleEntry, y: number, W: number): number {
     const won = humanWon(e);
     const me = e.rows.filter((r) => r.human);
-    const h = 112;
+    const h = findReplay(this.replays, e.at) ? 132 : 112;
     this.list.add(this.add.rectangle(16, y, W - 32, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, won ? COLOR.goldN : COLOR.line));
     const d = new Date(e.at);
     const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -120,7 +122,13 @@ export class ChronicleScene extends Scene {
     this.list.add(text(this, W - 32, y + 24, won ? '승리' : '패배', 19, won ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}   등유 +${e.oil}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 64));
+    const rec = findReplay(this.replays, e.at);
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}   등유 +${e.oil}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 250 : W - 64));
+    // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
+    if (rec) {
+      const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
+      this.list.add(b);
+    }
     return y + h;
   }
 }
