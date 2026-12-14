@@ -1,7 +1,8 @@
 import type { Scene } from 'phaser';
 
 /**
- * 효과음: 녹음 파일 없이 Web Audio로 그 자리에서 만듦 (주사위 부딪는 딱 소리, 굴러가는 달그락, 판정 쿵, 돌진 휙).
+ * 효과음: 녹음 파일 없이 Web Audio로 그 자리에서 만듦 (주사위 부딪는 딱 소리, 굴러가는 달그락, 판정 쿵, 돌진 휙,
+ * 전쟁 북 둥, 말 발걸음과 등불 화륵, 차례·승리 나팔 — 기획서 18절 사운드).
  * 원작에서 팬들이 가장 그리워한 것이 주사위 굴림 소리 (docs/reference-analysis.md 2절).
  * 켬·끔은 이 기기에 저장. Web Audio가 없으면(일부 브라우저) 조용히 넘어감.
  */
@@ -116,5 +117,73 @@ export const sfx = {
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
     src.connect(f).connect(g).connect(ctx.destination);
     src.start(t, 0, 0.3);
+  },
+
+  /** 전쟁 북 「둥」 (굴리기 단추) */
+  drum(scene: Scene): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, t);
+    osc.frequency.exponentialRampToValueAtTime(48, t + 0.35);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.7, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.52);
+    // 북 가죽 치는 소리
+    burst(ctx, t, 180, 0.8, 0.09, 0.45);
+  },
+
+  /** 말이 발판에 내려앉는 톡 + 등불 켜지는 작은 화륵 */
+  step(scene: Scene): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    burst(ctx, t, 700 + Math.random() * 200, 2, 0.05, 0.16);
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer(ctx);
+    const f = ctx.createBiquadFilter();
+    f.type = 'highpass';
+    f.frequency.setValueAtTime(1800, t + 0.03);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.05, t + 0.07);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    src.connect(f).connect(g).connect(ctx.destination);
+    src.start(t + 0.03, Math.random() * 0.2, 0.22);
+  },
+
+  /** 짧은 나팔: 차례 시작은 두 음, 승리는 세 음 오르는 화음 */
+  horn(scene: Scene, win = false): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const notes = win ? [392, 494, 587, 784] : [392, 587];
+    const len = win ? 0.16 : 0.13;
+    notes.forEach((freq, i) => {
+      const at = t + i * len;
+      const end = at + (i === notes.length - 1 ? len * 3.5 : len * 1.1);
+      for (const [mul, vol] of [[1, 0.14], [2, 0.05], [3, 0.025]] as const) {
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = freq * mul;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 2200;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(vol, at + 0.025);
+        g.gain.setValueAtTime(vol, end - 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, end);
+        osc.connect(lp).connect(g).connect(ctx.destination);
+        osc.start(at);
+        osc.stop(end + 0.02);
+      }
+    });
   },
 };

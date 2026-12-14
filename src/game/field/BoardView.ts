@@ -4,6 +4,7 @@ import { assetId } from '../assets';
 import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
+import { sfx } from '../sfx';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
 import { COLOR, playerColor, TILE_STYLE, button, personalName, text } from '../theme';
 
@@ -611,6 +612,7 @@ export class BoardView {
         }),
       );
       tok.c.setPosition(p.x, p.y);
+      sfx.step(this.scene);
       this.pieceLayer.sort('y');
       this.pieceLayer.bringToTop(tok.c);
     }

@@ -318,6 +318,7 @@ export class FieldScene extends Scene {
       const a = this.rollAction;
       if (!a || this.busy) return;
       this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
+      sfx.drum(this);
       this.act(a);
     });
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
@@ -338,6 +339,7 @@ export class FieldScene extends Scene {
     const sub = text(this, 0, -28, `${this.state.turn.number}턴${order ? ` · ${order}` : ''}`, 18, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5);
     const big = text(this, 0, 12, `${this.state.players[pid].name}, 진군!`, 42, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5).setScale(1.8).setAlpha(0);
     const c = this.add.container(cx, cy, [band, sub, big]).setDepth(320).setScale(1, 0);
+    sfx.horn(this);
     this.tweens.add({ targets: c, scaleY: 1, duration: 150 / this.speed, ease: 'Quad.easeOut' });
     this.tweens.add({ targets: big, scale: 1, alpha: 1, duration: 260 / this.speed, delay: 90 / this.speed, ease: 'Back.easeOut' });
     this.tweens.add({ targets: c, alpha: 0, scaleY: 0.2, duration: 220 / this.speed, delay: 900 / this.speed, onComplete: () => c.destroy() });
@@ -873,6 +875,7 @@ export class FieldScene extends Scene {
     const rowH = rows.length > 4 ? 46 : 54;
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH);
     const got = this.recordGame();
+    sfx.horn(this, true);
     const [left, top] = [-bw / 2, -boxH / 2];
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
