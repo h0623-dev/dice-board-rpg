@@ -30,6 +30,8 @@ export interface ChronicleEntry {
   chessmen?: string[];
   /** 최소 진행 시간보다 빨리 끝나 등유를 받지 못함 [원작] */
   short?: boolean;
+  /** 온라인 대전 판 */
+  online?: boolean;
 }
 
 /** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
@@ -147,7 +149,7 @@ function parseStats(v: unknown): Record<string, ChessmanStat> {
 
 /** 끝난 판 → 연대기 한 줄 */
 /** playedMs: 이 판을 실제로 진행한 시간 (주면 최소 진행 시간 검사) */
-export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number): ChronicleEntry {
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false): ChronicleEntry {
   const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
   const rows: ChronicleRow[] = gameResult(s).map((r) => ({
     name: r.name,
@@ -161,7 +163,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
   const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
   const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}) };
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(online ? { online: true } : {}) };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */
@@ -266,6 +268,7 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'ten-lights', name: '열 개의 등불', how: '10판 이기기', now: save.wins, goal: 10 },
     { id: 'duelist', name: '결투가', how: '전투 20번 이기기 (최근 기록)', now: battles, goal: 20 },
     { id: 'swift', name: '질풍', how: '15턴 안에 이기기', now: fast ? 1 : 0, goal: 1 },
+    { id: 'far-light', name: '먼 곳의 등불', how: '온라인 판에서 이기기 (최근 기록)', now: save.entries.some((e) => e.online && humanWon(e)) ? 1 : 0, goal: 1 },
     { id: 'conqueror', name: '여섯 땅의 정복자', how: '모든 맵에서 이기기 (최근 기록)', now: mapIds.filter((m) => wonMaps.has(m)).length, goal: mapIds.length },
     { id: 'companions', name: '스무 동료', how: '체스맨 20장을 판에 내기', now: Object.keys(save.chessmen).length, goal: 20 },
     { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },

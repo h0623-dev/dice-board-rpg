@@ -30,8 +30,8 @@ import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanText, type ChatLine, type RoomIn, t
 
 export interface RoomHooks {
   send(client: string, msg: RoomOut): void;
-  /** 대기실 방 목록에 알림 (null = 방이 닫힘) */
-  report(summary: RoomSummary | null): void;
+  /** 대기실 방 목록에 알림 (null = 방이 닫힘). banned = 방장이 내보낸 기기 (빠른 입장이 이 방을 고르지 않게) */
+  report(summary: RoomSummary | null, banned?: string[]): void;
   now(): number;
   /** 타이머 하나: ms 뒤 tick() 부름. null = 끔 */
   setTimer(ms: number | null): void;
@@ -490,7 +490,7 @@ export class RoomCore {
 
   private changed(): void {
     for (const m of this.members.values()) if (m.connected) this.hooks.send(m.client, { t: 'room', room: this.view(m.client) });
-    this.hooks.report(this.summary());
+    this.hooks.report(this.summary(), [...this.banned]);
   }
 
   private say(line: ChatLine): void {

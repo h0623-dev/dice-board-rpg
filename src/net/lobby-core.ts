@@ -23,6 +23,8 @@ interface User {
 export class LobbyCore {
   readonly users = new Map<string, User>();
   readonly rooms = new Map<string, RoomSummary>();
+  /** 방마다 방장이 내보낸 기기 (빠른 입장에서 뺌) */
+  private readonly bans = new Map<string, Set<string>>();
   readonly chat: ChatLine[] = [];
   private next = 1;
 
@@ -72,7 +74,7 @@ export class LobbyCore {
         return this.create(client, title, password);
       }
       case 'quick': {
-        const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max);
+        const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client));
         open.sort((a, b) => b.players - a.players || a.number - b.number);
         if (open[0]) return this.hooks.send(client, { t: 'go', roomId: open[0].id });
         // 들어갈 방이 없으면 새로 만듦
@@ -91,7 +93,9 @@ export class LobbyCore {
   }
 
   /** 방 객체가 알려 온 방 상태 (gone = 닫힘) */
-  report(id: string, summary: RoomSummary | null): void {
+  report(id: string, summary: RoomSummary | null, banned: string[] = []): void {
+    if (banned.length) this.bans.set(id, new Set(banned));
+    else this.bans.delete(id);
     if (summary) this.rooms.set(id, summary);
     else if (!this.rooms.delete(id)) return;
     this.broadcast({ t: 'rooms', rooms: this.roomList() });

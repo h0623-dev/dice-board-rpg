@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -177,5 +177,16 @@ describe('칭호', () => {
     expect(first.now).toBe(1);
     expect(got.find((a) => a.id === 'ten-marches')!.now).toBe(6);
     expect(got.every((a) => a.now <= a.goal)).toBe(true);
+  });
+
+  it('온라인 판은 기록에 표시되고, 이기면 「먼 곳의 등불」 업적', () => {
+    const s = simulate(sampleConfig(3, 4)).state;
+    const winner = s.players.findIndex((_, i) => chronicleEntry(s, [i], 'x').rows[0].human);
+    const e = chronicleEntry(s, [winner], '2026-12-15T00:00:00Z', undefined, true);
+    expect(e.online).toBe(true);
+    expect(chronicleEntry(s, [winner], 'y').online).toBeUndefined();
+    const save = parseSave(JSON.stringify(addGame(emptySave(), e)));
+    expect(save.entries[0].online).toBe(true);
+    expect(achievements(save, MAPS.map((m) => m.id)).find((a) => a.id === 'far-light')!.now).toBe(1);
   });
 });

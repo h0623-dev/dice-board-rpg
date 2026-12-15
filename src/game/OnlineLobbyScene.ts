@@ -7,7 +7,8 @@ import { textInput } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
 import { COLOR, button, fitText, text } from './theme';
 
-const LIST_TOP = 184;
+const LIST_TOP = 198;
+const FILTER_KEY = 'dbr-room-filter';
 const ROW_H = 96;
 const BAD = '#ff8a8a';
 
@@ -23,6 +24,9 @@ export class OnlineLobbyScene extends Scene {
   private chatBox!: GameObjects.Container;
   private dialog: GameObjects.Container | null = null;
   private chatField: HTMLInputElement | null = null;
+  /** 대기 중인 방만 보기 [제안] */
+  private waitingOnly = false;
+  private filterBtn: GameObjects.Container | null = null;
   /** 지난번 접속자 (친구가 새로 들어오면 알림) */
   private seenUsers: Set<string> | null = null;
   private scrollY = 0;
@@ -124,7 +128,13 @@ export class OnlineLobbyScene extends Scene {
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     button(this, 12, 76, '방 만들기', () => this.createDialog(), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
     button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.session?.send({ t: 'quick' }), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
-    text(this, 18, 156, '방 목록 — 누르면 들어감 (진행 중이면 구경)', 17, COLOR.muted, { fontStyle: 'bold' });
+    text(this, 18, 170, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    try {
+      this.waitingOnly = localStorage.getItem(FILTER_KEY) === 'waiting';
+    } catch {
+      this.waitingOnly = false;
+    }
+    this.drawFilter();
     this.add.rectangle(0, this.listBottom, W, 2, COLOR.brass).setOrigin(0);
     // 채팅 입력: 「@이름 할 말」은 귓속말
     const input = textInput(this, 12, H - 74, W - 150, 60, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
@@ -162,10 +172,28 @@ export class OnlineLobbyScene extends Scene {
     this.drawChat(s);
   }
 
-  private drawRooms(rooms: RoomSummary[]): void {
+  /** 「대기 중인 방만」 단추: 누를 때마다 켬·끔 (이 기기에 저장) */
+  private drawFilter(): void {
+    const W = this.scale.width;
+    this.filterBtn?.destroy();
+    this.filterBtn = button(this, W - 232, 146, this.waitingOnly ? '● 대기 중인 방만' : '○ 대기 중인 방만', () => {
+      this.waitingOnly = !this.waitingOnly;
+      try {
+        localStorage.setItem(FILTER_KEY, this.waitingOnly ? 'waiting' : 'all');
+      } catch {
+        /* 막힌 브라우저 */
+      }
+      this.drawFilter();
+      if (this.session) this.drawRooms(this.session.rooms);
+    }, { w: 220, h: 48, size: 17, align: 'center', color: this.waitingOnly ? 0x2f6fd6 : COLOR.subtle });
+  }
+
+  private drawRooms(all: RoomSummary[]): void {
     const { width: W } = this.scale;
     this.list.removeAll(true);
-    if (rooms.length === 0) this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
+    const rooms = this.waitingOnly ? all.filter((r) => r.status === 'waiting') : all;
+    if (rooms.length === 0 && all.length > 0) this.list.add(text(this, W / 2, LIST_TOP + 60, `대기 중인 방이 없어요 (진행 중 ${all.length}개는 숨김)`, 18, COLOR.muted).setOrigin(0.5));
+    if (all.length === 0) this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
     rooms.forEach((r, i) => {
       const y = LIST_TOP + i * (ROW_H + 8);
       const playing = r.status === 'playing';

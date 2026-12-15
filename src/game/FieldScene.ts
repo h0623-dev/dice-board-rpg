@@ -357,7 +357,7 @@ export class FieldScene extends Scene {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
-    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs);
+    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net);
     let after = addGame(before, entry);
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;

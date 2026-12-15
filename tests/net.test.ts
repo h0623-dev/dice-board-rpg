@@ -249,6 +249,10 @@ describe('온라인 대기실', () => {
     expect(l.last('b', 'rooms')!.rooms.map((r) => r.title)).toEqual(['초보 환영']);
     await l.core.message('b', { t: 'quick' });
     expect(l.last('b', 'go')!.roomId).toBe(go.roomId);
+    // 방장이 보람을 내보냈으면 빠른 입장은 그 방을 고르지 않고 새 방을 만듦
+    l.core.report(go.roomId, { id: go.roomId, number: 1, title: '초보 환영', mapName: 'x', mode: '개인전', players: 1, max: 6, cap: null, rule: '정식전', status: 'waiting', locked: false }, ['b']);
+    await l.core.message('b', { t: 'quick' });
+    expect(l.created.at(-1)).toBe('보람의 방');
     l.core.report(go.roomId, null);
     expect(l.last('b', 'rooms')!.rooms).toEqual([]);
     // 들어갈 방이 없으면 새로 만듦

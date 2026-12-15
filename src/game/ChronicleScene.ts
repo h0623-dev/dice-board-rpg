@@ -157,7 +157,7 @@ export class ChronicleScene extends Scene {
     this.list.add(this.add.rectangle(16, y, W - 32, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, won ? COLOR.goldN : COLOR.line));
     const d = new Date(e.at);
     const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    this.list.add(fitText(text(this, 32, y + 24, `${when} · ${e.mapName}${e.team ? ' · 팀전' : ''}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 180));
+    this.list.add(fitText(text(this, 32, y + 24, `${when}${e.online ? ' · 온라인' : ''} · ${e.mapName}${e.team ? ' · 팀전' : ''}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 180));
     this.list.add(text(this, W - 32, y + 24, won ? '승리' : '패배', 19, won ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');

@@ -63,8 +63,9 @@ export class Lobby extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/report' && req.method === 'POST') {
-      const v = (await req.json()) as { id: string; summary: RoomSummary | null };
-      this.core.report(v.id, v.summary);
+      const v = (await req.json()) as { id: string; summary: RoomSummary | null; banned?: unknown };
+      const banned = Array.isArray(v.banned) ? v.banned.filter((x): x is string => typeof x === 'string').slice(0, 100) : [];
+      this.core.report(v.id, v.summary, banned);
       return new Response('ok');
     }
     const a = accept(req);
@@ -142,10 +143,10 @@ export class Room extends DurableObject<Env> {
           ws.close(4003, '입장 거절');
         }
       },
-      report: (summary) => {
+      report: (summary, banned = []) => {
         if (!summary && this.core === core) this.core = null; // 모두 나간 방은 닫음
         const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('main'));
-        this.ctx.waitUntil(lobby.fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ id, summary }) }).then(() => undefined, () => undefined));
+        this.ctx.waitUntil(lobby.fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ id, summary, banned }) }).then(() => undefined, () => undefined));
       },
       now: () => Date.now(),
       setTimer: (ms) => {
