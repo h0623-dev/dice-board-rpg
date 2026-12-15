@@ -1,6 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
 import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
+import { shareText } from './device';
+import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
@@ -14,6 +16,8 @@ const TOP = 84;
 export class ChronicleScene extends Scene {
   private list!: GameObjects.Container;
   private replays: ReplaySave = { version: 1, items: [] };
+  /** 판 시각 → 받아 둔 다시보기 주소 (같은 판을 두 번 올리지 않음) */
+  private shared = new Map<string, string>();
   private scrollY = 0;
   private maxScroll = 0;
   private drag: { y: number; start: number; moved?: boolean } | null = null;
@@ -162,12 +166,47 @@ export class ChronicleScene extends Scene {
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 250 : W - 64));
+    const canShare = !!rec && !!serverUrl();
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
       this.list.add(b);
     }
+    // 지난 판도 다시보기 주소로 공유 [제안 2026-12-15]
+    if (rec && canShare) {
+      const sb: GameObjects.Container = button(this, W - 312, y + h - 52, '공유 ↗', () => !this.dragMoved && void this.share(e, rec, sb), { w: 104, h: 48, size: 18, align: 'center', color: COLOR.subtle });
+      this.list.add(sb);
+    }
     return y + h;
+  }
+
+  /** 지난 판 기록을 서버에 맡기고 다시보기 주소를 공유 */
+  private async share(e: ChronicleEntry, rec: NonNullable<ReturnType<typeof findReplay>>, btn: GameObjects.Container): Promise<void> {
+    const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
+    let url = this.shared.get(e.at);
+    if (!url) {
+      label?.setText('올리는 중…');
+      try {
+        url = await shareReplay(rec);
+        this.shared.set(e.at, url);
+      } catch (err) {
+        label?.setText('공유 ↗');
+        this.toast(`다시보기 주소를 받지 못했어요 — ${(err as Error).message}`);
+        return;
+      }
+      label?.setText('공유 ↗');
+    }
+    const body = `굴려라 기사단 · ${e.mapName} — 「${chronicleLine(e, SIDE_NAMES)}」 — 이 판 다시보기 ▶`;
+    const how = await shareText('굴려라 기사단', body, url);
+    if (how === 'copied') this.toast('이 판 다시보기 주소를 복사했어요 (7일 동안 볼 수 있음)');
+    else if (how === 'failed') this.toast('공유하지 못했어요');
+  }
+
+  /** 화면 아래 잠깐 뜨는 알림 */
+  private toast(msg: string): void {
+    const { width: W, height: H } = this.scale;
+    const t = fitText(text(this, W / 2, H - 90, msg, 18, COLOR.ink, { backgroundColor: '#1a1410', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(50), W - 40);
+    this.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 400, onComplete: () => t.destroy() });
   }
 }
