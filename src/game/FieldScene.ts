@@ -15,6 +15,8 @@ import {
   CHAPTERS,
   rivalryTitle,
   addReplay,
+  newAchievements,
+  MAPS,
   packReplay,
   replayConfig,
   type OngoingGame,
@@ -356,7 +358,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[] } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -368,7 +370,8 @@ export class FieldScene extends Scene {
     if (day && mine) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short };
+    const feats = newAchievements(before, after, MAPS.map((m) => m.id)).map((a) => a.name);
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -816,11 +819,11 @@ export class FieldScene extends Scene {
     (parts[1] as GameObjects.Rectangle).setInteractive().on('pointerdown', () => this.closePopup());
   }
 
-  private toast(value: string): void {
-    const t = text(this, this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + 24, value, 18, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
+  private toast(value: string, hold = 2200, color: string = COLOR.ink): void {
+    const t = text(this, this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + 24, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
-    this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 300, onComplete: () => t.destroy() });
+    this.tweens.add({ targets: t, alpha: 0, delay: hold, duration: 300, onComplete: () => t.destroy() });
   }
 
   // ─── 진행 ─────────────────────────────────────────
@@ -1492,6 +1495,8 @@ export class FieldScene extends Scene {
         this.toast(`오늘의 순위표에 올렸어요${place ? ` · ${place}` : ''}`);
       });
     }
+    // 새로 이룬 칭호 알림 [제안]
+    if (got?.feats.length) this.time.delayedCall(day ? 2600 : 500, () => this.toast(`★ 칭호를 얻었어요: ${got.feats.map((f) => `「${f}」`).join(' ')}`, 4000, COLOR.gold));
     this.gameOver.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
   }

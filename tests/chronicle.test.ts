@@ -189,4 +189,21 @@ describe('칭호', () => {
     expect(save.entries[0].online).toBe(true);
     expect(achievements(save, MAPS.map((m) => m.id)).find((a) => a.id === 'far-light')!.now).toBe(1);
   });
+
+  it('새로 이룬 칭호만 알림, 오늘의 도전 7일 연속', async () => {
+    const { newAchievements, addDaily } = await import('../src/rules');
+    const ids = MAPS.map((m) => m.id);
+    const s = simulate(sampleConfig(3, 4)).state;
+    const winner = s.players.findIndex((_, i) => chronicleEntry(s, [i], 'x').rows[0].human);
+    const one = addGame(emptySave(), chronicleEntry(s, [winner], 'a'));
+    expect(newAchievements(emptySave(), one, ids).map((a) => a.id)).toContain('first-light');
+    const two = addGame(one, chronicleEntry(s, [winner], 'b'));
+    expect(newAchievements(one, two, ids).map((a) => a.id)).not.toContain('first-light');
+    let daily = addDaily(null, '2026-12-01', 2, 20);
+    for (let d = 2; d <= 6; d++) daily = addDaily(daily, `2026-12-0${d}`, 2, 20);
+    const six = { ...two, daily };
+    const seven = { ...two, daily: addDaily(daily, '2026-12-07', 2, 20) };
+    expect(achievements(six, ids).find((a) => a.id === 'unfading')!.now).toBe(6);
+    expect(newAchievements(six, seven, ids).map((a) => a.id)).toEqual(['unfading']);
+  });
 });

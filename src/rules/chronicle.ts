@@ -272,6 +272,13 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'conqueror', name: '여섯 땅의 정복자', how: '모든 맵에서 이기기 (최근 기록)', now: mapIds.filter((m) => wonMaps.has(m)).length, goal: mapIds.length },
     { id: 'companions', name: '스무 동료', how: '체스맨 20장을 판에 내기', now: Object.keys(save.chessmen).length, goal: 20 },
     { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },
+    { id: 'unfading', name: '꺼지지 않는 등불', how: '오늘의 도전 7일 연속 하기', now: Math.max(save.daily?.bestStreak ?? 0, save.daily?.streak ?? (save.daily ? 1 : 0)), goal: 7 },
   ];
   return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
+}
+
+/** 이번 판으로 새로 이룬 칭호 (결과 화면 알림) */
+export function newAchievements(before: ChronicleSave, after: ChronicleSave, mapIds: readonly string[]): Achievement[] {
+  const had = new Set(achievements(before, mapIds).filter((a) => a.now >= a.goal).map((a) => a.id));
+  return achievements(after, mapIds).filter((a) => a.now >= a.goal && !had.has(a.id));
 }
