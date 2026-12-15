@@ -4,6 +4,7 @@ import { leather } from './chrome';
 import { LobbySession, RoomSession, online, serverUrl } from './net';
 import { loadSave } from './save';
 import { textInput } from './textInput';
+import { loadFriends, toggleFriend } from './friends';
 import { COLOR, button, fitText, text } from './theme';
 
 const LIST_TOP = 184;
@@ -21,6 +22,9 @@ export class OnlineLobbyScene extends Scene {
   private list!: GameObjects.Container;
   private chatBox!: GameObjects.Container;
   private dialog: GameObjects.Container | null = null;
+  private chatField: HTMLInputElement | null = null;
+  /** 지난번 접속자 (친구가 새로 들어오면 알림) */
+  private seenUsers: Set<string> | null = null;
   private scrollY = 0;
   private maxScroll = 0;
   private listBottom = 0;
@@ -33,6 +37,8 @@ export class OnlineLobbyScene extends Scene {
   create(): void {
     const { width: W, height: H } = this.scale;
     this.dialog = null;
+    this.chatField = null;
+    this.seenUsers = null;
     this.scrollY = 0;
     this.listBottom = Math.round(H * 0.5);
     leather(this, 0, 0, W, H);
@@ -122,6 +128,7 @@ export class OnlineLobbyScene extends Scene {
     this.add.rectangle(0, this.listBottom, W, 2, COLOR.brass).setOrigin(0);
     // 채팅 입력: 「@이름 할 말」은 귓속말
     const input = textInput(this, 12, H - 74, W - 150, 60, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
+    this.chatField = input.field;
     const sendChat = () => {
       const v = input.field.value.trim();
       if (!v) return;
@@ -185,12 +192,20 @@ export class OnlineLobbyScene extends Scene {
     const { width: W, height: H } = this.scale;
     this.chatBox.removeAll(true);
     const top = this.listBottom + 10;
-    const names = s.users.join(', ');
-    this.chatBox.add(fitText(text(this, 18, top, `접속자 ${s.users.length}명 · ${names}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
+    // 친구가 새로 들어오면 알림
+    const friends = new Set(loadFriends());
+    if (this.seenUsers && s.status === 'open') for (const u of s.users) if (friends.has(u) && !this.seenUsers.has(u)) this.toast(`★ 친구 ${u} 님이 접속했습니다`);
+    if (s.status === 'open' && s.users.length) this.seenUsers = new Set(s.users);
+    // 접속자 줄: 누르면 접속자·친구 창 (친구 먼저, ★)
+    const order = [...s.users].sort((a, b) => Number(friends.has(b)) - Number(friends.has(a)));
+    const names = order.map((u) => (friends.has(u) ? `★${u}` : u)).join(', ');
+    const nf = s.users.filter((u) => friends.has(u)).length;
+    this.chatBox.add(button(this, 12, top - 6, `접속자 ${s.users.length}명${nf ? ` · 친구 ${nf}명` : ''} ▶`, () => this.usersDialog(), { w: 250, h: 48, size: 17, color: COLOR.subtle }));
+    this.chatBox.add(fitText(text(this, 272, top + 18, names, 17, COLOR.muted).setOrigin(0, 0.5), W - 290));
     const lineH = 28;
-    const area = H - 86 - (top + 36);
+    const area = H - 86 - (top + 50);
     const fit = Math.max(1, Math.floor(area / lineH));
-    s.chat.slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 36 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
+    s.chat.slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 50 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
   }
 
   // ─── 방 ────────────────────────────────────────────
@@ -224,6 +239,52 @@ export class OnlineLobbyScene extends Scene {
     };
     c.add(button(this, 70, H / 2 + 40, '만들기', make, { w: (W - 160) / 2, h: 64, size: 22, align: 'center' }));
     c.add(button(this, 90 + (W - 160) / 2, H / 2 + 40, '그만두기', () => this.closeDialog(), { w: (W - 160) / 2, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
+    this.dialog = c;
+  }
+
+  /** 접속자·친구 창 [제안]: 귓속말 준비, 친구 넣기·빼기 (친구는 이 기기에 이름으로 저장) */
+  private usersDialog(): void {
+    const s = this.session;
+    if (!s) return;
+    const { width: W, height: H } = this.scale;
+    this.closeDialog();
+    const friends = loadFriends();
+    const online2 = new Set(s.users);
+    const rows: { name: string; on: boolean }[] = [
+      ...s.users.filter((u) => friends.includes(u)).map((name) => ({ name, on: true })),
+      ...s.users.filter((u) => !friends.includes(u)).map((name) => ({ name, on: true })),
+      ...friends.filter((f) => !online2.has(f)).map((name) => ({ name, on: false })),
+    ].slice(0, 14);
+    const c = this.add.container(0, 0).setDepth(100);
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', () => this.closeDialog()));
+    const boxH = Math.min(H - 80, 130 + Math.max(1, rows.length) * 62);
+    const y0 = (H - boxH) / 2;
+    c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(text(this, 40, y0 + 34, `접속자 ${s.users.length}명 · 친구 ${friends.length}명`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    c.add(button(this, W - 132, y0 + 10, '닫기', () => this.closeDialog(), { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    if (!rows.length) c.add(text(this, 40, y0 + 90, '아무도 없습니다', 19, COLOR.muted));
+    rows.forEach((r, i) => {
+      const y = y0 + 76 + i * 62;
+      const isFriend = friends.includes(r.name);
+      const me = r.name === s.name;
+      const label = `${isFriend ? '★ ' : ''}${r.name}${me ? ' (나)' : ''}${r.on ? '' : ' · 접속 안 함'}`;
+      c.add(fitText(text(this, 40, y + 26, label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));
+      if (me) return;
+      if (r.on)
+        c.add(button(this, W - 336, y, '귓속말', () => {
+          this.closeDialog();
+          if (this.chatField) {
+            this.chatField.value = `@${r.name} `;
+            this.chatField.focus();
+          }
+        }, { w: 130, h: 52, size: 18, align: 'center' }));
+      c.add(button(this, W - 196, y, isFriend ? '친구 빼기' : '친구 넣기', () => {
+        const added = toggleFriend(r.name);
+        this.toast(added ? `★ ${r.name} 님을 친구로 넣었습니다` : `${r.name} 님을 친구에서 뺐습니다`);
+        this.usersDialog();
+        if (this.session) this.drawChat(this.session);
+      }, { w: 160, h: 52, size: 18, align: 'center', color: isFriend ? COLOR.subtle : 0x2f6fd6 }));
+    });
     this.dialog = c;
   }
 
