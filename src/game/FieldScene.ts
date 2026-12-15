@@ -72,7 +72,7 @@ import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeRepl
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
-import { online, type RoomSession } from './net';
+import { online, storeRejoin, type RoomSession } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
@@ -422,6 +422,7 @@ export class FieldScene extends Scene {
     const sub = text(this, W / 2, H / 2 - 34, '남은 내 차례는 자동으로 진행됩니다', 17, COLOR.muted).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg, sub]).setDepth(980);
     const leave = () => {
+      storeRejoin(null);
       online.room?.close();
       online.room = null;
       this.scene.start('online');

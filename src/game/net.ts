@@ -6,6 +6,36 @@ const CLIENT_KEY = 'dbr-client';
 /** 편성 창(혼자 하기 대기방의 편성 화면)에서 온라인 대기방으로 돌아올 때 넘기는 편성 (registry 열쇠) */
 export const ONLINE_UNITS_KEY = 'online-units';
 const SERVER_KEY = 'dbr-server';
+const REJOIN_KEY = 'dbr-online-game';
+/** 하던 온라인 판으로 돌아갈 수 있는 시간 (그 뒤로는 판이 끝났을 것으로 봄) */
+const REJOIN_MS = 3 * 60 * 60 * 1000;
+
+/** 하던 온라인 판 (창을 닫거나 새로 고침해도 처음 화면에서 돌아가기) [제안] */
+export interface Rejoin {
+  roomId: string;
+  name: string;
+  at: number;
+}
+
+export function loadRejoin(): Rejoin | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(REJOIN_KEY) ?? 'null') as Rejoin | null;
+    if (!v || typeof v.roomId !== 'string' || !/^[a-z0-9]{1,40}$/i.test(v.roomId) || typeof v.at !== 'number') return null;
+    if (Date.now() - v.at > REJOIN_MS) return null;
+    return { roomId: v.roomId, name: typeof v.name === 'string' ? v.name : '', at: v.at };
+  } catch {
+    return null;
+  }
+}
+
+export function storeRejoin(v: Rejoin | null): void {
+  try {
+    if (v) localStorage.setItem(REJOIN_KEY, JSON.stringify(v));
+    else localStorage.removeItem(REJOIN_KEY);
+  } catch {
+    /* 막힌 브라우저 */
+  }
+}
 /** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */
 const PUBLIC_SERVER = 'https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev';
 
@@ -200,7 +230,7 @@ export class RoomSession {
 
   constructor(
     readonly roomId: string,
-    name: string,
+    readonly name: string,
     password = '',
   ) {
     this.link = new Link(
@@ -219,6 +249,8 @@ export class RoomSession {
     switch (m.t) {
       case 'room':
         this.view = m.room;
+        // 판이 이미 끝난 방이면 돌아갈 판이 없음
+        if (m.room.phase === 'waiting' && loadRejoin()?.roomId === this.roomId) storeRejoin(null);
         break;
       case 'chat':
         this.chat.push(m.line);
@@ -229,12 +261,15 @@ export class RoomSession {
         break;
       case 'denied':
         this.denied = m.text;
+        if (loadRejoin()?.roomId === this.roomId) storeRejoin(null);
         break;
       case 'game': {
         // 같은 판에 다시 붙었으면 행동 목록만 바꿈 (앞부분은 같음)
         const same = this.game && this.game.seed === m.game.seed && !this.ended;
         this.game = m.game;
         this.actions = [...m.game.actions];
+        // 내 자리가 있는 판이면 기억 (창을 닫아도 처음 화면에서 돌아오게)
+        if (m.game.you !== null) storeRejoin({ roomId: this.roomId, name: this.name, at: Date.now() });
         if (!same) {
           this.auto.clear();
           this.ended = false;
@@ -252,6 +287,7 @@ export class RoomSession {
         break;
       case 'ended':
         this.ended = true;
+        storeRejoin(null);
         break;
     }
     this.emit();

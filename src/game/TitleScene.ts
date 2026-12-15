@@ -6,6 +6,7 @@ import { MAPS, dailyConfig, dayKey, resumeState } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
+import { RoomSession, loadRejoin, online, serverUrl } from './net';
 
 const TITLE = '다이스 소환사';
 const SUBTITLE = '등불 전쟁 연대기';
@@ -105,7 +106,15 @@ export class TitleScene extends Scene {
       });
     }
     // 온라인 대전: 대기실 (방 목록·채팅)
-    button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
+    // 하던 온라인 판이 있으면 그 판으로 돌아가기 (자리는 판이 끝날 때까지 서버에 남음)
+    const rejoin = serverUrl() ? loadRejoin() : null;
+    if (rejoin)
+      button(this, 100, by - 84, '⚔ 하던 온라인 판으로 돌아가기', () => this.afterAssets(() => {
+        online.room?.close();
+        online.room = new RoomSession(rejoin.roomId, rejoin.name || loadSave().name || '손님');
+        this.scene.start('online-room');
+      }), { w: 520, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
+    else button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
       [0x7b4bb5, 0xa98ae0],
