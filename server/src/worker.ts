@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
-import { addEntry, boardView, dayAccepted, parseBoard, verifyDaily } from '../../src/net/daily-board';
+import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
 import { NAME_MAX, TITLE_MAX, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
 export interface Env {
@@ -25,7 +25,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby' || url.pathname === '/daily') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
@@ -75,7 +75,7 @@ export class Lobby extends DurableObject<Env> {
       this.core.report(v.id, v.summary, banned);
       return new Response('ok');
     }
-    if (url.pathname === '/daily') return this.daily(req, url);
+    if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
     const a = accept(req);
     if (a instanceof Response) return a;
     const { client, name, socket } = a;
@@ -101,6 +101,18 @@ export class Lobby extends DurableObject<Env> {
   /** GET /daily?day=&client= → 순위표. POST /daily {day, client, name, actions} → 확인 뒤 올리고 순위표 */
   async daily(req: Request, url: URL): Promise<Response> {
     const store = this.ctx.storage;
+    if (req.method === 'GET' && url.pathname === '/daily/replay') {
+      // 순위표 n번째 기록의 판 다시보기
+      const day = url.searchParams.get('day') ?? '';
+      if (!dayAccepted(day, Date.now())) return json({ error: '날짜가 올바르지 않습니다' }, 400);
+      const board = parseBoard(await store.get(`daily:${day}`));
+      const client = clientAt(board, Number(url.searchParams.get('place')));
+      if (!client) return json({ error: '없는 순위입니다' }, 404);
+      const actions = await store.get(replayKey(day, client));
+      if (!Array.isArray(actions)) return json({ error: '이 기록은 판 기록이 남아 있지 않습니다' }, 404);
+      const e = board.find((x) => x.client === client)!;
+      return json({ name: e.name, rank: e.rank, turns: e.turns, actions });
+    }
     if (req.method === 'GET') {
       const day = url.searchParams.get('day') ?? '';
       if (!dayAccepted(day, Date.now())) return json({ error: '날짜가 올바르지 않습니다' }, 400);
@@ -126,9 +138,21 @@ export class Lobby extends DurableObject<Env> {
     const key = `daily:${day}`;
     const board = addEntry(parseBoard(await store.get(key)), { name, client, rank: r.rank, turns: r.turns, at: Date.now() });
     await store.put(key, board);
-    // 사흘 넘은 순위표는 지움
+    // 이번 기록이 그 기기의 가장 좋은 기록으로 남았으면 판 기록도 저장 (다시보기용)
+    const kept = board.find((x) => x.client === client);
+    if (kept && kept.rank === r.rank && kept.turns === r.turns) await store.put(replayKey(day, client), v.actions);
+    // 순위표 밖으로 밀려난 판 기록은 지움
+    const listed = new Set(board.map((x) => replayKey(day, x.client)));
+    const recs = await store.list({ prefix: `dailyrec:${day}:` });
+    const out = [...recs.keys()].filter((k) => !listed.has(k));
+    if (out.length) await store.delete(out.slice(0, 128));
+    // 사흘 넘은 순위표와 판 기록은 지움
     const old = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (i + 3) * 86_400_000).toISOString().slice(0, 10));
     await store.delete(old.map((d) => `daily:${d}`));
+    for (const d of old) {
+      const keys = [...(await store.list({ prefix: `dailyrec:${d}:`, limit: 128 })).keys()];
+      if (keys.length) await store.delete(keys);
+    }
     return json({ ...boardView(day, board, client), got: r });
   }
 }

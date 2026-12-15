@@ -95,3 +95,13 @@ export function parseBoard(v: unknown): BoardEntry[] {
   const int = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n > 0;
   return v.filter((x): x is BoardEntry => !!x && typeof x === 'object' && typeof x.name === 'string' && typeof x.client === 'string' && int(x.rank) && int(x.turns) && typeof x.at === 'number').slice(0, BOARD_MAX);
 }
+
+/** 순위표 기록의 판 기록 저장 열쇠 (다시보기용) */
+export function replayKey(day: string, client: string): string {
+  return `dailyrec:${day}:${client}`;
+}
+
+/** 순위표 n번째(1부터) 자리의 기기 번호 */
+export function clientAt(board: readonly BoardEntry[], place: number): string | null {
+  return Number.isInteger(place) && place >= 1 && place <= board.length ? board[place - 1].client : null;
+}

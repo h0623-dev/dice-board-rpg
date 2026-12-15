@@ -1,7 +1,9 @@
 // 오늘의 도전 순위표 창 [제안] (2026-12-15). 처음 화면과 결과 화면에서 같이 씀.
 import type { GameObjects, Scene } from 'phaser';
 import type { BoardRow, BoardView } from '../net/daily-board';
-import { getDailyBoard } from './net';
+import { dailyConfig, packReplay } from '../rules';
+import type { FieldData } from './FieldScene';
+import { getDailyBoard, getDailyReplay } from './net';
 import { COLOR, button, fitText, text } from './theme';
 
 const DEPTH = 900;
@@ -19,7 +21,8 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
   c.add(text(scene, W / 2, py + 78, `${day} · 1위가 위, 같으면 턴이 짧은 쪽`, 17, COLOR.muted).setOrigin(0.5));
   c.add(button(scene, px + pw / 2 - 90, py + ph - 72, '닫기', () => c.destroy(), { w: 180, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
   const body = scene.add.container(0, 0);
-  c.add(body);
+  const note = text(scene, W / 2, py + ph - 152, '', 18, COLOR.gold).setOrigin(0.5);
+  c.add([body, note]);
   const draw = (v: BoardView | string) => {
     if (!c.scene) return; // 이미 닫음
     body.removeAll(true);
@@ -44,10 +47,30 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
         text(scene, px + pw - 30, y, `${r.turns}턴`, 19, color, style).setOrigin(1, 0.5),
       ];
     };
-    v.rows.forEach((r, i) => body.add(line(r, top + rowH / 2 + i * rowH)));
+    v.rows.forEach((r, i) => {
+      const y = top + rowH / 2 + i * rowH;
+      body.add(line(r, y));
+      // 줄을 누르면 그 사람의 판 다시보기 [제안]
+      const hit = scene.add.rectangle(px + 12, y - rowH / 2, pw - 24, rowH, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+      hit.on('pointerdown', () => void watch(r));
+      body.add(hit);
+    });
     const foot = top + rowH * v.rows.length + 22;
     if (v.mine && !v.rows.some((r) => r.you)) body.add(line(v.mine, foot + rowH / 2));
-    body.add(text(scene, W / 2, py + ph - 96, `${v.total}명이 올렸어요${v.mine ? ` · 나는 ${v.mine.place}번째` : ''}`, 18, COLOR.muted).setOrigin(0.5));
+    body.add(text(scene, W / 2, py + ph - 124, `${v.total}명이 올렸어요${v.mine ? ` · 나는 ${v.mine.place}번째` : ''}`, 18, COLOR.muted).setOrigin(0.5));
+    body.add(text(scene, W / 2, py + ph - 96, '줄을 누르면 그 판을 다시 봅니다', 17, COLOR.muted).setOrigin(0.5));
+  };
+  let loading = false;
+  const watch = async (r: BoardRow) => {
+    if (loading) return;
+    loading = true;
+    note.setText(`${r.place}번째 ${r.name} 님의 판을 받는 중…`);
+    const rec = await getDailyReplay(day, r.place);
+    loading = false;
+    if (!c.scene) return;
+    if (typeof rec === 'string') return void note.setText(rec);
+    const { config } = dailyConfig(day, rec.name);
+    scene.scene.start('field', { humans: [], replay: packReplay(config, rec.actions, `daily:${day}`), replayHome: 'title' } satisfies FieldData);
   };
   if (view) draw(view);
   else {

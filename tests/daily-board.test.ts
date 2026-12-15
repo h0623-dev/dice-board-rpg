@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyAction, botAction, createGame, dailyConfig, easyBotAction, legalActions, type Action } from '../src/rules';
-import { addEntry, boardView, dayAccepted, parseBoard, verifyDaily, type BoardEntry } from '../src/net/daily-board';
+import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily, type BoardEntry } from '../src/net/daily-board';
 
 const DAY = '2026-12-15';
 
@@ -79,5 +79,14 @@ describe('오늘의 도전 순위표', () => {
     expect(dayAccepted('2026-12-16', now)).toBe(true);
     expect(dayAccepted('2026-12-17', now)).toBe(false);
     expect(dayAccepted('어제', now)).toBe(false);
+  });
+
+  it('순위 자리로 기기 찾기 (다시보기)', () => {
+    const b: BoardEntry[] = [{ name: '가', client: 'a', rank: 1, turns: 9, at: 1 }, { name: '나', client: 'b', rank: 2, turns: 9, at: 2 }];
+    expect(clientAt(b, 2)).toBe('b');
+    expect(clientAt(b, 0)).toBeNull();
+    expect(clientAt(b, 3)).toBeNull();
+    expect(clientAt(b, 1.5)).toBeNull();
+    expect(replayKey(DAY, 'a')).toBe('dailyrec:2026-12-15:a');
   });
 });

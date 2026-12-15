@@ -66,6 +66,11 @@ export async function postDaily(day: string, name: string, actions: readonly Act
   return dailyFetch('/daily', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ day, client: clientId(), name, actions }) });
 }
 
+/** 순위표 n번째 기록의 판 기록 (다시보기용) */
+export async function getDailyReplay(day: string, place: number): Promise<{ name: string; rank: number; turns: number; actions: Action[] } | string> {
+  return dailyFetch(`/daily/replay?${query({ day, place: String(place) })}`);
+}
+
 async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | string> {
   const base = serverUrl();
   if (!base) return '온라인 서버가 없습니다';

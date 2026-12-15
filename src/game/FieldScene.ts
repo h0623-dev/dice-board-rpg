@@ -89,6 +89,8 @@ export interface FieldData {
   turnTime?: number | null;
   /** 판 기록 다시보기: 이 기록대로 돌림 (사람 없음, 연대기에 적지 않음) */
   replay?: ReplayRecord;
+  /** 다시보기가 끝나면 돌아갈 화면 (비우면 연대기) */
+  replayHome?: 'title' | 'chronicle';
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -1458,7 +1460,8 @@ export class FieldScene extends Scene {
     } else if (this.data0.replay) {
       // 다시보기: 처음부터 다시 · 연대기로
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));
-      this.gameOver.add(button(this, left + 36 + bwid, by, '연대기로', () => this.scene.start('chronicle'), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      const home = this.data0.replayHome ?? 'chronicle';
+      this.gameOver.add(button(this, left + 36 + bwid, by, home === 'title' ? '처음으로' : '연대기로', () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
       const again: [string, () => void] = series
         ? seriesDone(series)
