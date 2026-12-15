@@ -2,7 +2,7 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { MAPS, dailyConfig, dayKey, resumeState } from '../rules';
+import { MAPS, dailyConfig, dayKey, prevDay, resumeState } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
@@ -142,7 +142,14 @@ export class TitleScene extends Scene {
     const save = loadSave();
     const rec = save.daily?.day === day ? save.daily : null;
     const map = MAPS.find((mm) => mm.id === dailyConfig(day).config.map.id);
-    const label = rec ? `오늘의 도전 · 최고 ${rec.bestRank}위 (${rec.tries}번 함)` : `오늘의 도전 · ${map?.name ?? ''}`;
+    // 연속 도전 [제안]: 오늘 했으면 며칠째인지, 어제까지 이어 왔으면 오늘 하면 며칠째가 되는지
+    const streak = rec?.streak ?? 1;
+    const alive = !rec && save.daily?.day === prevDay(day) ? (save.daily.streak ?? 1) + 1 : 0;
+    const label = rec
+      ? `오늘의 도전 · 최고 ${rec.bestRank}위${streak > 1 ? ` · 연속 ${streak}일` : ` (${rec.tries}번 함)`}`
+      : alive
+        ? `오늘의 도전 · 하면 연속 ${alive}일!`
+        : `오늘의 도전 · ${map?.name ?? ''}`;
     button(this, 100, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: serverUrl() ? 400 : 520, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
     // 순위표 (온라인 서버가 있을 때) [제안]
     if (serverUrl()) button(this, 508, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });

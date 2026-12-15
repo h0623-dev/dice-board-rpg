@@ -34,13 +34,27 @@ export interface DailyRecord {
   bestRank: number;
   /** 그 순위일 때 가장 짧은 턴 */
   bestTurns: number;
+  /** 며칠째 이어서 도전했나 [제안] (예전 기록엔 없음 → 1) */
+  streak?: number;
+  /** 지금까지 가장 긴 연속 도전 */
+  bestStreak?: number;
+}
+
+/** 'YYYY-MM-DD'의 앞날 */
+export function prevDay(day: string): string {
+  const t = Date.parse(`${day}T00:00:00Z`) - 86_400_000;
+  return new Date(t).toISOString().slice(0, 10);
 }
 
 /** 오늘 결과를 더함. 날짜가 바뀌었으면 새로 시작 */
 export function addDaily(rec: DailyRecord | null, day: string, rank: number, turns: number): DailyRecord {
-  if (!rec || rec.day !== day) return { day, tries: 1, bestRank: rank, bestTurns: turns };
+  if (!rec || rec.day !== day) {
+    // 어제도 했으면 이어서, 아니면 1일부터
+    const streak = rec && rec.day === prevDay(day) ? (rec.streak ?? 1) + 1 : 1;
+    return { day, tries: 1, bestRank: rank, bestTurns: turns, streak, bestStreak: Math.max(streak, rec?.bestStreak ?? rec?.streak ?? 1) };
+  }
   const better = rank < rec.bestRank || (rank === rec.bestRank && turns < rec.bestTurns);
-  return { day, tries: rec.tries + 1, bestRank: better ? rank : rec.bestRank, bestTurns: better ? turns : rec.bestTurns };
+  return { ...rec, day, tries: rec.tries + 1, bestRank: better ? rank : rec.bestRank, bestTurns: better ? turns : rec.bestTurns };
 }
 
 export function parseDaily(v: unknown): DailyRecord | null {
@@ -48,5 +62,12 @@ export function parseDaily(v: unknown): DailyRecord | null {
   const r = v as Partial<DailyRecord>;
   const ok = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n > 0;
   if (typeof r.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) || !ok(r.tries) || !ok(r.bestRank) || !ok(r.bestTurns)) return null;
-  return { day: r.day, tries: r.tries!, bestRank: r.bestRank!, bestTurns: r.bestTurns! };
+  return {
+    day: r.day,
+    tries: r.tries!,
+    bestRank: r.bestRank!,
+    bestTurns: r.bestTurns!,
+    ...(ok(r.streak) ? { streak: r.streak } : {}),
+    ...(ok(r.bestStreak) ? { bestStreak: r.bestStreak } : {}),
+  };
 }

@@ -1,7 +1,7 @@
 // 오늘의 도전 순위표 창 [제안] (2026-12-15). 처음 화면과 결과 화면에서 같이 씀.
 import type { GameObjects, Scene } from 'phaser';
 import type { BoardRow, BoardView } from '../net/daily-board';
-import { dailyConfig, packReplay } from '../rules';
+import { dailyConfig, packReplay, prevDay } from '../rules';
 import type { FieldData } from './FieldScene';
 import { getDailyBoard, getDailyReplay } from './net';
 import { COLOR, button, fitText, text } from './theme';
@@ -18,7 +18,13 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
   c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
   c.add(scene.add.rectangle(px, py, pw, ph, 0x24170e, 0.98).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
   c.add(text(scene, W / 2, py + 40, `☀ 오늘의 도전 순위표`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
-  c.add(text(scene, W / 2, py + 78, `${day} · 1위가 위, 같으면 턴이 짧은 쪽`, 17, COLOR.muted).setOrigin(0.5));
+  const sub = text(scene, W / 2, py + 78, '', 17, COLOR.muted).setOrigin(0.5);
+  c.add(sub);
+  // 오늘 ↔ 어제 (서버가 받는 날은 앞뒤 하루까지) [제안]
+  const today = day;
+  let shown = day;
+  const flip = button(scene, px + pw - 116, py + 14, '◀ 어제', () => load(shown === today ? prevDay(today) : today, undefined), { w: 104, h: 48, size: 17, align: 'center', color: COLOR.subtle });
+  c.add(flip);
   c.add(button(scene, px + pw / 2 - 90, py + ph - 72, '닫기', () => c.destroy(), { w: 180, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
   const body = scene.add.container(0, 0);
   const note = text(scene, W / 2, py + ph - 152, '', 18, COLOR.gold).setOrigin(0.5);
@@ -31,7 +37,7 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
       return;
     }
     if (v.rows.length === 0) {
-      body.add(text(scene, W / 2, py + ph / 2, '아직 아무도 올리지 않았어요. 첫 기록을 남겨 보세요!', 19, COLOR.muted).setOrigin(0.5));
+      body.add(text(scene, W / 2, py + ph / 2, shown === today ? '아직 아무도 올리지 않았어요. 첫 기록을 남겨 보세요!' : '이날은 아무도 올리지 않았어요', 19, COLOR.muted).setOrigin(0.5));
       return;
     }
     const top = py + 116;
@@ -65,16 +71,21 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
     if (loading) return;
     loading = true;
     note.setText(`${r.place}번째 ${r.name} 님의 판을 받는 중…`);
-    const rec = await getDailyReplay(day, r.place);
+    const rec = await getDailyReplay(shown, r.place);
     loading = false;
     if (!c.scene) return;
     if (typeof rec === 'string') return void note.setText(rec);
-    const { config } = dailyConfig(day, rec.name);
-    scene.scene.start('field', { humans: [], replay: packReplay(config, rec.actions, `daily:${day}`), replayHome: 'title' } satisfies FieldData);
+    const { config } = dailyConfig(shown, rec.name);
+    scene.scene.start('field', { humans: [], replay: packReplay(config, rec.actions, `daily:${shown}`), replayHome: 'title' } satisfies FieldData);
   };
-  if (view) draw(view);
-  else {
+  const load = (d: string, v: BoardView | undefined) => {
+    shown = d;
+    note.setText('');
+    sub.setText(`${d === today ? '오늘' : '어제'} ${d} · 1위가 위, 같으면 턴이 짧은 쪽`);
+    (flip.list[1] as GameObjects.Text).setText(d === today ? '◀ 어제' : '오늘 ▶');
+    if (v) return draw(v);
     draw('순위표를 받는 중…');
-    void getDailyBoard(day).then(draw);
-  }
+    void getDailyBoard(d).then((x) => shown === d && draw(x));
+  };
+  load(day, view);
 }
