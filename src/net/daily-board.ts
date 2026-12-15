@@ -2,7 +2,7 @@
 // 보낸 판 기록을 처음부터 다시 돌려 확인함: 봇 차례의 행동은 봇이 실제로 둘 행동과 같아야 하고,
 // 사람 행동은 규칙에 맞아야 하며, 판이 끝까지 가야 함. 그래서 순위·턴을 꾸며 낼 수 없음.
 import { applyAction, botAction, createGame, dailyConfig, gameResult, type Action, type GameState } from '../rules';
-import { NAME_MAX, cleanText } from './protocol';
+import { NAME_MAX, cleanChat } from './protocol';
 
 /** 순위표에 남기는 사람 수 */
 export const BOARD_MAX = 100;
@@ -75,7 +75,7 @@ function better(a: { rank: number; turns: number; at: number }, b: { rank: numbe
 
 /** 기록을 더함: 기기마다 가장 좋은 기록 하나, 좋은 순으로 BOARD_MAX명까지 */
 export function addEntry(board: readonly BoardEntry[], e: BoardEntry): BoardEntry[] {
-  const name = cleanText(e.name, NAME_MAX) || '손님';
+  const name = cleanChat(e.name, NAME_MAX) || '손님';
   const old = board.find((x) => x.client === e.client);
   const next = { ...e, name };
   const keep = old && better(old, next) <= 0 ? { ...old, name } : next;

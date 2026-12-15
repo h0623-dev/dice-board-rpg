@@ -258,6 +258,24 @@ describe('온라인 대기실', () => {
     expect(l.last('a', 'users')!.users).toEqual(['아린']);
   });
 
+  it('채팅·이름·방 제목의 욕설은 서버가 ＊로 가려서 모두에게 같게 보냄', async () => {
+    const l = lobby();
+    l.core.join('a', '병신');
+    expect(l.last('a', 'welcome')!.name).toBe('＊＊');
+    l.core.join('b', '보람');
+    await l.core.message('b', { t: 'chat', text: '아 씨발 졌다' });
+    expect(l.last('a', 'chat')!.line.text).toBe('아 ＊＊ 졌다');
+    await l.core.message('b', { t: 'chat', text: '시발점에서 출발' });
+    expect(l.last('a', 'chat')!.line.text).toBe('시발점에서 출발');
+    await l.core.message('b', { t: 'create', title: '지랄 방', password: '씨발' });
+    expect(l.created.at(-1)).toBe('＊＊ 방');
+    const h = harness();
+    h.room.join('x', '아린', '');
+    h.room.join('y', '보람', '');
+    h.room.message('y', { t: 'chat', text: 'ㅅㅂ 진짜' });
+    expect(h.last('x', 'chat')!.line.text).toBe('＊＊ 진짜');
+  });
+
   it('방 만들기 → 방 보고로 목록에 뜨고, 빠른 입장은 들어갈 수 있는 방으로', async () => {
     const l = lobby();
     l.core.join('a', '아린');

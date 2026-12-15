@@ -1,6 +1,6 @@
 // 온라인 대기실 (서버 쪽, 플랫폼과 무관한 순수 로직): 접속자 목록, 방 목록, 전체 채팅·귓속말, 방 만들기, 빠른 입장.
 // 원작 대기실 구성 (docs/game-design.md 3절). 클라우드플레어 대기실 객체가 이 클래스를 감쌈.
-import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type RoomSummary } from './protocol';
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanChat, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type RoomSummary } from './protocol';
 
 export interface LobbyHooks {
   send(client: string, msg: LobbyOut): void;
@@ -32,7 +32,7 @@ export class LobbyCore {
 
   join(client: string, rawName: string): void {
     const prev = this.users.get(client);
-    const name = prev?.name ?? this.uniqueName(cleanText(rawName, NAME_MAX) || '손님');
+    const name = prev?.name ?? this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
     this.users.set(client, prev ?? { name, lastChat: 0, lastCreate: 0 });
     this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat });
     if (!prev) this.broadcast({ t: 'users', users: this.userList() });
@@ -49,10 +49,10 @@ export class LobbyCore {
     const now = this.hooks.now();
     switch (msg.t) {
       case 'chat': {
-        const text = cleanText(msg.text, CHAT_MAX);
+        const text = cleanChat(msg.text, CHAT_MAX);
         if (!text || now - u.lastChat < CHAT_GAP) return;
         u.lastChat = now;
-        const to = cleanText(msg.to, NAME_MAX);
+        const to = cleanChat(msg.to, NAME_MAX);
         if (to) {
           const target = [...this.users.entries()].find(([, x]) => x.name === to);
           if (!target) return this.hooks.send(client, { t: 'error', text: `${to} 님은 대기실에 없습니다` });
@@ -69,7 +69,7 @@ export class LobbyCore {
       case 'create': {
         if (now - u.lastCreate < CREATE_GAP) return this.hooks.send(client, { t: 'error', text: '잠시 뒤에 다시 만들어 주세요' });
         u.lastCreate = now;
-        const title = cleanText(msg.title, TITLE_MAX) || `${u.name}의 방`;
+        const title = cleanChat(msg.title, TITLE_MAX) || `${u.name}의 방`;
         const password = cleanText(msg.password, NAME_MAX);
         return this.create(client, title, password);
       }

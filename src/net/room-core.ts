@@ -26,7 +26,7 @@ import {
   type RoomSettings,
   type Seat,
 } from '../rules';
-import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanText, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
 
 export interface RoomHooks {
   send(client: string, msg: RoomOut): void;
@@ -126,7 +126,7 @@ export class RoomCore {
     }
     if (this.banned.has(client)) return this.hooks.send(client, { t: 'denied', text: '방장이 내보낸 방이라 들어갈 수 없습니다' });
     if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
-    const name = this.uniqueName(cleanText(rawName, NAME_MAX) || '손님');
+    const name = this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
     const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0 };
     if (!this.game) {
       if (this.freeSeat() === null) return this.hooks.send(client, { t: 'denied', text: '자리가 다 찼습니다' });
@@ -210,7 +210,7 @@ export class RoomCore {
     const isHost = this.host === client;
     switch (msg.t) {
       case 'chat': {
-        const text = cleanText(msg.text, CHAT_MAX);
+        const text = cleanChat(msg.text, CHAT_MAX);
         const now = this.hooks.now();
         if (!text || now - m.lastChat < CHAT_GAP) return;
         m.lastChat = now;

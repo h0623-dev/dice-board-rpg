@@ -1,4 +1,5 @@
 // 온라인 대전 주고받는 글 (클라이언트·서버 공용). 화면·서버 플랫폼 코드는 넣지 않음.
+import { maskProfanity } from './profanity';
 import type { Action, BotLevel, GameConfig, RoomSettings, SeatKind, UnitConfig } from '../rules';
 
 export const NAME_MAX = 12;
@@ -112,6 +113,11 @@ export function cleanText(v: unknown, max: number): string {
   if (typeof v !== 'string') return '';
   // eslint-disable-next-line no-control-regex
   return v.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, max);
+}
+
+/** 사람이 보는 글(채팅·이름·방 제목): 다듬고 욕설을 ＊로 가림 [제안] */
+export function cleanChat(v: unknown, max: number): string {
+  return maskProfanity(cleanText(v, max));
 }
 
 /** 받은 글을 JSON으로 (크기·모양이 이상하면 null) */

@@ -5,7 +5,7 @@ import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
-import { NAME_MAX, TITLE_MAX, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
+import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
 export interface Env {
   LOBBY: DurableObjectNamespace<Lobby>;
@@ -163,7 +163,7 @@ export class Lobby extends DurableObject<Env> {
     }
     const day = typeof v.day === 'string' ? v.day : '';
     const client = typeof v.client === 'string' ? v.client : '';
-    const name = cleanText(v.name, NAME_MAX) || '손님';
+    const name = cleanChat(v.name, NAME_MAX) || '손님';
     if (!dayAccepted(day, Date.now())) return json({ error: '오늘의 도전 날짜가 지났습니다' }, 400);
     if (!CLIENT_ID.test(client)) return json({ error: '기기 번호가 올바르지 않습니다' }, 400);
     const r = verifyDaily(day, name, v.actions);
@@ -201,7 +201,7 @@ export class Room extends DurableObject<Env> {
     const url = new URL(req.url);
     if (url.pathname === '/init' && req.method === 'POST') {
       const v = (await req.json()) as { id: string; number: number; title: string; password: string };
-      if (!this.core) this.core = this.makeCore(v.id, v.number, cleanText(v.title, TITLE_MAX), cleanText(v.password, NAME_MAX));
+      if (!this.core) this.core = this.makeCore(v.id, v.number, cleanChat(v.title, TITLE_MAX), cleanText(v.password, NAME_MAX));
       return new Response('ok');
     }
     const a = accept(req);
