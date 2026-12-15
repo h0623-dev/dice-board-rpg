@@ -1372,13 +1372,13 @@ export class FieldScene extends Scene {
     shade.on('pointerdown', () => c.destroy());
   }
 
-  /** 결과를 글로: 「다이스 소환사 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
+  /** 결과를 글로: 「굴려라 기사단 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
   private async shareResult(rows: ReturnType<typeof gameResult>, winSide: number | null, btn: GameObjects.Container): Promise<void> {
     const s = this.state;
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
     const me = rows.find((r) => this.humans.has(r.player));
-    const body = `다이스 소환사 · ${s.map.name} · ${s.turn.number}턴 — ${winner} 승리!${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
-    const how = await shareText('다이스 소환사', body, 'https://h0623-dev.github.io/dice-board-rpg/');
+    const body = `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴 — ${winner} 승리!${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
+    const how = await shareText('굴려라 기사단', body, 'https://h0623-dev.github.io/dice-board-rpg/');
     const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
     if (label && how !== 'shared') label.setText(how === 'copied' ? '복사함' : '못 함');
   }

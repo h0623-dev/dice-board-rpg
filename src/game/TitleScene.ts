@@ -8,7 +8,7 @@ import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 import { RoomSession, loadRejoin, online, serverUrl } from './net';
 
-const TITLE = '다이스 소환사';
+const TITLE = '굴려라 기사단';
 const SUBTITLE = '등불 전쟁 연대기';
 
 /** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
