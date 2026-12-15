@@ -23,7 +23,8 @@ import {
 import type { RoomView, SeatView } from '../net/protocol';
 import { leather } from './chrome';
 import type { FieldData } from './FieldScene';
-import { ONLINE_UNITS_KEY, online, type RoomSession } from './net';
+import { shareText } from './device';
+import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
 import { textInput } from './textInput';
@@ -104,8 +105,9 @@ export class OnlineRoomScene extends Scene {
       c.add(text(this, W / 2, 200, s.status === 'closed' ? '연결이 끊겼어요' : '방에 들어가는 중…', 22, COLOR.ink).setOrigin(0.5));
       return;
     }
-    c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 300));
-    c.add(text(this, W - 16, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 420));
+    c.add(text(this, W - 128, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    c.add(button(this, W - 116, 8, '초대 ↗', () => void this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a }));
     // 처음 들어와 편성이 비었으면 가진 카드로 자동 편성
     const me = v.seats.find((x) => x.you);
     if (me && me.units.length === 0 && !this.sentAuto) {
@@ -265,6 +267,16 @@ export class OnlineRoomScene extends Scene {
   /** 편성은 혼자 하기 대기방의 편성 창을 빌려 씀 (가진 카드만, 저장 칸도 함께) */
   private editFormation(seat: SeatView, v: RoomView): void {
     this.scene.start('lobby', { editFor: { units: seat.units, cap: v.settings.summonCap, name: seat.name, back: 'online-room' } });
+  }
+
+  /** 초대 주소 보내기: 휴대폰은 공유 창, 아니면 복사. 받은 사람이 열면 이 방으로 바로 들어옴 [제안] */
+  private async invite(): Promise<void> {
+    const v = this.session.view;
+    if (!v) return;
+    const lock = v.locked ? ' (비밀번호도 주소에 들어 있어요)' : '';
+    const how = await shareText('굴려라 기사단 초대', `「굴려라 기사단」 ${v.number}번 방 「${v.title}」에서 함께해요!`, roomInviteUrl(this.session));
+    if (how === 'copied') this.toast(`초대 주소를 복사했습니다${lock}`);
+    else if (how === 'failed') this.toast('주소를 복사하지 못했습니다');
   }
 
   private leave(): void {

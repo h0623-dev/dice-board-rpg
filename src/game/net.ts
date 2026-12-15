@@ -1,5 +1,6 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import type { Action } from '../rules';
+import { inviteUrl, parseInvite, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
 const CLIENT_KEY = 'dbr-client';
@@ -36,6 +37,23 @@ export function storeRejoin(v: Rejoin | null): void {
     /* 막힌 브라우저 */
   }
 }
+/** 주소창에 온 방 초대 (?room=…). 한 번 읽으면 주소창에서 지워 새로 고침해도 다시 들어가지 않음 */
+let invite: Invite | null | undefined;
+export function takeInvite(): Invite | null {
+  if (invite === undefined) {
+    invite = parseInvite(location.search);
+    if (invite) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
+  }
+  const v = invite;
+  invite = null;
+  return v;
+}
+
+/** 이 방의 초대 주소 (지금 게임 주소 기준) */
+export function roomInviteUrl(room: RoomSession): string {
+  return inviteUrl(location.href, { roomId: room.roomId, password: room.password });
+}
+
 /** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */
 const PUBLIC_SERVER = 'https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev';
 
@@ -231,7 +249,7 @@ export class RoomSession {
   constructor(
     readonly roomId: string,
     readonly name: string,
-    password = '',
+    readonly password = '',
   ) {
     this.link = new Link(
       `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password })}`,

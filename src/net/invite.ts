@@ -1,0 +1,37 @@
+// 온라인 방 초대 주소 [제안] (2026-12-15): 게임 주소 뒤에 ?room=방번호(&pw=비밀번호)
+// 브라우저·DOM 없이 글자만 다룸 (시험용).
+
+/** 서버가 받는 방 번호 모양 (server/src/worker.ts ROOM_ID와 같음) */
+export const ROOM_ID = /^[a-z0-9]{6,20}$/;
+const PW_MAX = 40;
+
+export interface Invite {
+  roomId: string;
+  password: string;
+}
+
+/** 주소의 ?뒤 부분에서 초대를 읽음. 모양이 틀리면 null */
+export function parseInvite(search: string): Invite | null {
+  const q = new URLSearchParams(search);
+  const roomId = q.get('room') ?? '';
+  if (!ROOM_ID.test(roomId)) return null;
+  const password = (q.get('pw') ?? '').slice(0, PW_MAX);
+  return { roomId, password };
+}
+
+/** 초대 주소: 게임 주소(쿼리·# 없앰) + ?room=…(&pw=…) */
+export function inviteUrl(base: string, inv: Invite): string {
+  const clean = base.split(/[?#]/)[0];
+  const q = new URLSearchParams({ room: inv.roomId });
+  if (inv.password) q.set('pw', inv.password);
+  return `${clean}?${q.toString()}`;
+}
+
+/** 초대를 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
+export function withoutInvite(search: string): string {
+  const q = new URLSearchParams(search);
+  q.delete('room');
+  q.delete('pw');
+  const s = q.toString();
+  return s ? `?${s}` : '';
+}

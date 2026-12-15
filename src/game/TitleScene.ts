@@ -6,7 +6,7 @@ import { MAPS, dailyConfig, dayKey, resumeState } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
-import { RoomSession, loadRejoin, online, serverUrl } from './net';
+import { RoomSession, loadRejoin, online, serverUrl, takeInvite } from './net';
 
 const TITLE = '굴려라 기사단';
 const SUBTITLE = '등불 전쟁 연대기';
@@ -115,6 +115,14 @@ export class TitleScene extends Scene {
         this.scene.start('online-room');
       }), { w: 520, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
     else button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
+    // 초대 주소(?room=…)로 열었으면 그 방으로 바로 [제안]
+    const invite = serverUrl() ? takeInvite() : null;
+    if (invite)
+      this.afterAssets(() => {
+        online.room?.close();
+        online.room = new RoomSession(invite.roomId, loadSave().name || '손님', invite.password);
+        this.scene.start('online-room');
+      });
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
       [0x7b4bb5, 0xa98ae0],
