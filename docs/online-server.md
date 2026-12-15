@@ -31,7 +31,9 @@ npx vite-node scripts/net-smoke.ts   # 두 기기 시험
    - Secrets에 `CLOUDFLARE_API_TOKEN_DICE`(2번 토큰), `CLOUDFLARE_ACCOUNT_ID_DICE`(3번 번호) — 같은 계정의 다른 게임과 헷갈리지 않게 `_DICE`를 붙임 (2026-12-14 등록)
    - 저장소에 토큰을 적거나 Claude에게 붙여 넣지 않습니다.
 5. Actions → Server → Run workflow 로 첫 배포. 끝나면 주소가 `https://dice-board-rpg.<계정 이름>.workers.dev` 로 나옵니다.
-6. 같은 화면의 Variables에 `SERVER_URL` = 5번 주소. 그다음 `main` 배포부터 공개 사이트의 온라인 메뉴가 열립니다.
+6. (선택) 같은 화면의 Variables에 `SERVER_URL` = 5번 주소. 없으면 코드에 적힌 공개 서버 주소를 씁니다.
+
+**2026-12-14 첫 배포 완료**: `https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev` (같은 클라우드플레어 계정의 다른 게임 서버와 하위 이름만 같고 따로 돌아감). 이 주소는 `src/game/net.ts`의 `PUBLIC_SERVER`. 공개 서버에서 두 브라우저로 한 판 끝까지 확인.
 
 이후로는 `main`에 서버 코드(`server/`, `src/net/`, `src/rules/`)가 바뀌어 올라가면 자동으로 다시 배포됩니다.
 

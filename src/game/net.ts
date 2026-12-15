@@ -6,8 +6,10 @@ const CLIENT_KEY = 'dbr-client';
 /** 편성 창(혼자 하기 대기방의 편성 화면)에서 온라인 대기방으로 돌아올 때 넘기는 편성 (registry 열쇠) */
 export const ONLINE_UNITS_KEY = 'online-units';
 const SERVER_KEY = 'dbr-server';
+/** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */
+const PUBLIC_SERVER = 'https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev';
 
-/** 서버 주소: 이 기기에 적어 둔 주소 > 빌드 때 정한 주소 > 개발 서버면 이 컴퓨터 */
+/** 서버 주소: 이 기기에 적어 둔 주소 > 빌드 때 정한 주소 > 개발 서버면 이 컴퓨터, 아니면 공개 서버 */
 export function serverUrl(): string {
   try {
     const own = localStorage.getItem(SERVER_KEY);
@@ -17,7 +19,7 @@ export function serverUrl(): string {
   }
   const built = (import.meta.env.VITE_SERVER_URL as string | undefined) ?? '';
   if (built) return built;
-  return import.meta.env.DEV ? `http://${location.hostname}:8787` : '';
+  return import.meta.env.DEV ? `http://${location.hostname}:8787` : PUBLIC_SERVER;
 }
 
 /** 이 기기 번호 (다시 들어올 때 같은 자리로). 계정이 아니라 기기마다 무작위 */
