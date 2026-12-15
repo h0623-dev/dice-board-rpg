@@ -39,6 +39,8 @@ export class OnlineRoomScene extends Scene {
   private body!: GameObjects.Container;
   private owned: ReadonlySet<string> = new Set();
   private sentAuto = false;
+  /** 내보내기는 두 번 눌러야 함: 처음 누른 자리와 시각 */
+  private kickArm: { seat: number; at: number } | null = null;
 
   constructor() {
     super('online-room');
@@ -179,11 +181,27 @@ export class OnlineRoomScene extends Scene {
       // 오른쪽 단추: 내 자리 = 편성, 방장 = 봇 빼기, 팀전 = 편 바꾸기
       let bx = W - 156;
       if (seat.you) this.body.add(button(this, bx, y + 11, '편성', () => this.editFormation(seat, v), { w: 136, h: 48, size: 19, align: 'center' }));
-      else if (host && seat.kind === 'bot' && !team) this.body.add(button(this, bx, y + 11, '봇 빼기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'empty' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+      else if (host && seat.kind === 'human' && !seat.host && v.phase === 'waiting') {
+        const armed = this.kickArm?.seat === i && Date.now() - this.kickArm.at < 4000;
+        this.body.add(button(this, bx, y + 11, armed ? '정말 내보냄' : '내보내기', () => this.kick(i, seat.name), { w: 136, h: 48, size: 18, align: 'center', color: armed ? 0xb23a48 : COLOR.subtle }));
+      } else if (host && seat.kind === 'bot' && !team) this.body.add(button(this, bx, y + 11, '봇 빼기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'empty' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
       bx -= 132;
       if (team && (seat.you || (host && seat.kind === 'bot')))
         this.body.add(button(this, bx, y + 11, SIDE_NAMES[seat.side], () => this.session.send({ t: 'side', seat: i }), { w: 124, h: 48, size: 17, align: 'center', color: PLAYER_COLORS[seat.side] }));
     });
+  }
+
+  /** 방장이 사람을 내보냄 [원작: 방장 강퇴]. 실수로 누르지 않게 4초 안에 한 번 더 눌러야 함 */
+  private kick(seat: number, name: string): void {
+    const armed = this.kickArm?.seat === seat && Date.now() - this.kickArm.at < 4000;
+    if (!armed) {
+      this.kickArm = { seat, at: Date.now() };
+      this.toast(`${name} 님을 내보내려면 한 번 더 누르세요`);
+    } else {
+      this.kickArm = null;
+      this.session.send({ t: 'kick', seat });
+    }
+    this.draw();
   }
 
   private formationLine(seat: SeatView, v: RoomView): string {

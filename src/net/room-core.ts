@@ -87,6 +87,8 @@ export class RoomCore {
   host: string | null = null;
   readonly chat: ChatLine[] = [];
   game: Game | null = null;
+  /** 방장이 내보낸 기기 (다시 못 들어옴) */
+  private readonly banned = new Set<string>();
   private rng: Rng;
 
   constructor(
@@ -122,6 +124,7 @@ export class RoomCore {
       this.pump();
       return;
     }
+    if (this.banned.has(client)) return this.hooks.send(client, { t: 'denied', text: '방장이 내보낸 방이라 들어갈 수 없습니다' });
     if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
     const name = this.uniqueName(cleanText(rawName, NAME_MAX) || '손님');
     const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0 };
@@ -244,6 +247,20 @@ export class RoomCore {
         if (this.game || !s || s.kind === 'human' || msg.seat >= this.seatLimit()) return;
         if (msg.kind === 'bot') Object.assign(s, { kind: 'bot', name: SEAT_NAMES[msg.seat], units: autoFormation(this.rng, this.settings.summonCap) });
         else if (this.settings.mode === 'solo') Object.assign(s, { kind: 'empty', units: [] });
+        return this.changed();
+      }
+      case 'kick': {
+        if (!isHost) return err('방장만 내보낼 수 있습니다');
+        if (this.game) return err('판이 끝난 뒤에 내보낼 수 있습니다');
+        const s = this.seats[msg.seat];
+        if (!s || s.kind !== 'human' || !s.client || s.client === client) return;
+        const target = s.client;
+        const out = this.members.get(target);
+        this.banned.add(target);
+        this.members.delete(target);
+        this.freeUp(msg.seat);
+        this.hooks.send(target, { t: 'denied', text: '방장이 방에서 내보냈습니다' });
+        this.system(`${out?.name ?? s.name} 님을 방장이 내보냈습니다`);
         return this.changed();
       }
       case 'formation': {

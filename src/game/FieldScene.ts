@@ -73,7 +73,8 @@ import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { online, type RoomSession } from './net';
-import { chatText } from './OnlineLobbyScene';
+import { chatColor, chatText } from './OnlineLobbyScene';
+import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 
 export interface FieldData {
@@ -161,6 +162,9 @@ export class FieldScene extends Scene {
   private netSynced = -1;
   private netChat = 0;
   private netClock = 0;
+  /** 판 중 채팅 창 (온라인) */
+  private chatPanel: GameObjects.Container | null = null;
+  private chatLines: GameObjects.Container | null = null;
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
@@ -427,6 +431,54 @@ export class FieldScene extends Scene {
     shade.on('pointerdown', () => c.destroy());
   }
 
+  /** 판 중 채팅 창: 최근 채팅, 입력 칸, 짧은 말 단추 [제안] */
+  private openChat(): void {
+    if (this.chatPanel || !this.net) return;
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const ph = 560;
+    const top = H - ph;
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.45).setOrigin(0).setInteractive();
+    const box = this.add.rectangle(0, top, W, ph, 0x24170e, 0.98).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const title = text(this, 18, top + 14, '방 채팅', 22, COLOR.gold, { fontStyle: 'bold' });
+    const c = this.add.container(0, 0, [shade, box, title]).setDepth(985);
+    const close = () => {
+      c.destroy();
+      this.chatPanel = null;
+      this.chatLines = null;
+    };
+    shade.on('pointerdown', close);
+    c.add(button(this, W - 112, top + 8, '닫기', close, { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    this.chatLines = this.add.container(0, 0);
+    c.add(this.chatLines);
+    // 짧은 말 단추 (휴대폰에서 치기 번거로울 때)
+    const quick = ['잘 부탁해요', '좋은 수!', '아깝다', '수고했어요'];
+    const qw = (W - 24 - 8 * 3) / 4;
+    quick.forEach((q, i) => c.add(button(this, 12 + i * (qw + 8), H - 150, q, () => this.sendChat(q), { w: qw, h: 52, size: 17, align: 'center', color: COLOR.subtle })));
+    const input = textInput(this, 12, H - 82, W - 148, 64, { placeholder: '할 말', max: 120, onEnter: (v) => (this.sendChat(v), (input.field.value = '')) });
+    c.add(input);
+    c.add(button(this, W - 128, H - 82, '보내기', () => (this.sendChat(input.field.value), (input.field.value = '')), { w: 116, h: 64, size: 19, align: 'center' }));
+    this.chatPanel = c;
+    this.drawChatLines();
+  }
+
+  private drawChatLines(): void {
+    const box = this.chatLines;
+    if (!box || !this.net) return;
+    box.removeAll(true);
+    const W = this.scale.width;
+    const top = this.scale.height - 560 + 60;
+    const me = this.net.view?.seats.find((x) => x.you)?.name ?? '';
+    const lines = this.net.chat.slice(-9);
+    lines.forEach((l, i) => box.add(fitText(text(this, 18, top + i * 36, chatText(l), 18, chatColor(l, me)), W - 36)));
+    if (!lines.length) box.add(text(this, 18, top, '아직 채팅이 없습니다', 18, COLOR.muted));
+  }
+
+  private sendChat(v: string): void {
+    const t = v.trim();
+    if (t) this.net?.send({ t: 'chat', text: t });
+  }
+
   /** 온라인: 서버에서 새 소식 (행동·시계·채팅·오류) */
   private onNet(): void {
     const n = this.net;
@@ -435,6 +487,7 @@ export class FieldScene extends Scene {
     if (n.chat.length < this.netChat) this.netChat = 0;
     for (const l of n.chat.slice(this.netChat)) this.log({ type: 'setup', text: `💬 ${chatText(l)}` });
     this.netChat = n.chat.length;
+    this.drawChatLines();
     if (n.error) {
       if (this.netWait) this.netWait = false;
       this.toast(n.error);
@@ -488,6 +541,7 @@ export class FieldScene extends Scene {
       [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
       ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
+      ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),

@@ -54,6 +54,24 @@ describe('온라인 대기방', () => {
     expect(h.last('a', 'chat')!.line.text).toContain('보람');
   });
 
+  it('방장만 내보낼 수 있고, 내보낸 사람은 다시 못 들어옴', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('b', { t: 'kick', seat: 0 });
+    expect(h.last('b', 'error')!.text).toContain('방장');
+    h.room.message('a', { t: 'kick', seat: 1 });
+    expect(h.last('b', 'denied')!.text).toContain('내보냈');
+    expect(h.room.members.has('b')).toBe(false);
+    expect(h.last('a', 'room')!.room.seats[1].kind).toBe('empty');
+    h.room.join('b', '보람', '');
+    expect(h.all('b', 'denied').length).toBe(2);
+    expect(h.room.members.has('b')).toBe(false);
+    // 방장 자신은 못 내보냄
+    h.room.message('a', { t: 'kick', seat: 0 });
+    expect(h.room.members.has('a')).toBe(true);
+  });
+
   it('비밀번호가 틀리면 못 들어옴, 같은 이름은 번호를 붙임', () => {
     const h = harness('1234');
     h.room.join('a', '아린', '1234');

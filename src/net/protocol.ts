@@ -81,6 +81,8 @@ export type LobbyOut =
 export type RoomIn =
   | { t: 'settings'; settings: RoomSettings }
   | { t: 'seat-kind'; seat: number; kind: 'bot' | 'empty' }
+  /** 방장이 사람을 내보냄 (대기 중에만). 내보낸 사람은 이 방에 다시 못 들어옴 */
+  | { t: 'kick'; seat: number }
   | { t: 'formation'; units: UnitConfig[] }
   | { t: 'side'; seat: number }
   | { t: 'ready'; ready: boolean }
