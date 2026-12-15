@@ -1,5 +1,6 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import type { Action } from '../rules';
+import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
@@ -52,6 +53,30 @@ export function takeInvite(): Invite | null {
 /** 이 방의 초대 주소 (지금 게임 주소 기준) */
 export function roomInviteUrl(room: RoomSession): string {
   return inviteUrl(location.href, { roomId: room.roomId, password: room.password });
+}
+
+/** 오늘의 도전 순위표 받기 [제안]. 서버가 없거나 안 닿으면 까닭 글 */
+export async function getDailyBoard(day: string): Promise<BoardView | string> {
+  return dailyFetch(`/daily?${query({ day, client: clientId() })}`);
+}
+
+/** 오늘의 도전 판 기록 올리기: 서버가 처음부터 다시 돌려 확인한 뒤 순위표에 올림 */
+export async function postDaily(day: string, name: string, actions: readonly Action[]): Promise<(BoardView & { got: { rank: number; turns: number } }) | string> {
+  // 글 모양(text/plain)으로 보내 브라우저의 사전 확인 요청을 피함
+  return dailyFetch('/daily', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ day, client: clientId(), name, actions }) });
+}
+
+async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | string> {
+  const base = serverUrl();
+  if (!base) return '온라인 서버가 없습니다';
+  try {
+    const res = await fetch(`${base.replace(/\/$/, '')}${path}`, init);
+    const v = (await res.json()) as T & { error?: string };
+    if (!res.ok || v.error) return v.error ?? '순위표를 받지 못했습니다';
+    return v;
+  } catch {
+    return '서버에 닿지 않습니다';
+  }
 }
 
 /** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */

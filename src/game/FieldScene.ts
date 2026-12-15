@@ -72,7 +72,8 @@ import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeRepl
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
-import { online, storeRejoin, type RoomSession } from './net';
+import { online, postDaily, serverUrl, storeRejoin, type RoomSession } from './net';
+import { showDailyBoard } from './dailyBoard';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
@@ -1474,6 +1475,19 @@ export class FieldScene extends Scene {
     if (!this.data0.replay) {
       const share = button(this, left + bw - 116, top + 14, '공유', () => void this.shareResult(rows, winSide, share), { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
       this.gameOver.add(share);
+    }
+    // 오늘의 도전: 판 기록을 서버 순위표에 올림 (서버가 다시 돌려 확인) [제안]
+    const day = this.data0.daily;
+    if (day && got && serverUrl()) {
+      const me = s.players[[...this.humans][0] ?? 0];
+      const board = button(this, left + 136, top + 14, '순위표', () => showDailyBoard(this, day), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
+      this.gameOver.add(board);
+      void postDaily(day, me?.name ?? '', this.actions).then((v) => {
+        if (!this.scene.isActive()) return;
+        if (typeof v === 'string') return this.toast(`순위표에 올리지 못함 — ${v}`);
+        const place = v.mine ? `${v.mine.place}번째 / ${v.total}명` : '';
+        this.toast(`오늘의 순위표에 올렸어요${place ? ` · ${place}` : ''}`);
+      });
     }
     this.gameOver.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });

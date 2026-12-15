@@ -1,0 +1,57 @@
+// 오늘의 도전 순위표 창 [제안] (2026-12-15). 처음 화면과 결과 화면에서 같이 씀.
+import type { GameObjects, Scene } from 'phaser';
+import type { BoardRow, BoardView } from '../net/daily-board';
+import { getDailyBoard } from './net';
+import { COLOR, button, fitText, text } from './theme';
+
+const DEPTH = 900;
+
+/** 순위표 창을 띄움. view가 없으면 서버에서 받아 옴. 닫으면 없어짐 */
+export function showDailyBoard(scene: Scene, day: string, view?: BoardView): void {
+  const { width: W, height: H } = scene.scale;
+  const c = scene.add.container(0, 0).setDepth(DEPTH);
+  const pw = W - 60;
+  const ph = Math.min(H - 120, 940);
+  const [px, py] = [30, (H - ph) / 2];
+  c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
+  c.add(scene.add.rectangle(px, py, pw, ph, 0x24170e, 0.98).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+  c.add(text(scene, W / 2, py + 40, `☀ 오늘의 도전 순위표`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+  c.add(text(scene, W / 2, py + 78, `${day} · 1위가 위, 같으면 턴이 짧은 쪽`, 17, COLOR.muted).setOrigin(0.5));
+  c.add(button(scene, px + pw / 2 - 90, py + ph - 72, '닫기', () => c.destroy(), { w: 180, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
+  const body = scene.add.container(0, 0);
+  c.add(body);
+  const draw = (v: BoardView | string) => {
+    if (!c.scene) return; // 이미 닫음
+    body.removeAll(true);
+    if (typeof v === 'string') {
+      body.add(text(scene, W / 2, py + ph / 2, v, 20, COLOR.muted).setOrigin(0.5));
+      return;
+    }
+    if (v.rows.length === 0) {
+      body.add(text(scene, W / 2, py + ph / 2, '아직 아무도 올리지 않았어요. 첫 기록을 남겨 보세요!', 19, COLOR.muted).setOrigin(0.5));
+      return;
+    }
+    const top = py + 116;
+    const rowH = Math.min(36, (ph - 116 - 150) / (v.rows.length + 1));
+    const line = (r: BoardRow, y: number): GameObjects.GameObject[] => {
+      const color = r.you ? COLOR.gold : COLOR.ink;
+      const style = { fontStyle: r.you ? 'bold' : 'normal' };
+      return [
+        ...(r.you ? [scene.add.rectangle(px + 12, y - rowH / 2 + 2, pw - 24, rowH - 4, COLOR.goldN, 0.16).setOrigin(0)] : []),
+        text(scene, px + 30, y, `${r.place}`, 19, color, style).setOrigin(0, 0.5),
+        fitText(text(scene, px + 90, y, `${r.name}${r.you ? ' (나)' : ''}`, 19, color, style).setOrigin(0, 0.5), pw - 300),
+        text(scene, px + pw - 140, y, `${r.rank}위`, 19, color, style).setOrigin(1, 0.5),
+        text(scene, px + pw - 30, y, `${r.turns}턴`, 19, color, style).setOrigin(1, 0.5),
+      ];
+    };
+    v.rows.forEach((r, i) => body.add(line(r, top + rowH / 2 + i * rowH)));
+    const foot = top + rowH * v.rows.length + 22;
+    if (v.mine && !v.rows.some((r) => r.you)) body.add(line(v.mine, foot + rowH / 2));
+    body.add(text(scene, W / 2, py + ph - 96, `${v.total}명이 올렸어요${v.mine ? ` · 나는 ${v.mine.place}번째` : ''}`, 18, COLOR.muted).setOrigin(0.5));
+  };
+  if (view) draw(view);
+  else {
+    draw('순위표를 받는 중…');
+    void getDailyBoard(day).then(draw);
+  }
+}

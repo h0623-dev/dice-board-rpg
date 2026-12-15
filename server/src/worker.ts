@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
+import { addEntry, boardView, dayAccepted, parseBoard, verifyDaily } from '../../src/net/daily-board';
 import { NAME_MAX, TITLE_MAX, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
 export interface Env {
@@ -13,12 +14,18 @@ export interface Env {
 const HEADERS = { 'access-control-allow-origin': '*', 'content-type': 'text/plain; charset=utf-8' };
 const CLIENT_ID = /^[A-Za-z0-9_-]{8,40}$/;
 const ROOM_ID = /^[a-z0-9]{6,20}$/;
+/** 판 기록 크기 상한 (한 판은 보통 수십 KB) */
+const DAILY_BODY_MAX = 400_000;
+
+function json(v: unknown, status = 200): Response {
+  return new Response(JSON.stringify(v), { status, headers: { ...HEADERS, 'content-type': 'application/json; charset=utf-8' } });
+}
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/daily') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
@@ -68,6 +75,7 @@ export class Lobby extends DurableObject<Env> {
       this.core.report(v.id, v.summary, banned);
       return new Response('ok');
     }
+    if (url.pathname === '/daily') return this.daily(req, url);
     const a = accept(req);
     if (a instanceof Response) return a;
     const { client, name, socket } = a;
@@ -88,6 +96,40 @@ export class Lobby extends DurableObject<Env> {
     socket.addEventListener('close', gone);
     socket.addEventListener('error', gone);
     return a.response;
+  }
+
+  /** GET /daily?day=&client= → 순위표. POST /daily {day, client, name, actions} → 확인 뒤 올리고 순위표 */
+  async daily(req: Request, url: URL): Promise<Response> {
+    const store = this.ctx.storage;
+    if (req.method === 'GET') {
+      const day = url.searchParams.get('day') ?? '';
+      if (!dayAccepted(day, Date.now())) return json({ error: '날짜가 올바르지 않습니다' }, 400);
+      const client = url.searchParams.get('client') ?? '';
+      return json(boardView(day, parseBoard(await store.get(`daily:${day}`)), client));
+    }
+    if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
+    const raw = await req.text();
+    if (raw.length > DAILY_BODY_MAX) return json({ error: '판 기록이 너무 큽니다' }, 413);
+    let v: { day?: unknown; client?: unknown; name?: unknown; actions?: unknown };
+    try {
+      v = JSON.parse(raw);
+    } catch {
+      return json({ error: '글 모양이 틀렸습니다' }, 400);
+    }
+    const day = typeof v.day === 'string' ? v.day : '';
+    const client = typeof v.client === 'string' ? v.client : '';
+    const name = cleanText(v.name, NAME_MAX) || '손님';
+    if (!dayAccepted(day, Date.now())) return json({ error: '오늘의 도전 날짜가 지났습니다' }, 400);
+    if (!CLIENT_ID.test(client)) return json({ error: '기기 번호가 올바르지 않습니다' }, 400);
+    const r = verifyDaily(day, name, v.actions);
+    if (typeof r === 'string') return json({ error: r }, 400);
+    const key = `daily:${day}`;
+    const board = addEntry(parseBoard(await store.get(key)), { name, client, rank: r.rank, turns: r.turns, at: Date.now() });
+    await store.put(key, board);
+    // 사흘 넘은 순위표는 지움
+    const old = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (i + 3) * 86_400_000).toISOString().slice(0, 10));
+    await store.delete(old.map((d) => `daily:${d}`));
+    return json({ ...boardView(day, board, client), got: r });
   }
 }
 
