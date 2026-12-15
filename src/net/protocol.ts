@@ -53,6 +53,8 @@ export interface RoomView {
   seats: SeatView[];
   phase: 'waiting' | 'playing';
   locked: boolean;
+  /** 자리 없이 구경하는 사람 이름 (예전 서버엔 없음) */
+  spectators?: string[];
 }
 
 export interface GameStart {
@@ -83,6 +85,8 @@ export type RoomIn =
   | { t: 'seat-kind'; seat: number; kind: 'bot' | 'empty' }
   /** 방장이 사람을 내보냄 (대기 중에만). 내보낸 사람은 이 방에 다시 못 들어옴 */
   | { t: 'kick'; seat: number }
+  /** 방장을 다른 사람(그 자리의 사람)에게 넘김 */
+  | { t: 'host'; seat: number }
   | { t: 'formation'; units: UnitConfig[] }
   | { t: 'side'; seat: number }
   | { t: 'ready'; ready: boolean }

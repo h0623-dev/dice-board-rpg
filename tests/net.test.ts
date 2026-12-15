@@ -72,6 +72,26 @@ describe('온라인 대기방', () => {
     expect(h.room.members.has('a')).toBe(true);
   });
 
+  it('방장 넘기기, 구경꾼 목록', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('b', { t: 'host', seat: 0 });
+    expect(h.last('b', 'error')!.text).toContain('방장');
+    h.room.message('a', { t: 'host', seat: 1 });
+    expect(h.room.host).toBe('b');
+    expect(h.last('a', 'room')!.room.seats[1].host).toBe(true);
+    expect(h.last('a', 'chat')!.line.text).toContain('보람 님이 방장');
+    // 판 중에 들어온 사람은 구경꾼으로 보임
+    h.room.message('b', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: h.last('b', 'room')!.room.seats[2].units });
+    h.room.message('a', { t: 'ready', ready: true });
+    h.room.message('b', { t: 'start' });
+    expect(h.room.phase).toBe('playing');
+    h.room.join('c', '채원', '');
+    expect(h.last('c', 'room')!.room.spectators).toEqual(['채원']);
+  });
+
   it('비밀번호가 틀리면 못 들어옴, 같은 이름은 번호를 붙임', () => {
     const h = harness('1234');
     h.room.join('a', '아린', '1234');

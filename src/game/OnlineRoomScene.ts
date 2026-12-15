@@ -39,8 +39,8 @@ export class OnlineRoomScene extends Scene {
   private body!: GameObjects.Container;
   private owned: ReadonlySet<string> = new Set();
   private sentAuto = false;
-  /** 내보내기는 두 번 눌러야 함: 처음 누른 자리와 시각 */
-  private kickArm: { seat: number; at: number } | null = null;
+  /** 내보내기·방장 주기는 두 번 눌러야 함: 처음 누른 자리·종류·시각 */
+  private arm: { seat: number; kind: 'kick' | 'host'; at: number } | null = null;
 
   constructor() {
     super('online-room');
@@ -177,13 +177,20 @@ export class OnlineRoomScene extends Scene {
       const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : ''].filter(Boolean).join(' · ');
       this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
       this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
-      if (seat.kind === 'human' && !seat.host) this.body.add(text(this, W - 330, y + rowH / 2, seat.ready ? '준비 완료' : '준비 중', 18, seat.ready ? OK : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      // 방장 화면에서 남의 자리는 오른쪽에 단추 둘이 있어 준비 표시를 단추 왼쪽으로 좁게
+      const crowded = host && seat.kind === 'human' && !seat.you && v.phase === 'waiting' && seat.connected;
+      if (seat.kind === 'human' && !seat.host && crowded) this.body.add(text(this, W - 296, y + rowH / 2, seat.ready ? '✔' : '…', 24, seat.ready ? OK : COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      else if (seat.kind === 'human' && !seat.host) this.body.add(text(this, W - 330, y + rowH / 2, seat.ready ? '준비 완료' : '준비 중', 18, seat.ready ? OK : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
       // 오른쪽 단추: 내 자리 = 편성, 방장 = 봇 빼기, 팀전 = 편 바꾸기
       let bx = W - 156;
       if (seat.you) this.body.add(button(this, bx, y + 11, '편성', () => this.editFormation(seat, v), { w: 136, h: 48, size: 19, align: 'center' }));
       else if (host && seat.kind === 'human' && !seat.host && v.phase === 'waiting') {
-        const armed = this.kickArm?.seat === i && Date.now() - this.kickArm.at < 4000;
-        this.body.add(button(this, bx, y + 11, armed ? '정말 내보냄' : '내보내기', () => this.kick(i, seat.name), { w: 136, h: 48, size: 18, align: 'center', color: armed ? 0xb23a48 : COLOR.subtle }));
+        const kickArmed = this.armed(i, 'kick');
+        this.body.add(button(this, bx, y + 11, kickArmed ? '정말 내보냄' : '내보내기', () => this.confirmTwice(i, 'kick', seat.name), { w: 136, h: 48, size: 18, align: 'center', color: kickArmed ? 0xb23a48 : COLOR.subtle }));
+        if (seat.connected) {
+          const hostArmed = this.armed(i, 'host');
+          this.body.add(button(this, bx - 132, y + 11, hostArmed ? '정말 넘김' : '방장 주기', () => this.confirmTwice(i, 'host', seat.name), { w: 124, h: 48, size: 17, align: 'center', color: hostArmed ? 0x8a5a1c : COLOR.subtle }));
+        }
       } else if (host && seat.kind === 'bot' && !team) this.body.add(button(this, bx, y + 11, '봇 빼기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'empty' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
       bx -= 132;
       if (team && (seat.you || (host && seat.kind === 'bot')))
@@ -191,15 +198,18 @@ export class OnlineRoomScene extends Scene {
     });
   }
 
-  /** 방장이 사람을 내보냄 [원작: 방장 강퇴]. 실수로 누르지 않게 4초 안에 한 번 더 눌러야 함 */
-  private kick(seat: number, name: string): void {
-    const armed = this.kickArm?.seat === seat && Date.now() - this.kickArm.at < 4000;
-    if (!armed) {
-      this.kickArm = { seat, at: Date.now() };
-      this.toast(`${name} 님을 내보내려면 한 번 더 누르세요`);
+  private armed(seat: number, kind: 'kick' | 'host'): boolean {
+    return !!this.arm && this.arm.seat === seat && this.arm.kind === kind && Date.now() - this.arm.at < 4000;
+  }
+
+  /** 방장이 사람을 내보냄 [원작: 방장 강퇴] · 방장 넘기기 [제안]. 실수로 누르지 않게 4초 안에 한 번 더 눌러야 함 */
+  private confirmTwice(seat: number, kind: 'kick' | 'host', name: string): void {
+    if (!this.armed(seat, kind)) {
+      this.arm = { seat, kind, at: Date.now() };
+      this.toast(kind === 'kick' ? `${name} 님을 내보내려면 한 번 더 누르세요` : `${name} 님에게 방장을 넘기려면 한 번 더 누르세요`);
     } else {
-      this.kickArm = null;
-      this.session.send({ t: 'kick', seat });
+      this.arm = null;
+      this.session.send(kind === 'kick' ? { t: 'kick', seat } : { t: 'host', seat });
     }
     this.draw();
   }
@@ -222,9 +232,13 @@ export class OnlineRoomScene extends Scene {
     const limit = team ? (v.settings.mode === '2v2' ? 4 : 6) : 6;
     const top = this.seatTop() + limit * 76 + 4;
     const lineH = 26;
-    const fit = Math.max(1, Math.floor((H - 172 - top) / lineH));
+    // 구경꾼: 자리 없이 보는 사람 [원작: 관전]
+    const watchers = v.spectators ?? [];
+    const chatTop = watchers.length ? top + 30 : top;
+    if (watchers.length) this.body.add(fitText(text(this, 18, top, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
+    const fit = Math.max(1, Math.floor((H - 172 - chatTop) / lineH));
     const me = s.view?.seats.find((x) => x.you);
-    s.chat.slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, top + i * lineH, chatText(l), 17, chatColor(l, me?.name ?? '')), W - 36)));
+    s.chat.slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, chatTop + i * lineH, chatText(l), 17, chatColor(l, me?.name ?? '')), W - 36)));
     // 맨 아래: 방장은 시작, 나머지는 준비
     const mine = me && !me.host ? me : null;
     const myProblems = me ? [...formationProblems(me.units, v.settings.summonCap), ...unownedInFormation(me.units, this.owned).map((n) => `가지지 않은 카드 ${n}`)] : [];

@@ -263,6 +263,17 @@ export class RoomCore {
         this.system(`${out?.name ?? s.name} 님을 방장이 내보냈습니다`);
         return this.changed();
       }
+      case 'host': {
+        if (!isHost) return err('방장만 넘길 수 있습니다');
+        const s = this.seats[msg.seat];
+        const to = s?.client ? this.members.get(s.client) : undefined;
+        if (!s || s.kind !== 'human' || !to || to.client === client) return;
+        if (!to.connected) return err('연결이 끊긴 사람에게는 넘길 수 없습니다');
+        this.host = to.client;
+        s.ready = false; // 방장은 준비가 따로 없음
+        this.system(`${to.name} 님이 방장이 됐습니다`);
+        return this.changed();
+      }
       case 'formation': {
         if (this.game || m.seat === null) return;
         const units = parseUnits(msg.units);
@@ -464,6 +475,7 @@ export class RoomCore {
       })),
       phase: this.phase,
       locked: !!this.password,
+      spectators: [...this.members.values()].filter((m) => m.seat === null && m.connected).map((m) => m.name),
     };
   }
 
