@@ -13,8 +13,6 @@
 
 ## 역할 분담
 
-- **2026-12-15부터 개발은 Codex가 이어받았습니다** (사용자 결정). 인수인계 문서는 [docs/codex-handoff.md](docs/codex-handoff.md). Claude가 다시 맡게 되면 그 문서 3·10절로 지금 상태를 확인합니다.
-
 - Claude: 기획 문서, 게임 코드, 테스트, 아트 요청서.
 - Codex: **이미지** (체스맨 카드 일러스트, 수문장, 아이템, 발판, 맵 배경, 체스맨 3D 변환용 기준 그림, 앱 아이콘). Claude는 PNG/JPG/WebP 아트나 일러스트 SVG를 코드로 직접 그리지 않습니다.
 - **Claude가 Codex를 직접 불러 그리게 합니다** (사용자 지시 2026-12-10 "CODEX로 그릴 수 있게 연결"): `npm run codex-art -- list | <id...> | --all [--kind ...]`. 사용자 PC에서는 Codex 앱의 `codex.exe`를, **클라우드 대화에서는 `npm i -g @openai/codex`로 설치한 `codex`를** ChatGPT 로그인으로 써서 `codex exec`로 AGENTS.md 절차를 한 항목씩 실행합니다 (클라우드 설정은 [docs/handoff.md](docs/handoff.md) 4-1절, 2026-12-11 연결 확인). **Codex 모델은 GPT-6.3-Astra(`gpt-6.3-astra`)** 를 씁니다 (사용자 지시 2026-12-12 「아스트라 6.3」, `codex-art`의 기본값). 이미 만든 카드 일러스트를 참고 그림으로 함께 보내 화풍을 맞춥니다. 그림 1장에 몇 분 걸리고 사용자의 ChatGPT 사용량을 씁니다.
