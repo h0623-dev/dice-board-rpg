@@ -174,6 +174,10 @@ export class OnlineRoomScene extends Scene {
       if (seat.kind === 'empty') {
         this.body.add(text(this, 40, y + rowH / 2, '빈 자리', 19, COLOR.muted).setOrigin(0, 0.5));
         if (host && !team) this.body.add(button(this, W - 156, y + 11, '봇 넣기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'bot' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+        // 빈자리가 둘 이상이면 첫 빈자리에 「빈자리 모두 봇」 [제안]
+        const empties = v.seats.slice(0, limit).flatMap((x, k) => (x.kind === 'empty' ? [k] : []));
+        if (host && !team && empties.length >= 2 && empties[0] === i)
+          this.body.add(button(this, W - 316, y + 11, '빈자리 모두 봇', () => empties.forEach((k) => this.session.send({ t: 'seat-kind', seat: k, kind: 'bot' })), { w: 152, h: 48, size: 17, align: 'center', color: 0x1f5a6a }));
         return;
       }
       const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : ''].filter(Boolean).join(' · ');
