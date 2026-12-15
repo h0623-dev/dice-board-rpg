@@ -1,7 +1,7 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
-import type { Action } from '../rules';
+import type { Action, ReplayRecord } from '../rules';
 import type { BoardView } from '../net/daily-board';
-import { inviteUrl, parseInvite, withoutInvite, type Invite } from '../net/invite';
+import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
 const CLIENT_KEY = 'dbr-client';
@@ -40,14 +40,39 @@ export function storeRejoin(v: Rejoin | null): void {
 }
 /** 주소창에 온 방 초대 (?room=…). 한 번 읽으면 주소창에서 지워 새로 고침해도 다시 들어가지 않음 */
 let invite: Invite | null | undefined;
+let watch: string | null = null;
+function readLink(): void {
+  if (invite !== undefined) return;
+  invite = parseInvite(location.search);
+  watch = parseWatch(location.search);
+  if (invite || watch) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
+}
 export function takeInvite(): Invite | null {
-  if (invite === undefined) {
-    invite = parseInvite(location.search);
-    if (invite) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
-  }
-  const v = invite;
+  readLink();
+  const v = invite ?? null;
   invite = null;
   return v;
+}
+
+/** 주소창에 온 판 다시보기 번호 (?watch=…). 한 번 읽으면 지움 */
+export function takeWatch(): string | null {
+  readLink();
+  const v = watch;
+  watch = null;
+  return v;
+}
+
+/** 판 기록을 서버에 맡기고 다시보기 주소를 받음 [제안]. 안 되면 까닭 글 */
+export async function shareReplay(record: ReplayRecord): Promise<string> {
+  const v = await dailyFetch<{ id: string }>('/replay', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ record }) });
+  if (typeof v === 'string') throw new Error(v);
+  return watchUrl(location.href, v.id);
+}
+
+/** 맡겨 둔 판 기록 받기 */
+export async function getSharedReplay(id: string): Promise<ReplayRecord | string> {
+  const v = await dailyFetch<{ record: ReplayRecord }>(`/replay?${query({ id })}`);
+  return typeof v === 'string' ? v : v.record;
 }
 
 /** 이 방의 초대 주소 (지금 게임 주소 기준) */

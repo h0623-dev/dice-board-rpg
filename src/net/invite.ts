@@ -27,11 +27,23 @@ export function inviteUrl(base: string, inv: Invite): string {
   return `${clean}?${q.toString()}`;
 }
 
-/** 초대를 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
+/** 판 다시보기 주소 (?watch=번호) [제안]. 모양이 틀리면 null */
+export function parseWatch(search: string): string | null {
+  const id = new URLSearchParams(search).get('watch') ?? '';
+  return /^[a-z0-9]{10}$/.test(id) ? id : null;
+}
+
+/** 다시보기 주소: 게임 주소(쿼리·# 없앰) + ?watch=… */
+export function watchUrl(base: string, id: string): string {
+  return `${base.split(/[?#]/)[0]}?watch=${encodeURIComponent(id)}`;
+}
+
+/** 초대·다시보기를 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
 export function withoutInvite(search: string): string {
   const q = new URLSearchParams(search);
   q.delete('room');
   q.delete('pw');
+  q.delete('watch');
   const s = q.toString();
   return s ? `?${s}` : '';
 }

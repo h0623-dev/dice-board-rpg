@@ -6,7 +6,7 @@ import { MAPS, dailyConfig, dayKey, prevDay, resumeState } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
-import { RoomSession, loadRejoin, online, serverUrl, takeInvite } from './net';
+import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeWatch } from './net';
 import { showDailyBoard } from './dailyBoard';
 
 const TITLE = '굴려라 기사단';
@@ -116,6 +116,17 @@ export class TitleScene extends Scene {
         this.scene.start('online-room');
       }), { w: 520, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
     else button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
+    // 판 다시보기 주소(?watch=…)로 열었으면 그 판을 받아 바로 다시보기 [제안]
+    const watch = serverUrl() ? takeWatch() : null;
+    if (watch) {
+      const note = text(this, width / 2, height - 40, '공유받은 판을 받는 중…', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5, 1).setDepth(60);
+      void getSharedReplay(watch).then((r) => {
+        if (!this.scene.isActive()) return;
+        if (typeof r === 'string') return void note.setText(r);
+        note.destroy();
+        this.afterAssets(() => this.scene.start('field', { humans: [], replay: r, replayHome: 'title' } satisfies FieldData));
+      });
+    }
     // 초대 주소(?room=…)로 열었으면 그 방으로 바로 [제안]
     const invite = serverUrl() ? takeInvite() : null;
     if (invite)

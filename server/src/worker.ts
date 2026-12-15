@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
+import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
 import { NAME_MAX, TITLE_MAX, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
@@ -25,7 +26,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
@@ -76,6 +77,7 @@ export class Lobby extends DurableObject<Env> {
       return new Response('ok');
     }
     if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
+    if (url.pathname === '/replay') return this.sharedReplay(req, url);
     const a = accept(req);
     if (a instanceof Response) return a;
     const { client, name, socket } = a;
@@ -96,6 +98,37 @@ export class Lobby extends DurableObject<Env> {
     socket.addEventListener('close', gone);
     socket.addEventListener('error', gone);
     return a.response;
+  }
+
+  /** 판 다시보기 주소 공유 [제안]: POST /replay {record} → {id}, GET /replay?id= → {record} */
+  async sharedReplay(req: Request, url: URL): Promise<Response> {
+    const store = this.ctx.storage;
+    if (req.method === 'GET') {
+      const id = url.searchParams.get('id') ?? '';
+      if (!WATCH_ID.test(id)) return json({ error: '다시보기 번호가 올바르지 않습니다' }, 400);
+      const record = await store.get(`rep:${id}`);
+      if (!record) return json({ error: '없거나 기간(7일)이 지난 다시보기입니다' }, 404);
+      return json({ record });
+    }
+    if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
+    const raw = await req.text();
+    if (raw.length > DAILY_BODY_MAX) return json({ error: '판 기록이 너무 큽니다' }, 413);
+    let v: { record?: unknown };
+    try {
+      v = JSON.parse(raw);
+    } catch {
+      return json({ error: '글 모양이 틀렸습니다' }, 400);
+    }
+    const r = checkSharedReplay(v.record);
+    if (typeof r === 'string') return json({ error: r }, 400);
+    const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => alphabet[b % 36]).join('');
+    const now = Date.now();
+    const { keep, drop } = pruneShared([...parseSharedIndex(await store.get('rep-index')), { id, at: now }], now);
+    await store.put(`rep:${id}`, r);
+    await store.put('rep-index', keep);
+    if (drop.length) await store.delete(drop.slice(0, 128).map((x) => `rep:${x}`));
+    return json({ id });
   }
 
   /** GET /daily?day=&client= → 순위표. POST /daily {day, client, name, actions} → 확인 뒤 올리고 순위표 */

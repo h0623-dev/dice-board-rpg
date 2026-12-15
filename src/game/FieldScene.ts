@@ -74,7 +74,7 @@ import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeRepl
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
-import { online, postDaily, serverUrl, storeRejoin, type RoomSession } from './net';
+import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
@@ -128,6 +128,8 @@ export class FieldScene extends Scene {
   /** 이번 판 처음 설정과 지금까지 고른 행동 (다시보기 저장용) */
   private config!: GameConfig;
   private actions: Action[] = [];
+  /** 결과 공유로 받은 이 판 다시보기 주소 (두 번 올리지 않게) */
+  private sharedUrl: string | undefined;
   /** 다시보기에서 다음에 둘 행동 번호 */
   private resumeFrom: OngoingGame | null = null;
   private fromLobby = false;
@@ -213,6 +215,7 @@ export class FieldScene extends Scene {
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
     this.actions = [];
+    this.sharedUrl = undefined;
     this.replayAt = 0;
     this.humans = new Set(this.data0.humans);
     this.busy = false;
@@ -1384,9 +1387,23 @@ export class FieldScene extends Scene {
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
     const me = rows.find((r) => this.humans.has(r.player));
     const body = `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴 — ${winner} 승리!${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
-    const how = await shareText('굴려라 기사단', body, 'https://h0623-dev.github.io/dice-board-rpg/');
     const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
+    // 이 판의 다시보기 주소를 서버에서 받아 함께 보냄 [제안]. 서버가 안 되면 게임 주소만
+    let url = 'https://h0623-dev.github.io/dice-board-rpg/';
+    let watch = false;
+    if (serverUrl() && this.actions.length) {
+      label?.setText('올리는 중…');
+      try {
+        url = this.sharedUrl ??= await shareReplay(packReplay(this.config, this.actions, this.startedAt));
+        watch = true;
+      } catch (err) {
+        this.toast(`다시보기 주소를 받지 못해 게임 주소만 보냅니다 — ${(err as Error).message}`);
+      }
+      label?.setText('공유');
+    }
+    const how = await shareText('굴려라 기사단', watch ? `${body} — 이 판 다시보기 ▶` : body, url);
     if (label && how !== 'shared') label.setText(how === 'copied' ? '복사함' : '못 함');
+    if (how === 'copied' && watch) this.toast('이 판 다시보기 주소를 복사했어요 (7일 동안 볼 수 있음)');
   }
 
   /** 연전 다음 판: 같은 자리·편성, 새 시드. 맵 무작위면 맵도 다시 고름 */
