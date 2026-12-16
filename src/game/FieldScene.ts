@@ -28,6 +28,7 @@ import {
   addGame,
   addDaily,
   gameSummary,
+  gameHighlights,
   luckFor,
   distanceTimeline,
   type DailyRecord,
@@ -1584,7 +1585,10 @@ export class FieldScene extends Scene {
     const bw = W - 40;
     const rowH = 52;
     const chartH = 300;
-    const bh = 206 + rows.length * rowH + chartH;
+    // 이 판의 명장면 [제안]
+    const best = gameHighlights(this.config, actions);
+    const bestH = best.length ? 44 + best.length * 32 : 0;
+    const bh = 206 + rows.length * rowH + chartH + bestH;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
     const c = this.add.container(0, 0, [shade, box]).setDepth(990);
@@ -1606,7 +1610,17 @@ export class FieldScene extends Scene {
       const tone = luck === null ? COLOR.muted : luck >= 60 ? '#7ddc6a' : luck <= 40 ? '#ff7a6a' : COLOR.ink;
       c.add(text(this, cols[5][1], y, luck === null ? '-' : `${luck}`, 20, tone, { fontStyle: 'bold' }).setOrigin(0.5));
     });
-    this.drawTimeline(c, left + 20, hy + 34 + rows.length * rowH, bw - 40, chartH - 20, actions);
+    let by = hy + 34 + rows.length * rowH - 10;
+    if (best.length) {
+      c.add(text(this, left + 20, by, '이 판의 명장면', 18, COLOR.gold, { fontStyle: 'bold' }));
+      by += 34;
+      for (const line of best) {
+        c.add(fitText(text(this, left + 32, by, `★ ${line}`, 18, COLOR.ink), bw - 64));
+        by += 32;
+      }
+      by += 10;
+    }
+    this.drawTimeline(c, left + 20, by + 10, bw - 40, chartH - 20, actions);
     c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
     c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());

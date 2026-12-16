@@ -123,3 +123,61 @@ export function distanceTimeline(config: GameConfig, actions: readonly Action[])
   if (dirty) mark(Math.max(state.turn.round, 1));
   return { rounds, dist };
 }
+
+/** 이 판의 명장면 [제안 2026-12-17]: 가장 크게 이긴 전투, 한 번에 가장 멀리 간 이동, 꼴찌에서 1위, 운이 가장 좋았던 사람. 최대 4줄 */
+export function gameHighlights(config: GameConfig, actions: readonly Action[]): string[] {
+  let state = createGame(config).state;
+  const nameOf = (s: GameState, unit?: string) => {
+    const o = unit ? s.units.find((u) => u.id === unit)?.owner : undefined;
+    return o === undefined ? null : s.players[o].name;
+  };
+  let fight: { turn: number; atk: string; def: string } | null = null;
+  let big: { turn: number; win: string; lose: string; a: number; b: number } | null = null;
+  let far: { turn: number; who: string; steps: number } | null = null;
+  for (const a of actions) {
+    if (state.pending.kind === 'over') break;
+    const before = state;
+    const r = applyAction(state, a);
+    for (const e of r.events) {
+      if (e.type === 'battle-start' && e.target) {
+        const atk = nameOf(before, e.unit) ?? '?';
+        // 수문장 이름: 「→ 그림자 군단 녹슨 투구벌레(방어 2)」에서 묶음 이름과 괄호를 뺌
+        const keeper = e.target.kind === 'keeper' ? (/→ (.+)$/.exec(e.text)?.[1] ?? '수문장').replace(/\s*\(.*\)$/, '').replace(/^그림자 군단 /, '') : null;
+        const def = keeper ?? nameOf(before, e.target.id) ?? '?';
+        fight = { turn: before.turn.number, atk, def };
+      }
+      if (e.type === 'battle-roll' && e.roll && fight && !e.roll.voided && !e.roll.mutualRuin) {
+        const [x, y] = [e.roll.attacker.total, e.roll.defender.total];
+        if (x !== y && (!big || Math.abs(x - y) > Math.abs(big.a - big.b))) {
+          big = x > y ? { turn: fight.turn, win: fight.atk, lose: fight.def, a: x, b: y } : { turn: fight.turn, win: fight.def, lose: fight.atk, a: y, b: x };
+        }
+      }
+      if (e.type === 'move-roll' && e.steps && (!far || e.steps > far.steps)) {
+        const who = nameOf(before, e.unit);
+        if (who) far = { turn: before.turn.number, who, steps: e.steps };
+      }
+    }
+    state = r.state;
+  }
+  const out: string[] = [];
+  if (big && big.a - big.b >= 3) out.push(`${big.turn}턴 · 큰 승리 — ${big.win} ${big.a} : ${big.b} ${big.lose}`);
+  if (far && far.steps >= 6) out.push(`${far.turn}턴 · ${far.who}, 한 번에 ${far.steps}칸 전진`);
+  // 꼴찌에서 1위: 개인전에서 1위가 판 중간에 가장 뒤였던 바퀴
+  const teams = new Set(state.players.map((p) => p.alliance)).size < state.players.length;
+  const winner = state.ranking?.[0];
+  if (!teams && winner !== undefined && state.players.length >= 3 && !state.forfeit) {
+    const t = distanceTimeline(config, actions);
+    // 3바퀴째부터, 가장 늦게 꼴찌였던 때
+    for (let i = t.rounds.length - 2; i >= 1 && t.rounds[i] >= 3; i--) {
+      const mine = t.dist[winner][i];
+      if (t.dist.every((d, p) => p === winner || d[i] < mine)) {
+        out.push(`${state.players[winner].name}, ${t.rounds[i]}바퀴째 꼴찌였지만 1위로 역전`);
+        break;
+      }
+    }
+  }
+  const sum = gameSummary(config, actions);
+  const lucky = sum.filter((p) => p.luck !== null && p.dice >= 8).sort((a, b) => b.luck! - a.luck!)[0];
+  if (lucky && lucky.luck! >= 60) out.push(`운이 가장 좋았던 사람 · ${state.players[lucky.player].name} (운 ${lucky.luck})`);
+  return out.slice(0, 4);
+}
