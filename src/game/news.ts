@@ -11,6 +11,13 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-18-6',
+    title: '온라인 방 맵 미리보기',
+    items: [
+      '온라인 방에서도 맵 줄 옆 「미리보기」로 고른 맵의 길 모양과 수치를 볼 수 있어요. 방장이 아니어도 볼 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-18-5',
     title: '대기방 맵 미리보기',
     items: [

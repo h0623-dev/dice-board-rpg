@@ -30,9 +30,6 @@ import {
   formationProblems,
   gridFromUnits,
   mapById,
-  mapOverview,
-  keeper,
-  type MapDef,
   roomConfig,
   roomProblems,
   seatsForMode,
@@ -50,6 +47,7 @@ import {
 } from '../rules';
 import { bannerChip, leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
+import { mapPreview } from './mapPreview';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
@@ -198,7 +196,7 @@ export class LobbyScene extends Scene {
         const n = room.series ?? 1;
         c.add(button(this, W - 232, 102 + i * 60, n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`, () => this.cycleSeries(), { w: 220, h: 52, size: 19, align: 'center', color: n === 1 ? COLOR.subtle : 0x6a4a18 }));
       }
-      if (mapRow) c.add(button(this, W - 152, 102 + i * 60, '미리보기', () => this.previewMap(map), { w: 140, h: 52, size: 19, align: 'center' }));
+      if (mapRow) c.add(button(this, W - 152, 102 + i * 60, '미리보기', () => mapPreview(this, map), { w: 140, h: 52, size: 19, align: 'center' }));
       if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
     });
     c.add(fitText(text(this, 18, 522, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
@@ -217,75 +215,6 @@ export class LobbyScene extends Scene {
     if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
     else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}${room.series ? ` · 연전 ${room.series}판` : ''}`, 17, COLOR.muted));
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
-  }
-
-  /** 맵 미리보기 창: 길 모양 + 칸 수·갈림길·도착 칸·수문장·관문 [제안] */
-  private previewMap(map: MapDef): void {
-    const { width: W, height: H } = this.scale;
-    const st = mapOverview(map);
-    const bw = W - 40;
-    const gh = 420;
-    const bh = gh + 330;
-    const top = (H - bh) / 2;
-    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
-    const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const c = this.add.container(0, 0, [shade, box]).setDepth(1000);
-    c.add(fitText(text(this, W / 2, top + 34, map.name, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 40));
-    // 길 모양: 칸 좌표를 상자에 맞춰 줄임
-    const xs = map.tiles.map((t) => t.pos[0]);
-    const ys = map.tiles.map((t) => t.pos[1]);
-    const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-    const spanX = Math.max(1, Math.max(...xs) - x0);
-    const spanY = Math.max(1, Math.max(...ys) - y0);
-    const area = { x: 40, y: top + 70, w: bw - 40, h: gh - 20 };
-    const s = Math.min(area.w / spanX, area.h / spanY);
-    const ox = area.x + (area.w - spanX * s) / 2;
-    const oy = area.y + (area.h - spanY * s) / 2;
-    const at = new Map(map.tiles.map((t) => [t.id, { x: ox + (t.pos[0] - x0) * s, y: oy + (t.pos[1] - y0) * s }]));
-    const g = this.add.graphics();
-    c.add(g);
-    g.lineStyle(4, 0xe8dcc0, 0.7);
-    for (const t of map.tiles) for (const n of t.next) {
-      const [a, b] = [at.get(t.id)!, at.get(n)!];
-      g.lineBetween(a.x, a.y, b.x, b.y);
-    }
-    // 관문은 이어진 곳까지 옅은 선
-    g.lineStyle(2, 0x5fd3c8, 0.6);
-    for (const t of map.tiles) if (t.warpTo) {
-      const [a, b] = [at.get(t.id)!, at.get(t.warpTo)!];
-      g.lineBetween(a.x, a.y, b.x, b.y);
-    }
-    const keeperTiles = new Set(map.keepers.map((k) => k.tile));
-    for (const t of map.tiles) {
-      const p = at.get(t.id)!;
-      if (t.kind === 'goal') g.fillStyle(COLOR.goldN, 1).fillCircle(p.x, p.y, 11);
-      else if (t.kind === 'start') g.fillStyle(0x5fa8d3, 1).fillCircle(p.x, p.y, 10);
-      else if (keeperTiles.has(t.id)) g.fillStyle(0xd04a3a, 1).fillCircle(p.x, p.y, 9);
-      else if (t.warpTo) g.fillStyle(0x5fd3c8, 1).fillCircle(p.x, p.y, 7);
-      else if (t.next.length > 1) g.fillStyle(0xffffff, 1).fillCircle(p.x, p.y, 7);
-      else g.fillStyle(0xb8a888, 1).fillCircle(p.x, p.y, 4);
-    }
-    // 표시 설명
-    const legend: [number, string][] = [[0x5fa8d3, '출발'], [COLOR.goldN, '도착'], [0xffffff, '갈림길'], [0xd04a3a, '수문장'], [0x5fd3c8, '관문']];
-    let lx = 44;
-    const ly = top + gh + 72;
-    for (const [col, label] of legend) {
-      c.add(this.add.circle(lx + 8, ly, 8, col));
-      const tx = text(this, lx + 22, ly, label, 17, COLOR.ink).setOrigin(0, 0.5);
-      c.add(tx);
-      lx += 40 + tx.width;
-    }
-    const keepers = map.keepers.map((k) => keeper(k.keeper).name);
-    const lines = [
-      `도착까지 가장 짧게 ${st.shortest}칸 · 칸 ${st.tiles}개`,
-      `도착 칸 ${st.goals}개 · 갈림길 ${st.forks}곳 · 관문 ${st.gates}개`,
-      `수문장 ${st.keepers}${keepers.length ? ` (${keepers.join(', ')})` : ''}`,
-      `기본 등유 ${map.baseGp}`,
-    ];
-    c.add(text(this, 44, ly + 30, lines.join('\n'), 19, COLOR.ink, { lineSpacing: 8, wordWrap: { width: bw - 48, useAdvancedWrap: true } }));
-    const close = () => c.destroy();
-    c.add(button(this, W / 2 - 100, top + bh - 66, '닫기', close, { w: 200, h: 52, size: 20, align: 'center' }));
-    shade.on('pointerdown', close);
   }
 
   /** 팀전이면 편 색, 개인전이면 자리 색 (판 위 말 색과 같음) */

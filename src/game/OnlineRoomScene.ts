@@ -23,6 +23,7 @@ import {
   type RoomSettings,
   type UnitConfig,
 } from '../rules';
+import { mapPreview } from './mapPreview';
 
 import type { RoomView, SeatView } from '../net/protocol';
 import { leather } from './chrome';
@@ -187,10 +188,14 @@ export class OnlineRoomScene extends Scene {
       const y = 76 + i * 58;
       const split = custom && i === 2;
       const seriesRow = i === 1;
-      const w = split || seriesRow ? W - 24 - cardW - 8 : W - 24;
+      // 맵 줄: 미리보기 단추 [제안] (무작위면 없음, 누구나 볼 수 있음)
+      const preview = seriesRow && !r.randomMap;
+      const prevW = 116;
+      const w = (split || seriesRow ? W - 24 - cardW - 8 : W - 24) - (preview ? prevW + 8 : 0);
       if (host) this.body.add(button(this, 12, y, `${label}   ▶`, go, { w, h: 50, color: COLOR.subtle, size: 18 }));
       else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), w - 16));
       // 맵 줄 오른쪽: 연전 판 수 [제안] (방장은 바꾸고, 다른 사람은 보기만)
+      if (preview) this.body.add(button(this, W - 12 - cardW - 8 - prevW, y, '미리보기', () => mapPreview(this, mapById(r.mapId)), { w: prevW, h: 50, size: 17, align: 'center' }));
       if (seriesRow) {
         const n = r.series ?? 1;
         const label = n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`;
