@@ -1141,6 +1141,21 @@ export class FieldScene extends Scene {
     this.drawReplayBar();
   }
 
+  /** 다시보기 한 수 뒤로: 처음부터 하나 앞까지 다시 돌림 */
+  private replayBack(): void {
+    const r = this.data0.replay;
+    if (!r || this.busy || this.replayAt <= 0) return;
+    this.replayAt -= 1;
+    let st = createGame(this.config).state;
+    for (let i = 0; i < this.replayAt; i++) st = applyAction(st, r.actions[i]).state;
+    this.state = st;
+    if (this.overlay.open) this.overlay.close();
+    this.board.sync(st);
+    this.log({ type: 'setup', text: '◀ 다시보기 한 수 뒤로' });
+    this.drawReplayTag();
+    this.refresh();
+  }
+
   /** 다시보기 조작 줄 [제안]: 멈춤/이어 보기 · 한 수 넘기기(멈췄을 때) · 빠르기 ×1/×3/×6 (이 다시보기에서만) */
   private drawReplayBar(): void {
     const r = this.data0.replay;
@@ -1150,26 +1165,30 @@ export class FieldScene extends Scene {
     const x = this.BOARD.x + 10;
     const y = this.BOARD.y + 58;
     const paused = this.replayPaused;
+    const opt = { w: 120, h: 48, size: 18, align: 'center' as const, color: COLOR.subtle };
     const parts: GameObjects.GameObject[] = [
       button(this, x, y, paused ? '이어 보기' : '멈춤', () => {
         this.replayPaused = !this.replayPaused;
         this.replayStepOnce = false;
         this.drawReplayBar();
-        if (!this.replayPaused && !this.busy) this.refresh();
-      }, { w: 128, h: 48, size: 18, align: 'center', color: paused ? COLOR.button : COLOR.subtle }),
+        if (!this.busy) this.refresh();
+      }, { ...opt, color: paused ? COLOR.button : COLOR.subtle }),
     ];
+    let bx = x + 128;
     if (paused) {
-      parts.push(button(this, x + 136, y, '한 수 넘기기', () => {
+      parts.push(button(this, bx, y, '◀ 한 수', () => this.replayBack(), { ...opt, disabled: this.replayAt <= 0 }));
+      parts.push(button(this, bx + 128, y, '한 수 ▶', () => {
         if (this.busy) return;
         this.replayStepOnce = true;
         this.refresh();
-      }, { w: 150, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+      }, opt));
+      bx += 256;
     }
     const speeds = [1, 3, 6];
-    parts.push(button(this, x + (paused ? 294 : 136), y, `빠르기 ×${this.speed}`, () => {
+    parts.push(button(this, bx, y, `빠르기 ×${this.speed}`, () => {
       this.speed = speeds[(speeds.indexOf(this.speed) + 1) % speeds.length] ?? 1;
       this.drawReplayBar();
-    }, { w: 130, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    }, opt));
     this.replayBar = this.add.container(0, 0, parts).setDepth(930);
   }
 
@@ -1365,7 +1384,8 @@ export class FieldScene extends Scene {
 
   private waitingMenu(who: number | null): MenuView {
     const name = who === null ? '' : this.state.players[who].name;
-    return { hint: who === null ? '게임이 끝났습니다' : this.busy ? '진행 중…' : `${name} 생각 중…`, groups: [], cards: new Map(), highlight: [], tileChoice: null };
+    const paused = this.data0.replay && this.replayPaused && !this.busy;
+    return { hint: who === null ? '게임이 끝났습니다' : paused ? '다시보기 멈춤 — 「한 수 ▶」·「◀ 한 수」로 한 수씩 볼 수 있어요' : this.busy ? '진행 중…' : `${name} 생각 중…`, groups: [], cards: new Map(), highlight: [], tileChoice: null };
   }
 
   private humanMenu(): MenuView {

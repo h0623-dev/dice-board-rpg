@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-19-9',
+    title: '다시보기 한 수 뒤로',
+    items: [
+      '다시보기를 멈추면 「◀ 한 수」로 한 수 뒤로 돌아갈 수 있어요. 「한 수 ▶」로 다시 앞으로 가요.',
+      '멈춘 동안 아래에 「다시보기 멈춤」 안내가 보여요.',
+    ],
+  },
+  {
     id: '2026-12-19-8',
     title: '다시보기 멈춤 · 한 수 넘기기 · 빠르기',
     items: [
