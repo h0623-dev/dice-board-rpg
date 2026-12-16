@@ -92,6 +92,8 @@ export class SettingsScene extends Scene {
     );
     y += 100;
     c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: W - 32, h: 60, size: 20, align: 'center', color: 0xb23a48 }));
+    y += 80;
+    c.add(button(this, 16, y, '개인정보 처리방침 ↗', () => window.open(new URL('privacy.html', location.href).href, '_blank'), { w: W - 32, h: 52, size: 18, align: 'center', color: COLOR.subtle }));
   }
 
   private toast(msg: string): void {

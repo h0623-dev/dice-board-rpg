@@ -9,7 +9,7 @@ import { checkTransfer, summarizeTransfer, type TransferData, type TransferSumma
  * 구글 클라우드 「OAuth 클라이언트 아이디」 (웹 애플리케이션). 비밀 값이 아니라 공개 값.
  * 비어 있으면 로그인 단추를 숨김. 빌드 때 VITE_GOOGLE_CLIENT_ID로 바꿀 수 있음.
  */
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '869616881691-6d706fglp45s7jq90a07g596pn3pure6.apps.googleusercontent.com';
 
 export const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 /** 구글 공개 열쇠 주소 */
