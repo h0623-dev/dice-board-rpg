@@ -115,6 +115,16 @@ describe('온라인 대기방', () => {
     expect(g.config.startHand).toBe(5);
   });
 
+  it('방 요약에 접속한 사람 이름 (대기실 친구 찾기) [제안]', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    expect(h.room.summary().names).toEqual(['아린', '보람']);
+    h.room.leave('b');
+    expect(h.room.summary().names).toEqual(['아린']);
+    expect((h.reports.at(-1) as { names: string[] }).names).toEqual(['아린']);
+  });
+
   it('관전 막기: 판 중에는 새 사람이 못 들어오고, 끊긴 자리 주인은 돌아옴', () => {
     const h = harness();
     h.room.join('a', '아린', '');

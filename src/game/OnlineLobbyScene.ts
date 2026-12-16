@@ -221,14 +221,18 @@ export class OnlineLobbyScene extends Scene {
     const rooms = this.waitingOnly ? all.filter((r) => r.status === 'waiting') : all;
     if (rooms.length === 0 && all.length > 0) this.list.add(text(this, W / 2, LIST_TOP + 60, `대기 중인 방이 없어요 (진행 중 ${all.length}개는 숨김)`, 18, COLOR.muted).setOrigin(0.5));
     if (all.length === 0) this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
+    const friends = new Set(loadFriends());
     rooms.forEach((r, i) => {
       const y = LIST_TOP + i * (ROW_H + 8);
+      // 친구가 있는 방은 금테와 「★ 이름」 [제안]
+      const inRoom = (r.names ?? []).filter((n) => friends.has(n));
       const playing = r.status === 'playing';
-      const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x2a1c12 : COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line);
+      const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x2a1c12 : COLOR.panelDark).setOrigin(0).setStrokeStyle(inRoom.length ? 3 : 1, inRoom.length ? COLOR.goldN : COLOR.line);
       bg.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.drag?.moved && this.pickRoom(r));
       this.list.add(bg);
       this.list.add(text(this, 28, y + 14, `${r.number}`, 30, COLOR.gold, { fontStyle: '900' }));
       this.list.add(fitText(text(this, 100, y + 14, `${r.title}${r.locked ? '  (비밀방)' : ''}`, 21, COLOR.ink, { fontStyle: 'bold' }), W - 300));
+      if (inRoom.length) this.list.add(fitText(text(this, W - 28, y + 2, `★ ${inRoom.join(', ')}`, 15, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0), 170));
       const cap = r.cap === null ? '상한 없음' : `상한 ${r.cap}`;
       this.list.add(fitText(text(this, 100, y + 52, `${r.mapName} · ${r.mode} · ${cap} · ${r.rule}`, 17, COLOR.muted), W - 300));
       this.list.add(text(this, W - 28, y + 22, `${r.players}/${r.max}`, 24, COLOR.ink, { fontStyle: '900' }).setOrigin(1, 0));
@@ -325,7 +329,8 @@ export class OnlineLobbyScene extends Scene {
       const isFriend = friends.includes(r.name);
       const me = r.name === s.name;
       const badge = r.on ? s.badges[r.name] : undefined;
-      const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${r.on ? '' : ' · 접속 안 함'}`;
+      const where = s.rooms.find((x) => x.names?.includes(r.name));
+      const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${where ? ` · ${where.number}번 방에 있음` : r.on ? '' : ' · 접속 안 함'}`;
       // 온라인 상대 전적이 있으면 이름 아래 한 줄 [제안]
       const record = me ? null : rivalLine(save, r.name);
       c.add(fitText(text(this, 40, y + (record ? 15 : 26), label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));

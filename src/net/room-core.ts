@@ -522,6 +522,7 @@ export class RoomCore {
       status: this.phase,
       locked: !!this.password,
       ...(this.settings.noWatch ? { noWatch: true } : {}),
+      names: [...this.members.values()].filter((m) => m.connected).map((m) => m.name).slice(0, 8),
     };
   }
 

@@ -24,6 +24,8 @@ export interface RoomSummary {
   locked: boolean;
   /** 관전을 막은 방 (없으면 허용) */
   noWatch?: boolean;
+  /** 방에 접속해 있는 사람 이름 (친구 찾기용, 8명까지) [제안] */
+  names?: string[];
 }
 
 export interface ChatLine {

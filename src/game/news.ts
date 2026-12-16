@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-8',
+    title: '친구가 있는 방 찾기',
+    items: [
+      '온라인 대기실 방 목록에서 친구가 들어가 있는 방은 금테와 「★ 이름」으로 보여요.',
+      '접속자 창에서도 그 사람이 「몇 번 방에 있음」인지 알 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-17-7',
     title: '결과 화면에서 친구 넣기',
     items: [
