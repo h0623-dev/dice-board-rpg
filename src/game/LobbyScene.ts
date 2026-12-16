@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import {
+  ATTRIBUTE_NAMES,
   CHESSMEN,
   DEFAULT_ROOM,
   MAPS,
@@ -35,6 +36,7 @@ import {
   summonCost,
   unitsFromGrid,
   withinCap,
+  type Attribute,
   type ChessmanDef,
   type FormationGrid,
   type RoomSettings,
@@ -45,6 +47,7 @@ import {
 } from '../rules';
 import { bannerChip, leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
+import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
 import { ONLINE_UNITS_KEY } from './net';
@@ -70,7 +73,7 @@ const PICK_COLS = 3;
 const PICK_W = 222;
 const PICK_H = 236;
 const PICK_GAP = 12;
-const PICK_TOP = 146;
+const PICK_TOP = 148;
 
 /**
  * 대기방 (원작 화면 흐름의 대기방, docs/game-design.md 3·5·14절):
@@ -91,6 +94,10 @@ export class LobbyScene extends Scene {
   private main!: GameObjects.Container;
   private editor: GameObjects.Container | null = null;
   private picker: GameObjects.Container | null = null;
+  /** 고르기 창 거르기 [제안] (창을 다시 열어도 기억) */
+  private pickAttr: Attribute | null = null;
+  private pickSort = 0;
+  private pickUsable = false;
   private pickList: GameObjects.Container | null = null;
   /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
   private editing = 0;
@@ -532,33 +539,40 @@ export class LobbyScene extends Scene {
     const human = this.st.seats[this.editing].kind === 'human';
 
     const parts: GameObjects.GameObject[] = [];
-    parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 0.97).setOrigin(0).setInteractive());
+    parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive());
     const list = this.add.container(0, 0);
     parts.push(list);
     // 머리 줄은 목록 위에 덮음 (밀어 올린 카드가 비치지 않게)
     parts.push(this.add.rectangle(0, 0, W, PICK_TOP - 8, COLOR.bg).setOrigin(0).setInteractive());
     parts.push(text(this, 18, 30, `팀 ${r + 1} · ${SLOT_NAMES[slot]} 자리`, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     parts.push(button(this, W - 130, 8, '닫기', () => this.closePicker(), { w: 118, h: 48, size: 20, align: 'center', color: COLOR.subtle }));
-    const note = full ? `체스맨이 이미 ${MAX_DEPLOY}장이에요. 다른 칸을 비우고 넣어 주세요` : cap === null ? '소환수치 낮은 순 · 상한 없음' : `소환수치 낮은 순 · 1장당 ${cap} 이하만 고를 수 있어요`;
+    const note = full ? `체스맨이 이미 ${MAX_DEPLOY}장이에요. 다른 칸을 비우고 넣어 주세요` : cap === null ? '기본은 소환수치 낮은 순 · 상한 없음' : `기본은 소환수치 낮은 순 · 1장당 ${cap} 이하만 고를 수 있어요`;
     parts.push(fitText(text(this, 18, 62, note, 17, full ? BAD : COLOR.muted), W - 36));
-    if (current) {
-      parts.push(
-        button(this, 18, 88, '이 자리 비우기', () => this.choose(r, j, null), { w: 220, h: 48, size: 19, align: 'center', color: 0xb23a48 }),
-      );
-    }
+    // 거르기 줄 [제안]: 속성 · 정렬 · 쓸 수 있는 것만 · (있으면) 이 자리 비우기
+    const again = () => this.openPicker(r, j);
+    const bw = Math.floor((W - 24 - 24) / 4);
+    const small = { h: 48, size: 17, align: 'center' as const };
+    parts.push(button(this, 12, 88, `${attrLabel(this.pickAttr)} ▶`, () => ((this.pickAttr = nextAttr(this.pickAttr)), again()), { ...small, w: bw, color: this.pickAttr === null ? COLOR.subtle : 0x6a4a18 }));
+    parts.push(button(this, 20 + bw, 88, `정렬 · ${SORTS[this.pickSort].name} ▶`, () => ((this.pickSort = (this.pickSort + 1) % SORTS.length), again()), { ...small, w: bw, color: this.pickSort === 0 ? COLOR.subtle : 0x6a4a18 }));
+    parts.push(button(this, 28 + bw * 2, 88, this.pickUsable ? '✔ 쓸 수 있는 것' : '쓸 수 있는 것만', () => ((this.pickUsable = !this.pickUsable), again()), { ...small, w: bw, color: this.pickUsable ? 0x6a4a18 : COLOR.subtle }));
+    if (current) parts.push(button(this, 36 + bw * 3, 88, '이 자리 비우기', () => this.choose(r, j, null), { ...small, w: bw, color: 0xb23a48 }));
 
     // 사람 자리는 가진 카드를 앞에
-    const all = [...CHESSMEN].sort((a, b) => (human ? Number(!this.owned.has(a.id)) - Number(!this.owned.has(b.id)) : 0) || summonCost(a) - summonCost(b));
+    const why = (c: ChessmanDef): string => {
+      if (!withinCap(c, cap)) return '상한 초과';
+      if (used.has(c.id) && c.id !== current) return '출전 중';
+      if (full) return `${MAX_DEPLOY}장 꽉 참`;
+      if (human && !this.owned.has(c.id)) return '없는 카드';
+      return '';
+    };
+    const sorted = [...CHESSMEN].sort((a, b) => (human ? Number(!this.owned.has(a.id)) - Number(!this.owned.has(b.id)) : 0) || summonCost(a) - summonCost(b));
+    const all = filterCards(sorted, this.pickAttr, this.pickSort).filter((c) => !this.pickUsable || !why(c) || c.id === current);
+    if (!all.length) list.add(text(this, W / 2, PICK_TOP + 60, '조건에 맞는 체스맨이 없어요', 20, COLOR.muted).setOrigin(0.5));
     const left = (W - (PICK_COLS * PICK_W + (PICK_COLS - 1) * PICK_GAP)) / 2;
     all.forEach((c, i) => {
       const x = left + (i % PICK_COLS) * (PICK_W + PICK_GAP);
       const y = PICK_TOP + Math.floor(i / PICK_COLS) * (PICK_H + PICK_GAP);
-      let reason = '';
-      if (!withinCap(c, cap)) reason = '상한 초과';
-      else if (used.has(c.id) && c.id !== current) reason = '출전 중';
-      else if (full) reason = `${MAX_DEPLOY}장 꽉 참`;
-      else if (human && !this.owned.has(c.id)) reason = '없는 카드';
-      list.add(this.pickCard(c, x, y, slot, c.id === current, reason, () => this.choose(r, j, c.id)));
+      list.add(this.pickCard(c, x, y, slot, c.id === current, why(c), () => this.choose(r, j, c.id)));
     });
     const rows = Math.ceil(all.length / PICK_COLS);
     this.maxScroll = Math.max(0, PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
@@ -571,6 +585,7 @@ export class LobbyScene extends Scene {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, PICK_W, PICK_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, PICK_W, 140));
     parts.push(this.add.rectangle(PICK_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
+    parts.push(text(this, PICK_W - 36, 20, ATTRIBUTE_NAMES[c.attribute], 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), PICK_W - 20));
     // 이 자리에서 쓰는 수치를 앞에 크게
     const key = { attack: `공격 ${c.attack}`, defense: `방어 ${c.defense}`, intellect: `지력 ${c.intellect}` }[slot];
