@@ -210,3 +210,12 @@ export function wishCost(save: ChronicleSave, market: Market): { cards: number; 
   const ids = (save.wish ?? []).filter((id) => (save.cards[id] ?? 0) < MAX_COPIES);
   return { cards: ids.length, oil: ids.reduce((t, id) => t + cardPrice(id, market), 0) };
 }
+
+/** 등유가 늘어 이제 처음으로 살 수 있게 된 찜한 카드 (3장 다 가진 카드 빼고) */
+export function newlyAffordable(before: ChronicleSave, after: ChronicleSave, market: Market): string[] {
+  return (after.wish ?? []).filter((id) => {
+    if ((after.cards[id] ?? 0) >= MAX_COPIES) return false;
+    const price = cardPrice(id, market);
+    return price <= after.oil && price > before.oil;
+  });
+}

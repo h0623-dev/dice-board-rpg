@@ -1,7 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, type Attribute, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
-import { loadSave } from './save';
+import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
@@ -202,10 +202,34 @@ export class CollectionScene extends Scene {
     parts.push(text(this, x, y, `어빌리티 「${ab.name}」`, 22, '#8fd3ff', { fontStyle: 'bold' }));
     y += 38;
     parts.push(text(this, x, y, ab.summary, 18, COLOR.ink, { wordWrap: { width: pw - 48, useAdvancedWrap: true } }));
-    const half = (pw - 52) / 2;
-    parts.push(button(this, px + 20, py + ph - 84, '다른 체스맨과 비교', () => this.startCompare(c), { w: half, h: 64, color: 0x2f6fd6, align: 'center', size: 21 }));
-    parts.push(button(this, px + 32 + half, py + ph - 84, '닫기', () => this.closeDetail(), { w: half, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
+    // 찜 단추 [제안]: 불씨 보관소에서 파는 카드만 (찜 · 비교 · 닫기)
+    const wished = (save.wish ?? []).includes(c.id);
+    const wishW = forSale(c) ? 150 : 0;
+    const half = (pw - 52 - (wishW ? wishW + 12 : 0)) / 2;
+    let bx = px + 20;
+    if (wishW) {
+      parts.push(button(this, bx, py + ph - 84, wished ? '★ 찜함' : '☆ 찜하기', () => this.wish(c), { w: wishW, h: 64, color: wished ? 0x8a6a10 : COLOR.subtle, align: 'center', size: 20 }));
+      bx += wishW + 12;
+    }
+    parts.push(button(this, bx, py + ph - 84, '다른 체스맨과 비교', () => this.startCompare(c), { w: half, h: 64, color: 0x2f6fd6, align: 'center', size: 19 }));
+    parts.push(button(this, bx + half + 12, py + ph - 84, '닫기', () => this.closeDetail(), { w: half, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
     this.detail = this.add.container(0, 0, parts).setDepth(100);
+  }
+
+  /** 찜 넣기·빼기 (불씨 보관소 「★ 찜」 탭과 같음) */
+  private wish(c: ChessmanDef): void {
+    const r = toggleWish(loadSave(), c.id);
+    if (!r.ok) return void this.flash(`찜은 ${MAX_WISH}장까지예요`);
+    storeSave(r.save);
+    this.flash(r.on ? `「${c.name}」 찜했어요 · 불씨 보관소 「★ 찜」에서 볼 수 있어요` : `「${c.name}」 찜을 뺐어요`);
+    // 손가락을 뗀 뒤에 다시 그림 (지금 지우면 뗄 때 창 아래 카드가 눌림)
+    this.input.once('pointerup', () => this.time.delayedCall(0, () => this.detail?.active && this.showDetail(c)));
+  }
+
+  private flash(msg: string): void {
+    const W = this.scale.width;
+    const t = fitText(text(this, W / 2, this.scale.height - 140, msg, 19, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(200), W - 40);
+    this.tweens.add({ targets: t, alpha: 0, delay: 1800, duration: 400, onComplete: () => t.destroy() });
   }
 
   /** 카드를 눌렀을 때: 비교할 체스맨을 고르는 중이면 비교, 아니면 상세 */

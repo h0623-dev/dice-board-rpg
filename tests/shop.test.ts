@@ -7,6 +7,7 @@ import {
   forSale,
   toggleWish,
   wishCost,
+  newlyAffordable,
   PRICE_MAX,
   PRICE_MIN,
   Rng,
@@ -178,5 +179,22 @@ describe('찜한 카드', () => {
     expect(wishCost(save, market)).toEqual({ cards: 2, oil: cardPrice(sale[0].id, market) + cardPrice(sale[1].id, market) });
     save = { ...save, cards: { ...save.cards, [sale[0].id]: MAX_COPIES } };
     expect(wishCost(save, market)).toEqual({ cards: 1, oil: cardPrice(sale[1].id, market) });
+  });
+});
+
+describe('살 수 있게 된 찜 카드', () => {
+  it('등유가 늘어 처음 값에 닿은 카드만, 3장 다 가진 카드는 빼고', () => {
+    const sale = CHESSMEN.filter(forSale);
+    const market = marketFor(emptySave(), '2026-W51');
+    const [a, b2] = [sale[0], sale[1]];
+    const pa = cardPrice(a.id, market);
+    let before = toggleWish(toggleWish({ ...emptySave(), oil: pa - 1 }, a.id).save, b2.id).save;
+    const after = { ...before, oil: pa };
+    const expected = [a.id, ...(cardPrice(b2.id, market) <= pa && cardPrice(b2.id, market) > pa - 1 ? [b2.id] : [])];
+    expect(newlyAffordable(before, after, market)).toEqual(expected);
+    // 이미 살 수 있었으면 다시 알리지 않음
+    expect(newlyAffordable(after, { ...after, oil: pa + 50 }, market)).not.toContain(a.id);
+    before = { ...before, cards: { ...before.cards, [a.id]: MAX_COPIES } };
+    expect(newlyAffordable(before, { ...before, oil: pa }, market)).not.toContain(a.id);
   });
 });
