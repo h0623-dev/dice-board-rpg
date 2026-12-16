@@ -1,4 +1,4 @@
-import { GameObjects, Scene } from 'phaser';
+import { GameObjects, Scene, type Input } from 'phaser';
 import {
   GAUGE_FULL,
   applyAction,
@@ -220,6 +220,8 @@ export class FieldScene extends Scene {
   private replayPaused = false;
   private replayStepOnce = false;
   private replayBar: GameObjects.Container | null = null;
+  /** 진행 막대를 누른 자리 (움직이는 중이면 끝난 뒤 감) */
+  private replayJump: number | null = null;
   /** 깃발 꽂는 중 (결과 화면을 두 번 띄우지 않게) */
   private ending = false;
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
@@ -265,6 +267,7 @@ export class FieldScene extends Scene {
     this.replayPaused = false;
     this.replayStepOnce = false;
     this.replayBar = null;
+    this.replayJump = null;
     this.ending = false;
     this.popup = null;
     this.tipBox = null;
@@ -956,6 +959,12 @@ export class FieldScene extends Scene {
   }
 
   private refresh(): void {
+    // 다시보기 진행 막대를 움직이는 중에 눌렀으면 끝난 뒤 그 자리로
+    if (this.replayJump !== null && !this.busy && this.data0.replay) {
+      const at = this.replayJump;
+      this.replayJump = null;
+      return this.replayGo(at, `▶ 다시보기 ${at}번째 수로`);
+    }
     const s = this.state;
     const who = this.pendingPlayer();
     const human = who !== null && this.humans.has(who);
@@ -1143,15 +1152,20 @@ export class FieldScene extends Scene {
 
   /** 다시보기 한 수 뒤로: 처음부터 하나 앞까지 다시 돌림 */
   private replayBack(): void {
+    if (!this.busy && this.replayAt > 0) this.replayGo(this.replayAt - 1, '◀ 다시보기 한 수 뒤로');
+  }
+
+  /** 다시보기의 i번째 행동 앞으로 바로 감 (처음부터 다시 돌림). 마지막 행동은 연출로 보이게 그 앞까지만 */
+  private replayGo(target: number, note: string): void {
     const r = this.data0.replay;
-    if (!r || this.busy || this.replayAt <= 0) return;
-    this.replayAt -= 1;
+    if (!r || this.busy) return;
+    this.replayAt = Math.max(0, Math.min(r.actions.length - 1, target));
     let st = createGame(this.config).state;
     for (let i = 0; i < this.replayAt; i++) st = applyAction(st, r.actions[i]).state;
     this.state = st;
     if (this.overlay.open) this.overlay.close();
     this.board.sync(st);
-    this.log({ type: 'setup', text: '◀ 다시보기 한 수 뒤로' });
+    this.log({ type: 'setup', text: note });
     this.drawReplayTag();
     this.refresh();
   }
@@ -1189,6 +1203,24 @@ export class FieldScene extends Scene {
       this.speed = speeds[(speeds.indexOf(this.speed) + 1) % speeds.length] ?? 1;
       this.drawReplayBar();
     }, opt));
+    // 진행 막대: 누르면 멈추고 그 자리로 [제안]
+    const bw = this.BOARD.w - 20;
+    const by = y + 60;
+    const ratio = r.actions.length ? this.replayAt / r.actions.length : 0;
+    parts.push(this.add.rectangle(x, by, bw, 14, 0x000000, 0.55).setOrigin(0).setStrokeStyle(1, 0xffffff, 0.5));
+    parts.push(this.add.rectangle(x, by, Math.max(2, bw * ratio), 14, COLOR.goldN).setOrigin(0));
+    parts.push(this.add.circle(x + bw * ratio, by + 7, 11, 0xffffff).setStrokeStyle(2, COLOR.goldN));
+    const hit = this.add.rectangle(x, by - 10, bw, 40, 0xffffff, 0.001).setOrigin(0).setInteractive();
+    hit.on('pointerdown', (pt: Input.Pointer) => {
+      const i = Math.round(((pt.worldX - x) / bw) * r.actions.length);
+      this.replayPaused = true;
+      this.replayStepOnce = false;
+      if (this.busy) {
+        this.replayJump = i;
+        this.drawReplayBar();
+      } else this.replayGo(i, `▶ 다시보기 ${Math.max(0, Math.min(r.actions.length - 1, i))}번째 수로`);
+    });
+    parts.push(hit);
     this.replayBar = this.add.container(0, 0, parts).setDepth(930);
   }
 

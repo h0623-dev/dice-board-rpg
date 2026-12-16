@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-20',
+    title: '다시보기 진행 막대',
+    items: [
+      '다시보기 단추 아래에 진행 막대가 생겼어요. 막대를 누르면 다시보기가 멈추고 그 자리로 바로 건너뛰어요.',
+      '건너뛴 뒤에는 「이어 보기」나 「한 수 ▶」로 계속 봐요.',
+    ],
+  },
+  {
     id: '2026-12-19-9',
     title: '다시보기 한 수 뒤로',
     items: [
