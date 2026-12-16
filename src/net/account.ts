@@ -118,7 +118,7 @@ export interface CloudHead {
   summary: TransferSummary | null;
 }
 
-export type SaveResult = { rev: number } | { conflict: CloudHead };
+export type SaveResult = { rev: number; at: number } | { conflict: CloudHead };
 
 export class AccountCore {
   constructor(
@@ -173,7 +173,7 @@ export class AccountCore {
     if (!force && baseRev !== rev) return { conflict: await this.head() };
     const next = { rev: rev + 1, at: this.now(), data };
     await this.store.put('save', next);
-    return { rev: next.rev };
+    return { rev: next.rev, at: next.at };
   }
 
   /** 이 기기 로그아웃 */

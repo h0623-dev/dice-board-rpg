@@ -18,6 +18,8 @@ interface AccountState {
   dirty: boolean;
   /** 올리려다 엇갈림을 만남 (처음 화면에서 물음) */
   conflict?: boolean;
+  /** 계정 기록과 마지막으로 맞춘 때 (서버 시각) */
+  savedAt?: number;
 }
 
 function readState(): AccountState | null {
@@ -58,9 +60,11 @@ export function cloudConflict(): boolean {
 
 type Reply<T> = T | { error: string; relogin?: boolean };
 
-async function call<T>(path: string, body: unknown): Promise<Reply<T>> {
+async function call<T>(path: string, body: unknown, keepalive = false): Promise<Reply<T>> {
   try {
-    const res = await fetch(`${serverUrl().replace(/\/$/, '')}${path}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body) });
+    const text = JSON.stringify(body);
+    // 창을 닫는 중에도 보내기 (브라우저가 64KB까지만 허용)
+    const res = await fetch(`${serverUrl().replace(/\/$/, '')}${path}`, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: text, keepalive: keepalive && text.length < 60_000 });
     const v = (await res.json()) as Reply<T>;
     if (!res.ok && !(v as { error?: string }).error) return { error: '서버에서 받지 못했습니다' };
     return v;
@@ -125,29 +129,62 @@ export async function useCloud(): Promise<true | string> {
   if (failed(v)) return dropIfRelogin(v), v.error;
   if (!v.data) return '서버에 기록이 없어요';
   applyData(v.data);
-  writeState({ token: st.token, rev: v.rev, dirty: false });
+  writeState({ token: st.token, rev: v.rev, dirty: false, savedAt: v.at });
   return true;
 }
 
 /** 이 기기 기록을 올림. force면 서버 기록이 더 새로워도 덮어씀. 성공하면 true */
-export async function push(force = false): Promise<true | string> {
+export async function push(force = false, keepalive = false): Promise<true | string> {
   const st = readState();
   if (!st) return '로그인하지 않았어요';
   const sent = edits;
-  const v = await call<{ rev: number } | { conflict: CloudHead }>('/account/save', { token: st.token, data: pack(), rev: st.rev, force });
-  if (failed(v)) return dropIfRelogin(v), v.error;
+  pushing = true;
+  const v = await call<{ rev: number; at: number } | { conflict: CloudHead }>('/account/save', { token: st.token, data: pack(), rev: st.rev, force }, keepalive);
+  pushing = false;
+  if (failed(v)) {
+    dropIfRelogin(v);
+    lastError = v.error;
+    return v.error;
+  }
   if ('conflict' in v) {
     writeState({ ...st, conflict: true });
-    return '다른 기기에서 먼저 올린 기록이 있어요';
+    lastError = '다른 기기에서 먼저 올린 기록이 있어요';
+    return lastError;
   }
+  lastError = '';
+  failures = 0;
   // 올리는 사이에 또 바뀌었으면 dirty는 남겨 둠 (곧 다시 올림)
-  if (readState()) writeState({ token: st.token, rev: v.rev, dirty: edits !== sent });
+  if (readState()) writeState({ token: st.token, rev: v.rev, dirty: edits !== sent, savedAt: v.at });
   return true;
 }
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 /** 이 창에서 기록이 바뀐 횟수 */
 let edits = 0;
+/** 지금 올리는 중 */
+let pushing = false;
+/** 마지막으로 올리다 실패한 까닭 (성공하면 빈 글) */
+let lastError = '';
+/** 잇달아 실패한 횟수 (다시 시도 간격을 늘림) */
+let failures = 0;
+
+/** delay 뒤에 올림. 실패하면 30초·1분·2분…(최대 5분) 뒤 다시 */
+function schedule(delay: number): void {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => {
+    timer = null;
+    void push().then((r) => {
+      const st = readState();
+      if (!st || st.conflict) return;
+      if (r === true) {
+        if (st.dirty) schedule(PUSH_DELAY);
+        return;
+      }
+      failures++;
+      schedule(Math.min(300_000, 30_000 * 2 ** (failures - 1)));
+    });
+  }, delay);
+}
 
 /** 기록이 바뀜 (save.ts의 store 함수들이 부름). 로그인했으면 몇 초 뒤 올림 */
 export function markDirty(): void {
@@ -156,13 +193,46 @@ export function markDirty(): void {
   edits++;
   if (!st.dirty) writeState({ ...st, dirty: true });
   if (st.conflict) return;
+  schedule(PUSH_DELAY);
+}
+
+/** 지금 바로 올리기 (설정 「지금 저장」) */
+export async function saveNow(): Promise<true | string> {
   if (timer) clearTimeout(timer);
-  timer = setTimeout(() => {
+  timer = null;
+  const r = await push();
+  if (r !== true && readState() && !readState()?.conflict) schedule(30_000);
+  return r;
+}
+
+export interface CloudStatus {
+  /** 'saved' 맞춰져 있음, 'waiting' 곧 올림, 'saving' 올리는 중, 'failed' 실패해서 다시 시도 예정, 'conflict' 엇갈림 */
+  kind: 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict';
+  savedAt: number;
+  error: string;
+}
+
+/** 설정 화면에 보여 줄 계정 저장 상태 */
+export function cloudStatus(): CloudStatus | null {
+  const st = readState();
+  if (!st) return null;
+  const kind = st.conflict ? 'conflict' : pushing ? 'saving' : lastError && st.dirty ? 'failed' : st.dirty ? 'waiting' : 'saved';
+  return { kind, savedAt: st.savedAt ?? 0, error: lastError };
+}
+
+// 인터넷이 돌아오면 바로, 창을 숨기거나 닫으면 기다리지 않고 올림
+if (typeof window !== 'undefined') {
+  window.addEventListener('online', () => {
+    const st = readState();
+    if (st?.dirty && !st.conflict) schedule(500);
+  });
+  document.addEventListener('visibilitychange', () => {
+    const st = readState();
+    if (document.visibilityState !== 'hidden' || !st?.dirty || st.conflict || pushing) return;
+    if (timer) clearTimeout(timer);
     timer = null;
-    void push().then((r) => {
-      if (r === true && readState()?.dirty) markDirty();
-    });
-  }, PUSH_DELAY);
+    void push(false, true);
+  });
 }
 
 export type SyncOutcome = 'same' | 'pushed' | 'pulled' | 'conflict' | 'offline' | 'signed-out';
@@ -182,6 +252,7 @@ export async function syncOnStart(): Promise<SyncOutcome> {
     return v.relogin ? 'signed-out' : 'offline';
   }
   if (v.rev === st.rev) {
+    if (v.at && v.at !== st.savedAt) writeState({ ...st, savedAt: v.at });
     if (!st.dirty) return 'same';
     return (await push()) === true ? 'pushed' : readState()?.conflict ? 'conflict' : 'offline';
   }
@@ -191,7 +262,7 @@ export async function syncOnStart(): Promise<SyncOutcome> {
   }
   if (!v.data) return 'same';
   applyData(v.data);
-  writeState({ token: st.token, rev: v.rev, dirty: false });
+  writeState({ token: st.token, rev: v.rev, dirty: false, savedAt: v.at });
   return 'pulled';
 }
 

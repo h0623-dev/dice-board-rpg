@@ -1,7 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { appInstall, haptics, shareText } from './device';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
-import { cloudAvailable, deleteCloud, loginWithGoogle, logout, renderGoogleButton, signedIn } from './cloud';
+import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, renderGoogleButton, saveNow, signedIn } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
@@ -9,6 +9,12 @@ import { LOBBY_KEY } from './LobbyScene';
 import { sfx } from './sfx';
 import { loadSave, loadSpeed, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
+
+/** 날짜·시각 짧게: 12월 16일 21:30 */
+function when(at: number): string {
+  const d = new Date(at);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
 const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-buzz', 'dice-sfx'];
@@ -20,6 +26,8 @@ const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', '
 export class SettingsScene extends Scene {
   private panel!: GameObjects.Container;
   private busy = false;
+  /** 계정 저장 상태를 새로 쓰는 시계 (다시 그릴 때 지움) */
+  private statusTimer: Phaser.Time.TimerEvent | null = null;
 
   constructor() {
     super('settings');
@@ -36,6 +44,8 @@ export class SettingsScene extends Scene {
 
   private draw(): void {
     this.panel.removeAll(true);
+    this.statusTimer?.remove();
+    this.statusTimer = null;
     const W = this.scale.width;
     const c = this.panel;
     let y = 104;
@@ -118,8 +128,33 @@ export class SettingsScene extends Scene {
       ),
     );
     if (on) {
-      c.add(button(this, 34, y0 + 94, '로그아웃', () => void logout().then(() => (this.toast('로그아웃했어요 (이 기기 기록은 그대로)'), this.draw())), { w: 200, h: 56, size: 19, align: 'center', color: COLOR.subtle }));
-      c.add(button(this, 250, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 260, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
+      // 저장 상태 [제안]: 1초마다 새로 씀
+      const status = text(this, W - 34, y0 + 30, '', 17, COLOR.muted).setOrigin(1, 0.5);
+      c.add(status);
+      const paint = () => {
+        const st = cloudStatus();
+        if (!st || !status.active) return;
+        const [msg, color] = {
+          saved: [st.savedAt ? `저장됨 · ${when(st.savedAt)}` : '저장됨', COLOR.muted],
+          waiting: ['곧 저장해요…', COLOR.muted],
+          saving: ['저장하는 중…', COLOR.muted],
+          failed: ['저장 못 함 · 다시 시도해요', '#e0807a'],
+          conflict: ['다른 기기 기록과 엇갈림', '#e0807a'],
+        }[st.kind];
+        status.setText(msg).setColor(color);
+      };
+      paint();
+      this.statusTimer = this.time.addEvent({ delay: 1000, loop: true, callback: paint });
+      c.add(button(this, 34, y0 + 94, '로그아웃', () => void logout().then(() => (this.toast('로그아웃했어요 (이 기기 기록은 그대로)'), this.draw())), { w: 180, h: 56, size: 19, align: 'center', color: COLOR.subtle }));
+      c.add(
+        button(this, 226, y0 + 94, '지금 저장', () => {
+          const st = cloudStatus();
+          if (st?.kind === 'conflict') return this.toast('처음 화면에서 어느 기록을 쓸지 골라 주세요');
+          void saveNow().then((r) => (this.toast(r === true ? '계정에 저장했어요' : `저장 못 함 — ${r}`), paint()));
+          paint();
+        }, { w: 180, h: 56, size: 19, align: 'center' }),
+      );
+      c.add(button(this, 418, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 250, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
     } else {
       const holder = document.createElement('div');
       Object.assign(holder.style, { width: '320px', height: '48px' });

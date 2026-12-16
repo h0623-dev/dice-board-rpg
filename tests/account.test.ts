@@ -87,7 +87,7 @@ describe('계정 기록 서버 저장', () => {
     expect(await core.check(a.secret)).toBe(true);
     expect(await core.check('없는표'.padEnd(32, 'y'))).toBe(false);
 
-    expect(await core.save(data(3), 0)).toEqual({ rev: 1 });
+    expect(await core.save(data(3), 0)).toEqual({ rev: 1, at: 1_000 });
     const b = await core.login();
     expect(b.head.rev).toBe(1);
     expect(b.head.summary).toMatchObject({ name: '기사', games: 3, oil: 30 });
@@ -97,11 +97,11 @@ describe('계정 기록 서버 저장', () => {
     expect((await core.load(1)).data).toBeUndefined();
 
     // 기기 B가 먼저 올림 → 기기 A가 옛 번호(1)로 올리면 엇갈림
-    expect(await core.save(data(5), 1)).toEqual({ rev: 2 });
+    expect(await core.save(data(5), 1)).toMatchObject({ rev: 2 });
     const clash = await core.save(data(4), 1);
     expect(clash).toMatchObject({ conflict: { rev: 2, summary: { games: 5 } } });
     // 이 기기 기록 쓰기 = 덮어쓰기
-    expect(await core.save(data(4), 1, true)).toEqual({ rev: 3 });
+    expect(await core.save(data(4), 1, true)).toMatchObject({ rev: 3 });
     expect((await core.load(0)).summary).toMatchObject({ games: 4 });
 
     // 틀린 묶음은 거절
