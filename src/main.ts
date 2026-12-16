@@ -8,6 +8,7 @@ import { PrologueScene } from './game/PrologueScene';
 import { LobbyScene } from './game/LobbyScene';
 import { OnlineLobbyScene } from './game/OnlineLobbyScene';
 import { OnlineRoomScene } from './game/OnlineRoomScene';
+import { NewsScene } from './game/NewsScene';
 import { SettingsScene } from './game/SettingsScene';
 import { ShopScene } from './game/ShopScene';
 import { TitleScene } from './game/TitleScene';
@@ -30,7 +31,7 @@ const game = new Game({
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
   // 글자 입력 칸(채팅 등)을 게임 위에 얹을 수 있게
   dom: { createContainer: true },
-  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene],
+  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
 });

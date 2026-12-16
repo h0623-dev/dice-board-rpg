@@ -1,3 +1,4 @@
+import { hasNewNews } from './news';
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
@@ -209,6 +210,9 @@ export class TitleScene extends Scene {
     button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 280, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
     button(this, 306, 16, '규칙', () => this.scene.start('guide'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
     button(this, 426, 16, '설정', () => this.scene.start('settings'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
+    // 업데이트 소식 [제안]: 부제 오른쪽, 안 본 소식이 있으면 ●
+    const fresh = hasNewNews();
+    button(this, this.scale.width - 146, 214, fresh ? '● 새 소식' : '소식', () => this.scene.start('news'), { w: 130, h: 44, size: 18, align: 'center', color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
   }
 
   private fullscreenButton(): void {
