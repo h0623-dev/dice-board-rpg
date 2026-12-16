@@ -1478,14 +1478,14 @@ export class FieldScene extends Scene {
     const bw = W - 40;
     const rowH = 52;
     const chartH = 300;
-    const bh = 170 + rows.length * rowH + chartH;
+    const bh = 206 + rows.length * rowH + chartH;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
     const c = this.add.container(0, 0, [shade, box]).setDepth(990);
     const top = H / 2 - bh / 2;
     const left = 20;
     c.add(text(this, W / 2, top + 32, '판 요약', 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
-    const cols: [string, number][] = [['전투', left + bw - 400], ['최고점', left + bw - 310], ['카드', left + bw - 220], ['어빌', left + bw - 140], ['이동', left + bw - 56]];
+    const cols: [string, number][] = [['전투', left + bw - 446], ['최고점', left + bw - 364], ['카드', left + bw - 284], ['어빌', left + bw - 212], ['이동', left + bw - 140], ['운', left + bw - 58]];
     const hy = top + 76;
     c.add(text(this, left + 20, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
     for (const [label, x] of cols) c.add(text(this, x, hy, label, 17, COLOR.muted).setOrigin(0.5));
@@ -1495,9 +1495,13 @@ export class FieldScene extends Scene {
       c.add(this.add.rectangle(left + 20, y, 16, 16, playerColor(r.player)).setOrigin(0, 0.5));
       c.add(fitText(text(this, left + 44, y, `${r.rank}위 ${r.name}`, 19, COLOR.ink, { fontStyle: this.humans.has(r.player) ? 'bold' : 'normal' }).setOrigin(0, 0.5), cols[0][1] - left - 90));
       [v.battles, v.bestTotal, v.cards, v.abilities, v.steps].forEach((n, k) => c.add(text(this, cols[k][1], y, `${n}`, 20, COLOR.ink).setOrigin(0.5)));
+      // 주사위 운: 60 이상 초록(좋았음), 40 이하 빨강(나빴음)
+      const luck = v.luck;
+      const tone = luck === null ? COLOR.muted : luck >= 60 ? '#7ddc6a' : luck <= 40 ? '#ff7a6a' : COLOR.ink;
+      c.add(text(this, cols[5][1], y, luck === null ? '-' : `${luck}`, 20, tone, { fontStyle: 'bold' }).setOrigin(0.5));
     });
     this.drawTimeline(c, left + 20, hy + 34 + rows.length * rowH, bw - 40, chartH - 20, actions);
-    c.add(text(this, W / 2, top + bh - 80, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸', 16, COLOR.muted).setOrigin(0.5));
+    c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
     c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
   }

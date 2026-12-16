@@ -16,6 +16,15 @@ export interface PlayerSummary {
   abilities: number;
   /** 이동 주사위로 나아간 칸 수 합 */
   steps: number;
+  /** 주사위 운 [제안]: 굴린 이동·전투 주사위 눈이 가장 낮음(0)~가장 높음(100) 사이 어디였는지의 평균. 50이 보통, 굴린 적 없으면 null */
+  luck: number | null;
+  /** 운을 셈한 주사위 개수 */
+  dice: number;
+}
+
+/** 주사위 한 개의 운: 1 → 0, 가장 높은 눈 → 1 */
+function luckOf(face: number, sides: number): number {
+  return sides > 1 ? (face - 1) / (sides - 1) : 0.5;
 }
 
 function actor(s: GameState): number {
@@ -25,7 +34,15 @@ function actor(s: GameState): number {
 
 export function gameSummary(config: GameConfig, actions: readonly Action[]): PlayerSummary[] {
   let state = createGame(config).state;
-  const out: PlayerSummary[] = state.players.map((p) => ({ player: p.id, battles: 0, bestTotal: 0, cards: 0, abilities: 0, steps: 0 }));
+  const out: PlayerSummary[] = state.players.map((p) => ({ player: p.id, battles: 0, bestTotal: 0, cards: 0, abilities: 0, steps: 0, luck: null, dice: 0 }));
+  const luckSum = state.players.map(() => 0);
+  const addLuck = (p: number | undefined, dice: readonly number[] | undefined, sides: number) => {
+    if (p === undefined || !dice) return;
+    for (const d of dice) {
+      luckSum[p] += luckOf(d, sides);
+      out[p].dice += 1;
+    }
+  };
   const ownerOf = (s: GameState, unit?: string) => (unit ? s.units.find((u) => u.id === unit)?.owner : undefined);
   // 지금 전투의 [공격 쪽, 방어 쪽] 플레이어 (수문장은 undefined)
   let fight: [number | undefined, number | undefined] = [undefined, undefined];
@@ -47,14 +64,18 @@ export function gameSummary(config: GameConfig, actions: readonly Action[]): Pla
         const [atk, def] = fight;
         if (atk !== undefined) out[atk].bestTotal = Math.max(out[atk].bestTotal, e.roll.attacker.total);
         if (def !== undefined) out[def].bestTotal = Math.max(out[def].bestTotal, e.roll.defender.total);
+        addLuck(atk, e.roll.attacker.dice, 6);
+        addLuck(def, e.roll.defender.dice, 6);
       }
       if (e.type === 'move-roll' && e.steps) {
         const o = ownerOf(before, e.unit);
         if (o !== undefined) out[o].steps += e.steps;
       }
+      if (e.type === 'move-roll' && e.dice && e.sides) addLuck(ownerOf(before, e.unit), e.dice, e.sides);
     }
     state = r.state;
   }
+  for (const o of out) o.luck = o.dice ? Math.round((luckSum[o.player] / o.dice) * 100) : null;
   return out;
 }
 
