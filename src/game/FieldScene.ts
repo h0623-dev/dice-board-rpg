@@ -70,6 +70,7 @@ import { DieView } from './field/Dice';
 import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { chatBubble } from './field/ChatBubble';
+import { loadFriends, toggleFriend } from './friends';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
@@ -1402,6 +1403,18 @@ export class FieldScene extends Scene {
     shade.on('pointerdown', () => c.destroy());
   }
 
+  /** 결과 화면 친구 단추: 누르면 넣기·빼기, 모양이 바로 바뀜 */
+  private friendButton(c: GameObjects.Container, x: number, y: number, name: string): void {
+    const friend = loadFriends().includes(name);
+    const b = button(this, x, y - 22, friend ? '★' : '☆', () => {
+      const added = toggleFriend(name);
+      this.toast(added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`);
+      b.destroy();
+      this.friendButton(c, x, y, name);
+    }, { w: 48, h: 44, size: 22, align: 'center', color: friend ? 0x8a5a1c : COLOR.subtle });
+    c.add(b);
+  }
+
   /** 결과를 글로: 「굴려라 기사단 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
   private async shareResult(rows: ReturnType<typeof gameResult>, winSide: number | null, btn: GameObjects.Container): Promise<void> {
     const s = this.state;
@@ -1463,6 +1476,9 @@ export class FieldScene extends Scene {
     parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
     parts.push(text(this, col.gp, hy, '등유', 17, COLOR.muted).setOrigin(1, 0.5));
     parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
+    // 온라인: 다른 사람 줄에 친구 단추 (☆ 넣기 / ★ 빼기) [제안]
+    const otherHumans = new Set(this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? []);
+    const friendBtns: [number, string][] = [];
     rows.forEach((r, i) => {
       const y = hy + 22 + rowH / 2 + i * rowH;
       const mine = this.humans.has(r.player);
@@ -1470,7 +1486,9 @@ export class FieldScene extends Scene {
       parts.push(text(this, col.rank, y, `${r.rank}위`, 22, i === 0 ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
       parts.push(this.add.rectangle(col.name - 28, y, 18, 18, playerColor(r.player)).setOrigin(0, 0.5).setStrokeStyle(1, COLOR.outline));
       const side = winSide === null ? '' : `${SIDE_NAMES[r.alliance]} · `;
-      parts.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - 64));
+      const other = otherHumans.has(r.player);
+      parts.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? (this.net ? ' (나)' : ' (사람)') : other ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - (other ? 84 : 64)));
+      if (other) friendBtns.push([y, r.name]);
       parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
       parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
@@ -1493,6 +1511,7 @@ export class FieldScene extends Scene {
     }
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
+    for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
     const by = boxH / 2 - 72;
     const bwid = (bw - 48 - 24) / 3;
     if (this.net) {
