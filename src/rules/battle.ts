@@ -268,3 +268,20 @@ export function winChance(attacker: Combatant, defender: Combatant, map: Attribu
     }
   return tie >= 1 ? 0.5 : Math.min(1, Math.max(0, win / (1 - tie)));
 }
+
+/** 전투 계산 [제안 2026-12-17]: 규칙 안내에서 주사위 수·지력만으로 공격 쪽이 이길 확률 (속성·카드·어빌리티 빼고) */
+export function plainWinChance(atkDice: number, atkIntellect: number, defDice: number, defIntellect: number): number {
+  const side = (dice: number, intellect: number): Combatant => ({
+    name: '',
+    dice,
+    slotAttribute: 'none',
+    intellect,
+    intellectAttribute: intellect > 0 ? 'none' : null,
+    extraDice: 0,
+    flatBonus: 0,
+    fixedTotal: null,
+    mirrorSpear: false,
+    isKeeper: false,
+  });
+  return winChance(side(atkDice, atkIntellect), side(defDice, defIntellect), 'none');
+}
