@@ -25,6 +25,9 @@ import {
 } from '../rules';
 import { mapPreview } from './mapPreview';
 
+/** 온라인 방 봇은 서버가 두므로 어려움(계산이 많음)은 아직 빼 둠 [제안] */
+const ONLINE_BOT_LEVELS = BOT_LEVELS.filter((l) => l !== 'hard');
+
 import type { RoomView, SeatView } from '../net/protocol';
 import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
@@ -209,7 +212,7 @@ export class OnlineRoomScene extends Scene {
       const y = 76 + rows.length * 58;
       const bw = (W - 24 - 24) / 4;
       this.body.add(button(this, 12, y, `룰 바꾸기`, () => set({ rule: cycle(RULE_ORDER, r.rule) }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
-      this.body.add(button(this, 20 + bw, y, `봇 실력`, () => set({ botLevel: cycle(BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 20 + bw, y, `봇 실력`, () => set({ botLevel: cycle(ONLINE_BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 28 + bw * 2, y, r.noBattle ? '전투 켜기' : '전투 끄기', () => set({ noBattle: !r.noBattle }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 36 + bw * 3, y, r.noWatch ? '관전 허용' : '관전 막기', () => set({ noWatch: !r.noWatch }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
     }

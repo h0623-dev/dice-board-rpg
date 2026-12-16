@@ -403,7 +403,7 @@ export class RoomCore {
       // 봇, 또는 끊긴 사람: 모두 연출을 다 봤거나 오래 기다렸으면 둠
       const due = Math.max(g.lastAt + BOT_DELAY, this.allSynced(at) ? now : g.lastAt + SYNC_WAIT);
       if (now < due) return this.hooks.setTimer(due - now);
-      const action = seat.kind === 'bot' ? botActionFor(this.settings.botLevel ?? 'normal')(g.state) : timeoutAction(g.state);
+      const action = seat.kind === 'bot' ? botActionFor(this.settings.botLevel === 'easy' ? 'easy' : 'normal')(g.state) : timeoutAction(g.state);
       this.apply(action, seat.kind === 'human');
       return;
     }

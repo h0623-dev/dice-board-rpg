@@ -153,10 +153,10 @@ export function timeoutAction(s: GameState): Action {
   return pick ?? botAction(s);
 }
 
-/** 봇 실력 [제안: 원작 연습방 AI는 한 가지. 혼자 하는 사람을 위해 쉬움을 더함] */
-export type BotLevel = 'easy' | 'normal';
-export const BOT_LEVELS: readonly BotLevel[] = ['normal', 'easy'];
-export const BOT_LEVEL_NAMES: Record<BotLevel, string> = { easy: '쉬움', normal: '보통' };
+/** 봇 실력 [제안: 원작 연습방 AI는 한 가지. 혼자 하는 사람을 위해 쉬움·어려움을 더함] */
+export type BotLevel = 'easy' | 'normal' | 'hard';
+export const BOT_LEVELS: readonly BotLevel[] = ['normal', 'hard', 'easy'];
+export const BOT_LEVEL_NAMES: Record<BotLevel, string> = { easy: '쉬움', normal: '보통', hard: '어려움' };
 
 /** 상태로 정해지는 0~1 값 (같은 상태면 늘 같음 → 같은 판은 같게 흘러감) */
 function stateNoise(s: GameState): number {
@@ -184,8 +184,4 @@ export function easyBotAction(s: GameState): Action {
     return pool[Math.floor(((r - 0.4) / 0.6) * pool.length) % pool.length];
   }
   return legal[Math.floor(((r - 0.4) / 0.6) * legal.length) % legal.length];
-}
-
-export function botActionFor(level: BotLevel | undefined): (s: GameState) => Action {
-  return level === 'easy' ? easyBotAction : botAction;
 }

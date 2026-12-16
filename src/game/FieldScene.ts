@@ -10,6 +10,7 @@ import {
   type Series,
   botAction,
   botActionFor,
+  BOT_LEVEL_NAMES,
   type BotLevel,
   timeoutAction,
   CHAPTERS,
@@ -84,6 +85,7 @@ import { showDailyBoard } from './dailyBoard';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
+import { hardMove } from './hardBot';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -195,6 +197,8 @@ export class FieldScene extends Scene {
   /** 판 중 채팅 창 (온라인) */
   /** 자동 진행 [제안]: 켜면 내 차례를 봇(보통 실력)이 대신 둠 */
   private auto = false;
+  /** 어려운 봇이 한 수를 셈하는 중 */
+  private thinking = false;
   private autoQueued = false;
   private autoTag: GameObjects.Container | null = null;
   private chatPanel: GameObjects.Container | null = null;
@@ -290,7 +294,7 @@ export class FieldScene extends Scene {
     }
     // 방 설정 알림
     if (state.noBattle) events.push({ type: 'setup', text: '전투 없음 방: 상대와는 싸우지 않습니다 (수문장은 싸움)' });
-    if (this.data0.botLevel === 'easy' && !this.data0.replay) events.push({ type: 'setup', text: '봇 실력: 쉬움' });
+    if (this.data0.botLevel && this.data0.botLevel !== 'normal' && !this.data0.replay) events.push({ type: 'setup', text: `봇 실력: ${BOT_LEVEL_NAMES[this.data0.botLevel]}` });
     usePlayerColors(state.players.map((p) => p.alliance));
     // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
     const save0 = loadSave();
@@ -382,7 +386,7 @@ export class FieldScene extends Scene {
       record: packReplay(this.config, this.actions, this.startedAt),
       humans: [...this.humans],
       turnTime: this.data0.turnTime ?? null,
-      ...(this.data0.botLevel === 'easy' ? { botLevel: 'easy' as const } : {}),
+      ...(this.data0.botLevel && this.data0.botLevel !== 'normal' ? { botLevel: this.data0.botLevel } : {}),
       lobby: this.fromLobby,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
       playedMs: Math.round(this.playedMs),
@@ -966,6 +970,20 @@ export class FieldScene extends Scene {
       // 기다리는 사이 무르기 등으로 사람 차례가 됐으면 봇이 두지 않음
       const now = this.pendingPlayer();
       if (this.busy || now === null || this.humans.has(now)) return;
+      // 어려운 봇은 따로 셈 (그동안 판이 바뀌었으면 버림)
+      if (this.data0.botLevel === 'hard' && !this.data0.replay) {
+        if (this.thinking) return;
+        this.thinking = true;
+        const at = this.state;
+        void hardMove(at).then((a) => {
+          this.thinking = false;
+          if (!this.scene.isActive()) return;
+          if (this.state === at && !this.busy) void this.step(a);
+          // 셈하는 사이 판이 바뀌었으면(무르기 등) 다시 물음
+          else if (!this.busy) this.refresh();
+        });
+        return;
+      }
       const next = this.nextAction();
       if (next) void this.step(next);
     });

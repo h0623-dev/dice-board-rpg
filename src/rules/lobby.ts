@@ -293,7 +293,7 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
       turnTime: TURN_TIMES.includes(r.turnTime ?? null) ? (r.turnTime ?? null) : DEFAULT_ROOM.turnTime,
       ...(Array.isArray(r.customItems) ? { customItems: r.customItems.filter((id): id is ItemId => ITEM_IDS.includes(id as ItemId)) } : {}),
       ...(typeof r.customHand === 'number' && CUSTOM_HANDS.includes(r.customHand) ? { customHand: r.customHand } : {}),
-      ...(r.botLevel === 'easy' || r.botLevel === 'normal' ? { botLevel: r.botLevel } : {}),
+      ...(r.botLevel === 'easy' || r.botLevel === 'normal' || r.botLevel === 'hard' ? { botLevel: r.botLevel } : {}),
       ...(r.noBattle === true ? { noBattle: true } : {}),
       ...(r.randomMap === true ? { randomMap: true } : {}),
       ...(r.series === 3 || r.series === 5 ? { series: r.series } : {}),

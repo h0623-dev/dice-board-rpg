@@ -6,6 +6,7 @@ export * from './engine';
 export * from './setup';
 export * from './legal';
 export * from './bot';
+export * from './bot-hard';
 export * from './simulate';
 export * from './stats-summary';
 export * from './result';
