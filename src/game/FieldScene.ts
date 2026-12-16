@@ -9,6 +9,7 @@ import {
   seriesDone,
   seriesStandings,
   type Series,
+  botAction,
   botActionFor,
   type BotLevel,
   timeoutAction,
@@ -174,6 +175,10 @@ export class FieldScene extends Scene {
   private netChat = 0;
   private netClock = 0;
   /** 판 중 채팅 창 (온라인) */
+  /** 자동 진행 [제안]: 켜면 내 차례를 봇(보통 실력)이 대신 둠 */
+  private auto = false;
+  private autoQueued = false;
+  private autoTag: GameObjects.Container | null = null;
   private chatPanel: GameObjects.Container | null = null;
   /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
   private bubbles = new Map<number, GameObjects.Container>();
@@ -575,6 +580,7 @@ export class FieldScene extends Scene {
       ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
+      ...(this.humans.size > 0 && !this.data0.replay ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
@@ -909,9 +915,10 @@ export class FieldScene extends Scene {
     this.focusPending();
     if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (아래)');
 
-    if (ready) this.startClock();
+    if (ready && this.auto) this.queueAuto();
+    else if (ready) this.startClock();
     else this.stopClock();
-    if (ready) this.maybeTip();
+    if (ready && !this.auto) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
     else if (this.net) this.pumpNet();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
@@ -920,6 +927,33 @@ export class FieldScene extends Scene {
       if (this.busy || now === null || this.humans.has(now)) return;
       const next = this.nextAction();
       if (next) void this.step(next);
+    });
+  }
+
+  /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
+  private setAuto(on: boolean): void {
+    this.auto = on;
+    this.autoTag?.destroy();
+    this.autoTag = null;
+    if (on) {
+      this.closeTip();
+      this.autoTag = button(this, this.BOARD.x + 10, this.BOARD.y + 10, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: 300, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
+      this.toast('내 차례를 봇이 대신 둡니다');
+    } else this.toast('자동 진행을 멈췄어요');
+    this.refresh();
+  }
+
+  /** 내 차례에 잠깐 쉬었다가 봇의 수를 내 행동으로 냄 (온라인이면 서버로) */
+  private queueAuto(): void {
+    if (this.autoQueued) return;
+    this.stopClock();
+    this.autoQueued = true;
+    const at = this.state;
+    this.time.delayedCall(600 / this.speed, () => {
+      this.autoQueued = false;
+      const who = this.pendingPlayer();
+      if (!this.auto || this.state !== at || this.busy || this.netWait || this.handoff || who === null || !this.humans.has(who)) return;
+      this.act(botAction(this.state));
     });
   }
 
