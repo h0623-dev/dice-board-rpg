@@ -206,6 +206,22 @@ describe('칭호', () => {
     expect(achievements(save, MAPS.map((m) => m.id)).find((a) => a.id === 'far-light')!.now).toBe(1);
   });
 
+  it('봇 실력이 기록되고, 어려운 봇을 이기면 「강적 사냥꾼」', () => {
+    const s = simulate(sampleConfig(3, 4)).state;
+    const winner = s.players.findIndex((_, i) => chronicleEntry(s, [i], 'x').rows[0].human);
+    const loser = (winner + 1) % 4;
+    const ids = MAPS.map((m) => m.id);
+    const hard = chronicleEntry(s, [winner], 'a', undefined, false, [], 'hard');
+    expect(hard.bot).toBe('hard');
+    expect(chronicleEntry(s, [winner], 'a', undefined, false, [], 'normal').bot).toBeUndefined();
+    expect(chronicleEntry(s, [winner], 'a', undefined, true, [], 'hard').bot).toBeUndefined();
+    expect(chronicleEntry(s, [0, 1, 2, 3], 'a', undefined, false, [], 'hard').bot).toBeUndefined();
+    const slay = (e: ReturnType<typeof chronicleEntry>) => achievements(parseSave(JSON.stringify(addGame(emptySave(), e))), ids).find((a) => a.id === 'giant-slayer')!.now;
+    expect(slay(hard)).toBe(1);
+    expect(slay(chronicleEntry(s, [loser], 'a', undefined, false, [], 'hard'))).toBe(0);
+    expect(slay(chronicleEntry(s, [winner], 'a', undefined, false, [], 'easy'))).toBe(0);
+  });
+
   it('새로 이룬 칭호만 알림, 오늘의 도전 7일 연속', async () => {
     const { newAchievements, addDaily } = await import('../src/rules');
     const ids = MAPS.map((m) => m.id);

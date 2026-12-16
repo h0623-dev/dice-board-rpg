@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-19-3',
+    title: '새 칭호 「강적 사냥꾼」',
+    items: [
+      '어려운 봇과 한 판에서 1위를 하면 칭호 「강적 사냥꾼」을 얻어요. 대표 칭호로 달 수도 있어요.',
+      '내 연대기 최근 판에 봇 실력(어려움·쉬움)이 함께 적혀요.',
+    ],
+  },
+  {
     id: '2026-12-19-2',
     title: '봇 실력 「어려움」',
     items: [

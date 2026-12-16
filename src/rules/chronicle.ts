@@ -36,6 +36,8 @@ export interface ChronicleEntry {
   online?: boolean;
   /** 온라인 판의 다른 사람 상대 이름 (같은 편 빼고) [제안] */
   rivals?: string[];
+  /** 봇과 한 판의 봇 실력 (보통이면 없음) [제안 2026-12-17] */
+  bot?: 'easy' | 'hard';
 }
 
 /** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
@@ -183,7 +185,7 @@ function parseStats(v: unknown): Record<string, ChessmanStat> {
 /** 끝난 판 → 연대기 한 줄 */
 /** playedMs: 이 판을 실제로 진행한 시간 (주면 최소 진행 시간 검사) */
 /** rivals: 온라인 판에서 다른 기기의 사람 플레이어 번호 */
-export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false, rivals: readonly number[] = []): ChronicleEntry {
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false, rivals: readonly number[] = [], bot?: string): ChronicleEntry {
   const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
   const rows: ChronicleRow[] = gameResult(s).map((r) => ({
     name: r.name,
@@ -199,7 +201,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}) };
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}), ...(!online && (bot === 'easy' || bot === 'hard') && humans.length < s.players.length ? { bot } : {}) };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */
@@ -358,12 +360,13 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'companions', name: '스무 동료', how: '체스맨 20장을 판에 내기', now: Object.keys(save.chessmen).length, goal: 20 },
     { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },
     { id: 'unfading', name: '꺼지지 않는 등불', how: '오늘의 도전 7일 연속 하기', now: Math.max(save.daily?.bestStreak ?? 0, save.daily?.streak ?? (save.daily ? 1 : 0)), goal: 7 },
+    { id: 'giant-slayer', name: '강적 사냥꾼', how: '어려운 봇을 이기기 (최근 기록)', now: save.entries.some((e) => e.bot === 'hard' && humanWon(e)) ? 1 : 0, goal: 1 },
   ];
   return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
 }
 
 /** 칭호 id 목록 (대표 칭호로 달 수 있는 것) */
-export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading'];
+export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading', 'giant-slayer'];
 
 /** 칭호 이름. 모르는 id면 빈 글 */
 export function badgeName(id: unknown): string {

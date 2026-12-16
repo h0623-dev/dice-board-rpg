@@ -400,7 +400,7 @@ export class FieldScene extends Scene {
     const before = loadSave();
     // 온라인: 다른 기기의 사람 상대 (상대 전적) [제안]
     const others = this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? [];
-    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net, others);
+    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net, others, this.data0.botLevel);
     let after = addGame(before, entry);
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;
