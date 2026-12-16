@@ -204,7 +204,7 @@ export class FieldScene extends Scene {
     this.netWait = false;
     this.netSynced = -1;
     this.netChat = this.net?.chat.length ?? 0;
-    if (g) data = { humans: g.you === null ? [] : [g.you], seed: g.seed, config: g.config, turnTime: g.turnTime, botLevel: g.botLevel };
+    if (g) data = { humans: g.you === null ? [] : [g.you], seed: g.seed, config: g.config, turnTime: g.turnTime, botLevel: g.botLevel, series: g.series };
     const r = data.resume;
     this.resumeFrom = r ?? null;
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
@@ -1476,7 +1476,8 @@ export class FieldScene extends Scene {
     const bwid = (bw - 48 - 24) / 3;
     if (this.net) {
       // 온라인: 같은 방 대기 화면으로 (다시 하기는 방장이 새로 시작)
-      this.gameOver.add(button(this, left + 24, by, '대기방으로', () => this.scene.start('online-room'), { w: bwid * 2 + 12, h: 56, align: 'center', size: 19 }));
+      const label = series && !seriesDone(series) ? `대기방으로 (다음 ${series.ranks.length + 1}/${series.total}판)` : '대기방으로';
+      this.gameOver.add(button(this, left + 24, by, label, () => this.scene.start('online-room'), { w: bwid * 2 + 12, h: 56, align: 'center', size: 19 }));
     } else if (this.data0.replay) {
       // 다시보기: 처음부터 다시 · 연대기로
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));

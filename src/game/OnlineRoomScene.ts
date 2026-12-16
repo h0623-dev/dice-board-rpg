@@ -10,6 +10,7 @@ import {
   ITEM_IDS,
   SIDE_NAMES,
   SUMMON_CAPS,
+  SERIES_LENGTHS,
   TURN_TIMES,
   autoFormation,
   formationCost,
@@ -149,6 +150,10 @@ export class OnlineRoomScene extends Scene {
     const team = r.mode !== 'solo';
     const set = (next: Partial<RoomSettings>) => this.session.send({ t: 'settings', settings: { ...r, ...next } });
     const cycle = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length];
+    const next = (n: number): Partial<RoomSettings> => {
+      const m = cycle<number>(SERIES_LENGTHS, n);
+      return { series: m === 1 ? undefined : m };
+    };
     // 사용자 지정 룰은 카드 고르기 창이 있어 온라인에서는 아직 빼 둠
     const rows: [string, () => void][] = [
       [`경기 방식 · ${MODE_NAMES[r.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ''}`, () => set({ mode: cycle(MODE_ORDER, r.mode) })],
@@ -168,9 +173,17 @@ export class OnlineRoomScene extends Scene {
     rows.forEach(([label, go], i) => {
       const y = 76 + i * 58;
       const split = custom && i === 2;
-      const w = split ? W - 24 - cardW - 8 : W - 24;
+      const seriesRow = i === 1;
+      const w = split || seriesRow ? W - 24 - cardW - 8 : W - 24;
       if (host) this.body.add(button(this, 12, y, `${label}   ▶`, go, { w, h: 50, color: COLOR.subtle, size: 18 }));
       else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), w - 16));
+      // 맵 줄 오른쪽: 연전 판 수 [제안] (방장은 바꾸고, 다른 사람은 보기만)
+      if (seriesRow) {
+        const n = r.series ?? 1;
+        const label = n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`;
+        if (host) this.body.add(button(this, W - 12 - cardW, y, label, () => set(next(n)), { w: cardW, h: 50, size: 17, align: 'center', color: n === 1 ? COLOR.subtle : 0x6a4a18 }));
+        else this.body.add(text(this, W - 12 - cardW / 2, y + 25, label, 18, n === 1 ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5));
+      }
       if (split) this.body.add(button(this, W - 12 - cardW, y, `카드 ${roomRule(r).itemPool.length}/${ITEM_IDS.length} ${host ? '고르기' : '보기'}`, () => this.openCards(v), { w: cardW, h: 50, size: 17, align: 'center' }));
     });
     if (host) {
@@ -269,8 +282,16 @@ export class OnlineRoomScene extends Scene {
     const lineH = 26;
     // 구경꾼: 자리 없이 보는 사람 [원작: 관전]
     const watchers = v.spectators ?? [];
-    const chatTop = watchers.length ? top + 30 : top;
-    if (watchers.length) this.body.add(fitText(text(this, 18, top, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
+    // 연전 순위표 [제안]
+    const sr = v.series;
+    const seriesH = sr && sr.played > 0 ? 30 : 0;
+    if (sr && sr.played > 0) {
+      const done = sr.played >= sr.total;
+      const head = done ? `연전 끝 (${sr.total}판)` : `연전 ${sr.played}/${sr.total}판`;
+      this.body.add(fitText(text(this, 18, top, `${head} · ${sr.table.map((x) => `${x.place}. ${x.name} ${x.points}점`).join('  ')}`, 17, done ? COLOR.gold : '#ffe08a', { fontStyle: 'bold' }), W - 36));
+    }
+    const chatTop = (watchers.length ? top + 30 : top) + seriesH;
+    if (watchers.length) this.body.add(fitText(text(this, 18, top + seriesH, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
     const fit = Math.max(1, Math.floor((H - 172 - chatTop) / lineH));
     const me = s.view?.seats.find((x) => x.you);
     s.chat.slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, chatTop + i * lineH, chatText(l), 17, chatColor(l, me?.name ?? '')), W - 36)));

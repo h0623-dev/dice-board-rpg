@@ -1,6 +1,6 @@
 // 온라인 대전 주고받는 글 (클라이언트·서버 공용). 화면·서버 플랫폼 코드는 넣지 않음.
 import { maskProfanity } from './profanity';
-import type { Action, BotLevel, GameConfig, RoomSettings, SeatKind, UnitConfig } from '../rules';
+import type { Action, BotLevel, GameConfig, RoomSettings, SeatKind, Series, UnitConfig } from '../rules';
 
 export const NAME_MAX = 12;
 export const TITLE_MAX = 24;
@@ -60,6 +60,8 @@ export interface RoomView {
   locked: boolean;
   /** 자리 없이 구경하는 사람 이름 (예전 서버엔 없음) */
   spectators?: string[];
+  /** 연전 진행 [제안]: 모두 몇 판, 끝난 판 수, 지금까지 순위표 */
+  series?: { total: number; played: number; table: { name: string; points: number; place: number }[] };
 }
 
 export interface GameStart {
@@ -73,6 +75,8 @@ export interface GameStart {
   actions: Action[];
   turnTime: number | null;
   botLevel: BotLevel;
+  /** 연전이면 이 판 전까지의 결과 [제안] */
+  series?: Series;
 }
 
 export type LobbyIn = { t: 'chat'; text: string; to?: string } | { t: 'create'; title: string; password?: string } | { t: 'quick' };

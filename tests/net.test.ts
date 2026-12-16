@@ -196,6 +196,43 @@ describe('온라인 대기방', () => {
     expect(h.last('b', 'room')!.room.seats.every((s) => !s.ready)).toBe(true);
   });
 
+  it('연전: 같은 자리로 이어 하면 판마다 순위 점수를 더하고, 설정을 바꾸면 처음부터', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: 10, series: 3 } });
+    h.room.message('a', { t: 'seat-kind', seat: 1, kind: 'bot' });
+    h.room.message('a', { t: 'formation', units: h.last('a', 'room')!.room.seats[1].units });
+    const play = () => {
+      h.inbox.clear();
+      h.room.message('a', { t: 'start' });
+      expect(h.room.phase).toBe('playing');
+      const start = h.last('a', 'game')!.game;
+      let guard = 0;
+      while (h.room.phase === 'playing' && guard++ < 5000) {
+        const { state, actions } = clientState(h, 'a');
+        h.room.message('a', { t: 'synced', at: actions.length });
+        if (state.pending.kind !== 'over' && state.pending.player === start.you) h.room.message('a', { t: 'act', at: actions.length, action: botAction(state) });
+        h.advance(BOT_DELAY);
+      }
+      expect(h.room.phase).toBe('waiting');
+      return start;
+    };
+    expect(play().series).toEqual({ total: 3, ranks: [] });
+    let sr = h.last('a', 'room')!.room.series!;
+    expect(sr.played).toBe(1);
+    expect(sr.table.map((x) => x.points).sort()).toEqual([0, 1]);
+    expect(play().series!.ranks.length).toBe(1);
+    expect(play().series!.ranks.length).toBe(2);
+    sr = h.last('a', 'room')!.room.series!;
+    expect(sr.played).toBe(3);
+    expect(sr.table.reduce((t, x) => t + x.points, 0)).toBe(3);
+    // 다 끝난 연전 뒤에 시작하면 새 연전
+    expect(play().series!.ranks.length).toBe(0);
+    // 설정을 바꾸면 연전 기록이 사라짐
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: 20 } });
+    expect(h.last('a', 'room')!.room.series).toBeUndefined();
+  });
+
   it('남의 차례·이상한 행동은 받지 않음, 시간이 다 되면 자동 진행', () => {
     const h = harness();
     h.room.join('a', '아린', '');

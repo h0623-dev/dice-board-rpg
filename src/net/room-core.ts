@@ -8,7 +8,12 @@ import {
   MAX_PLAYERS,
   Rng,
   SEAT_NAMES,
+  addSeriesGame,
   applyAction,
+  gameResult,
+  newSeries,
+  seriesDone,
+  seriesStandings,
   autoFormation,
   botActionFor,
   createGame,
@@ -25,6 +30,7 @@ import {
   type GameState,
   type RoomSettings,
   type Seat,
+  type Series,
   badgeName,
 } from '../rules';
 import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
@@ -81,6 +87,8 @@ interface Game {
   /** 시계를 건 행동 번호 */
   clockAt: number | null;
   deadline: number | null;
+  /** 연전이면 이 판 전까지의 결과 */
+  series?: Series;
 }
 
 export class RoomCore {
@@ -90,6 +98,8 @@ export class RoomCore {
   host: string | null = null;
   readonly chat: ChatLine[] = [];
   game: Game | null = null;
+  /** 연전 [제안]: 같은 자리 구성이면 판마다 결과를 더함. key는 자리 구성, names는 판 안 플레이어 이름 */
+  series: (Series & { key: string; names: string[] }) | null = null;
   /** 방장이 내보낸 기기 (다시 못 들어옴) */
   private readonly banned = new Set<string>();
   private rng: Rng;
@@ -226,12 +236,12 @@ export class RoomCore {
         if (this.game) return err('판이 끝난 뒤에 바꿀 수 있습니다');
         const room = parseLobbyState(JSON.stringify({ room: msg.settings, seats: this.seats.map(({ kind, name, units, side }) => ({ kind, name, units, side })) }), 1)?.room;
         if (!room) return err('방 설정이 올바르지 않습니다');
-        delete room.series; // 연전은 온라인에서 아직 없음
         if (room.mode !== 'solo') {
           const need = MODE_SIZE[room.mode];
           if (this.seats.some((s, i) => s.kind === 'human' && i >= need)) return err(`${MODE_NAMES[room.mode]}은 앞 ${need}자리만 씁니다. 뒷자리 사람이 있어 바꿀 수 없습니다`);
         }
         const modeChanged = room.mode !== this.settings.mode;
+        this.series = null; // 설정이 바뀌면 연전은 처음부터
         this.settings = room;
         this.seats.forEach((s, i) => {
           if (room.mode !== 'solo') {
@@ -325,7 +335,14 @@ export class RoomCore {
     const seed = Math.floor(this.hooks.random() * 1_000_000_000);
     const { config, humans } = roomConfig(this.settings, this.seats, seed);
     const seatOfPlayer = this.seats.flatMap((s, i) => (s.kind === 'empty' ? [] : [i]));
-    this.game = { seed, config, humans, seatOfPlayer, state: createGame(config).state, actions: [], lastAt: this.hooks.now(), clockAt: null, deadline: null };
+    // 연전: 자리 구성이 같고 아직 안 끝났으면 이어 감, 아니면 새로
+    const total = this.settings.series ?? 1;
+    const key = this.seats.map((s) => (s.kind === 'empty' ? '' : `${s.kind}:${s.client ?? s.name}`)).join('|');
+    if (total < 2) this.series = null;
+    else if (!this.series || seriesDone(this.series) || this.series.key !== key || this.series.total !== total)
+      this.series = { ...newSeries(total), key, names: config.players.map((p) => p.name) };
+    const series = this.series ? { total: this.series.total, ranks: this.series.ranks.map((r) => [...r]) } : undefined;
+    this.game = { series, seed, config, humans, seatOfPlayer, state: createGame(config).state, actions: [], lastAt: this.hooks.now(), clockAt: null, deadline: null };
     for (const m of this.members.values()) {
       m.synced = -1;
       if (m.connected) this.sendGame(m);
@@ -410,6 +427,7 @@ export class RoomCore {
 
   private finish(): void {
     this.hooks.setTimer(null);
+    if (this.series && this.game) this.series = { ...this.series, ...addSeriesGame(this.series, gameResult(this.game.state)) };
     this.game = null;
     this.broadcast({ t: 'ended' });
     this.afterGame();
@@ -458,6 +476,7 @@ export class RoomCore {
         actions: [...g.actions],
         turnTime: this.settings.turnTime ?? null,
         botLevel: this.settings.botLevel ?? 'normal',
+        ...(g.series ? { series: g.series } : {}),
       },
     });
   }
@@ -482,6 +501,9 @@ export class RoomCore {
       phase: this.phase,
       locked: !!this.password,
       spectators: [...this.members.values()].filter((m) => m.seat === null && m.connected).map((m) => m.name),
+      ...(this.series
+        ? { series: { total: this.series.total, played: this.series.ranks.length, table: seriesStandings(this.series, this.series.names).map(({ name, points, place }) => ({ name, points, place })) } }
+        : {}),
     };
   }
 
