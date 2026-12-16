@@ -7,6 +7,7 @@ import {
   MODE_ORDER,
   Rng,
   RULE_ORDER,
+  ITEM_IDS,
   SIDE_NAMES,
   SUMMON_CAPS,
   TURN_TIMES,
@@ -22,6 +23,7 @@ import {
 } from '../rules';
 import type { RoomView, SeatView } from '../net/protocol';
 import { leather } from './chrome';
+import { cardRulesPanel } from './cardRules';
 import type { FieldData } from './FieldScene';
 import { shareText } from './device';
 import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net';
@@ -42,6 +44,9 @@ export class OnlineRoomScene extends Scene {
   private sentAuto = false;
   /** 내보내기·방장 주기는 두 번 눌러야 함: 처음 누른 자리·종류·시각 */
   private arm: { seat: number; kind: 'kick' | 'host'; at: number } | null = null;
+  /** 사용자 지정 룰 카드 창 (열려 있으면 방 소식마다 새로 그림) */
+  private cards: GameObjects.Container | null = null;
+  private chatInput: GameObjects.DOMElement | null = null;
 
   constructor() {
     super('online-room');
@@ -52,6 +57,7 @@ export class OnlineRoomScene extends Scene {
     if (!s) return void this.scene.start('online');
     this.session = s;
     this.sentAuto = false;
+    this.cards = null;
     this.owned = ownedIds(loadSave());
     const { width: W, height: H } = this.scale;
     leather(this, 0, 0, W, H);
@@ -71,6 +77,7 @@ export class OnlineRoomScene extends Scene {
       input.field.value = '';
     };
     input.field.addEventListener('keydown', (e) => e.key === 'Enter' && sendChat());
+    this.chatInput = input;
     button(this, W - 128, H - 160, '보내기', sendChat, { w: 116, h: 56, size: 19, align: 'center' });
     this.off = s.on(() => this.draw());
     this.events.once('shutdown', () => this.off?.());
@@ -117,6 +124,22 @@ export class OnlineRoomScene extends Scene {
     this.drawSettings(v);
     this.drawSeats(v);
     this.drawChatAndStart(v);
+    if (this.cards) this.openCards(v);
+  }
+
+  /** 사용자 지정 룰 카드 창: 방장은 바꾸고, 다른 사람은 보기만 */
+  private openCards(v: RoomView): void {
+    this.cards?.destroy();
+    if (v.settings.rule !== 'custom') return this.closeCards();
+    const change = this.session.amHost() ? (next: RoomSettings) => this.session.send({ t: 'settings', settings: next }) : null;
+    this.cards = cardRulesPanel(this, v.settings, () => this.closeCards(), change).setDepth(60);
+    this.chatInput?.setVisible(false);
+  }
+
+  private closeCards(): void {
+    this.cards?.destroy();
+    this.cards = null;
+    this.chatInput?.setVisible(true);
   }
 
   private drawSettings(v: RoomView): void {
@@ -127,7 +150,6 @@ export class OnlineRoomScene extends Scene {
     const set = (next: Partial<RoomSettings>) => this.session.send({ t: 'settings', settings: { ...r, ...next } });
     const cycle = <T,>(list: readonly T[], now: T) => list[(list.indexOf(now) + 1) % list.length];
     // 사용자 지정 룰은 카드 고르기 창이 있어 온라인에서는 아직 빼 둠
-    const rules = RULE_ORDER.filter((x) => x !== 'custom');
     const rows: [string, () => void][] = [
       [`경기 방식 · ${MODE_NAMES[r.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ''}`, () => set({ mode: cycle(MODE_ORDER, r.mode) })],
       [
@@ -140,16 +162,22 @@ export class OnlineRoomScene extends Scene {
       [`소환수치 상한 · ${r.summonCap === null ? '무제한' : `1장당 ${r.summonCap} 이하`} · 룰 · ${roomRule(r).name}`, () => set({ summonCap: cycle(SUMMON_CAPS, r.summonCap) })],
       [`턴 제한 · ${r.turnTime ? `${r.turnTime}초` : '없음'} · 봇 · ${BOT_LEVEL_NAMES[r.botLevel ?? 'normal']} · 전투 ${r.noBattle ? '없음' : '있음'} · 관전 ${r.noWatch ? '막음' : '허용'}`, () => set({ turnTime: cycle(TURN_TIMES, r.turnTime ?? null) })],
     ];
+    // 사용자 지정 룰이면 상한·룰 줄 오른쪽에 카드 단추 (방장은 고르기, 다른 사람은 보기)
+    const custom = r.rule === 'custom';
+    const cardW = 176;
     rows.forEach(([label, go], i) => {
       const y = 76 + i * 58;
-      if (host) this.body.add(button(this, 12, y, `${label}   ▶`, go, { w: W - 24, h: 50, color: COLOR.subtle, size: 18 }));
-      else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), W - 40));
+      const split = custom && i === 2;
+      const w = split ? W - 24 - cardW - 8 : W - 24;
+      if (host) this.body.add(button(this, 12, y, `${label}   ▶`, go, { w, h: 50, color: COLOR.subtle, size: 18 }));
+      else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), w - 16));
+      if (split) this.body.add(button(this, W - 12 - cardW, y, `카드 ${roomRule(r).itemPool.length}/${ITEM_IDS.length} ${host ? '고르기' : '보기'}`, () => this.openCards(v), { w: cardW, h: 50, size: 17, align: 'center' }));
     });
     if (host) {
       // 작은 단추: 룰 · 봇 실력 · 전투 · 관전
       const y = 76 + rows.length * 58;
       const bw = (W - 24 - 24) / 4;
-      this.body.add(button(this, 12, y, `룰 바꾸기`, () => set({ rule: cycle(rules, r.rule === 'custom' ? 'standard' : r.rule) }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 12, y, `룰 바꾸기`, () => set({ rule: cycle(RULE_ORDER, r.rule) }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 20 + bw, y, `봇 실력`, () => set({ botLevel: cycle(BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 28 + bw * 2, y, r.noBattle ? '전투 켜기' : '전투 끄기', () => set({ noBattle: !r.noBattle }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 36 + bw * 3, y, r.noWatch ? '관전 허용' : '관전 막기', () => set({ noWatch: !r.noWatch }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));

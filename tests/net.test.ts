@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Rng, applyAction, botAction, createGame, type Action, type GameState } from '../src/rules';
+import { ITEM_IDS, Rng, applyAction, botAction, createGame, type Action, type GameState } from '../src/rules';
 import { LobbyCore } from '../src/net/lobby-core';
 import { BOT_DELAY, DROP_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
 import { cleanText, parseMessage, type LobbyOut, type RoomOut } from '../src/net/protocol';
@@ -90,6 +90,29 @@ describe('온라인 대기방', () => {
     expect(h.room.phase).toBe('playing');
     h.room.join('c', '채원', '');
     expect(h.last('c', 'room')!.room.spectators).toEqual(['채원']);
+  });
+
+  it('사용자 지정 룰: 방장이 고른 카드와 손패가 판 설정으로 감', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    const base = h.last('a', 'room')!.room.settings;
+    h.room.message('a', { t: 'settings', settings: { ...base, rule: 'custom', customItems: [] } });
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: h.last('b', 'room')!.room.seats[2].units });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    expect(h.room.phase).toBe('waiting');
+    expect(h.last('a', 'error')!.text).toContain('1종 이상');
+    const two = ITEM_IDS.slice(0, 2);
+    h.room.message('a', { t: 'settings', settings: { ...base, rule: 'custom', customItems: [...two, 'nope' as never], customHand: 5 } });
+    expect(h.last('b', 'room')!.room.settings.customItems).toEqual(two);
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    expect(h.room.phase).toBe('playing');
+    const g = h.last('b', 'game')!.game;
+    expect(g.config.itemPool).toEqual(two);
+    expect(g.config.startHand).toBe(5);
   });
 
   it('관전 막기: 판 중에는 새 사람이 못 들어오고, 끊긴 자리 주인은 돌아옴', () => {
