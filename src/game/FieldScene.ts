@@ -1,7 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import {
   GAUGE_FULL,
-  TILE_NAMES,
   applyAction,
   addSeriesGame,
   roomConfig,
@@ -44,7 +43,6 @@ import {
   keeper as keeperDef,
   keeperAt,
   keeperLabel,
-  kindAt,
   legalActions,
   rollerOf,
   sampleConfig,
@@ -53,6 +51,7 @@ import {
   winChance,
   unitLabel,
   tileLabel,
+  tilePlace,
   unitsAt,
   type Action,
   type ChessmanDef,
@@ -113,6 +112,20 @@ export interface FieldData {
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
 
+type LogKind = 'battle' | 'card' | 'other';
+type LogFilter = 'all' | 'battle' | 'card' | 'mine';
+const LOG_FILTERS: [LogFilter, string][] = [
+  ['all', '전체'],
+  ['battle', '전투'],
+  ['card', '카드'],
+  ['mine', '내 차례'],
+];
+function logKind(t: GameEvent['type']): LogKind {
+  if (t.startsWith('battle') || t === 'retreat') return 'battle';
+  if (t === 'card' || t === 'item' || t === 'ability') return 'card';
+  return 'other';
+}
+
 const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
   turn: '#e9c46a',
   'battle-start': '#ff9f80',
@@ -157,7 +170,11 @@ export class FieldScene extends Scene {
   private overlay!: BattleStage;
   /** 카메라를 마지막으로 맞춘 차례 (턴·플레이어·대기 종류가 바뀌면 그 유닛으로) */
   private focusKey = '';
-  private logLines: { text: string; color: string; turn: boolean }[] = [];
+  /** 진행 기록 줄: kind = 거르기용 (전투·카드·그 밖), mine = 사람 차례이거나 사람이 한 일 */
+  private logLines: { text: string; color: string; turn: boolean; kind: LogKind; mine: boolean }[] = [];
+  private logTurnHuman = false;
+  /** 진행 기록 거르기 [제안] */
+  private logFilter: LogFilter = 'all';
   private ticker!: GameObjects.Text;
   private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
@@ -745,7 +762,9 @@ export class FieldScene extends Scene {
 
   private log(e: GameEvent): void {
     const color = EVENT_COLOR[e.type] ?? COLOR.ink;
-    this.logLines.push({ text: e.text, color, turn: e.type === 'turn' });
+    if (e.type === 'turn') this.logTurnHuman = e.player !== undefined && this.humans.has(e.player);
+    const mine = this.logTurnHuman || (e.player !== undefined && this.humans.has(e.player));
+    this.logLines.push({ text: e.text, color, turn: e.type === 'turn', kind: logKind(e.type), mine });
     if (this.logLines.length > 300) this.logLines.shift();
     this.ticker?.setText(e.text).setColor(color).setFontSize(19);
     if (this.ticker) fitText(this.ticker, this.BOARD.w - 100, 15);
@@ -758,17 +777,38 @@ export class FieldScene extends Scene {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, bh, 0x1a1009, 0.96).setOrigin(0).setInteractive()];
     parts.push(text(this, 20, head / 2, `진행 기록 · ${this.state.turn.number}턴째`, 20, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     parts.push(text(this, 20, bh - 20, '위아래로 끌어서 보기', 16, COLOR.muted).setOrigin(0, 0.5));
-    parts.push(this.add.rectangle(12, head, bw - 24, 2, COLOR.brass).setOrigin(0));
-    // 기록 줄: 턴 시작 줄은 굵게, 앞에 틈
+    // 거르기 단추 (제목 아래 한 줄)
+    const fw = (bw - 24 - 18) / LOG_FILTERS.length;
+    LOG_FILTERS.forEach(([f, label], i) =>
+      parts.push(button(this, 12 + i * (fw + 6), head + 2, label, () => ((this.logFilter = f), this.showLog()), { w: fw, h: 48, size: 17, align: 'center', color: this.logFilter === f ? COLOR.button : COLOR.subtle })),
+    );
+    const headAll = head + 58;
+    parts.push(this.add.rectangle(12, headAll, bw - 24, 2, COLOR.brass).setOrigin(0));
+    // 기록 줄: 턴 시작 줄은 굵게, 앞에 틈. 거르면 맞는 줄이 있는 턴의 제목 줄만 남김
+    const f = this.logFilter;
+    const keep = (l: (typeof this.logLines)[number]) => f === 'all' || (f === 'mine' ? l.mine : l.kind === f);
+    const shown: typeof this.logLines = [];
+    let header: (typeof this.logLines)[number] | null = null;
+    for (const l of this.logLines) {
+      if (l.turn) {
+        header = l;
+        if (f === 'all' || (f === 'mine' && l.mine)) (shown.push(l), (header = null));
+        continue;
+      }
+      if (!keep(l)) continue;
+      if (header) (shown.push(header), (header = null));
+      shown.push(l);
+    }
     const list = this.add.container(0, 0);
     let y = 0;
-    for (const l of this.logLines) {
+    if (!shown.length) list.add(text(this, 20, 0, '아직 이런 기록이 없어요', 18, COLOR.muted));
+    for (const l of shown) {
       if (l.turn && y > 0) y += 10;
       const t = text(this, l.turn ? 20 : 34, y, l.text, l.turn ? 19 : 17, l.turn ? COLOR.gold : l.color, { fontStyle: l.turn ? 'bold' : 'normal', wordWrap: { width: bw - 60 } });
       list.add(t);
       y += t.height + 6;
     }
-    const view = { top: head + 8, h: bh - head - 48 };
+    const view = { top: headAll + 8, h: bh - headAll - 48 };
     const minY = Math.min(view.top, view.top + view.h - y);
     list.y = minY;
     const maskShape = this.make.graphics({}, false).fillRect(bx, by + view.top, bw, view.h);
@@ -798,9 +838,9 @@ export class FieldScene extends Scene {
       return;
     }
     const s = this.state;
-    const lines = [`${id} · ${TILE_NAMES[kindAt(s, id)]}`];
+    const lines = [tileLabel(s, id)];
     const warp = this.board.warpOf(id);
-    if (warp) lines.push(`→ ${warp}로 이동`);
+    if (warp) lines.push(`→ ${tilePlace(s, warp)} 자리로 이동`);
     const k = keeperAt(s, id);
     if (k) lines.push(keeperLabel(k));
     if (s.bombs.includes(id)) lines.push('매설 화약');
