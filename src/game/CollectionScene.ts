@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
 import { loadSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
@@ -13,11 +13,28 @@ const COLS = 3;
 const CARD_W = 222;
 const CARD_H = 250;
 const GAP = 12;
-const TOP = 140;
+const TOP = 204;
+
+/** 속성 거르기 순서 (null = 모두) [제안] */
+const ATTRS: (Attribute | null)[] = [null, 'sword', 'cup', 'wand', 'disk', 'none'];
+/** 정렬 [제안] */
+const SORTS = [
+  { name: '기본', key: (_c: ChessmanDef) => 0 },
+  { name: '소환수치', key: (c: ChessmanDef) => costOf(c) },
+  { name: '공격', key: (c: ChessmanDef) => c.attack },
+  { name: '방어', key: (c: ChessmanDef) => c.defense },
+  { name: '지력', key: (c: ChessmanDef) => c.intellect },
+  { name: '이동', key: (c: ChessmanDef) => c.move },
+] as const;
+/** 도감 거르기를 다른 화면에 다녀와도 기억 */
+const VIEW_KEY = 'collection-view';
 
 /** 체스맨 도감: 79종 카드 목록 → 누르면 상세 (그림이 없으면 플레이스홀더) */
 export class CollectionScene extends Scene {
   private filter: Filter = 'all';
+  private attr: Attribute | null = null;
+  private ownedOnly = false;
+  private sort = 0;
   private grid!: GameObjects.Container;
   private tabs!: GameObjects.Container;
   private detail: GameObjects.Container | null = null;
@@ -33,6 +50,8 @@ export class CollectionScene extends Scene {
   create(): void {
     this.detail = null;
     this.scrollY = 0;
+    const view = this.registry.get(VIEW_KEY) as { filter: Filter; attr: Attribute | null; ownedOnly: boolean; sort: number } | undefined;
+    if (view) Object.assign(this, view);
     this.grid = this.add.container(0, 0);
     // 머리 줄은 목록 위에 덮어 (밀어 올린 카드가 비쳐 보이지 않게)
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
@@ -69,10 +88,22 @@ export class CollectionScene extends Scene {
       ['hero', TIER_NAMES.hero],
       ['monster', TIER_NAMES.monster],
     ];
+    const redraw = () => {
+      this.registry.set(VIEW_KEY, { filter: this.filter, attr: this.attr, ownedOnly: this.ownedOnly, sort: this.sort });
+      this.drawTabs();
+      this.drawGrid();
+    };
+    // 둘째 줄: 속성 · 가진 것만 · 정렬 [제안]
+    const W = this.scale.width;
+    const bw = Math.floor((W - 24 - 16) / 3);
+    const attrLabel = this.attr === null ? '속성 · 모두' : `속성 · ${ATTRIBUTE_NAMES[this.attr]}`;
+    this.tabs.add(button(this, 12, 136, `${attrLabel} ▶`, () => ((this.attr = ATTRS[(ATTRS.indexOf(this.attr) + 1) % ATTRS.length]), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.attr === null ? COLOR.subtle : 0x6a4a18 }));
+    this.tabs.add(button(this, 20 + bw, 136, this.ownedOnly ? '✔ 가진 것만' : '가진 것만', () => ((this.ownedOnly = !this.ownedOnly), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.ownedOnly ? 0x6a4a18 : COLOR.subtle }));
+    this.tabs.add(button(this, 28 + bw * 2, 136, `정렬 · ${SORTS[this.sort].name} ▶`, () => ((this.sort = (this.sort + 1) % SORTS.length), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.sort === 0 ? COLOR.subtle : 0x6a4a18 }));
     tabs.forEach(([f, label], i) => {
       const count = f === 'all' ? CHESSMEN.length : CHESSMEN.filter((c) => c.tier === f).length;
       this.tabs.add(
-        button(this, 12 + i * 140, 76, `${label} ${count}`, () => ((this.filter = f), this.drawTabs(), this.drawGrid()), {
+        button(this, 12 + i * 140, 76, `${label} ${count}`, () => ((this.filter = f), redraw()), {
           w: 132,
           h: 52,
           size: 18,
@@ -85,24 +116,32 @@ export class CollectionScene extends Scene {
 
   private drawGrid(): void {
     this.grid.removeAll(true);
-    const list = CHESSMEN.filter((c) => this.filter === 'all' || c.tier === this.filter);
+    const cards = loadSave().cards;
+    const sortKey = SORTS[this.sort].key;
+    const list = CHESSMEN.filter((c) => (this.filter === 'all' || c.tier === this.filter) && (this.attr === null || c.attribute === this.attr) && (!this.ownedOnly || (cards[c.id] ?? 0) > 0))
+      .map((c, i) => ({ c, i }))
+      .sort((a, b) => sortKey(b.c) - sortKey(a.c) || a.i - b.i)
+      .map((x) => x.c);
+    if (!list.length) this.grid.add(text(this, this.scale.width / 2, TOP + 60, this.ownedOnly ? '조건에 맞는 가진 카드가 없어요' : '조건에 맞는 체스맨이 없어요', 20, COLOR.muted).setOrigin(0.5));
     const left = (this.scale.width - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
     list.forEach((c, i) => {
       const x = left + (i % COLS) * (CARD_W + GAP);
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
-      this.grid.add(this.card(c, x, y));
+      this.grid.add(this.card(c, x, y, cards[c.id] ?? 0));
     });
     const rows = Math.ceil(list.length / COLS);
     this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
     this.setScroll(0);
   }
 
-  private card(c: ChessmanDef, x: number, y: number): GameObjects.Container {
+  private card(c: ChessmanDef, x: number, y: number, have: number): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 170));
     if (c.tier === 'hero') parts.push(this.add.rectangle(0, 0, CARD_W, 170).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
     parts.push(text(this, CARD_W - 36, 20, ATTRIBUTE_NAMES[c.attribute], 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+    // 가진 장 수 (불씨 보관소와 같은 모양)
+    if (have > 0) parts.push(text(this, 8, 8, `${have}/${MAX_COPIES}`, 18, '#ffffff', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }));
     parts.push(fitText(text(this, 10, 178, c.name, 19, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
     parts.push(fitText(text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
     const frame = this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
