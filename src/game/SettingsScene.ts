@@ -42,12 +42,12 @@ export class SettingsScene extends Scene {
     // 구글 계정 [제안 2026-12-16]: 로그인하면 기록을 계정(서버)에 저장해 어느 기기에서나 이어 함
     if (cloudAvailable()) y = this.accountBlock(y);
     const row = (label: string, value: string, note: string, onTap: (() => void) | null) => {
-      c.add(this.add.rectangle(16, y, W - 32, 92, 0x000000, 0.22).setOrigin(0).setStrokeStyle(1, COLOR.line));
-      c.add(text(this, 34, y + 30, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-      c.add(fitText(text(this, 34, y + 64, note, 17, COLOR.muted).setOrigin(0, 0.5), W - 260));
-      if (onTap) c.add(button(this, W - 196, y + 20, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
-      else c.add(text(this, W - 40, y + 46, value, 19, COLOR.muted).setOrigin(1, 0.5));
-      y += 104;
+      c.add(this.add.rectangle(16, y, W - 32, 86, 0x000000, 0.22).setOrigin(0).setStrokeStyle(1, COLOR.line));
+      c.add(text(this, 34, y + 28, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      c.add(fitText(text(this, 34, y + 60, note, 17, COLOR.muted).setOrigin(0, 0.5), W - 260));
+      if (onTap) c.add(button(this, W - 196, y + 17, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
+      else c.add(text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5));
+      y += 96;
     };
     row('효과음', sfx.enabled ? '켬' : '끔', '주사위·전투·나팔 소리', () => (sfx.toggle(), this.draw()));
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
@@ -91,9 +91,10 @@ export class SettingsScene extends Scene {
       }),
     );
     y += 100;
-    c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: W - 32, h: 60, size: 20, align: 'center', color: 0xb23a48 }));
-    y += 80;
-    c.add(button(this, 16, y, '개인정보 처리방침 ↗', () => window.open(new URL('privacy.html', location.href).href, '_blank'), { w: W - 32, h: 52, size: 18, align: 'center', color: COLOR.subtle }));
+    // 작은 휴대폰(게임 높이 1280)에서도 맨 아래까지 보이게 두 단추를 한 줄에
+    const half = (W - 44) / 2;
+    c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));
+    c.add(button(this, 28 + half, y, '개인정보 처리방침 ↗', () => window.open(new URL('privacy.html', location.href).href, '_blank'), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
   }
 
   private toast(msg: string): void {
