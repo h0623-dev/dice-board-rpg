@@ -128,3 +128,8 @@ export const appInstall = {
     return (await e.userChoice).outcome === 'accepted';
   },
 };
+
+/** 안드로이드 앱(굴려라 기사단 APK의 웹뷰) 안에서 열렸나 [제안 2026-12-17] */
+export function inAndroidApp(): boolean {
+  return typeof navigator !== 'undefined' && /DiceKnightsApp\//.test(navigator.userAgent);
+}

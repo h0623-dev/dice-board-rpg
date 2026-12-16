@@ -14,3 +14,7 @@ art/.codex-logs/
 .wrangler/
 .dev.vars
 server/.dev.vars
+
+# 안드로이드 설치 파일과 서명 열쇠
+dist-apk/
+.apk-key/

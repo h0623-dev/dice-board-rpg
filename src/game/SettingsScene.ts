@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { appInstall, haptics, shareText } from './device';
+import { appInstall, haptics, inAndroidApp, shareText } from './device';
 import { notify } from './notify';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
 import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, renderGoogleButton, saveNow, signedIn } from './cloud';
@@ -88,9 +88,9 @@ export class SettingsScene extends Scene {
       this.toast('도움말을 다시 켰어요');
     });
     // 홈 화면에 추가 [제안]: 앱처럼 전체 화면으로, 한 번 연 뒤에는 인터넷 없이도
-    const inst = appInstall.state;
+    const inst = inAndroidApp() ? 'installed' : appInstall.state;
     const instNote = {
-      installed: '이미 앱으로 열려 있어요',
+      installed: inAndroidApp() ? '안드로이드 앱으로 열려 있어요' : '이미 앱으로 열려 있어요',
       available: '홈 화면 아이콘으로 앱처럼 열기 · 인터넷 없이도 열림',
       ios: '사파리 아래 공유 단추 → 「홈 화면에 추가」',
       none: '브라우저 메뉴의 「홈 화면에 추가」나 「앱 설치」를 써 주세요',
@@ -175,6 +175,10 @@ export class SettingsScene extends Scene {
         }, { w: 180, h: 56, size: 19, align: 'center' }),
       );
       c.add(button(this, 418, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 250, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
+    } else if (inAndroidApp()) {
+      // 앱 안 웹 화면에서는 구글이 로그인을 막음: 기록 옮기기 코드로 안내
+      c.add(fitText(text(this, 34, y0 + 108, '앱에서는 구글 로그인을 쓸 수 없어요.', 18, '#e0b080', { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 68));
+      c.add(fitText(text(this, 34, y0 + 140, '브라우저에서 하던 기록은 그쪽 설정의 「코드 받기」 → 여기 「코드 넣기」로 옮겨요.', 17, COLOR.muted).setOrigin(0, 0.5), W - 68));
     } else {
       const holder = document.createElement('div');
       Object.assign(holder.style, { width: '320px', height: '48px' });

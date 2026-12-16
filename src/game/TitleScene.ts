@@ -11,6 +11,7 @@ import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite
 import { showDailyBoard } from './dailyBoard';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
+import { inAndroidApp } from './device';
 
 /** 이 창에서 계정 기록을 맞췄나 (처음 화면을 처음 열 때 한 번) */
 let cloudChecked = false;
@@ -217,7 +218,7 @@ export class TitleScene extends Scene {
 
   private fullscreenButton(): void {
     // 안드로이드 등에서 주소창 없이 꽉 차게 (아이폰 사파리는 '홈 화면에 추가'로)
-    if (!this.scale.fullscreen.available) return;
+    if (!this.scale.fullscreen.available || inAndroidApp()) return; // 앱은 처음부터 전체 화면
     const { width } = this.scale;
     const fs = button(this, width - 156, 16, '전체 화면', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), {
       w: 140,
