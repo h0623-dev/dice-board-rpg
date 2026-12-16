@@ -63,12 +63,13 @@ interface LobbyState {
   seats: Seat[];
 }
 
-const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지력' };
-/** 자리 색 [제안 2026-12-17]: 편성 화면에서 자리를 한눈에 (공격 빨강 · 방어 파랑 · 지력 보라) */
+/** 자리 이름 (사용자 결정 2026-12-17: 공격 · 방어 · 지원. 지원 자리는 지력을 더함) */
+const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지원' };
+/** 자리 색 [제안 2026-12-17]: 편성 화면에서 자리를 한눈에 (공격 빨강 · 방어 파랑 · 지원 보라) */
 const SLOT_COLORS: Record<Slot, number> = { attack: 0xc8443a, defense: 0x3a72c8, intellect: 0x8a52c0 };
 const SLOT_INK: Record<Slot, string> = { attack: '#ff9a8a', defense: '#9cc4ff', intellect: '#d2a8ff' };
 /** 자리마다 전투에서 하는 일 [원작] */
-const SLOT_ROLES: Record<Slot, string> = { attack: '공격할 때 굴림', defense: '방어할 때 굴림', intellect: '최종값에 더함' };
+const SLOT_ROLES: Record<Slot, string> = { attack: '공격할 때 굴림', defense: '방어할 때 굴림', intellect: '지력을 최종값에 더함' };
 const KIND_NAMES: Record<SeatKind, string> = { human: '사람', bot: '봇', empty: '빈 자리' };
 const KIND_COLORS: Record<SeatKind, number> = { human: COLOR.button, bot: 0x2f6fd6, empty: COLOR.subtle };
 const NEXT_KIND: Record<SeatKind, SeatKind> = { human: 'bot', bot: 'empty', empty: 'human' };
@@ -420,7 +421,7 @@ export class LobbyScene extends Scene {
       );
     }
     parts.push(
-      text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나(공격·방어 모두 자기 수치), 2명은 공격+방어, 3명은 공격+방어+지력`, 17, COLOR.muted, {
+      text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나(공격·방어 모두 자기 수치), 2명은 공격+방어, 3명은 공격+방어+지원`, 17, COLOR.muted, {
         wordWrap: { width: W - 36, useAdvancedWrap: true },
       }),
     );
@@ -433,7 +434,7 @@ export class LobbyScene extends Scene {
     // 자리 머리표: 자리 색 띠 + 이름 + 전투에서 하는 일
     SLOT_ORDER.forEach((slot, j) => {
       parts.push(this.add.rectangle(colX(j), 120, boxW, 26, SLOT_COLORS[slot], 0.9).setOrigin(0));
-      parts.push(text(this, colX(j) + boxW / 2, 133, `${SLOT_NAMES[slot]} · ${SLOT_ROLES[slot]}`, 17, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+      parts.push(text(this, colX(j) + boxW / 2, 133, SLOT_NAMES[slot], 19, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     });
     const units = unitsFromGrid(this.grid);
     this.grid.forEach((row, r) => {

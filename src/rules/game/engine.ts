@@ -52,7 +52,7 @@ export interface ActionResult {
 }
 
 const STAT_NAMES: Record<Stat, string> = { move: '이동', attack: '공격', defense: '방어', intellect: '지력' };
-const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지력' };
+const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지원' };
 
 /** 카드형 어빌리티의 지속 턴 [원작] 발키리 3, 오리발 2, 짝·홀수 저주 3, 체인지 2. 자폭은 1 [제안] */
 export const CARD_ABILITY_TURNS: Partial<Record<ItemId, number>> = {

@@ -183,7 +183,7 @@ export class CollectionScene extends Scene {
       ['이동', c.move, `주사위 ${moveDiceText(c)}`],
       ['공격', c.attack, `공격할 때 6면체 ${c.attack}개`],
       ['방어', c.defense, `방어할 때 6면체 ${c.defense}개`],
-      ['지력', c.intellect, '3인 팀 지력 자리에서 최종값에 더함'],
+      ['지력', c.intellect, '3인 팀 지원 자리에서 최종값에 더함'],
     ];
     for (const [label, v, note] of stats) {
       parts.push(text(this, x, y, label, 20, COLOR.muted));

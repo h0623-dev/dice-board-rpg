@@ -110,7 +110,7 @@ export interface FieldData {
   online?: true;
 }
 
-const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지력' };
+const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지원' };
 
 type LogKind = 'battle' | 'card' | 'other';
 type LogFilter = 'all' | 'battle' | 'card' | 'mine';

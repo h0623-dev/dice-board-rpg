@@ -14,7 +14,7 @@ export function validateTeam(team: Team): string[] {
     errors.push('2인 팀은 공격·방어 자리로 구성해야 합니다');
   }
   if (n === 3 && !(slots.includes('attack') && slots.includes('defense') && slots.includes('intellect'))) {
-    errors.push('3인 팀은 공격·방어·지력 자리로 구성해야 합니다');
+    errors.push('3인 팀은 공격·방어·지원 자리로 구성해야 합니다');
   }
   const ids = team.members.map((m) => m.chessman.id);
   if (new Set(ids).size !== ids.length) errors.push('같은 체스맨을 두 번 넣을 수 없습니다');
