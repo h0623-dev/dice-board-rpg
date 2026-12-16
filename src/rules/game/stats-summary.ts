@@ -22,6 +22,14 @@ export interface PlayerSummary {
   dice: number;
 }
 
+/** 여러 플레이어(한 기기의 사람들)의 운을 주사위 개수로 묶어 평균. 굴린 적 없으면 null */
+export function luckFor(sum: readonly PlayerSummary[], players: readonly number[]): number | null {
+  let total = 0;
+  let n = 0;
+  for (const p of sum) if (players.includes(p.player) && p.luck !== null) { total += p.luck * p.dice; n += p.dice; }
+  return n ? Math.round(total / n) : null;
+}
+
 /** 주사위 한 개의 운: 1 → 0, 가장 높은 눈 → 1 */
 function luckOf(face: number, sides: number): number {
   return sides > 1 ? (face - 1) / (sides - 1) : 0.5;

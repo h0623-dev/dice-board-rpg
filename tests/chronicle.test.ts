@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, luckAverage, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -237,5 +237,18 @@ describe('칭호', () => {
     const seven = { ...two, daily: addDaily(daily, '2026-12-07', 2, 20) };
     expect(achievements(six, ids).find((a) => a.id === 'unfading')!.now).toBe(6);
     expect(newAchievements(six, seven, ids).map((a) => a.id)).toEqual(['unfading']);
+  });
+});
+
+describe('주사위 운 평균', () => {
+  it('운이 적힌 판만 평균내고, 없으면 null', () => {
+    const e = chronicleEntry(done(3), [0], '2026-12-17T00:00:00Z', 10 ** 7);
+    expect(luckAverage(addGame(emptySave(), e))).toBeNull();
+    let save = addGame(emptySave(), { ...e, luck: 70 });
+    save = addGame(save, { ...e, luck: 41 });
+    save = addGame(save, e);
+    save = addGame(save, { ...e, luck: 999 });
+    expect(luckAverage(save)).toEqual({ avg: 56, games: 2 });
+    expect(luckAverage(parseSave(JSON.stringify(save)))).toEqual({ avg: 56, games: 2 });
   });
 });

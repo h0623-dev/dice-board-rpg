@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -51,12 +51,20 @@ export class ChronicleScene extends Scene {
     const add = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
 
     // 요약: 지갑 · 판 수 · 승률
-    add(this.add.rectangle(16, y, W - 32, 128, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
+    const luck = luckAverage(save);
+    add(this.add.rectangle(16, y, W - 32, luck ? 168 : 128, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
     add(text(this, 36, y + 34, save.name ? `소환사 ${save.name} · 등유 지갑` : '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     add(text(this, 36, y + 80, `${save.oil}`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     const rate = save.games ? Math.round((save.wins / save.games) * 100) : 0;
     add(text(this, W - 36, y + 34, '지금까지', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     add(text(this, W - 36, y + 80, `${save.games}판 · ${save.wins}승 (${rate}%)`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    // 주사위 운 평균 (최근 기록) [제안]
+    if (luck) {
+      const tone = luck.avg >= 60 ? '#7ddc6a' : luck.avg <= 40 ? '#ff7a6a' : COLOR.ink;
+      add(text(this, 36, y + 140, `주사위 운 평균 (최근 ${luck.games}판)`, 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      add(text(this, W - 36, y + 140, `${luck.avg} ${luck.avg >= 60 ? '· 운이 좋은 편' : luck.avg <= 40 ? '· 운이 나쁜 편' : '· 보통'}`, 20, tone, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      y += 40;
+    }
     y += 140;
     const cards = Object.values(save.cards).reduce((n, k) => n + k, 0);
     add(button(this, 16, y, `불씨 보관소 · 가진 카드 ${cards}장`, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' }), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
@@ -232,7 +240,7 @@ export class ChronicleScene extends Scene {
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
     const canShare = !!rec && !!serverUrl();
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });

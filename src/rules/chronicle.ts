@@ -38,6 +38,8 @@ export interface ChronicleEntry {
   rivals?: string[];
   /** 봇과 한 판의 봇 실력 (보통이면 없음) [제안 2026-12-17] */
   bot?: 'easy' | 'hard';
+  /** 사람이 굴린 주사위 운 0~100 (판 요약 「운」과 같음, 예전 기록엔 없음) [제안 2026-12-17] */
+  luck?: number;
 }
 
 /** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
@@ -202,6 +204,13 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
   return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}), ...(!online && (bot === 'easy' || bot === 'hard') && humans.length < s.players.length ? { bot } : {}) };
+}
+
+/** 최근 기록의 주사위 운 평균 (운이 적힌 판만). 없으면 null [제안 2026-12-17] */
+export function luckAverage(save: ChronicleSave): { avg: number; games: number } | null {
+  const list = save.entries.map((e) => e.luck).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
+  if (!list.length) return null;
+  return { avg: Math.round(list.reduce((a, b) => a + b, 0) / list.length), games: list.length };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */

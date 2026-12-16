@@ -28,6 +28,7 @@ import {
   addGame,
   addDaily,
   gameSummary,
+  luckFor,
   distanceTimeline,
   type DailyRecord,
   chronicleEntry,
@@ -400,7 +401,15 @@ export class FieldScene extends Scene {
     const before = loadSave();
     // 온라인: 다른 기기의 사람 상대 (상대 전적) [제안]
     const others = this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? [];
-    const entry = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net, others, this.data0.botLevel);
+    const base = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net, others, this.data0.botLevel);
+    // 내 주사위 운 (판 요약 「운」과 같음) [제안]
+    let luck: number | null = null;
+    try {
+      luck = luckFor(gameSummary(this.config, this.actions), [...this.humans]);
+    } catch {
+      luck = null;
+    }
+    const entry = luck === null ? base : { ...base, luck };
     let after = addGame(before, entry);
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;
