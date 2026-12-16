@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-2',
+    title: '자주 만난 상대',
+    items: [
+      '내 연대기에 「자주 만난 상대 (온라인)」 칸이 생겼어요. 온라인에서 만난 사람과 몇 판 했고 몇 번 이겼는지 보여 줍니다.',
+      '친구로 둔 사람은 ★로 표시돼요. 봇과 같은 편은 세지 않습니다.',
+    ],
+  },
+  {
     id: '2026-12-17',
     title: '편성 고르기 편하게',
     items: [

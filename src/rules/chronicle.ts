@@ -32,6 +32,8 @@ export interface ChronicleEntry {
   short?: boolean;
   /** 온라인 대전 판 */
   online?: boolean;
+  /** 온라인 판의 다른 사람 상대 이름 (같은 편 빼고) [제안] */
+  rivals?: string[];
 }
 
 /** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
@@ -69,9 +71,20 @@ export interface ChronicleSave {
   market: Market | null;
   /** 대표 칭호 (칭호 id, 온라인에서 이름 옆에 보임) [제안] */
   badge?: string;
+  /** 온라인 상대 전적 (이름 → 만난 판·이긴 판, 기록이 잘려도 셈) [제안] */
+  rivals?: Record<string, RivalStat>;
   /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
   gifts?: { week: string; sent: number };
 }
+
+/** 온라인 상대 전적: 내가 그 사람보다 앞 순위로 끝낸 판이 「이김」 */
+export interface RivalStat {
+  games: number;
+  wins: number;
+}
+
+/** 상대 전적은 많이 만난 사람만 이만큼 */
+export const MAX_RIVALS = 40;
 
 export interface ChessmanStat {
   games: number;
@@ -135,11 +148,23 @@ export function parseSave(raw: string | null): ChronicleSave {
       cards: parseCards(v.cards),
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
+      ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {
     return emptySave();
   }
+}
+
+function parseRivals(v: unknown): Record<string, RivalStat> | null {
+  if (!v || typeof v !== 'object') return null;
+  const out: Record<string, RivalStat> = {};
+  for (const [name, st] of Object.entries(v as Record<string, Partial<RivalStat>>)) {
+    if (!st || typeof st !== 'object' || !name || name.length > 40) continue;
+    const games = num(st.games);
+    if (games > 0) out[name] = { games, wins: Math.min(games, num(st.wins)) };
+  }
+  return Object.keys(out).length ? trimRivals(out) : null;
 }
 
 function parseStats(v: unknown): Record<string, ChessmanStat> {
@@ -155,7 +180,8 @@ function parseStats(v: unknown): Record<string, ChessmanStat> {
 
 /** 끝난 판 → 연대기 한 줄 */
 /** playedMs: 이 판을 실제로 진행한 시간 (주면 최소 진행 시간 검사) */
-export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false): ChronicleEntry {
+/** rivals: 온라인 판에서 다른 기기의 사람 플레이어 번호 */
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false, rivals: readonly number[] = []): ChronicleEntry {
   const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
   const rows: ChronicleRow[] = gameResult(s).map((r) => ({
     name: r.name,
@@ -169,7 +195,9 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
   const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
   const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(online ? { online: true } : {}) };
+  const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
+  const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}) };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */
@@ -189,7 +217,33 @@ export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
     games: save.games + 1,
     wins: save.wins + (humanWon(e) ? 1 : 0),
     chessmen: addStats(save.chessmen, e),
+    ...(e.rivals?.length || save.rivals ? { rivals: addRivals(save.rivals ?? {}, e) } : {}),
   };
+}
+
+/** 상대 전적 더하기: 내(사람 줄 중 가장 앞) 순위가 그 사람보다 앞이면 이김 */
+function addRivals(stats: Record<string, RivalStat>, e: ChronicleEntry): Record<string, RivalStat> {
+  const out = { ...stats };
+  const me = Math.min(...e.rows.filter((r) => r.human).map((r) => r.rank));
+  for (const name of e.rivals ?? []) {
+    const row = e.rows.find((r) => r.name === name && !r.human);
+    if (!row) continue;
+    const old = out[name] ?? { games: 0, wins: 0 };
+    out[name] = { games: old.games + 1, wins: old.wins + (me < row.rank ? 1 : 0) };
+  }
+  return trimRivals(out);
+}
+
+function trimRivals(stats: Record<string, RivalStat>): Record<string, RivalStat> {
+  const keep = Object.entries(stats).sort((a, b) => b[1].games - a[1].games || a[0].localeCompare(b[0])).slice(0, MAX_RIVALS);
+  return Object.fromEntries(keep);
+}
+
+/** 많이 만난 순 */
+export function rivalRanking(save: ChronicleSave): { name: string; stat: RivalStat }[] {
+  return Object.entries(save.rivals ?? {})
+    .map(([name, stat]) => ({ name, stat }))
+    .sort((a, b) => b.stat.games - a.stat.games || b.stat.wins - a.stat.wins || a.name.localeCompare(b.name));
 }
 
 function addStats(stats: Record<string, ChessmanStat>, e: ChronicleEntry): Record<string, ChessmanStat> {

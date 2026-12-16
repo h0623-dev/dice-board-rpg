@@ -1,11 +1,12 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
+import { loadFriends } from './friends';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
@@ -130,6 +131,24 @@ export class ChronicleScene extends Scene {
         y += 62;
       }
       y += 16;
+    }
+
+    // 자주 만난 상대 (온라인, 사람만) [제안]
+    const rivals = rivalRanking(save).slice(0, 8);
+    if (rivals.length > 0) {
+      const friends = new Set(loadFriends());
+      add(text(this, 20, y, '자주 만난 상대 (온라인)', 19, COLOR.muted, { fontStyle: 'bold' }));
+      y += 34;
+      for (const { name, stat } of rivals) {
+        add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
+        const friend = friends.has(name);
+        add(fitText(text(this, 32, y + 24, `${friend ? '★ ' : ''}${name}`, 19, friend ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
+        const lose = stat.games - stat.wins;
+        add(text(this, W - 32, y + 24, `${stat.games}판 · 내가 ${stat.wins}승 ${lose}패`, 19, COLOR.ink).setOrigin(1, 0.5));
+        y += 54;
+      }
+      add(text(this, 20, y, '내 순위가 그 사람보다 앞이면 이긴 판으로 셉니다.', 17, COLOR.muted));
+      y += 46;
     }
 
     // 최근 판
