@@ -4,7 +4,8 @@ import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
 import { AccountCore, GOOGLE_CERTS_URL, GOOGLE_CLIENT_ID, accountKey, splitSession, verifyGoogleIdToken, type GoogleKey } from '../../src/net/account';
-import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, parseTransferIndex, pruneTransfers } from '../../src/net/transfer';
+import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, normalizeCode, parseTransferIndex, pruneTransfers } from '../../src/net/transfer';
+import { GIFT_MAX, GIFT_TTL, checkGift, parseGift } from '../../src/net/gift';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
 import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
@@ -33,7 +34,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move' || url.pathname === '/gift') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     if (url.pathname.startsWith('/account/')) return account(req, url, env);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
@@ -87,6 +88,7 @@ export class Lobby extends DurableObject<Env> {
     if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
     if (url.pathname === '/replay') return this.sharedReplay(req, url);
     if (url.pathname === '/move') return this.move(req, url);
+    if (url.pathname === '/gift') return this.gift(req);
     const a = accept(req);
     if (a instanceof Response) return a;
     const { client, name, badge, socket } = a;
@@ -171,6 +173,43 @@ export class Lobby extends DurableObject<Env> {
     await store.put(`move:${code}`, data);
     await store.put('move-index', keep);
     if (drop.length) await store.delete(drop.slice(0, 128).map((x) => `move:${x}`));
+    return json({ code });
+  }
+
+  /**
+   * 카드 선물 [개선]: POST /gift {card, from} → {code}. POST /gift {peek: 코드} → {card, from} (지우지 않음),
+   * POST /gift {take: 코드} → {card, from} (받으면 바로 지움: 한 번만, 7일 동안).
+   */
+  async gift(req: Request): Promise<Response> {
+    if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
+    const raw = await req.text();
+    if (raw.length > 2000) return json({ error: '선물이 너무 큽니다' }, 413);
+    let v: { take?: unknown; peek?: unknown; card?: unknown; from?: unknown };
+    try {
+      v = JSON.parse(raw);
+    } catch {
+      return json({ error: '글 모양이 틀렸습니다' }, 400);
+    }
+    const store = this.ctx.storage;
+    const now = Date.now();
+    if (v.take !== undefined || v.peek !== undefined) {
+      const raw = v.take ?? v.peek;
+      const code = typeof raw === 'string' ? normalizeCode(raw) : '';
+      if (!TRANSFER_CODE.test(code)) return json({ error: '코드는 8자예요 (영문·숫자)' }, 400);
+      const g = parseGift(await store.get(`gift:${code}`), now);
+      if (!g) return json({ error: '없거나 이미 받았거나 7일이 지난 코드예요' }, 404);
+      if (v.take !== undefined) await store.delete(`gift:${code}`);
+      return json({ card: g.card, from: g.from });
+    }
+    const g = checkGift(v, now);
+    if (typeof g === 'string') return json({ error: g }, 400);
+    const index = parseTransferIndex(await store.get('gift-index'));
+    let code = codeFrom(crypto.getRandomValues(new Uint8Array(8)));
+    while (index.some((x) => x.code === code)) code = codeFrom(crypto.getRandomValues(new Uint8Array(8)));
+    const { keep, drop } = pruneTransfers([...index, { code, at: now }], now, GIFT_TTL, GIFT_MAX);
+    await store.put(`gift:${code}`, g);
+    await store.put('gift-index', keep);
+    if (drop.length) await store.delete(drop.slice(0, 128).map((x) => `gift:${x}`));
     return json({ code });
   }
 

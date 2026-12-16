@@ -109,11 +109,11 @@ export interface TransferIndexItem {
 }
 
 /** 목록 정리: 기간이 지난 것과 개수를 넘는 오래된 것을 지울 목록으로 */
-export function pruneTransfers(index: readonly TransferIndexItem[], now: number): { keep: TransferIndexItem[]; drop: string[] } {
+export function pruneTransfers(index: readonly TransferIndexItem[], now: number, ttl = TRANSFER_TTL, max = TRANSFER_MAX): { keep: TransferIndexItem[]; drop: string[] } {
   const keep = index
-    .filter((x) => now - x.at < TRANSFER_TTL)
+    .filter((x) => now - x.at < ttl)
     .sort((a, b) => b.at - a.at)
-    .slice(0, TRANSFER_MAX);
+    .slice(0, max);
   const kept = new Set(keep.map((x) => x.code));
   return { keep, drop: index.filter((x) => !kept.has(x.code)).map((x) => x.code) };
 }

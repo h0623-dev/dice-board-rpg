@@ -137,3 +137,40 @@ export function parseMarket(v: unknown): Market | null {
 export function unownedInFormation(units: readonly { members: readonly { chessman: string }[] }[], owned: ReadonlySet<string>): string[] {
   return [...new Set(units.flatMap((u) => u.members.map((m) => m.chessman)))].filter((id) => !owned.has(id)).map((id) => chessman(id).name);
 }
+
+// ─── 카드 선물 [개선: 기획서 15절 「친구에게 카드 선물 주 3회」] ───
+
+/** 한 주에 보낼 수 있는 선물 수 */
+export const GIFT_WEEKLY = 3;
+
+/** 이번 주에 더 보낼 수 있는 선물 수 */
+export function giftsLeft(save: ChronicleSave, week: string): number {
+  const sent = save.gifts?.week === week ? save.gifts.sent : 0;
+  return Math.max(0, GIFT_WEEKLY - sent);
+}
+
+/** 보내기 전에 검사 (못 보내면 까닭) */
+export function giftProblem(save: ChronicleSave, id: string, week: string): string | null {
+  if ((save.cards[id] ?? 0) <= 0) return '가지고 있지 않은 카드입니다';
+  if (giftsLeft(save, week) <= 0) return `선물은 한 주에 ${GIFT_WEEKLY}번까지 보낼 수 있습니다`;
+  return null;
+}
+
+/** 선물 보냄: 카드 1장을 빼고 이번 주 선물 수를 늘림 */
+export function sendGiftCard(save: ChronicleSave, id: string, week: string): ChronicleSave {
+  const cards = { ...save.cards, [id]: (save.cards[id] ?? 0) - 1 };
+  if (cards[id] <= 0) delete cards[id];
+  const sent = (save.gifts?.week === week ? save.gifts.sent : 0) + 1;
+  return { ...save, cards, gifts: { week, sent } };
+}
+
+/** 받기 전에 검사 (못 받으면 까닭) */
+export function receiveProblem(save: ChronicleSave, id: string): string | null {
+  if (!CHESSMEN.some((c) => c.id === id)) return '알 수 없는 카드입니다';
+  if ((save.cards[id] ?? 0) >= MAX_COPIES) return `같은 카드는 ${MAX_COPIES}장까지라 받을 수 없어요 (하나를 팔고 받아 주세요)`;
+  return null;
+}
+
+export function receiveGiftCard(save: ChronicleSave, id: string): ChronicleSave {
+  return { ...save, cards: { ...save.cards, [id]: Math.min(MAX_COPIES, (save.cards[id] ?? 0) + 1) } };
+}

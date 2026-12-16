@@ -84,6 +84,16 @@ export async function takeTransfer(code: string): Promise<TransferData | string>
   return typeof v === 'string' ? v : checkTransfer(v.data);
 }
 
+/** 카드 선물 맡기기 [개선]: 코드를 받음. 안 되면 까닭 글 */
+export async function sendGift(card: string, from: string): Promise<{ code: string } | string> {
+  return dailyFetch<{ code: string }>('/gift', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ card, from }) });
+}
+
+/** 선물 코드로 카드 받기 (한 번만). 안 되면 까닭 글 */
+export async function takeGift(code: string, peek = false): Promise<{ card: string; from: string } | string> {
+  return dailyFetch<{ card: string; from: string }>('/gift', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(peek ? { peek: code } : { take: code }) });
+}
+
 /** 맡겨 둔 판 기록 받기 */
 export async function getSharedReplay(id: string): Promise<ReplayRecord | string> {
   const v = await dailyFetch<{ record: ReplayRecord }>(`/replay?${query({ id })}`);

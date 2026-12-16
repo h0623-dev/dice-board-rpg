@@ -69,6 +69,8 @@ export interface ChronicleSave {
   market: Market | null;
   /** 대표 칭호 (칭호 id, 온라인에서 이름 옆에 보임) [제안] */
   badge?: string;
+  /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
+  gifts?: { week: string; sent: number };
 }
 
 export interface ChessmanStat {
@@ -133,6 +135,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       cards: parseCards(v.cards),
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
+      ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {
     return emptySave();

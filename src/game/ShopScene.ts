@@ -3,7 +3,14 @@ import {
   CHESSMEN,
   MAX_COPIES,
   RESALE_RATE,
+  GIFT_WEEKLY,
   buyCard,
+  chessman,
+  giftProblem,
+  giftsLeft,
+  receiveGiftCard,
+  receiveProblem,
+  sendGiftCard,
   cardPrice,
   forSale,
   marketFor,
@@ -14,7 +21,10 @@ import {
   type ChessmanDef,
 } from '../rules';
 import { TIER_NAMES } from './chessmanInfo';
-import { haptics } from './device';
+import { haptics, shareText } from './device';
+import { sendGift, serverUrl, takeGift } from './net';
+import { normalizeCode, showCode, TRANSFER_CODE } from '../net/transfer';
+import { textInput } from './textInput';
 import { chessmanPortrait } from './portrait';
 import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
@@ -115,7 +125,9 @@ export class ShopScene extends Scene {
         }),
       ),
     );
-    h.add(fitText(text(this, 18, 178, '마물 카드는 여기서 팔지 않아요 (얻는 방법은 아직 정하지 않음)', 17, COLOR.muted), W - 36));
+    const gifts = !!serverUrl();
+    h.add(fitText(text(this, 18, 184, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 236));
+    if (gifts) h.add(button(this, W - 204, 164, '선물 받기 (코드)', () => this.askGift(), { w: 192, h: 40, size: 17, align: 'center', color: 0x1f5a6a }));
 
     this.grid.removeAll(true);
     const list = CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c))).sort(
@@ -162,6 +174,8 @@ export class ShopScene extends Scene {
         disabled: resale === null,
       }),
     );
+    // 가진 카드 칸: 그림 오른쪽 아래에 선물 단추 [개선]
+    if (this.tab === 'owned' && have > 0 && serverUrl()) parts.push(button(this, CARD_W - 84, 92, '선물', () => this.giveGift(c), { w: 76, h: 44, size: 17, align: 'center', color: 0x1f5a6a }));
     parts.push(this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line));
     return this.add.container(x, y, parts);
   }
@@ -186,6 +200,114 @@ export class ShopScene extends Scene {
     const left = r.save.cards[c.id] ?? 0;
     this.toast(left ? `${c.name} 팔았어요 (등유 +${r.price})` : `${c.name} 팔았어요 (등유 +${r.price}) · 이제 없어서 편성에 못 넣어요`);
     this.draw(true);
+  }
+
+  // ─── 카드 선물 [개선: 기획서 15절 「친구에게 카드 선물 주 3회」] ───
+
+  private busy = false;
+
+  /** 창 하나 (가운데 상자 + 바깥 누르면 닫힘) */
+  private dialog(h: number): { c: GameObjects.Container; top: number; close: () => void } {
+    const { width: W, height: H } = this.scale;
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
+    const box = this.add.rectangle(W / 2, H / 2, 660, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const c = this.add.container(0, 0, [shade, box]).setDepth(60);
+    const close = () => c.destroy();
+    shade.on('pointerdown', close);
+    return { c, top: H / 2 - h / 2, close };
+  }
+
+  /** 선물 보내기: 한 번 묻고, 서버에 맡긴 뒤 코드를 보여 줌 */
+  private giveGift(c: ChessmanDef): void {
+    if (this.drag?.moved) return;
+    const week = weekKey(new Date());
+    const why = giftProblem(loadSave(), c.id, week);
+    if (why) return this.toast(why, true);
+    const W = this.scale.width;
+    const { c: box, top, close } = this.dialog(400);
+    box.add(text(this, W / 2, top + 48, '카드 선물', 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    box.add(fitText(text(this, W / 2, top + 100, c.name, 32, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), 600));
+    const left = giftsLeft(loadSave(), week);
+    box.add(
+      text(this, W / 2, top + 190, `이 카드 1장을 선물 코드로 바꿔요.\n코드를 만들면 내 보관소에서 빠지고, 친구가 7일 안에\n코드를 넣으면 받아요. 이번 주 남은 선물 ${left}번.`, 19, COLOR.ink, { align: 'center', lineSpacing: 6 }).setOrigin(0.5),
+    );
+    box.add(button(this, W / 2 - 300, top + 300, '선물 코드 만들기', () => void this.makeGift(c, close), { w: 290, h: 64, align: 'center', size: 20 }));
+    box.add(button(this, W / 2 + 10, top + 300, '그만두기', close, { w: 290, h: 64, align: 'center', color: COLOR.subtle }));
+  }
+
+  private async makeGift(c: ChessmanDef, closeAsk: () => void): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    const week = weekKey(new Date());
+    const v = await sendGift(c.id, loadSave().name);
+    this.busy = false;
+    closeAsk();
+    if (typeof v === 'string') return this.toast(`선물 코드를 만들지 못했어요 — ${v}`, true);
+    // 서버에 맡긴 뒤에만 카드를 뺌 (그 사이 다른 화면에서 팔았으면 그래도 뺄 것이 없으니 그대로)
+    const save = loadSave();
+    if (!giftProblem(save, c.id, week)) storeSave(sendGiftCard(save, c.id, week));
+    sfx.stamp(this);
+    haptics.buzz(20);
+    this.draw(true);
+    const W = this.scale.width;
+    const code = showCode(v.code);
+    const { c: box, top, close } = this.dialog(440);
+    box.add(text(this, W / 2, top + 48, `「${c.name}」 선물 코드`, 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    box.add(text(this, W / 2, top + 125, code, 64, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    box.add(
+      text(this, W / 2, top + 228, '친구에게 이 코드를 보내 주세요. 친구는 불씨 보관소\n「선물 받기 (코드)」에 넣으면 받아요. 한 번만, 7일 동안.\n코드를 잃어버리면 되찾을 수 없어요.', 19, COLOR.ink, { align: 'center', lineSpacing: 6 }).setOrigin(0.5),
+    );
+    box.add(
+      button(this, W / 2 - 300, top + 330, '코드 보내기 ↗', () => {
+        void shareText('굴려라 기사단 카드 선물', `굴려라 기사단 카드 선물 「${c.name}」 — 불씨 보관소 「선물 받기」에 코드 ${code} (7일 안에)`, 'https://h0623-dev.github.io/dice-board-rpg/').then((how) => {
+          if (how === 'copied') this.toast('코드를 복사했어요');
+        });
+      }, { w: 290, h: 64, align: 'center' }),
+    );
+    box.add(button(this, W / 2 + 10, top + 330, '닫기', close, { w: 290, h: 64, align: 'center', color: COLOR.subtle }));
+  }
+
+  /** 선물 받기: 코드를 넣으면 카드 1장 */
+  private askGift(): void {
+    const W = this.scale.width;
+    const { c, top, close } = this.dialog(360);
+    c.add(text(this, W / 2, top + 50, '받은 선물 코드 (8자)', 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
+    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12 });
+    input.field.style.textAlign = 'center';
+    input.field.style.fontSize = '28px';
+    input.field.autocapitalize = 'characters';
+    c.add(input);
+    const note = fitText(text(this, W / 2, top + 192, '', 18, COLOR.muted, { align: 'center' }).setOrigin(0.5), 620);
+    c.add(note);
+    const go = async () => {
+      const code = normalizeCode(input.field.value);
+      if (!TRANSFER_CODE.test(code)) return void note.setText('코드는 영문·숫자 8자예요');
+      if (this.busy) return;
+      this.busy = true;
+      note.setText('받는 중…');
+      // 먼저 무슨 카드인지만 보고(코드는 그대로), 받을 자리가 있을 때만 꺼냄
+      const peek = await takeGift(code, true);
+      const why = typeof peek === 'string' ? peek : receiveProblem(loadSave(), peek.card);
+      if (why) {
+        this.busy = false;
+        return void note.setText(why);
+      }
+      const v = await takeGift(code);
+      this.busy = false;
+      if (typeof v === 'string') return void note.setText(v);
+      const save = loadSave();
+      storeSave(receiveGiftCard(save, v.card));
+      close();
+      sfx.stamp(this);
+      haptics.buzz([30, 40, 30]);
+      this.tab = 'owned';
+      this.draw();
+      this.toast(`${v.from} 님이 보낸 「${chessman(v.card).name}」 카드를 받았어요`);
+    };
+    input.field.addEventListener('keydown', (e) => e.key === 'Enter' && void go());
+    c.add(button(this, W / 2 - 290, top + 250, '받기', () => void go(), { w: 280, h: 64, align: 'center' }));
+    c.add(button(this, W / 2 + 10, top + 250, '그만두기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
+    input.field.focus();
   }
 
   private toast(msg: string, bad = false): void {
