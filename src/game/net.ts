@@ -1,6 +1,6 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import { checkTransfer, type TransferData } from '../net/transfer';
-import type { Action, ReplayRecord } from '../rules';
+import { MAPS, currentBadge, parseSave, type Action, type ReplayRecord } from '../rules';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
@@ -139,6 +139,16 @@ export function serverUrl(): string {
   return import.meta.env.DEV ? `http://${location.hostname}:8787` : PUBLIC_SERVER;
 }
 
+/** 내 대표 칭호 id (달았고 지금도 조건을 채운 것만) [제안] */
+function myBadge(): string {
+  try {
+    const save = parseSave(localStorage.getItem('dbr-chronicle'));
+    return currentBadge(save, MAPS.map((m) => m.id)) ? (save.badge ?? '') : '';
+  } catch {
+    return '';
+  }
+}
+
 /** 이 기기 번호 (다시 들어올 때 같은 자리로). 계정이 아니라 기기마다 무작위 */
 export function clientId(): string {
   try {
@@ -234,6 +244,8 @@ export class LobbySession {
   name = '';
   rooms: RoomSummary[] = [];
   users: string[] = [];
+  /** 이름 → 대표 칭호 */
+  badges: Record<string, string> = {};
   chat: ChatLine[] = [];
   status: LinkStatus = 'connecting';
   error = '';
@@ -244,7 +256,7 @@ export class LobbySession {
 
   constructor(name: string) {
     this.link = new Link(
-      `${wsBase()}/lobby?${query({ client: clientId(), name })}`,
+      `${wsBase()}/lobby?${query({ client: clientId(), name, badge: myBadge() })}`,
       (m) => this.receive(m),
       (s) => ((this.status = s), this.emit()),
     );
@@ -253,13 +265,14 @@ export class LobbySession {
   private receive(m: LobbyOut): void {
     switch (m.t) {
       case 'welcome':
-        Object.assign(this, { name: m.name, rooms: m.rooms, users: m.users, chat: [...m.chat] });
+        Object.assign(this, { name: m.name, rooms: m.rooms, users: m.users, chat: [...m.chat], badges: m.badges ?? {} });
         break;
       case 'rooms':
         this.rooms = m.rooms;
         break;
       case 'users':
         this.users = m.users;
+        this.badges = m.badges ?? {};
         break;
       case 'chat':
         this.chat.push(m.line);
@@ -321,7 +334,7 @@ export class RoomSession {
     readonly password = '',
   ) {
     this.link = new Link(
-      `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password })}`,
+      `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password, badge: myBadge() })}`,
       (m) => this.receive(m),
       (s, why) => {
         if (s === 'open') this.chat = []; // 다시 붙으면 서버가 채팅을 처음부터 다시 보냄

@@ -1,7 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
+import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
@@ -31,7 +32,7 @@ export class ChronicleScene extends Scene {
     super('chronicle');
   }
 
-  create(): void {
+  create(data?: { toast?: string; scroll?: number }): void {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
     this.replays = loadReplays();
@@ -76,15 +77,24 @@ export class ChronicleScene extends Scene {
 
     // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
     const feats = achievements(save, MAPS.map((m) => m.id));
-    add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length})`, 19, COLOR.muted, { fontStyle: 'bold' }));
+    add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length}) · 이룬 칭호를 누르면 대표 칭호로 달아요`, 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     const fw = Math.floor((W - 32 - 2 * 8) / 3);
     feats.forEach((f, i) => {
       const x = 16 + (i % 3) * (fw + 8);
       const fy = y + Math.floor(i / 3) * 112;
       const done = f.now >= f.goal;
-      add(this.add.rectangle(x, fy, fw, 104, done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(done ? 2 : 1, done ? COLOR.goldN : COLOR.line));
-      add(fitText(text(this, x + fw / 2, fy + 22, `${done ? '★ ' : ''}${f.name}`, 19, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
+      const worn = done && save.badge === f.id;
+      const tile = this.add.rectangle(x, fy, fw, 104, worn ? 0x5a3a10 : done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(worn ? 4 : done ? 2 : 1, done ? COLOR.goldN : COLOR.line);
+      add(tile);
+      // 이룬 칭호를 누르면 대표 칭호로 달기·떼기 [제안 2026-12-16]
+      tile.setInteractive().on('pointerup', () => {
+        if (this.dragMoved) return;
+        if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
+        storeSave(withBadge(loadSave(), worn ? null : f.id, MAPS.map((m) => m.id)));
+        this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scrollY });
+      });
+      add(fitText(text(this, x + fw / 2, fy + 22, `${worn ? '◆ ' : done ? '★ ' : ''}${f.name}`, 19, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
       add(fitText(text(this, x + fw / 2, fy + 52, f.how, 17, COLOR.muted).setOrigin(0.5), fw - 12));
       // 진행 막대
       add(this.add.rectangle(x + 12, fy + 78, fw - 24, 12, 0x000000, 0.5).setOrigin(0));
@@ -136,7 +146,7 @@ export class ChronicleScene extends Scene {
     this.add.rectangle(0, 0, W, TOP, COLOR.bg).setOrigin(0).setDepth(10);
     button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 138, 42, '내 연대기', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
-    text(this, W - 16, 42, '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);
+    text(this, W - 16, 42, signedIn() ? '구글 계정에도 저장' : '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);
 
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = { y: p.y, start: this.scrollY }));
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
@@ -146,6 +156,8 @@ export class ChronicleScene extends Scene {
     });
     this.input.on('pointerup', () => (this.drag = null));
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
+    this.setScroll(data?.scroll ?? 0);
+    if (data?.toast) this.toast(data.toast);
   }
 
   private setScroll(v: number): void {

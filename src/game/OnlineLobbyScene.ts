@@ -295,7 +295,8 @@ export class OnlineLobbyScene extends Scene {
       const y = y0 + 76 + i * 62;
       const isFriend = friends.includes(r.name);
       const me = r.name === s.name;
-      const label = `${isFriend ? '★ ' : ''}${r.name}${me ? ' (나)' : ''}${r.on ? '' : ' · 접속 안 함'}`;
+      const badge = r.on ? s.badges[r.name] : undefined;
+      const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${r.on ? '' : ' · 접속 안 함'}`;
       c.add(fitText(text(this, 40, y + 26, label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));
       if (me) return;
       if (r.on)

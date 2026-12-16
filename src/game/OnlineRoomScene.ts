@@ -181,7 +181,7 @@ export class OnlineRoomScene extends Scene {
         return;
       }
       const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : ''].filter(Boolean).join(' · ');
-      this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
+      this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${seat.badge ? ` 「${seat.badge}」` : ''}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
       this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
       // 방장 화면에서 남의 자리는 오른쪽에 단추 둘이 있어 준비 표시를 단추 왼쪽으로 좁게
       const crowded = host && seat.kind === 'human' && !seat.you && v.phase === 'waiting' && seat.connected;

@@ -42,7 +42,7 @@ export default {
 };
 
 /** 웹소켓 연결 받기: 주소의 client(기기 번호)·name을 검사 */
-function accept(req: Request): { client: string; name: string; socket: WebSocket; response: Response } | Response {
+function accept(req: Request): { client: string; name: string; badge: string; socket: WebSocket; response: Response } | Response {
   if (req.headers.get('upgrade') !== 'websocket') return new Response('웹소켓으로 연결해 주세요', { status: 426, headers: HEADERS });
   const url = new URL(req.url);
   const client = url.searchParams.get('client') ?? '';
@@ -50,7 +50,7 @@ function accept(req: Request): { client: string; name: string; socket: WebSocket
   const pair = new WebSocketPair();
   const [mine, theirs] = [pair[1], pair[0]];
   mine.accept();
-  return { client, name: cleanText(url.searchParams.get('name'), NAME_MAX), socket: mine, response: new Response(null, { status: 101, webSocket: theirs }) };
+  return { client, name: cleanText(url.searchParams.get('name'), NAME_MAX), badge: cleanText(url.searchParams.get('badge'), 40), socket: mine, response: new Response(null, { status: 101, webSocket: theirs }) };
 }
 
 function send(ws: WebSocket | undefined, msg: unknown): void {
@@ -89,12 +89,12 @@ export class Lobby extends DurableObject<Env> {
     if (url.pathname === '/move') return this.move(req, url);
     const a = accept(req);
     if (a instanceof Response) return a;
-    const { client, name, socket } = a;
+    const { client, name, badge, socket } = a;
     // 같은 기기가 새로 연결하면 앞 연결은 닫음 (나간 것으로 치지 않음)
     const old = this.sockets.get(client);
     this.sockets.set(client, socket);
     if (old) old.close(4000, '새 연결');
-    this.core.join(client, name);
+    this.core.join(client, name, badge);
     socket.addEventListener('message', (ev) => {
       const msg = parseMessage(ev.data);
       if (msg) void this.core.message(client, msg as unknown as LobbyIn);
@@ -259,7 +259,7 @@ export class Room extends DurableObject<Env> {
     const old = this.sockets.get(client);
     this.sockets.set(client, socket);
     if (old) old.close(4000, '새 연결');
-    core.join(client, name, cleanText(url.searchParams.get('pw'), NAME_MAX));
+    core.join(client, name, cleanText(url.searchParams.get('pw'), NAME_MAX), a.badge);
     socket.addEventListener('message', (ev) => {
       const msg = parseMessage(ev.data);
       if (msg && this.core === core) core.message(client, msg as unknown as RoomIn);

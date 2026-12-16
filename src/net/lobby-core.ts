@@ -1,6 +1,7 @@
 // 온라인 대기실 (서버 쪽, 플랫폼과 무관한 순수 로직): 접속자 목록, 방 목록, 전체 채팅·귓속말, 방 만들기, 빠른 입장.
 // 원작 대기실 구성 (docs/game-design.md 3절). 클라우드플레어 대기실 객체가 이 클래스를 감쌈.
 import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanChat, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type RoomSummary } from './protocol';
+import { badgeName } from '../rules';
 
 export interface LobbyHooks {
   send(client: string, msg: LobbyOut): void;
@@ -18,6 +19,8 @@ interface User {
   name: string;
   lastChat: number;
   lastCreate: number;
+  /** 대표 칭호 이름 */
+  badge: string;
 }
 
 export class LobbyCore {
@@ -30,17 +33,19 @@ export class LobbyCore {
 
   constructor(private readonly hooks: LobbyHooks) {}
 
-  join(client: string, rawName: string): void {
+  join(client: string, rawName: string, badgeId = ''): void {
     const prev = this.users.get(client);
     const name = prev?.name ?? this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
-    this.users.set(client, prev ?? { name, lastChat: 0, lastCreate: 0 });
-    this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat });
-    if (!prev) this.broadcast({ t: 'users', users: this.userList() });
+    const badge = badgeName(badgeId);
+    const changed = !prev || prev.badge !== badge;
+    this.users.set(client, prev ? { ...prev, badge } : { name, lastChat: 0, lastCreate: 0, badge });
+    this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat, badges: this.badges() });
+    if (changed) this.broadcast({ t: 'users', users: this.userList(), badges: this.badges() });
   }
 
   leave(client: string): void {
     if (!this.users.delete(client)) return;
-    this.broadcast({ t: 'users', users: this.userList() });
+    this.broadcast({ t: 'users', users: this.userList(), badges: this.badges() });
   }
 
   async message(client: string, msg: LobbyIn): Promise<void> {
@@ -107,6 +112,13 @@ export class LobbyCore {
 
   userList(): string[] {
     return [...this.users.values()].map((u) => u.name).sort((a, b) => a.localeCompare(b, 'ko'));
+  }
+
+  /** 이름 → 대표 칭호 (단 사람만) */
+  badges(): Record<string, string> {
+    const out: Record<string, string> = {};
+    for (const u of this.users.values()) if (u.badge) out[u.name] = u.badge;
+    return out;
   }
 
   private uniqueName(name: string): string {

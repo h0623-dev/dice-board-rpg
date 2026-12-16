@@ -67,6 +67,8 @@ export interface ChronicleSave {
   cards: Record<string, number>;
   /** 이번 주 카드 공방 장부 */
   market: Market | null;
+  /** 대표 칭호 (칭호 id, 온라인에서 이름 옆에 보임) [제안] */
+  badge?: string;
 }
 
 export interface ChessmanStat {
@@ -130,6 +132,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       daily: parseDaily(v.daily),
       cards: parseCards(v.cards),
       market: parseMarket(v.market),
+      ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
     };
   } catch {
     return emptySave();
@@ -275,6 +278,30 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'unfading', name: '꺼지지 않는 등불', how: '오늘의 도전 7일 연속 하기', now: Math.max(save.daily?.bestStreak ?? 0, save.daily?.streak ?? (save.daily ? 1 : 0)), goal: 7 },
   ];
   return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
+}
+
+/** 칭호 id 목록 (대표 칭호로 달 수 있는 것) */
+export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading'];
+
+/** 칭호 이름. 모르는 id면 빈 글 */
+export function badgeName(id: unknown): string {
+  if (typeof id !== 'string' || !BADGE_IDS.includes(id)) return '';
+  return achievements(emptySave(), []).find((a) => a.id === id)?.name ?? '';
+}
+
+/** 대표 칭호 달기·떼기 [제안]. 아직 이루지 않은 칭호는 달 수 없음 (null이면 뗌) */
+export function withBadge(save: ChronicleSave, id: string | null, mapIds: readonly string[]): ChronicleSave {
+  const { badge: _old, ...rest } = save;
+  if (id === null) return rest;
+  const done = achievements(save, mapIds).some((a) => a.id === id && a.now >= a.goal);
+  return done ? { ...rest, badge: id } : save;
+}
+
+/** 지금 달 수 있는 대표 칭호 이름 (달았지만 기록이 잘려 조건이 사라졌으면 빈 글) */
+export function currentBadge(save: ChronicleSave, mapIds: readonly string[]): string {
+  if (!save.badge) return '';
+  const a = achievements(save, mapIds).find((x) => x.id === save.badge);
+  return a && a.now >= a.goal ? a.name : '';
 }
 
 /** 이번 판으로 새로 이룬 칭호 (결과 화면 알림) */

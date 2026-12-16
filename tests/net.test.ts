@@ -258,6 +258,23 @@ describe('온라인 대기실', () => {
     expect(l.last('a', 'users')!.users).toEqual(['아린']);
   });
 
+  it('대표 칭호: 아는 칭호만 이름 옆에 붙어 접속자·방 자리에 보임', async () => {
+    const l = lobby();
+    l.core.join('a', '아린', 'first-light');
+    l.core.join('b', '보람', '가짜칭호');
+    expect(l.last('a', 'users')!.badges).toEqual({ 아린: '첫 등불' });
+    expect(l.last('b', 'welcome')!.badges).toEqual({ 아린: '첫 등불' });
+    // 다시 들어오며 칭호를 바꾸면 모두에게 알림
+    l.core.join('b', '보람', 'veteran');
+    expect(l.last('a', 'users')!.badges).toEqual({ 아린: '첫 등불', 보람: '백전노장' });
+    const h = harness();
+    h.room.join('x', '아린', '', 'oil-baron');
+    h.room.join('y', '보람', '');
+    const seats = h.last('y', 'room')!.room.seats;
+    expect(seats.find((s) => s.name === '아린')!.badge).toBe('등유 부자');
+    expect(seats.find((s) => s.name === '보람')!.badge).toBeUndefined();
+  });
+
   it('채팅·이름·방 제목의 욕설은 서버가 ＊로 가려서 모두에게 같게 보냄', async () => {
     const l = lobby();
     l.core.join('a', '병신');

@@ -44,6 +44,8 @@ export interface SeatView {
   /** 이 글을 받는 사람의 자리 */
   you: boolean;
   host: boolean;
+  /** 대표 칭호 이름 [제안] */
+  badge?: string;
 }
 
 export interface RoomView {
@@ -74,9 +76,9 @@ export interface GameStart {
 export type LobbyIn = { t: 'chat'; text: string; to?: string } | { t: 'create'; title: string; password?: string } | { t: 'quick' };
 
 export type LobbyOut =
-  | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[] }
+  | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[]; badges?: Record<string, string> }
   | { t: 'rooms'; rooms: RoomSummary[] }
-  | { t: 'users'; users: string[] }
+  | { t: 'users'; users: string[]; badges?: Record<string, string> }
   | { t: 'chat'; line: ChatLine }
   | { t: 'go'; roomId: string; password?: string }
   | { t: 'error'; text: string };

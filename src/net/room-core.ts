@@ -25,6 +25,7 @@ import {
   type GameState,
   type RoomSettings,
   type Seat,
+  badgeName,
 } from '../rules';
 import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
 
@@ -64,6 +65,8 @@ interface Member {
   synced: number;
   leftAt: number;
   lastChat: number;
+  /** 대표 칭호 이름 */
+  badge: string;
 }
 
 interface Game {
@@ -113,9 +116,10 @@ export class RoomCore {
 
   // ─── 들어오고 나감 ─────────────────────────────────
 
-  join(client: string, rawName: string, password: string): void {
+  join(client: string, rawName: string, password: string, badgeId = ''): void {
     const old = this.members.get(client);
     if (old) {
+      old.badge = badgeName(badgeId);
       old.connected = true;
       if (old.seat === null && !this.game) this.takeSeat(old);
       this.welcome(old);
@@ -127,7 +131,7 @@ export class RoomCore {
     if (this.banned.has(client)) return this.hooks.send(client, { t: 'denied', text: '방장이 내보낸 방이라 들어갈 수 없습니다' });
     if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
     const name = this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
-    const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0 };
+    const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0, badge: badgeName(badgeId) };
     if (!this.game) {
       if (this.freeSeat() === null) return this.hooks.send(client, { t: 'denied', text: '자리가 다 찼습니다' });
       this.takeSeat(m);
@@ -472,6 +476,7 @@ export class RoomCore {
         connected: s.kind !== 'human' || !!(s.client && this.members.get(s.client)?.connected),
         you: s.client === client,
         host: !!s.client && s.client === this.host,
+        ...(s.client && this.members.get(s.client)?.badge ? { badge: this.members.get(s.client)!.badge } : {}),
       })),
       phase: this.phase,
       locked: !!this.password,
