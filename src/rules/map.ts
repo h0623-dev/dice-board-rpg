@@ -145,3 +145,30 @@ export function validateMap(map: MapDef): string[] {
   }
   return errors;
 }
+
+export interface MapOverview {
+  /** 칸 수 (출발·도착 포함) */
+  tiles: number;
+  /** 출발에서 도착까지 가장 짧은 칸 수 (관문 빼고) */
+  shortest: number;
+  /** 도착 칸 수 */
+  goals: number;
+  /** 갈림길 (앞길이 둘 이상인 칸) */
+  forks: number;
+  /** 관문 칸 */
+  gates: number;
+  /** 처음부터 서 있는 수문장 */
+  keepers: number;
+}
+
+/** 맵 미리보기 [제안 2026-12-17]: 대기방에서 고른 맵을 한눈에 */
+export function mapOverview(map: MapDef): MapOverview {
+  return {
+    tiles: map.tiles.length,
+    shortest: distanceToGoal(map, map.start),
+    goals: map.tiles.filter((t) => t.kind === 'goal').length,
+    forks: map.tiles.filter((t) => t.next.length > 1).length,
+    gates: map.tiles.filter((t) => t.warpTo !== undefined).length,
+    keepers: map.keepers.length,
+  };
+}
