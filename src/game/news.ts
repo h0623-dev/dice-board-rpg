@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-5',
+    title: '채팅 말풍선',
+    items: [
+      '온라인 판에서 누가 채팅하면 그 사람 깃발 아래에 말풍선이 잠깐 떠요.',
+      '채팅 창을 열지 않아도 누가 무슨 말을 했는지 바로 보여요.',
+    ],
+  },
+  {
     id: '2026-12-17-4',
     title: '연대기 정리',
     items: [

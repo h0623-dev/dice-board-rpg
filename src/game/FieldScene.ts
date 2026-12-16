@@ -68,6 +68,7 @@ import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
 import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
+import { chatBubble } from './field/ChatBubble';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
@@ -171,6 +172,8 @@ export class FieldScene extends Scene {
   private netClock = 0;
   /** 판 중 채팅 창 (온라인) */
   private chatPanel: GameObjects.Container | null = null;
+  /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
+  private bubbles = new Map<number, GameObjects.Container>();
   private chatLines: GameObjects.Container | null = null;
   private submenu: { title: string; groups: MenuGroup[] } | null = null;
   private tileChoice: ((id: TileId) => boolean) | null = null;
@@ -486,6 +489,18 @@ export class FieldScene extends Scene {
     if (!lines.length) box.add(text(this, 18, top, '아직 채팅이 없습니다', 18, COLOR.muted));
   }
 
+  /** 말한 사람 깃발 칩 아래 말풍선 (같은 사람이 또 말하면 바꿈) [제안] */
+  private bubble(from: string, msg: string): void {
+    const s = this.state;
+    if (!s) return;
+    const i = s.players.findIndex((p) => p.name === from);
+    if (i < 0) return;
+    this.bubbles.get(i)?.destroy();
+    const c = chatBubble(this, this.playerBar.chipRect(s.players.length, i), msg, 960);
+    this.bubbles.set(i, c);
+    c.once('destroy', () => this.bubbles.get(i) === c && this.bubbles.delete(i));
+  }
+
   private sendChat(v: string): void {
     const t = v.trim();
     if (t) this.net?.send({ t: 'chat', text: t });
@@ -497,7 +512,10 @@ export class FieldScene extends Scene {
     if (!n || !this.state) return;
     // 판 중 채팅은 진행 기록 한 줄로
     if (n.chat.length < this.netChat) this.netChat = 0;
-    for (const l of n.chat.slice(this.netChat)) this.log({ type: 'setup', text: `💬 ${chatText(l)}` });
+    for (const l of n.chat.slice(this.netChat)) {
+      this.log({ type: 'setup', text: `💬 ${chatText(l)}` });
+      if (!l.system && !l.to) this.bubble(l.from, l.text);
+    }
     this.netChat = n.chat.length;
     this.drawChatLines();
     if (n.error) {

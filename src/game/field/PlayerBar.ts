@@ -22,6 +22,14 @@ export class PlayerBar {
     this.root = scene.add.container(rect.x, rect.y);
   }
 
+  /** 플레이어 칩의 화면 위치 (말풍선 자리) */
+  chipRect(count: number, index: number): Rect {
+    const gap = 6;
+    const w = (this.rect.w - gap * (this.cols - 1)) / this.cols;
+    const h = this.rect.h / Math.ceil(count / this.cols) - 6;
+    return { x: this.rect.x + (index % this.cols) * (w + gap), y: this.rect.y + Math.floor(index / this.cols) * (h + 6) + 3, w, h };
+  }
+
   render(s: GameState, humans: ReadonlySet<number>, cuts: ReadonlyMap<number, number> = new Map()): void {
     this.root.removeAll(true);
     const now = s.pending.kind === 'over' ? null : currentPlayer(s);
