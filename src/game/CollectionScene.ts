@@ -4,6 +4,7 @@ import { assetId } from './assets';
 import { loadSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
+import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 type Filter = 'all' | ChessmanDef['tier'];
@@ -15,17 +16,6 @@ const CARD_H = 250;
 const GAP = 12;
 const TOP = 204;
 
-/** 속성 거르기 순서 (null = 모두) [제안] */
-const ATTRS: (Attribute | null)[] = [null, 'sword', 'cup', 'wand', 'disk', 'none'];
-/** 정렬 [제안] */
-const SORTS = [
-  { name: '기본', key: (_c: ChessmanDef) => 0 },
-  { name: '소환수치', key: (c: ChessmanDef) => costOf(c) },
-  { name: '공격', key: (c: ChessmanDef) => c.attack },
-  { name: '방어', key: (c: ChessmanDef) => c.defense },
-  { name: '지력', key: (c: ChessmanDef) => c.intellect },
-  { name: '이동', key: (c: ChessmanDef) => c.move },
-] as const;
 /** 도감 거르기를 다른 화면에 다녀와도 기억 */
 const VIEW_KEY = 'collection-view';
 
@@ -96,8 +86,7 @@ export class CollectionScene extends Scene {
     // 둘째 줄: 속성 · 가진 것만 · 정렬 [제안]
     const W = this.scale.width;
     const bw = Math.floor((W - 24 - 16) / 3);
-    const attrLabel = this.attr === null ? '속성 · 모두' : `속성 · ${ATTRIBUTE_NAMES[this.attr]}`;
-    this.tabs.add(button(this, 12, 136, `${attrLabel} ▶`, () => ((this.attr = ATTRS[(ATTRS.indexOf(this.attr) + 1) % ATTRS.length]), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.attr === null ? COLOR.subtle : 0x6a4a18 }));
+    this.tabs.add(button(this, 12, 136, `${attrLabel(this.attr)} ▶`, () => ((this.attr = nextAttr(this.attr)), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.attr === null ? COLOR.subtle : 0x6a4a18 }));
     this.tabs.add(button(this, 20 + bw, 136, this.ownedOnly ? '✔ 가진 것만' : '가진 것만', () => ((this.ownedOnly = !this.ownedOnly), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.ownedOnly ? 0x6a4a18 : COLOR.subtle }));
     this.tabs.add(button(this, 28 + bw * 2, 136, `정렬 · ${SORTS[this.sort].name} ▶`, () => ((this.sort = (this.sort + 1) % SORTS.length), redraw()), { w: bw, h: 52, size: 18, align: 'center', color: this.sort === 0 ? COLOR.subtle : 0x6a4a18 }));
     tabs.forEach(([f, label], i) => {
@@ -117,11 +106,11 @@ export class CollectionScene extends Scene {
   private drawGrid(): void {
     this.grid.removeAll(true);
     const cards = loadSave().cards;
-    const sortKey = SORTS[this.sort].key;
-    const list = CHESSMEN.filter((c) => (this.filter === 'all' || c.tier === this.filter) && (this.attr === null || c.attribute === this.attr) && (!this.ownedOnly || (cards[c.id] ?? 0) > 0))
-      .map((c, i) => ({ c, i }))
-      .sort((a, b) => sortKey(b.c) - sortKey(a.c) || a.i - b.i)
-      .map((x) => x.c);
+    const list = filterCards(
+      CHESSMEN.filter((c) => (this.filter === 'all' || c.tier === this.filter) && (!this.ownedOnly || (cards[c.id] ?? 0) > 0)),
+      this.attr,
+      this.sort,
+    );
     if (!list.length) this.grid.add(text(this, this.scale.width / 2, TOP + 60, this.ownedOnly ? '조건에 맞는 가진 카드가 없어요' : '조건에 맞는 체스맨이 없어요', 20, COLOR.muted).setOrigin(0.5));
     const left = (this.scale.width - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
     list.forEach((c, i) => {

@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import {
+  ATTRIBUTE_NAMES,
   CHESSMEN,
   MAX_COPIES,
   RESALE_RATE,
@@ -18,8 +19,10 @@ import {
   sellCard,
   summonCost,
   weekKey,
+  type Attribute,
   type ChessmanDef,
 } from '../rules';
+import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { TIER_NAMES } from './chessmanInfo';
 import { haptics, shareText } from './device';
 import { sendGift, serverUrl, takeGift } from './net';
@@ -40,7 +43,7 @@ const COLS = 3;
 const CARD_W = 222;
 const CARD_H = 300;
 const GAP = 12;
-const TOP = 206;
+const TOP = 262;
 const BAD = '#ff8a8a';
 
 /**
@@ -49,6 +52,9 @@ const BAD = '#ff8a8a';
  */
 export class ShopScene extends Scene {
   private tab: Tab = 'basic';
+  /** 속성 거르기·정렬 [제안] (도감과 같음) */
+  private attr: Attribute | null = null;
+  private sort = 0;
   private back = 'title';
   private head!: GameObjects.Container;
   private grid!: GameObjects.Container;
@@ -125,13 +131,19 @@ export class ShopScene extends Scene {
         }),
       ),
     );
+    // 둘째 줄: 속성 · 정렬 · 선물 받기
     const gifts = !!serverUrl();
-    h.add(fitText(text(this, 18, 184, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 236));
-    if (gifts) h.add(button(this, W - 204, 164, '선물 받기 (코드)', () => this.askGift(), { w: 192, h: 40, size: 17, align: 'center', color: 0x1f5a6a }));
+    const bw = Math.floor((W - 24 - 16) / 3);
+    h.add(button(this, 12, 170, `${attrLabel(this.attr)} ▶`, () => ((this.attr = nextAttr(this.attr)), this.draw()), { w: bw, h: 50, size: 18, align: 'center', color: this.attr === null ? COLOR.subtle : 0x6a4a18 }));
+    h.add(button(this, 20 + bw, 170, `정렬 · ${this.sort === 0 ? '값 낮은 순' : SORTS[this.sort].name} ▶`, () => ((this.sort = (this.sort + 1) % SORTS.length), this.draw()), { w: bw, h: 50, size: 17, align: 'center', color: this.sort === 0 ? COLOR.subtle : 0x6a4a18 }));
+    if (gifts) h.add(button(this, 28 + bw * 2, 170, '선물 받기 (코드)', () => this.askGift(), { w: bw, h: 50, size: 17, align: 'center', color: 0x1f5a6a }));
+    h.add(fitText(text(this, 18, 240, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」 · 마물 카드는 팔지 않음` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 36));
 
     this.grid.removeAll(true);
-    const list = CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c))).sort(
-      (a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id),
+    const list = filterCards(
+      CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c))).sort((a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id)),
+      this.attr,
+      this.sort,
     );
     const left = (W - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
     list.forEach((c, i) => {
@@ -140,7 +152,7 @@ export class ShopScene extends Scene {
       const have = save.cards[c.id] ?? 0;
       this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil));
     });
-    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
+    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
     const rows = Math.ceil(list.length / COLS);
     this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
     this.setScroll(keepScroll ? this.scrollY : 0);
@@ -150,6 +162,7 @@ export class ShopScene extends Scene {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 140));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
+    parts.push(text(this, CARD_W - 36, 20, ATTRIBUTE_NAMES[c.attribute], 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     parts.push(text(this, 8, 8, `${have}/${MAX_COPIES}`, 19, have ? '#ffffff' : '#bbbbbb', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }));
     parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
     parts.push(fitText(text(this, 10, 172, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move} · 소환 ${summonCost(c)}`, 17, COLOR.muted), CARD_W - 16));
