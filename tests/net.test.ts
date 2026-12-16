@@ -426,6 +426,22 @@ describe('온라인 대기실', () => {
     await l.core.message('b', { t: 'quick' });
     expect(l.created.at(-1)).toBe('보람의 방');
   });
+
+  it('빠른 입장은 친구가 있는 방을 먼저 [제안]', async () => {
+    const l = lobby();
+    l.core.join('c', '채원');
+    const room = (id: string, number: number, players: number, names: string[]) =>
+      l.core.report(id, { id, number, title: `방${number}`, mapName: 'x', mode: '개인전', players, max: 6, cap: null, rule: '정식전', status: 'waiting', locked: false, names });
+    room('r1', 1, 3, ['가', '나', '다']);
+    room('r2', 2, 1, ['달빛']);
+    await l.core.message('c', { t: 'quick' });
+    expect(l.last('c', 'go')!.roomId).toBe('r1');
+    await l.core.message('c', { t: 'quick', friends: ['달빛'] });
+    expect(l.last('c', 'go')!.roomId).toBe('r2');
+    // 이상한 값은 무시
+    await l.core.message('c', { t: 'quick', friends: [3 as unknown as string] });
+    expect(l.last('c', 'go')!.roomId).toBe('r1');
+  });
 });
 
 describe('주고받는 글', () => {

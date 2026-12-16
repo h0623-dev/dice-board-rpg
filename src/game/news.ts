@@ -11,6 +11,11 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-9',
+    title: '빠른 입장은 친구 방으로',
+    items: ['온라인 대기실의 「빠른 입장」을 누르면 들어갈 수 있는 방 가운데 친구가 있는 방을 먼저 골라 줘요.'],
+  },
+  {
     id: '2026-12-17-8',
     title: '친구가 있는 방 찾기',
     items: [

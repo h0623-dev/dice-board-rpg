@@ -129,7 +129,7 @@ export class OnlineLobbyScene extends Scene {
     button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     button(this, 12, 76, '방 만들기', () => this.createDialog(), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
-    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.session?.send({ t: 'quick' }), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
+    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.session?.send({ t: 'quick', friends: loadFriends() }), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
     text(this, 18, 170, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
     try {
       this.waitingOnly = localStorage.getItem(FILTER_KEY) === 'waiting';

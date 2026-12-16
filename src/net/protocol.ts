@@ -84,7 +84,8 @@ export interface GameStart {
 export type LobbyIn =
   | { t: 'chat'; text: string; to?: string }
   | { t: 'create'; title: string; password?: string }
-  | { t: 'quick' }
+  /** friends: 친구 이름 (친구가 있는 방을 먼저 고름) [제안] */
+  | { t: 'quick'; friends?: string[] }
   /** 대기실에 있는 사람을 내 방으로 부름 [제안] (비밀방이면 비밀번호도 함께) */
   | { t: 'invite'; to: string; roomId: string; password?: string };
 

@@ -94,7 +94,10 @@ export class LobbyCore {
       }
       case 'quick': {
         const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client));
-        open.sort((a, b) => b.players - a.players || a.number - b.number);
+        // 친구가 있는 방 먼저 [제안], 그다음 사람이 많은 방
+        const friends = new Set(Array.isArray(msg.friends) ? msg.friends.filter((f): f is string => typeof f === 'string').slice(0, 50) : []);
+        const hasFriend = (r: RoomSummary) => (r.names ?? []).some((n) => friends.has(n));
+        open.sort((a, b) => Number(hasFriend(b)) - Number(hasFriend(a)) || b.players - a.players || a.number - b.number);
         if (open[0]) return this.hooks.send(client, { t: 'go', roomId: open[0].id });
         // 들어갈 방이 없으면 새로 만듦
         return this.create(client, `${u.name}의 방`, '');
