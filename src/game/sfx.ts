@@ -8,7 +8,27 @@ import type { Scene } from 'phaser';
  */
 const KEY = 'dice-sfx';
 
+const VOL_KEY = 'dice-sfx-volume';
+
+/** 효과음 크기 [제안]: 아주 작게 · 작게 · 보통(예전 크기) */
+export const SFX_VOLUMES = [
+  { name: '아주 작게', gain: 0.25 },
+  { name: '작게', gain: 0.5 },
+  { name: '보통', gain: 1 },
+] as const;
+
 let noise: AudioBuffer | null = null;
+let master: GainNode | null = null;
+
+/** 모든 소리가 지나가는 크기 조절 마디 */
+function out(ctx: AudioContext): AudioNode {
+  if (!master || master.context !== ctx) {
+    master = ctx.createGain();
+    master.connect(ctx.destination);
+  }
+  master.gain.value = SFX_VOLUMES[sfx.volume].gain;
+  return master;
+}
 
 function context(scene: Scene): AudioContext | null {
   const ctx = (scene.sound as unknown as { context?: AudioContext }).context;
@@ -37,7 +57,7 @@ function burst(ctx: AudioContext, at: number, freq: number, q: number, dur: numb
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, at);
   g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  src.connect(band).connect(g).connect(ctx.destination);
+  src.connect(band).connect(g).connect(out(ctx));
   src.start(at, Math.random() * 0.4, dur + 0.02);
 }
 
@@ -49,6 +69,27 @@ export const sfx = {
       return true;
     }
   })(),
+
+  /** SFX_VOLUMES 번호 (기본 보통) */
+  volume: (() => {
+    try {
+      const v = Number(localStorage.getItem(VOL_KEY));
+      return Number.isInteger(v) && v >= 0 && v < SFX_VOLUMES.length && localStorage.getItem(VOL_KEY) !== null ? v : SFX_VOLUMES.length - 1;
+    } catch {
+      return SFX_VOLUMES.length - 1;
+    }
+  })() as number,
+
+  /** 다음 크기로 (보통 다음은 아주 작게) */
+  nextVolume(): number {
+    sfx.volume = (sfx.volume + 1) % SFX_VOLUMES.length;
+    try {
+      localStorage.setItem(VOL_KEY, String(sfx.volume));
+    } catch {
+      /* 저장 못 해도 이번 판은 바뀜 */
+    }
+    return sfx.volume;
+  },
 
   toggle(): boolean {
     sfx.enabled = !sfx.enabled;
@@ -93,7 +134,7 @@ export const sfx = {
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.5, t);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
-    osc.connect(g).connect(ctx.destination);
+    osc.connect(g).connect(out(ctx));
     osc.start(t);
     osc.stop(t + 0.3);
     burst(ctx, t, 500, 1.2, 0.12, 0.25);
@@ -115,7 +156,7 @@ export const sfx = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.3, t + 0.08);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-    src.connect(f).connect(g).connect(ctx.destination);
+    src.connect(f).connect(g).connect(out(ctx));
     src.start(t, 0, 0.3);
   },
 
@@ -132,7 +173,7 @@ export const sfx = {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.7, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-    osc.connect(g).connect(ctx.destination);
+    osc.connect(g).connect(out(ctx));
     osc.start(t);
     osc.stop(t + 0.52);
     // 북 가죽 치는 소리
@@ -154,7 +195,7 @@ export const sfx = {
     g.gain.setValueAtTime(0.0001, t + 0.03);
     g.gain.exponentialRampToValueAtTime(0.05, t + 0.07);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
-    src.connect(f).connect(g).connect(ctx.destination);
+    src.connect(f).connect(g).connect(out(ctx));
     src.start(t + 0.03, Math.random() * 0.2, 0.22);
   },
 
@@ -180,7 +221,7 @@ export const sfx = {
         g.gain.exponentialRampToValueAtTime(vol, at + 0.025);
         g.gain.setValueAtTime(vol, end - 0.05);
         g.gain.exponentialRampToValueAtTime(0.0001, end);
-        osc.connect(lp).connect(g).connect(ctx.destination);
+        osc.connect(lp).connect(g).connect(out(ctx));
         osc.start(at);
         osc.stop(end + 0.02);
       }

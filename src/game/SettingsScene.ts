@@ -7,7 +7,7 @@ import { askWhichRecord } from './cloudDialog';
 import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
 import { LOBBY_KEY } from './LobbyScene';
-import { sfx } from './sfx';
+import { SFX_VOLUMES, sfx } from './sfx';
 import { loadSave, loadSpeed, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
 
@@ -61,6 +61,12 @@ export class SettingsScene extends Scene {
       y += 96;
     };
     row('효과음', sfx.enabled ? '켬' : '끔', '주사위·전투·나팔 소리', () => (sfx.toggle(), this.draw()));
+    // 효과음 크기 [제안 2026-12-17]: 바꾸면 주사위 소리로 들려 줌
+    row('효과음 크기', SFX_VOLUMES[sfx.volume].name, sfx.enabled ? '누를 때마다 아주 작게 → 작게 → 보통' : '효과음을 켜야 들려요', () => {
+      sfx.nextVolume();
+      sfx.clack(this);
+      this.draw();
+    });
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
     // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
     row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {

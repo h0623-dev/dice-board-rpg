@@ -319,7 +319,7 @@ export function loadGoogle(): Promise<GoogleId> {
   gsi ??= new Promise<GoogleId>((resolve, reject) => {
     if (window.google?.accounts?.id) return resolve(window.google.accounts.id);
     const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
+    s.src = 'https://accounts.google.com/gsi/client?hl=ko';
     s.async = true;
     s.onload = () => (window.google?.accounts?.id ? resolve(window.google.accounts.id) : reject(new Error('구글 로그인을 불러오지 못했어요')));
     s.onerror = () => reject(new Error('구글 로그인을 불러오지 못했어요 (인터넷 연결)'));
