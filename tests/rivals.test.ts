@@ -34,3 +34,13 @@ describe('자주 만난 상대 (온라인 상대 전적) [제안]', () => {
     expect(parseSave(JSON.stringify({ ...emptySave(), rivals: { 넘침: { games: 2, wins: 9 } } })).rivals).toEqual({ 넘침: { games: 2, wins: 2 } });
   });
 });
+
+describe('상대 전적 한 줄', () => {
+  it('만난 사람만 줄이 나옴', async () => {
+    const { rivalLine, rivalRecord } = await import('../src/rules');
+    const save = { ...emptySave(), rivals: { 달빛: { games: 7, wins: 4 } } };
+    expect(rivalLine(save, '달빛')).toBe('나와 7판 4승 3패');
+    expect(rivalRecord(save, '달빛')).toBe('전적 4승 3패');
+    expect(rivalLine(save, '모름')).toBeNull();
+  });
+});

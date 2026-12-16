@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import {
   BOT_LEVELS,
+  rivalRecord,
   BOT_LEVEL_NAMES,
   MAPS,
   MODE_NAMES,
@@ -22,6 +23,7 @@ import {
   type RoomSettings,
   type UnitConfig,
 } from '../rules';
+
 import type { RoomView, SeatView } from '../net/protocol';
 import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
@@ -219,6 +221,7 @@ export class OnlineRoomScene extends Scene {
     const limit = team ? (v.settings.mode === '2v2' ? 4 : 6) : 6;
     const top = this.seatTop();
     const rowH = 70;
+    const save = loadSave();
     v.seats.slice(0, limit).forEach((seat, i) => {
       const y = top + i * (rowH + 6);
       const color = team ? PLAYER_COLORS[seat.side] : PLAYER_COLORS[i];
@@ -233,7 +236,7 @@ export class OnlineRoomScene extends Scene {
           this.body.add(button(this, W - 316, y + 11, '빈자리 모두 봇', () => empties.forEach((k) => this.session.send({ t: 'seat-kind', seat: k, kind: 'bot' })), { w: 152, h: 48, size: 17, align: 'center', color: 0x1f5a6a }));
         return;
       }
-      const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : ''].filter(Boolean).join(' · ');
+      const tags = [seat.kind === 'bot' ? '봇' : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : '', seat.kind === 'human' && !seat.you ? rivalRecord(save, seat.name) ?? '' : ''].filter(Boolean).join(' · ');
       this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${seat.badge ? ` 「${seat.badge}」` : ''}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
       this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
       // 방장 화면에서 남의 자리는 오른쪽에 단추 둘이 있어 준비 표시를 단추 왼쪽으로 좁게

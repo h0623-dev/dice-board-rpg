@@ -239,6 +239,18 @@ function trimRivals(stats: Record<string, RivalStat>): Record<string, RivalStat>
   return Object.fromEntries(keep);
 }
 
+/** 그 사람과의 전적 한 줄 (만난 적 없으면 null) [제안] */
+export function rivalLine(save: ChronicleSave, name: string): string | null {
+  const st = save.rivals?.[name];
+  return st ? `나와 ${st.games}판 ${st.wins}승 ${st.games - st.wins}패` : null;
+}
+
+/** 방 자리에 붙이는 짧은 전적 (「전적 4승 3패」) */
+export function rivalRecord(save: ChronicleSave, name: string): string | null {
+  const st = save.rivals?.[name];
+  return st ? `전적 ${st.wins}승 ${st.games - st.wins}패` : null;
+}
+
 /** 많이 만난 순 */
 export function rivalRanking(save: ChronicleSave): { name: string; stat: RivalStat }[] {
   return Object.entries(save.rivals ?? {})

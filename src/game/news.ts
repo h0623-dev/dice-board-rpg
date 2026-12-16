@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-3',
+    title: '상대 전적 바로 보기',
+    items: [
+      '온라인 대기실의 접속자 창에서 이름 아래에 「나와 5판 2승 3패」처럼 그 사람과의 전적이 보여요.',
+      '방 자리에도 「전적 4승 3패」가 붙어서 누구와 겨루는지 바로 알 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-17-2',
     title: '자주 만난 상대',
     items: [

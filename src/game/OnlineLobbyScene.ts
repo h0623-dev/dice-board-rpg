@@ -1,5 +1,6 @@
 import { haptics } from './device';
 import { GameObjects, Scene } from 'phaser';
+import { rivalLine } from '../rules';
 import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/protocol';
 import { leather } from './chrome';
 import { LobbySession, RoomSession, online, serverUrl } from './net';
@@ -305,6 +306,7 @@ export class OnlineLobbyScene extends Scene {
     this.closeDialog();
     const friends = loadFriends();
     const online2 = new Set(s.users);
+    const save = loadSave();
     const rows: { name: string; on: boolean }[] = [
       ...s.users.filter((u) => friends.includes(u)).map((name) => ({ name, on: true })),
       ...s.users.filter((u) => !friends.includes(u)).map((name) => ({ name, on: true })),
@@ -324,7 +326,10 @@ export class OnlineLobbyScene extends Scene {
       const me = r.name === s.name;
       const badge = r.on ? s.badges[r.name] : undefined;
       const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${r.on ? '' : ' · 접속 안 함'}`;
-      c.add(fitText(text(this, 40, y + 26, label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));
+      // 온라인 상대 전적이 있으면 이름 아래 한 줄 [제안]
+      const record = me ? null : rivalLine(save, r.name);
+      c.add(fitText(text(this, 40, y + (record ? 15 : 26), label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));
+      if (record) c.add(fitText(text(this, 40, y + 41, record, 17, COLOR.muted).setOrigin(0, 0.5), W - 380));
       if (me) return;
       if (r.on)
         c.add(button(this, W - 336, y, '귓속말', () => {
