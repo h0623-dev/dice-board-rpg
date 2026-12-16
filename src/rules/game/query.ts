@@ -55,8 +55,15 @@ export function keeperLabel(k: KeeperOnBoard): string {
   return `그림자 군단 ${d.name}(방어 ${d.defense})`;
 }
 
+/** 칸 이름표: 칸 기호(c12) 대신 칸 이름과 도착까지 남은 칸 수 (「보물상자 (남은 12칸)」) [개선] */
 export function tileLabel(s: GameState, id: TileId): string {
-  return `${id} ${TILE_NAMES[kindAt(s, id)]}`;
+  return `${TILE_NAMES[kindAt(s, id)]} (남은 ${distanceToGoal(s.map, id)}칸)`;
+}
+
+/** 칸 자리만 짧게 (「남은 12칸」, 도착이면 「도착」) */
+export function tilePlace(s: GameState, id: TileId): string {
+  const d = distanceToGoal(s.map, id);
+  return d === 0 ? '도착' : `남은 ${d}칸`;
 }
 
 export function itemName(id: ItemId): string {

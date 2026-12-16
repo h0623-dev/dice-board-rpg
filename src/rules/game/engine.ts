@@ -32,6 +32,7 @@ import {
   placementTiles,
   playerDistance,
   tileLabel,
+  tilePlace,
   unitById,
   unitLabel,
   unitsAt,
@@ -398,7 +399,7 @@ function applyTurnItem(ctx: Ctx, pid: number, id: ItemId, params: ItemParams): b
         o.jail = 0;
         o.luck = null;
       }
-      say(`${u.tile} 칸을 저주의 칸으로 바꿈`, u.id);
+      say(`${tilePlace(s, u.tile)} 자리 칸을 저주의 칸으로 바꿈`, u.id);
       return false;
     }
     case 'trap-bomb':
@@ -409,13 +410,13 @@ function applyTurnItem(ctx: Ctx, pid: number, id: ItemId, params: ItemParams): b
       if (!params.tile || !placementTiles(s, u).includes(params.tile)) throw new Error('앞 1~6칸 중 빈 칸을 골라야 합니다');
       if (id === 'trap-bomb') {
         s.bombs.push(params.tile);
-        say(`${params.tile} 칸에 폭탄 설치`, u.id);
+        say(`${tileLabel(s, params.tile)} 칸에 폭탄 설치`, u.id);
       } else {
         const grade = id === 'summon-a' ? 'A' : id === 'summon-b' ? 'B' : 'C';
         const kd = ctx.rng.pick(summonPool(grade));
         const k = { id: `k${s.nextId++}`, keeper: kd.id, tile: params.tile };
         s.keepers.push(k);
-        say(`${params.tile} 칸에 ${keeperLabel(k)} 소환`, u.id);
+        say(`${tileLabel(s, params.tile)} 칸에 ${keeperLabel(k)} 소환`, u.id);
       }
       return false;
     }
@@ -637,7 +638,7 @@ function applyTileEffect(ctx: Ctx, u: UnitState, kind: TileKind): boolean {
       const from = u.tile;
       u.tile = dest;
       u.trail.push(dest);
-      emit(ctx, { type: 'warp', unit: u.id, tile: dest, text: `${TILE_NAMES[kind]}: ${from} → ${tileLabel(s, dest)}` });
+      emit(ctx, { type: 'warp', unit: u.id, tile: dest, text: `${TILE_NAMES[kind]}: ${tilePlace(s, from)} → ${tileLabel(s, dest)}` });
       // [제안] 관문으로 도착한 칸의 효과는 발동하지 않음
       settle(ctx, u, false);
       return true;

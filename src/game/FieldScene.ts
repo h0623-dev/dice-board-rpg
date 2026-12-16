@@ -49,6 +49,7 @@ import {
   combatantForUnit,
   winChance,
   unitLabel,
+  tileLabel,
   unitsAt,
   type Action,
   type ChessmanDef,
@@ -822,7 +823,7 @@ export class FieldScene extends Scene {
     const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + (this.BOARD.h - h) / 2];
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
     const parts: GameObjects.GameObject[] = [shade, this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color)];
-    parts.push(text(this, 20, 18, `${unitLabel(s, u)} · ${u.tile}`, 22, COLOR.ink, { fontStyle: 'bold' }));
+    parts.push(text(this, 20, 18, `${unitLabel(s, u)} · ${tileLabel(s, u.tile)}`, 22, COLOR.ink, { fontStyle: 'bold' }));
     const effects = u.effects.map((e) => `${effectLabel(e)} ${e.turns}턴`).join(', ');
     parts.push(fitText(text(this, 20, 52, `${u.jail ? `감옥 ${u.jail}턴 · ` : ''}${effects ? `효과: ${effects}` : '지속 효과 없음'}`, 16, COLOR.muted), w - 40));
     u.members.forEach((m, i) => {
@@ -1259,7 +1260,7 @@ export class FieldScene extends Scene {
         view.hint = '갈림길 — 갈 길을 고르세요 (판의 노란 칸을 눌러도 돼요)';
         view.highlight = p.options;
         view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
-        view.groups = [{ buttons: p.options.map((tile) => ({ label: `${tile} ${TILE_NAMES[kindAt(s, tile)]} 쪽으로`, onClick: () => this.act({ type: 'branch', tile }) })) }];
+        view.groups = [{ buttons: p.options.map((tile) => ({ label: `${tileLabel(s, tile)} 쪽으로`, onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
         view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';

@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { GAUGE_FULL, chessman, item, unitsOf, type GameState, type ItemId, type UnitState } from '../../rules';
+import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type ItemId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import type { Rect } from '../layout';
 import { parchment } from '../chrome';
@@ -62,7 +62,7 @@ export class Dock {
     // 내 체스맨: 두 개씩 한 줄
     const units = unitsOf(s, m.viewer);
     const uw = (w - 24) / 2;
-    units.forEach((u, i) => this.renderUnit(u, 8 + (i % 2) * (uw + 8), y + Math.floor(i / 2) * 76, uw, () => m.onUnit(u.id)));
+    units.forEach((u, i) => this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), y + Math.floor(i / 2) * 76, uw, () => m.onUnit(u.id)));
     y += Math.max(1, Math.ceil(units.length / 2)) * 76 + 2;
 
     // 손패 (최대 5장) + 오른쪽에 안내
@@ -109,7 +109,7 @@ export class Dock {
     }
   }
 
-  private renderUnit(u: UnitState, x: number, y: number, w: number, onTap: () => void): void {
+  private renderUnit(s: GameState, u: UnitState, x: number, y: number, w: number, onTap: () => void): void {
     const sc = this.scene;
     const h = 70;
     const color = playerColor(u.owner);
@@ -121,7 +121,7 @@ export class Dock {
     const status = [u.jail > 0 ? `감옥${u.jail}` : '', u.luck === 'high' ? '행운' : u.luck === 'low' ? '불운' : '', u.effects.length ? `효과${u.effects.length}` : ''].filter(Boolean).join('·');
     const name = `${personalName(chessman(lead.chessman).name)}${u.members.length > 1 ? ' 팀' : ''}`;
     this.add(fitText(text(sc, x + 72, y + 4, name, 20, COLOR.paperInk, { fontStyle: 'bold' }), w - 170, 17));
-    this.add(fitText(text(sc, x + w - 8, y + 6, `${u.tile}${status ? ` ${status}` : ''} ▸`, 17, COLOR.paperMuted).setOrigin(1, 0), 100, 14));
+    this.add(fitText(text(sc, x + w - 8, y + 6, `${tilePlace(s, u.tile)}${status ? ` ${status}` : ''} ▸`, 17, COLOR.paperMuted).setOrigin(1, 0), 100, 14));
     // 팀원별 게이지 (3명이면 좁게)
     const n = u.members.length;
     const slotW = (w - 78) / n;
