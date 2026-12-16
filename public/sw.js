@@ -74,3 +74,14 @@ self.addEventListener('fetch', (event) => {
     ),
   );
 });
+
+// 내 차례 알림을 누르면 열려 있는 게임 창으로, 없으면 새로 엶 [제안]
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      const mine = list.find((c) => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
+      return mine ? mine.focus() : self.clients.openWindow(self.registration.scope);
+    }),
+  );
+});

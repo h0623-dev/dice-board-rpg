@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { appInstall, haptics, shareText } from './device';
+import { notify } from './notify';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
 import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, renderGoogleButton, saveNow, signedIn } from './cloud';
 import { askWhichRecord } from './cloudDialog';
@@ -61,6 +62,19 @@ export class SettingsScene extends Scene {
     };
     row('효과음', sfx.enabled ? '켬' : '끔', '주사위·전투·나팔 소리', () => (sfx.toggle(), this.draw()));
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
+    // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
+    row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {
+      if (notify.enabled) {
+        notify.disable();
+        this.draw();
+        return;
+      }
+      void notify.enable().then((r) => {
+        this.draw();
+        if (r === 'denied') this.toast('브라우저가 알림을 막았어요 — 사이트 설정에서 알림을 허용해 주세요');
+        else if (r === 'on') this.toast('내 차례 알림을 켰어요');
+      });
+    } : null);
     const speed = loadSpeed();
     row('판 속도', speed === 3 ? '빠르게 ×3' : '보통 ×1', '말 이동·주사위·전투 연출 빠르기', () => (storeSpeed(speed === 3 ? 1 : 3), this.draw()));
     row('처음 하는 사람 도움말', '다시 켜기', '갈림길·공격·전투 카드 설명을 처음부터 다시 보여 줌', () => {
@@ -100,7 +114,7 @@ export class SettingsScene extends Scene {
         lineSpacing: 6,
       }),
     );
-    y += 100;
+    y += 88;
     // 작은 휴대폰(게임 높이 1280)에서도 맨 아래까지 보이게 두 단추를 한 줄에
     const half = (W - 44) / 2;
     c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));

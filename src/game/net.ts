@@ -1,6 +1,7 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import { checkTransfer, type TransferData } from '../net/transfer';
-import { MAPS, currentBadge, parseSave, type Action, type ReplayRecord } from '../rules';
+import { MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord } from '../rules';
+import { notify } from './notify';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
@@ -323,6 +324,10 @@ export class RoomSession {
   auto = new Set<number>();
   clock: { at: number; seconds: number; got: number } | null = null;
   ended = false;
+  /** 판 진행을 따라가는 상태 (화면이 멈춘 동안에도 내 차례를 알려고) */
+  private follow: GameState | null = null;
+  /** 마지막으로 알린 내 차례 (턴 번호:순번) */
+  private told = '';
   /** 새 판이 시작됨 (장면이 판 화면으로 넘어갈 때 지움) */
   started = false;
   private link: Link<RoomIn, RoomOut>;
@@ -375,11 +380,17 @@ export class RoomSession {
           this.ended = false;
           this.clock = null;
           this.started = true;
+          this.told = '';
+          if (m.game.you !== null && m.game.actions.length === 0) notify.show('판이 시작됐어요!', 'dbr-start');
         }
+        this.followGame();
         break;
       }
       case 'action':
-        if (m.at === this.actions.length) this.actions.push(m.action);
+        if (m.at === this.actions.length) {
+          this.actions.push(m.action);
+          this.followStep(m.action);
+        }
         if (m.auto) this.auto.add(m.at);
         break;
       case 'clock':
@@ -391,6 +402,39 @@ export class RoomSession {
         break;
     }
     this.emit();
+  }
+
+  /** 받은 판을 처음부터 따라 돌림 */
+  private followGame(): void {
+    try {
+      let st = createGame(this.game!.config).state;
+      for (const a of this.actions) st = applyAction(st, a).state;
+      this.follow = st;
+    } catch {
+      this.follow = null;
+    }
+    this.checkMyTurn();
+  }
+
+  private followStep(a: Action): void {
+    if (!this.follow) return;
+    try {
+      this.follow = applyAction(this.follow, a).state;
+    } catch {
+      this.follow = null;
+    }
+    this.checkMyTurn();
+  }
+
+  /** 내 차례가 새로 오면 알림 (다른 앱을 보고 있을 때만 실제로 뜸) [제안] */
+  private checkMyTurn(): void {
+    const st = this.follow;
+    const you = this.game?.you;
+    if (!st || you === null || you === undefined || st.pending.kind !== 'turn' || currentPlayer(st) !== you) return;
+    const key = `${st.turn.number}:${st.turn.index}`;
+    if (key === this.told) return;
+    this.told = key;
+    notify.show(`${st.turn.number}턴, 내 차례예요!`, 'dbr-turn');
   }
 
   /** 내 자리 */
