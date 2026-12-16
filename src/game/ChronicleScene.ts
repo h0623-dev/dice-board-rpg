@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -119,6 +119,9 @@ export class ChronicleScene extends Scene {
     });
     y += Math.ceil(feats.length / 3) * 112 + 16;
 
+    // 오늘의 도전 달력 [제안]: 최근 4주, 한 날은 그날 가장 좋은 순위
+    y = this.drawCalendar(y, W, save.daily, add);
+
     // 맵별 성적 (최근 기록 기준)
     add(text(this, 20, y, '맵별 성적 (최근 기록 · 줄을 누르면 맵 보기)', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
@@ -224,6 +227,40 @@ export class ChronicleScene extends Scene {
   private setScroll(v: number): void {
     this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
     this.list.setY(-this.scrollY);
+  }
+
+  /** 오늘의 도전 달력: 월요일부터 7칸 × 4주, 오늘이 든 주가 맨 아래 */
+  private drawCalendar(y: number, W: number, daily: Parameters<typeof dailyCalendar>[0], add: <T extends GameObjects.GameObject>(o: T) => T): number {
+    const today = dayKey(new Date());
+    const cal = dailyCalendar(daily, today);
+    // 연속 일수는 오늘이나 어제 했을 때만 이어짐
+    const streak = daily && (daily.day === today || daily.day === prevDay(today)) ? (daily.streak ?? 1) : 0;
+    const done = cal.filter((c) => c.rank !== null).length;
+    const tail = daily ? ` · 연속 ${streak}일 · 가장 길게 ${daily.bestStreak ?? daily.streak ?? 1}일` : '';
+    add(fitText(text(this, 20, y, `오늘의 도전 달력 (4주 중 ${done}일)${tail}`, 19, COLOR.muted, { fontStyle: 'bold' }), W - 40));
+    y += 34;
+    const gap = 6;
+    const cw = Math.floor((W - 32 - gap * 6) / 7);
+    const ch = 62;
+    ['월', '화', '수', '목', '금', '토', '일'].forEach((d, i) => add(text(this, 16 + i * (cw + gap) + cw / 2, y + 10, d, 16, i >= 5 ? '#ffb0a0' : COLOR.muted).setOrigin(0.5)));
+    y += 26;
+    const rankColor = (r: number) => (r === 1 ? COLOR.goldN : r === 2 ? 0x9aa6b8 : r === 3 ? 0xb07a4a : 0x5a4632);
+    cal.forEach((c, i) => {
+      const x = 16 + (i % 7) * (cw + gap);
+      const cy = y + Math.floor(i / 7) * (ch + gap);
+      const isToday = c.day === today;
+      const fill = c.rank !== null ? rankColor(c.rank) : 0x000000;
+      add(this.add.rectangle(x, cy, cw, ch, fill, c.rank !== null ? 0.9 : c.future ? 0.08 : 0.25).setOrigin(0).setStrokeStyle(isToday ? 3 : 1, isToday ? 0xffffff : COLOR.line));
+      const [, m, d] = c.day.split('-').map(Number);
+      const label = d === 1 || i === 0 ? `${m}/${d}` : `${d}`;
+      const ink = c.rank !== null ? (c.rank <= 2 ? '#1a1208' : '#f3e6c8') : c.future ? '#5a4a3a' : COLOR.muted;
+      add(text(this, x + 6, cy + 4, label, 15, ink));
+      if (c.rank !== null) add(text(this, x + cw / 2, cy + ch - 18, `${c.rank}위`, 19, ink, { fontStyle: 'bold' }).setOrigin(0.5));
+      else if (isToday) add(text(this, x + cw / 2, cy + ch - 18, '오늘', 16, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
+    });
+    y += 4 * (ch + gap) + 4;
+    add(text(this, 20, y, '금 1위 · 은 2위 · 동 3위 · 갈색 4위 아래 · 흰 테두리 오늘', 16, COLOR.muted));
+    return y + 40;
   }
 
   /** 판 하나: 날짜·맵, 연대기 글귀, 내 순위·등유 */
