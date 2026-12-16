@@ -216,6 +216,10 @@ export class FieldScene extends Scene {
   private skipBtn: GameObjects.Container | null = null;
   /** 다시보기: 끝으로 건너뛰기를 눌렀나 */
   private skipReplay = false;
+  /** 다시보기 조작 [제안]: 멈춤 · 한 수 · 빠르기 */
+  private replayPaused = false;
+  private replayStepOnce = false;
+  private replayBar: GameObjects.Container | null = null;
   /** 깃발 꽂는 중 (결과 화면을 두 번 띄우지 않게) */
   private ending = false;
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
@@ -258,6 +262,9 @@ export class FieldScene extends Scene {
     this.replayTag = null;
     this.skipBtn = null;
     this.skipReplay = false;
+    this.replayPaused = false;
+    this.replayStepOnce = false;
+    this.replayBar = null;
     this.ending = false;
     this.popup = null;
     this.tipBox = null;
@@ -979,6 +986,11 @@ export class FieldScene extends Scene {
       // 기다리는 사이 무르기 등으로 사람 차례가 됐으면 봇이 두지 않음
       const now = this.pendingPlayer();
       if (this.busy || now === null || this.humans.has(now)) return;
+      // 다시보기를 멈췄으면 기다림 (「한 수」는 하나만 넘김)
+      if (this.data0.replay && this.replayPaused && !this.skipReplay) {
+        if (!this.replayStepOnce) return;
+        this.replayStepOnce = false;
+      }
       // 어려운 봇은 따로 셈 (그동안 판이 바뀌었으면 버림)
       if (this.data0.botLevel === 'hard' && !this.data0.replay) {
         if (this.thinking) return;
@@ -1126,6 +1138,39 @@ export class FieldScene extends Scene {
       this.skipBtn.destroy();
       this.skipBtn = null;
     }
+    this.drawReplayBar();
+  }
+
+  /** 다시보기 조작 줄 [제안]: 멈춤/이어 보기 · 한 수 넘기기(멈췄을 때) · 빠르기 ×1/×3/×6 (이 다시보기에서만) */
+  private drawReplayBar(): void {
+    const r = this.data0.replay;
+    this.replayBar?.destroy();
+    this.replayBar = null;
+    if (!r || this.skipReplay || this.replayAt >= r.actions.length) return;
+    const x = this.BOARD.x + 10;
+    const y = this.BOARD.y + 58;
+    const paused = this.replayPaused;
+    const parts: GameObjects.GameObject[] = [
+      button(this, x, y, paused ? '이어 보기' : '멈춤', () => {
+        this.replayPaused = !this.replayPaused;
+        this.replayStepOnce = false;
+        this.drawReplayBar();
+        if (!this.replayPaused && !this.busy) this.refresh();
+      }, { w: 128, h: 48, size: 18, align: 'center', color: paused ? COLOR.button : COLOR.subtle }),
+    ];
+    if (paused) {
+      parts.push(button(this, x + 136, y, '한 수 넘기기', () => {
+        if (this.busy) return;
+        this.replayStepOnce = true;
+        this.refresh();
+      }, { w: 150, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    }
+    const speeds = [1, 3, 6];
+    parts.push(button(this, x + (paused ? 294 : 136), y, `빠르기 ×${this.speed}`, () => {
+      this.speed = speeds[(speeds.indexOf(this.speed) + 1) % speeds.length] ?? 1;
+      this.drawReplayBar();
+    }, { w: 130, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    this.replayBar = this.add.container(0, 0, parts).setDepth(930);
   }
 
   /** 사람 차례 시작이면 둥근 굴리기 단추에 굴릴 유닛을 정함 (카메라가 비추는 첫 유닛) */
