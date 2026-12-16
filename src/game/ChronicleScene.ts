@@ -6,10 +6,17 @@ import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
-import { loadFriends } from './friends';
+import { loadFriends, toggleFriend } from './friends';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
+
+/** 최근 판 거르기 [제안]: 전체 → 온라인 → 혼자 (봇과) */
+const FILTERS = [
+  { name: '전체', keep: (_e: ChronicleEntry) => true },
+  { name: '온라인', keep: (e: ChronicleEntry) => !!e.online },
+  { name: '봇과 한 판', keep: (e: ChronicleEntry) => !e.online },
+] as const;
 
 /**
  * 내 연대기 [제안: 기획서 2-4절 엔딩 「이 기록이 내 연대기 화면에 쌓임」]:
@@ -142,23 +149,43 @@ export class ChronicleScene extends Scene {
       for (const { name, stat } of rivals) {
         add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
         const friend = friends.has(name);
+        // 줄을 누르면 친구 넣기·빼기
+        const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
+        hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+          if (this.dragMoved) return;
+          const added = toggleFriend(name);
+          this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scrollY });
+        });
         add(fitText(text(this, 32, y + 24, `${friend ? '★ ' : ''}${name}`, 19, friend ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
         const lose = stat.games - stat.wins;
         add(text(this, W - 32, y + 24, `${stat.games}판 · 내가 ${stat.wins}승 ${lose}패`, 19, COLOR.ink).setOrigin(1, 0.5));
         y += 54;
       }
-      add(text(this, 20, y, '내 순위가 그 사람보다 앞이면 이긴 판으로 셉니다.', 17, COLOR.muted));
+      add(text(this, 20, y, '내 순위가 앞이면 이긴 판 · 줄을 누르면 친구 넣기·빼기', 17, COLOR.muted));
       y += 46;
     }
 
     // 최근 판
-    add(text(this, 20, y, `최근 판 (${save.entries.length})`, 19, COLOR.muted, { fontStyle: 'bold' }));
-    y += 34;
+    const fi = (this.registry.get('chronicle-filter') as number | undefined) ?? 0;
+    const filter = FILTERS[fi] ?? FILTERS[0];
+    const shown = save.entries.filter(filter.keep);
+    add(text(this, 20, y + 22, `최근 판 (${shown.length}${fi ? `/${save.entries.length}` : ''})`, 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    if (save.entries.length > 0)
+      add(button(this, W - 216, y, `${filter.name} ▶`, () => {
+        if (this.dragMoved) return;
+        this.registry.set('chronicle-filter', (fi + 1) % FILTERS.length);
+        this.scene.restart({ scroll: this.scrollY });
+      }, { w: 200, h: 48, size: 18, align: 'center', color: fi ? 0x2f6fd6 : COLOR.subtle }));
+    y += 60;
+    if (save.entries.length > 0 && shown.length === 0) {
+      add(text(this, W / 2, y + 20, `「${filter.name}」 기록이 없습니다.`, 19, COLOR.muted).setOrigin(0.5, 0));
+      y += 80;
+    }
     if (save.entries.length === 0) {
       add(text(this, W / 2, y + 40, '아직 적힌 판이 없습니다.\n대기방이나 빠른 시작으로 한 판 해 보세요.', 19, COLOR.muted, { align: 'center' }).setOrigin(0.5, 0));
       y += 120;
     }
-    for (const e of save.entries) y = this.entry(e, y, W) + 10;
+    for (const e of shown) y = this.entry(e, y, W) + 10;
     this.maxScroll = Math.max(0, y + 24 - H);
 
     // 머리 줄 (목록 위에 덮음)

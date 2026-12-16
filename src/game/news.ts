@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-17-4',
+    title: '연대기 정리',
+    items: [
+      '내 연대기의 최근 판을 「전체 · 온라인 · 봇과 한 판」으로 골라 볼 수 있어요.',
+      '「자주 만난 상대」 줄을 누르면 그 사람을 친구로 넣거나 뺄 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-17-3',
     title: '상대 전적 바로 보기',
     items: [
