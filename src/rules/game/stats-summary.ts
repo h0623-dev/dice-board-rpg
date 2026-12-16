@@ -1,6 +1,6 @@
 // 판 요약 [제안]: 처음 설정 + 행동 목록을 다시 돌려 플레이어마다 기록을 셈 (결과 창 「판 요약」)
 import { applyAction } from './engine';
-import { currentPlayer } from './query';
+import { currentPlayer, playerDistance } from './query';
 import { createGame, type GameConfig } from './setup';
 import type { Action, GameState } from './state';
 
@@ -56,4 +56,41 @@ export function gameSummary(config: GameConfig, actions: readonly Action[]): Pla
     state = r.state;
   }
   return out;
+}
+
+export interface DistanceTimeline {
+  /** 점마다 몇 바퀴째가 끝난 때인지 (0 = 판 시작, 마지막은 판이 끝난 때) */
+  rounds: number[];
+  /** dist[플레이어][점] = 그때 도착까지 남은 칸 (가장 가까운 체스맨) */
+  dist: number[][];
+}
+
+/** 남은 칸 흐름 [제안 2026-12-17]: 판 시작, 바퀴가 바뀔 때마다, 판 끝에 남은 칸을 적음 */
+export function distanceTimeline(config: GameConfig, actions: readonly Action[]): DistanceTimeline {
+  let state = createGame(config).state;
+  const rounds: number[] = [];
+  const dist: number[][] = state.players.map(() => []);
+  const mark = (round: number) => {
+    rounds.push(round);
+    state.players.forEach((p, i) => {
+      const d = playerDistance(state, p.id);
+      const prev = dist[i][dist[i].length - 1];
+      dist[i].push(Number.isFinite(d) ? d : (prev ?? 0));
+    });
+  };
+  mark(0);
+  let dirty = true;
+  for (const a of actions) {
+    if (state.pending.kind === 'over') break;
+    const before = state.turn.round;
+    state = applyAction(state, a).state;
+    dirty = true;
+    if (state.turn.round !== before) {
+      mark(before);
+      dirty = false;
+    }
+  }
+  // 판 끝 (바퀴 도중에 끝났으면 그 바퀴), 행동이 하나도 없으면 시작점만 두 번
+  if (dirty) mark(Math.max(state.turn.round, 1));
+  return { rounds, dist };
 }

@@ -28,6 +28,7 @@ import {
   addGame,
   addDaily,
   gameSummary,
+  distanceTimeline,
   type DailyRecord,
   chronicleEntry,
   minPlaySeconds,
@@ -1418,7 +1419,8 @@ export class FieldScene extends Scene {
     const H = this.scale.height;
     const bw = W - 40;
     const rowH = 52;
-    const bh = 170 + rows.length * rowH;
+    const chartH = 300;
+    const bh = 170 + rows.length * rowH + chartH;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
     const c = this.add.container(0, 0, [shade, box]).setDepth(990);
@@ -1436,9 +1438,45 @@ export class FieldScene extends Scene {
       c.add(fitText(text(this, left + 44, y, `${r.rank}위 ${r.name}`, 19, COLOR.ink, { fontStyle: this.humans.has(r.player) ? 'bold' : 'normal' }).setOrigin(0, 0.5), cols[0][1] - left - 90));
       [v.battles, v.bestTotal, v.cards, v.abilities, v.steps].forEach((n, k) => c.add(text(this, cols[k][1], y, `${n}`, 20, COLOR.ink).setOrigin(0.5)));
     });
+    this.drawTimeline(c, left + 20, hy + 34 + rows.length * rowH, bw - 40, chartH - 20, actions);
     c.add(text(this, W / 2, top + bh - 80, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸', 16, COLOR.muted).setOrigin(0.5));
     c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 판 요약 아래 「남은 칸 흐름」: 바퀴마다 각자 도착까지 남은 칸을 선으로 [제안] */
+  private drawTimeline(c: GameObjects.Container, x: number, y: number, w: number, h: number, actions: readonly Action[]): void {
+    const t = distanceTimeline(this.config, actions);
+    c.add(text(this, x, y + 4, '남은 칸 흐름 (바퀴마다)', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    const gx = x + 44;
+    const gy = y + 30;
+    const gw = w - 56;
+    const gh = h - 70;
+    const max = Math.max(1, ...t.dist.flat());
+    const last = t.rounds[t.rounds.length - 1] || 1;
+    const px = (r: number) => gx + (r / last) * gw;
+    const py = (d: number) => gy + gh - (d / max) * gh;
+    const g = this.add.graphics();
+    c.add(g);
+    g.lineStyle(1, 0xffffff, 0.15);
+    for (let k = 0; k <= 4; k++) g.lineBetween(gx, gy + (gh * k) / 4, gx + gw, gy + (gh * k) / 4);
+    g.lineStyle(2, 0xd8c39a, 0.6);
+    g.lineBetween(gx, gy, gx, gy + gh);
+    g.lineBetween(gx, gy + gh, gx + gw, gy + gh);
+    c.add(text(this, gx - 8, gy, `${max}`, 16, COLOR.muted).setOrigin(1, 0.5));
+    c.add(text(this, gx - 8, gy + gh, '0', 16, COLOR.muted).setOrigin(1, 0.5));
+    c.add(text(this, gx, gy + gh + 16, '시작', 16, COLOR.muted).setOrigin(0, 0.5));
+    c.add(text(this, gx + gw, gy + gh + 16, `${last}바퀴`, 16, COLOR.muted).setOrigin(1, 0.5));
+    // 사람은 굵게, 같은 자리에 겹치면 조금씩 비켜 그림
+    t.dist.forEach((d, p) => {
+      const off = (p - (t.dist.length - 1) / 2) * 1.5;
+      g.lineStyle(this.humans.has(p) ? 5 : 3, playerColor(p), 1);
+      g.beginPath();
+      d.forEach((v, i) => (i ? g.lineTo(px(t.rounds[i]), py(v) + off) : g.moveTo(px(t.rounds[i]), py(v) + off)));
+      g.strokePath();
+      g.fillStyle(playerColor(p), 1);
+      g.fillCircle(px(t.rounds[d.length - 1]), py(d[d.length - 1]) + off, 5);
+    });
   }
 
   /** 결과 화면 친구 단추: 누르면 넣기·빼기, 모양이 바로 바뀜 */
