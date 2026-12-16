@@ -101,7 +101,9 @@ export interface FieldData {
   /** 판 기록 다시보기: 이 기록대로 돌림 (사람 없음, 연대기에 적지 않음) */
   replay?: ReplayRecord;
   /** 다시보기가 끝나면 돌아갈 화면 (비우면 연대기) */
-  replayHome?: 'title' | 'chronicle';
+  replayHome?: 'title' | 'chronicle' | 'lobby' | 'online-room';
+  /** 다시보기를 이 행동 번호부터 (명장면 보기) [제안] */
+  replayFrom?: number;
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -251,7 +253,7 @@ export class FieldScene extends Scene {
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
     this.data0 = r
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series };
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -288,6 +290,13 @@ export class FieldScene extends Scene {
     const created = createGame(config);
     let state = created.state;
     const events = created.events;
+    // 명장면 보기: 그 장면 앞까지 소리 없이 돌림
+    const from = replay ? Math.max(0, Math.min(replay.actions.length - 1, this.data0.replayFrom ?? 0)) : 0;
+    if (replay && from > 0) {
+      for (let i = 0; i < from; i++) state = applyAction(state, replay.actions[i]).state;
+      this.replayAt = from;
+      events.push({ type: 'setup', text: `▶ ${state.turn.number}턴 장면부터 봅니다` });
+    }
     // 이어 하기: 저장된 행동을 소리 없이 다시 돌려 그 자리까지
     if (this.resumeFrom) {
       for (const a of this.resumeFrom.record.actions) state = applyAction(state, a).state;
@@ -1587,7 +1596,7 @@ export class FieldScene extends Scene {
     const chartH = 300;
     // 이 판의 명장면 [제안]
     const best = gameHighlights(this.config, actions);
-    const bestH = best.length ? 44 + best.length * 32 : 0;
+    const bestH = best.length ? 44 + best.length * 46 : 0;
     const bh = 206 + rows.length * rowH + chartH + bestH;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
@@ -1614,9 +1623,14 @@ export class FieldScene extends Scene {
     if (best.length) {
       c.add(text(this, left + 20, by, '이 판의 명장면', 18, COLOR.gold, { fontStyle: 'bold' }));
       by += 34;
+      // 장면이 있는 줄은 「▶ 보기」로 그 턴부터 다시보기 (연전 도중에는 판 흐름이 끊기지 않게 빼 둠)
+      const series = this.data0.series;
+      const canWatch = !series || seriesDone(addSeriesGame(series, rows));
       for (const line of best) {
-        c.add(fitText(text(this, left + 32, by, `★ ${line}`, 18, COLOR.ink), bw - 64));
-        by += 32;
+        const watch = canWatch && line.at !== null;
+        c.add(fitText(text(this, left + 32, by, `★ ${line.text}`, 18, COLOR.ink), bw - (watch ? 160 : 64)));
+        if (watch) c.add(button(this, left + bw - 116, by - 10, '▶ 보기', () => this.watchFrom(line.at!), { w: 96, h: 42, size: 17, align: 'center', color: COLOR.subtle }));
+        by += 46;
       }
       by += 10;
     }
@@ -1624,6 +1638,13 @@ export class FieldScene extends Scene {
     c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
     c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 명장면 보기: 이 판(또는 보고 있는 다시보기)을 그 행동 번호부터 다시보기 */
+  private watchFrom(at: number): void {
+    const rec = this.data0.replay ?? packReplay(this.config, this.actions, this.startedAt);
+    const home: NonNullable<FieldData['replayHome']> = this.data0.replay ? (this.data0.replayHome ?? 'chronicle') : this.net ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
+    this.scene.start('field', { humans: [], replay: rec, replayFrom: at, replayHome: home } satisfies FieldData);
   }
 
   /** 판 요약 아래 「남은 칸 흐름」: 바퀴마다 각자 도착까지 남은 칸을 선으로 [제안] */
@@ -1779,9 +1800,10 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 24, by, label, () => this.scene.start('online-room'), { w: bwid * 2 + 12, h: 56, align: 'center', size: 19 }));
     } else if (this.data0.replay) {
       // 다시보기: 처음부터 다시 · 연대기로
-      this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0 }), { w: bwid, h: 56, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0, replayFrom: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
       const home = this.data0.replayHome ?? 'chronicle';
-      this.gameOver.add(button(this, left + 36 + bwid, by, home === 'title' ? '처음으로' : '연대기로', () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      const homeName = { title: '처음으로', chronicle: '연대기로', lobby: '대기방으로', 'online-room': '대기방으로' }[home];
+      this.gameOver.add(button(this, left + 36 + bwid, by, homeName, () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
       const again: [string, () => void] = series
         ? seriesDone(series)
