@@ -13,6 +13,8 @@ const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '군화', truce: '�
  */
 export class PlayerBar {
   private root: GameObjects.Container;
+  /** 칩을 누르면 (플레이어 정보 창) [제안] */
+  onPick: ((pid: number) => void) | null = null;
 
   constructor(
     private scene: Scene,
@@ -61,6 +63,10 @@ export class PlayerBar {
       const done = Math.max(0, Math.min(1, 1 - playerDistance(s, p.id) / total));
       this.root.add(sc.add.rectangle(x + 10, y + drop + h - 5, w - 20, 4, 0x000000, 0.45).setOrigin(0));
       this.root.add(sc.add.rectangle(x + 10, y + drop + h - 5, (w - 20) * done, 4, 0xffe08a).setOrigin(0));
+      if (this.onPick) {
+        const pick = this.onPick;
+        this.root.add(sc.add.rectangle(x, y, w, h + drop, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerdown', () => pick(p.id)));
+      }
       this.root.add(fitText(text(sc, x + w / 2, y + drop + h - 11, `${playerDistance(s, p.id)}칸 · 승${p.battleWins} · 카드${p.hand.length}`, 16, '#fff3d6', { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(0.5, 1), w - 18, 14));
     });
   }

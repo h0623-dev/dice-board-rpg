@@ -39,6 +39,7 @@ import {
   matchGp,
   chessman,
   branchPreview,
+  playerDistance,
   kindAt,
   TILE_NAMES,
   marketFor,
@@ -348,6 +349,7 @@ export class FieldScene extends Scene {
     this.drawRollButton();
     this.drawClock();
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
+    this.playerBar.onPick = (pid) => this.showPlayer(pid);
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
     this.tip = text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
@@ -901,6 +903,46 @@ export class FieldScene extends Scene {
   private closePopup(): void {
     this.popup?.destroy();
     this.popup = null;
+  }
+
+  /** 플레이어 칩을 누르면 [제안]: 지금 순위·남은 칸·전투 승·걸린 효과·손패(내 것만 이름)·유닛 목록 (누르면 유닛 정보) */
+  private showPlayer(pid: number): void {
+    const s = this.state;
+    const p = s.players[pid];
+    if (!p) return;
+    const units = s.units.filter((u) => u.owner === pid);
+    const order = [...s.players].sort((a, b) => playerDistance(s, a.id) - playerDistance(s, b.id) || s.order.indexOf(a.id) - s.order.indexOf(b.id));
+    const rank = order.findIndex((x) => x.id === pid) + 1;
+    // 손패 이름은 이 기기에서 지금 보는 사람 것만 (상대 손패는 장 수만)
+    const viewer = this.humans.size === 1 ? [...this.humans][0] : this.lastViewer;
+    const mine = this.humans.has(pid) && pid === viewer && !this.data0.replay;
+    const color = playerColor(pid);
+    const h = 196 + units.length * 76;
+    const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + Math.max(10, (this.BOARD.h - h) / 2)];
+    const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
+    const box = this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color);
+    const parts: GameObjects.GameObject[] = [shade, box];
+    parts.push(this.add.rectangle(20, 22, 18, 18, color).setOrigin(0, 0.5));
+    parts.push(fitText(text(this, 48, 22, `${p.name}${this.humans.has(pid) && this.humans.size < s.players.length ? ' (나)' : ''} · 지금 ${rank}위`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 70));
+    parts.push(text(this, 20, 52, `남은 ${playerDistance(s, pid)}칸 · 전투 승 ${p.battleWins} · 손패 ${p.hand.length}장`, 18, COLOR.gold, { fontStyle: 'bold' }));
+    const eff = p.effects.map((e) => `${PLAYER_EFFECT_NAMES[e.type] ?? e.type} ${e.turns}턴`).join(', ');
+    parts.push(fitText(text(this, 20, 84, eff ? `걸린 효과: ${eff}` : '걸린 효과 없음', 17, COLOR.muted), w - 40));
+    const hand = mine ? (p.hand.length ? p.hand.map((id) => `「${itemName(id)}」`).join(' ') : '없음') : '상대 손패는 장 수만 보여요';
+    parts.push(fitText(text(this, 20, 114, `손패: ${hand}`, 17, mine ? COLOR.ink : COLOR.muted), w - 40));
+    parts.push(text(this, 20, 150, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
+    units.forEach((u, i) => {
+      const y = 178 + i * 76;
+      const row = this.add.rectangle(16, y, w - 32, 68, 0x000000, 0.25).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
+      row.on('pointerdown', () => this.time.delayedCall(0, () => this.showUnit(u.id)));
+      parts.push(row);
+      const lead = u.members[0];
+      parts.push(...chessmanFace(this, lead.chessman, 24, y + 6, 56, ATTR_COLORS[chessman(lead.chessman).attribute]));
+      parts.push(fitText(text(this, 92, y + 8, unitLabel(s, u), 18, COLOR.ink, { fontStyle: 'bold' }), w - 140));
+      const ready = u.members.filter((m) => m.gauge >= GAUGE_FULL).length;
+      parts.push(fitText(text(this, 92, y + 38, `${tilePlace(s, u.tile)}${u.jail ? ` · 감옥 ${u.jail}턴` : ''} · 어빌리티 준비 ${ready}/${u.members.length}`, 16, ready ? COLOR.gold : COLOR.muted), w - 140));
+    });
+    this.openPopup(this.add.container(x0, y0, parts), shade);
+    box.setInteractive().on('pointerdown', () => this.closePopup());
   }
 
   /** 내 유닛을 누르면: 체스맨별 자리·능력치·게이지·어빌리티 */
@@ -1890,6 +1932,9 @@ interface MenuView {
   highlight: TileId[];
   tileChoice: ((id: TileId) => boolean) | null;
 }
+
+/** 플레이어에게 걸린 효과 이름 (아이템 카드 이름) */
+const PLAYER_EFFECT_NAMES: Record<string, string> = { 'gale-boots': '전령의 군화', truce: '정전 나팔', collapse: '보급로 차단' };
 
 function effectLabel(e: UnitState['effects'][number]): string {
   switch (e.type) {
