@@ -38,6 +38,9 @@ import {
   gameResult,
   matchGp,
   chessman,
+  branchPreview,
+  kindAt,
+  TILE_NAMES,
   marketFor,
   newlyAffordable,
   weekKey,
@@ -1476,7 +1479,8 @@ export class FieldScene extends Scene {
         view.hint = '갈림길 — 갈 길을 고르세요 (판의 노란 칸을 눌러도 돼요)';
         view.highlight = p.options;
         view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
-        view.groups = [{ buttons: p.options.map((tile) => ({ label: `${tileLabel(s, tile)} 쪽으로`, onClick: () => this.act({ type: 'branch', tile }) })) }];
+        // 갈림길 미리보기 [제안]: 남은 걸음으로 그 길을 가면 어디서 멈추나
+        view.groups = [{ buttons: p.options.map((tile) => ({ label: this.branchLabel(s, tile), onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
         view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';
@@ -1643,6 +1647,26 @@ export class FieldScene extends Scene {
     c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
     c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 갈림길 단추 글: 「보물상자 쪽 → 3칸째 행운에 멈춤 · 남은 9칸」 */
+  private branchLabel(s: GameState, tile: TileId): string {
+    const first = `${TILE_NAMES[kindAt(s, tile)]} 쪽`;
+    const pv = branchPreview(s, tile);
+    if (!pv) return `${tileLabel(s, tile)} 쪽으로`;
+    const n = `${pv.steps}칸째`;
+    switch (pv.stop) {
+      case 'goal':
+        return `${first} → ${n} 도착!`;
+      case 'keeper':
+        return `${first} → ${n} 수문장과 전투`;
+      case 'fork':
+        return `${first} → ${n} 또 갈림길`;
+      case 'raid':
+        return `${first} → ${n} 상대를 만나 멈춤`;
+      default:
+        return `${first} → ${n} ${TILE_NAMES[kindAt(s, pv.tile)]}에 멈춤 · ${tilePlace(s, pv.tile)}`;
+    }
   }
 
   /** 명장면 보기: 이 판(또는 보고 있는 다시보기)을 그 행동 번호부터 다시보기 */

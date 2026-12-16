@@ -5,6 +5,7 @@ import { distanceToGoal, isGate, tile, tilesAhead, type TileId } from '../map';
 import { TILE_NAMES, type TileKind } from '../tiles';
 import type { ItemId } from '../types';
 import type { GameState, KeeperOnBoard, MemberState, UnitState } from './state';
+import { hasUnitEffect } from './stats';
 
 /** 그림자 표식으로 바뀐 칸은 바뀐 종류로 */
 export function kindAt(s: GameState, id: TileId): TileKind {
@@ -95,4 +96,42 @@ export function placementTiles(s: GameState, u: UnitState): TileId[] {
 /** 뒤로 갈 수 있는 최대 칸 수 (지나온 길) */
 export function backSteps(u: UnitState): number {
   return u.trail.length - 1;
+}
+
+export interface BranchPreview {
+  /** 그 길로 가면 멈출 칸 */
+  tile: TileId;
+  /** 몇 칸째에 멈추나 */
+  steps: number;
+  /** 멈추는 까닭: 걸음이 다 됨 · 도착 · 수문장 · 또 갈림길 · 길 끝 · 약탈자(상대를 만남) */
+  stop: 'done' | 'goal' | 'keeper' | 'fork' | 'end' | 'raid';
+}
+
+/** 갈림길 미리보기 [제안 2026-12-17]: 지금 남은 걸음으로 option 쪽을 고르면 어디서 멈추나 (엔진의 걸음 규칙과 같게, 칸 효과 전까지) */
+export function branchPreview(s: GameState, option: TileId): BranchPreview | null {
+  const m = s.motion;
+  const p = s.pending;
+  if (!m || p.kind !== 'branch' || !p.options.includes(option)) return null;
+  const u = unitById(s, m.unit);
+  const raider = hasUnitEffect(u, 'raider');
+  let at = option;
+  let steps = 1;
+  let left = m.remaining - 1;
+  const stopAt = (id: TileId): BranchPreview['stop'] | null => {
+    if (keeperAt(s, id)) return 'keeper';
+    if (kindAt(s, id) === 'goal') return 'goal';
+    if (raider && id !== s.map.start && unitsAt(s, id).some((o) => o.id !== u.id && !allied(s, o.owner, u.owner))) return 'raid';
+    return null;
+  };
+  let why = stopAt(at);
+  while (!why && left > 0) {
+    const t = tile(s.map, at);
+    if (t.next.length === 0) return { tile: at, steps, stop: 'end' };
+    if (t.next.length > 1) return { tile: at, steps, stop: 'fork' };
+    at = t.next[0];
+    steps += 1;
+    left -= 1;
+    why = stopAt(at);
+  }
+  return { tile: at, steps, stop: why ?? 'done' };
 }
