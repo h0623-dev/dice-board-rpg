@@ -28,6 +28,9 @@ export class CollectionScene extends Scene {
   private grid!: GameObjects.Container;
   private tabs!: GameObjects.Container;
   private detail: GameObjects.Container | null = null;
+  /** 비교 [제안 2026-12-17]: 먼저 고른 체스맨 (다음에 누르는 카드와 나란히) */
+  private compareWith: ChessmanDef | null = null;
+  private compareBar: GameObjects.Container | null = null;
   /** 목록 위아래 밀기 */
   private scrollY = 0;
   private maxScroll = 0;
@@ -39,6 +42,8 @@ export class CollectionScene extends Scene {
 
   create(): void {
     this.detail = null;
+    this.compareWith = null;
+    this.compareBar = null;
     this.scrollY = 0;
     const view = this.registry.get(VIEW_KEY) as { filter: Filter; attr: Attribute | null; ownedOnly: boolean; sort: number } | undefined;
     if (view) Object.assign(this, view);
@@ -135,7 +140,7 @@ export class CollectionScene extends Scene {
     parts.push(fitText(text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
     const frame = this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
     // 밀어서 넘기는 중이면 열지 않음
-    frame.on('pointerup', () => !this.drag?.moved && this.showDetail(c));
+    frame.on('pointerup', () => !this.drag?.moved && this.pick(c));
     parts.push(frame);
     return this.add.container(x, y, parts);
   }
@@ -197,7 +202,112 @@ export class CollectionScene extends Scene {
     parts.push(text(this, x, y, `어빌리티 「${ab.name}」`, 22, '#8fd3ff', { fontStyle: 'bold' }));
     y += 38;
     parts.push(text(this, x, y, ab.summary, 18, COLOR.ink, { wordWrap: { width: pw - 48, useAdvancedWrap: true } }));
-    parts.push(button(this, px + 20, py + ph - 84, '닫기', () => this.closeDetail(), { w: pw - 40, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
+    const half = (pw - 52) / 2;
+    parts.push(button(this, px + 20, py + ph - 84, '다른 체스맨과 비교', () => this.startCompare(c), { w: half, h: 64, color: 0x2f6fd6, align: 'center', size: 21 }));
+    parts.push(button(this, px + 32 + half, py + ph - 84, '닫기', () => this.closeDetail(), { w: half, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
+    this.detail = this.add.container(0, 0, parts).setDepth(100);
+  }
+
+  /** 카드를 눌렀을 때: 비교할 체스맨을 고르는 중이면 비교, 아니면 상세 */
+  private pick(c: ChessmanDef): void {
+    const a = this.compareWith;
+    if (!a && this.compareBar) return; // 비교 단추를 누른 손가락이 떨어지는 순간
+    if (!a) return this.showDetail(c);
+    if (a.id === c.id) return;
+    this.endCompare();
+    this.showCompare(a, c);
+  }
+
+  /** 비교 고르기: 아래에 띠를 띄우고 다음에 누르는 카드와 비교 */
+  private startCompare(c: ChessmanDef): void {
+    this.closeDetail();
+    this.endCompare();
+    // 단추를 누른 손가락을 뗄 때 그 아래 카드가 골라지지 않게, 손을 뗀 뒤부터 고름
+    this.input.once('pointerup', () => this.time.delayedCall(0, () => this.compareBar && (this.compareWith = c)));
+    const { width: W, height: H } = this.scale;
+    const bg = this.add.rectangle(0, H - 92, W, 92, 0x12203a, 0.96).setOrigin(0).setInteractive();
+    const t = fitText(text(this, 20, H - 46, `「${c.name}」과(와) 비교할 체스맨을 누르세요`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 190);
+    const cancel = button(this, W - 150, H - 74, '그만두기', () => this.endCompare(), { w: 136, h: 56, size: 19, align: 'center', color: COLOR.subtle });
+    this.compareBar = this.add.container(0, 0, [bg, t, cancel]).setDepth(60);
+  }
+
+  private endCompare(): void {
+    this.compareWith = null;
+    this.compareBar?.destroy();
+    this.compareBar = null;
+  }
+
+  /** 두 체스맨 나란히: 그림·등급·속성·소환수치·능력치(높은 쪽 강조)·이동 주사위·어빌리티·가진 카드 */
+  private showCompare(a: ChessmanDef, b: ChessmanDef): void {
+    this.detail?.destroy();
+    const { width, height } = this.scale;
+    const parts: GameObjects.GameObject[] = [];
+    const shade = this.add.rectangle(0, 0, width, height, 0x000000, 0.7).setOrigin(0).setInteractive();
+    shade.on('pointerdown', () => this.closeDetail());
+    parts.push(shade);
+    const pw = width - 24;
+    const ph = Math.min(height - 40, 1240);
+    const [px, py] = [12, (height - ph) / 2];
+    parts.push(this.add.rectangle(px, py, pw, ph, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.line).setInteractive());
+    const colW = (pw - 60) / 2;
+    const colX = [px + 20, px + 40 + colW];
+    const pair = [a, b];
+    const save = loadSave();
+    // 그림 (3:4), 이름, 등급·속성
+    const artH = Math.round(colW * 0.8);
+    pair.forEach((c, i) => {
+      parts.push(...chessmanPortrait(this, c.id, colX[i], py + 20, colW, artH));
+      parts.push(this.add.rectangle(colX[i], py + 20, colW, artH).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[c.attribute]));
+      parts.push(fitText(text(this, colX[i] + colW / 2, py + artH + 44, c.name, 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), colW));
+      parts.push(fitText(text(this, colX[i] + colW / 2, py + artH + 76, `${rankLabel(c)} · ${ATTRIBUTE_NAMES[c.attribute]}`, 17, COLOR.gold).setOrigin(0.5), colW));
+    });
+    parts.push(text(this, width / 2, py + 20 + artH / 2, 'VS', 30, COLOR.gold, { fontStyle: '900', stroke: '#000000', strokeThickness: 6 }).setOrigin(0.5));
+    // 수치 줄: 가운데 이름, 양쪽 값 (더 높은 쪽 초록, 소환수치는 낮은 쪽이 가벼움)
+    let y = py + artH + 112;
+    const rows: [string, number, number, boolean][] = [
+      ['소환수치', costOf(a), costOf(b), false],
+      ['이동', a.move, b.move, true],
+      ['공격', a.attack, b.attack, true],
+      ['방어', a.defense, b.defense, true],
+      ['지력', a.intellect, b.intellect, true],
+    ];
+    const GOOD = '#9be37a';
+    for (const [label, va, vb, higher] of rows) {
+      parts.push(this.add.rectangle(px + 16, y - 4, pw - 32, 44, 0x000000, 0.22).setOrigin(0));
+      parts.push(text(this, width / 2, y + 18, label, 18, COLOR.muted).setOrigin(0.5));
+      const better = (x: number, o: number) => (higher ? x > o : x < o);
+      [va, vb].forEach((v, i) => {
+        const o = i === 0 ? vb : va;
+        const cx = i === 0 ? colX[0] + colW / 2 - 40 : colX[1] + colW / 2 + 40;
+        parts.push(text(this, cx, y + 18, `${v}`, 24, better(v, o) ? GOOD : COLOR.ink, { fontStyle: better(v, o) ? '900' : 'normal' }).setOrigin(0.5));
+      });
+      y += 50;
+    }
+    parts.push(text(this, width / 2, y + 4, '초록 = 더 좋은 쪽 (소환수치는 낮을수록 가벼움)', 16, COLOR.muted).setOrigin(0.5));
+    y += 36;
+    // 이동 주사위 · 어빌리티 · 가진 카드
+    pair.forEach((c, i) => {
+      let cy = y;
+      const ab = abilityText(c);
+      const lines = [
+        [`이동 주사위 ${moveDiceText(c)}`, COLOR.ink, 17, 'normal'],
+        [`「${ab.name}」`, '#8fd3ff', 19, 'bold'],
+      ] as const;
+      for (const [s, col, size, weight] of lines) {
+        const t = text(this, colX[i], cy, s, size, col, { fontStyle: weight, wordWrap: { width: colW, useAdvancedWrap: true } });
+        parts.push(t);
+        cy += t.height + 6;
+      }
+      const sum = text(this, colX[i], cy, ab.summary, 16, COLOR.muted, { wordWrap: { width: colW, useAdvancedWrap: true } });
+      parts.push(sum);
+      cy += sum.height + 10;
+      const have = save.cards[c.id] ?? 0;
+      const mine = save.chessmen[c.id];
+      parts.push(fitText(text(this, colX[i], cy, `${have ? `가진 카드 ${have}/${MAX_COPIES}` : '가진 카드 없음'}${mine ? ` · ${mine.games}판 ${mine.wins}승` : ''}`, 16, have ? COLOR.ink : COLOR.muted), colW));
+    });
+    const half = (pw - 52) / 2;
+    parts.push(button(this, px + 20, py + ph - 84, '오른쪽 바꾸기', () => this.startCompare(a), { w: half, h: 64, color: 0x2f6fd6, align: 'center', size: 19 }));
+    parts.push(button(this, px + 32 + half, py + ph - 84, '닫기', () => this.closeDetail(), { w: half, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
     this.detail = this.add.container(0, 0, parts).setDepth(100);
   }
 
