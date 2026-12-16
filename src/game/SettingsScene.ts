@@ -1,8 +1,11 @@
 import { GameObjects, Scene } from 'phaser';
-import { appInstall, haptics } from './device';
+import { appInstall, haptics, shareText } from './device';
+import { sendTransfer, serverUrl, takeTransfer } from './net';
+import { textInput } from './textInput';
+import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
 import { LOBBY_KEY } from './LobbyScene';
 import { sfx } from './sfx';
-import { loadSpeed, storeSpeed, storeTipsSeen } from './save';
+import { loadSave, loadSpeed, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
@@ -14,6 +17,7 @@ const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', '
  */
 export class SettingsScene extends Scene {
   private panel!: GameObjects.Container;
+  private busy = false;
 
   constructor() {
     super('settings');
@@ -68,11 +72,16 @@ export class SettingsScene extends Scene {
             else this.toast(instNote);
           },
     );
+    // 기록을 다른 기기로 옮기기 [제안 2026-12-16]: 계정이 생기기 전까지 코드로
+    if (serverUrl()) {
+      row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 (24시간)', () => void this.sendMove());
+      row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿈', () => this.askMove());
+    }
     y += 24;
     c.add(text(this, 20, y, '이 기기에 저장된 것', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     c.add(
-      text(this, 20, y, '연대기·등유 지갑·칭호·가진 카드, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 다른 기기와는 나누지 않아요 (계정 저장은 서버 단계).', 17, COLOR.muted, {
+      text(this, 20, y, '연대기·등유 지갑·칭호·가진 카드, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 다른 기기로는 위 「코드 받기」로 옮겨요 (계정 저장은 서버 단계).', 17, COLOR.muted, {
         wordWrap: { width: W - 40, useAdvancedWrap: true },
         lineSpacing: 6,
       }),
@@ -85,6 +94,108 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const t = text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(50);
     this.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 400, onComplete: () => t.destroy() });
+  }
+
+  /** 창 하나 (가운데 상자 + 바깥 누르면 닫힘). 닫는 함수와 상자 위쪽 y를 돌려줌 */
+  private dialog(h: number): { c: GameObjects.Container; top: number; close: () => void } {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
+    const box = this.add.rectangle(W / 2, H / 2, 640, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const c = this.add.container(0, 0, [shade, box]).setDepth(60);
+    const close = () => c.destroy();
+    shade.on('pointerdown', close);
+    return { c, top: H / 2 - h / 2, close };
+  }
+
+  /** 이 기기의 기록을 서버에 맡기고 코드를 보여 줌 */
+  private async sendMove(): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    this.toast('기록을 올리는 중…');
+    let code: string;
+    try {
+      code = await sendTransfer(packTransfer((k) => localStorage.getItem(k)));
+    } catch (err) {
+      this.toast(`코드를 받지 못했어요 — ${(err as Error).message}`);
+      return;
+    } finally {
+      this.busy = false;
+    }
+    const W = this.scale.width;
+    const { c, top, close } = this.dialog(430);
+    c.add(text(this, W / 2, top + 50, '옮기기 코드', 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    c.add(text(this, W / 2, top + 125, showCode(code), 64, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    c.add(
+      text(this, W / 2, top + 225, '새 기기에서 설정 → 「다른 기기에서 가져오기」에\n이 코드를 넣어 주세요. 24시간 동안 쓸 수 있어요.\n이 기기의 기록은 그대로 남아요.', 19, COLOR.ink, { align: 'center', lineSpacing: 6 }).setOrigin(0.5),
+    );
+    c.add(
+      button(this, W / 2 - 290, top + 320, '코드 보내기', () => {
+        void shareText('굴려라 기사단 기록 옮기기', `굴려라 기사단 기록 옮기기 코드: ${showCode(code)} (24시간)`, 'https://h0623-dev.github.io/dice-board-rpg/').then((how) => {
+          if (how === 'copied') this.toast('코드를 복사했어요');
+        });
+      }, { w: 280, h: 64, align: 'center' }),
+    );
+    c.add(button(this, W / 2 + 10, top + 320, '닫기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
+  }
+
+  /** 코드를 넣고 기록을 받아 옴 */
+  private askMove(): void {
+    const W = this.scale.width;
+    const { c, top, close } = this.dialog(360);
+    c.add(text(this, W / 2, top + 50, '받은 옮기기 코드 (8자)', 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
+    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12 });
+    input.field.style.textAlign = 'center';
+    input.field.style.fontSize = '28px';
+    input.field.autocapitalize = 'characters';
+    c.add(input);
+    const note = text(this, W / 2, top + 192, '', 18, COLOR.muted, { align: 'center' }).setOrigin(0.5);
+    c.add(note);
+    const go = async () => {
+      const code = normalizeCode(input.field.value);
+      if (!TRANSFER_CODE.test(code)) return void note.setText('코드는 영문·숫자 8자예요');
+      if (this.busy) return;
+      this.busy = true;
+      note.setText('받는 중…');
+      const v = await takeTransfer(code);
+      this.busy = false;
+      if (typeof v === 'string') return void note.setText(v);
+      close();
+      this.confirmMove(v);
+    };
+    input.field.addEventListener('keydown', (e) => e.key === 'Enter' && void go());
+    c.add(button(this, W / 2 - 290, top + 250, '받기', () => void go(), { w: 280, h: 64, align: 'center' }));
+    c.add(button(this, W / 2 + 10, top + 250, '그만두기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
+    input.field.focus();
+  }
+
+  /** 받은 기록 요약을 보여 주고 바꿀지 한 번 더 묻기 */
+  private confirmMove(data: TransferData): void {
+    const W = this.scale.width;
+    const got = summarizeTransfer(data);
+    const mine = loadSave();
+    const { c, top, close } = this.dialog(420);
+    c.add(text(this, W / 2, top + 50, '받은 기록', 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    c.add(fitText(text(this, W / 2, top + 105, `${got.name || '이름 없음'} · ${got.games}판 ${got.wins}승`, 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), 580));
+    c.add(text(this, W / 2, top + 150, `등유 ${got.oil} · 가진 카드 ${got.cards}장`, 20, COLOR.ink).setOrigin(0.5));
+    c.add(
+      text(this, W / 2, top + 225, `이 기기의 기록(${mine.games}판, 등유 ${mine.oil})을\n받은 기록으로 바꿀까요? 되돌릴 수 없어요.`, 19, COLOR.ink, { align: 'center', lineSpacing: 6 }).setOrigin(0.5),
+    );
+    c.add(
+      button(this, W / 2 - 290, top + 310, '바꾸기', () => {
+        try {
+          applyTransfer(data, (k, v) => localStorage.setItem(k, v), (k) => localStorage.removeItem(k));
+        } catch {
+          close();
+          this.toast('이 기기에 저장하지 못했어요 (저장 공간)');
+          return;
+        }
+        this.registry.remove(LOBBY_KEY);
+        // 소리·진동 켬끔 같은 기억해 둔 값을 새로 읽도록 다시 엶
+        location.reload();
+      }, { w: 280, h: 64, color: 0xb23a48, align: 'center' }),
+    );
+    c.add(button(this, W / 2 + 10, top + 310, '그만두기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
   }
 
   /** 지우기는 한 번 더 묻기 (되돌릴 수 없음) */

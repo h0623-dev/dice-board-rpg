@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
+import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, parseTransferIndex, pruneTransfers } from '../../src/net/transfer';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
 import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
@@ -26,7 +27,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
@@ -78,6 +79,7 @@ export class Lobby extends DurableObject<Env> {
     }
     if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
     if (url.pathname === '/replay') return this.sharedReplay(req, url);
+    if (url.pathname === '/move') return this.move(req, url);
     const a = accept(req);
     if (a instanceof Response) return a;
     const { client, name, socket } = a;
@@ -129,6 +131,40 @@ export class Lobby extends DurableObject<Env> {
     await store.put('rep-index', keep);
     if (drop.length) await store.delete(drop.slice(0, 128).map((x) => `rep:${x}`));
     return json({ id });
+  }
+
+  /** 기록을 다른 기기로 옮기기 [제안]: POST /move {data} → {code}, GET /move?code= → {data} (24시간 동안) */
+  async move(req: Request, url: URL): Promise<Response> {
+    const store = this.ctx.storage;
+    if (req.method === 'GET') {
+      const code = url.searchParams.get('code') ?? '';
+      if (!TRANSFER_CODE.test(code)) return json({ error: '코드는 8자예요 (영문·숫자)' }, 400);
+      const index = parseTransferIndex(await store.get('move-index'));
+      const item = index.find((x) => x.code === code);
+      const data = item ? await store.get(`move:${code}`) : undefined;
+      if (!item || !data || Date.now() - item.at > TRANSFER_TTL) return json({ error: '없거나 24시간이 지난 코드예요' }, 404);
+      return json({ data });
+    }
+    if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
+    const raw = await req.text();
+    if (raw.length > TRANSFER_BYTES + 10_000) return json({ error: '기록이 너무 큽니다' }, 413);
+    let v: { data?: unknown };
+    try {
+      v = JSON.parse(raw);
+    } catch {
+      return json({ error: '글 모양이 틀렸습니다' }, 400);
+    }
+    const data = checkTransfer(v.data);
+    if (typeof data === 'string') return json({ error: data }, 400);
+    const now = Date.now();
+    const index = parseTransferIndex(await store.get('move-index'));
+    let code = codeFrom(crypto.getRandomValues(new Uint8Array(8)));
+    while (index.some((x) => x.code === code)) code = codeFrom(crypto.getRandomValues(new Uint8Array(8)));
+    const { keep, drop } = pruneTransfers([...index, { code, at: now }], now);
+    await store.put(`move:${code}`, data);
+    await store.put('move-index', keep);
+    if (drop.length) await store.delete(drop.slice(0, 128).map((x) => `move:${x}`));
+    return json({ code });
   }
 
   /** GET /daily?day=&client= → 순위표. POST /daily {day, client, name, actions} → 확인 뒤 올리고 순위표 */

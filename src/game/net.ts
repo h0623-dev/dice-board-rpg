@@ -1,4 +1,5 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
+import { checkTransfer, type TransferData } from '../net/transfer';
 import type { Action, ReplayRecord } from '../rules';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
@@ -69,6 +70,19 @@ export async function shareReplay(record: ReplayRecord): Promise<string> {
   return watchUrl(location.href, v.id);
 }
 
+/** 이 기기의 기록을 서버에 맡기고 옮기기 코드를 받음 [제안]. 안 되면 까닭 글을 던짐 */
+export async function sendTransfer(data: TransferData): Promise<string> {
+  const v = await dailyFetch<{ code: string }>('/move', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ data }) });
+  if (typeof v === 'string') throw new Error(v);
+  return v.code;
+}
+
+/** 옮기기 코드로 기록 받기 (24시간 동안 몇 번이든). 안 되면 까닭 글 */
+export async function takeTransfer(code: string): Promise<TransferData | string> {
+  const v = await dailyFetch<{ data: unknown }>(`/move?${query({ code })}`);
+  return typeof v === 'string' ? v : checkTransfer(v.data);
+}
+
 /** 맡겨 둔 판 기록 받기 */
 export async function getSharedReplay(id: string): Promise<ReplayRecord | string> {
   const v = await dailyFetch<{ record: ReplayRecord }>(`/replay?${query({ id })}`);
@@ -102,7 +116,7 @@ async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | stri
   try {
     const res = await fetch(`${base.replace(/\/$/, '')}${path}`, init);
     const v = (await res.json()) as T & { error?: string };
-    if (!res.ok || v.error) return v.error ?? '순위표를 받지 못했습니다';
+    if (!res.ok || v.error) return v.error ?? '서버에서 받지 못했습니다';
     return v;
   } catch {
     return '서버에 닿지 않습니다';
