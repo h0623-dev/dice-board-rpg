@@ -64,6 +64,11 @@ interface LobbyState {
 }
 
 const SLOT_NAMES: Record<Slot, string> = { attack: '공격', defense: '방어', intellect: '지력' };
+/** 자리 색 [제안 2026-12-17]: 편성 화면에서 자리를 한눈에 (공격 빨강 · 방어 파랑 · 지력 보라) */
+const SLOT_COLORS: Record<Slot, number> = { attack: 0xc8443a, defense: 0x3a72c8, intellect: 0x8a52c0 };
+const SLOT_INK: Record<Slot, string> = { attack: '#ff9a8a', defense: '#9cc4ff', intellect: '#d2a8ff' };
+/** 자리마다 전투에서 하는 일 [원작] */
+const SLOT_ROLES: Record<Slot, string> = { attack: '공격할 때 굴림', defense: '방어할 때 굴림', intellect: '최종값에 더함' };
 const KIND_NAMES: Record<SeatKind, string> = { human: '사람', bot: '봇', empty: '빈 자리' };
 const KIND_COLORS: Record<SeatKind, number> = { human: COLOR.button, bot: 0x2f6fd6, empty: COLOR.subtle };
 const NEXT_KIND: Record<SeatKind, SeatKind> = { human: 'bot', bot: 'empty', empty: 'human' };
@@ -415,7 +420,7 @@ export class LobbyScene extends Scene {
       );
     }
     parts.push(
-      text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나, 2명은 공격+방어, 3명은 공격+방어+지력`, 17, COLOR.muted, {
+      text(this, 18, 72, `체스맨 최대 ${MAX_DEPLOY}장 · 한 팀 최대 3명. 혼자면 아무 칸이나(공격·방어 모두 자기 수치), 2명은 공격+방어, 3명은 공격+방어+지력`, 17, COLOR.muted, {
         wordWrap: { width: W - 36, useAdvancedWrap: true },
       }),
     );
@@ -425,7 +430,11 @@ export class LobbyScene extends Scene {
     const boxW = 196;
     const rowY = (r: number) => 150 + r * 196;
     const boxH = 186;
-    SLOT_ORDER.forEach((slot, j) => parts.push(text(this, colX(j) + boxW / 2, 136, SLOT_NAMES[slot], 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0.5)));
+    // 자리 머리표: 자리 색 띠 + 이름 + 전투에서 하는 일
+    SLOT_ORDER.forEach((slot, j) => {
+      parts.push(this.add.rectangle(colX(j), 120, boxW, 26, SLOT_COLORS[slot], 0.9).setOrigin(0));
+      parts.push(text(this, colX(j) + boxW / 2, 133, `${SLOT_NAMES[slot]} · ${SLOT_ROLES[slot]}`, 17, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
+    });
     const units = unitsFromGrid(this.grid);
     this.grid.forEach((row, r) => {
       const y = rowY(r);
@@ -436,7 +445,7 @@ export class LobbyScene extends Scene {
         const label = members.length === 1 ? '혼자' : `${members.length}명`;
         parts.push(text(this, 14, y + 40, `${label}\n이동\n${two ? '4면체 2개' : '6면체 1개'}`, 17, COLOR.muted, { lineSpacing: 4, wordWrap: { width: 90 } }));
       }
-      SLOT_ORDER.forEach((slot, j) => parts.push(...this.slotBox(row[j], slot, colX(j), y, boxW, boxH, cap, () => this.openPicker(r, j))));
+      SLOT_ORDER.forEach((slot, j) => parts.push(...this.slotBox(row[j], slot, colX(j), y, boxW, boxH, cap, () => this.openPicker(r, j), members.length === 1)));
     });
 
     // 합계와 문제
@@ -508,21 +517,38 @@ export class LobbyScene extends Scene {
   }
 
   /** 편성 칸 하나: 비었으면 「+ 넣기」, 차 있으면 카드 그림·이름·수치 */
-  private slotBox(id: string | null, slot: Slot, x: number, y: number, w: number, h: number, cap: number | null, onTap: () => void): GameObjects.GameObject[] {
+  private slotBox(id: string | null, slot: Slot, x: number, y: number, w: number, h: number, cap: number | null, onTap: () => void, solo = false): GameObjects.GameObject[] {
     const out: GameObjects.GameObject[] = [];
     if (!id) {
-      out.push(this.add.rectangle(x, y, w, h, 0x2a1a10, 0.9).setOrigin(0).setStrokeStyle(2, COLOR.line, 0.7));
-      out.push(text(this, x + w / 2, y + h / 2 - 16, '+', 44, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
-      out.push(text(this, x + w / 2, y + h / 2 + 26, `${SLOT_NAMES[slot]} 넣기`, 17, COLOR.muted).setOrigin(0.5));
+      out.push(this.add.rectangle(x, y, w, h, 0x2a1a10, 0.9).setOrigin(0).setStrokeStyle(2, SLOT_COLORS[slot], 0.45));
+      out.push(text(this, x + w / 2, y + h / 2 - 24, '+', 44, SLOT_INK[slot], { fontStyle: 'bold' }).setOrigin(0.5));
+      out.push(text(this, x + w / 2, y + h / 2 + 16, `${SLOT_NAMES[slot]} 넣기`, 18, SLOT_INK[slot], { fontStyle: 'bold' }).setOrigin(0.5));
+      out.push(text(this, x + w / 2, y + h / 2 + 44, SLOT_ROLES[slot], 17, COLOR.muted).setOrigin(0.5));
     } else {
       const c = chessman(id);
       out.push(this.add.rectangle(x, y, w, h, COLOR.panelDark).setOrigin(0));
       out.push(...chessmanPortrait(this, id, x, y, w, 112));
+      // 그림 위 왼쪽에 자리 표 (혼자면 공격·방어 모두)
+      const tag = solo ? '혼자 · 공격+방어' : `${SLOT_NAMES[slot]} 자리`;
+      const tagText = text(this, x + 10, y + 6, tag, 17, '#ffffff', { fontStyle: 'bold' });
+      out.push(this.add.rectangle(x + 4, y + 4, tagText.width + 12, 26, solo ? 0x6a4a18 : SLOT_COLORS[slot], 0.92).setOrigin(0), tagText);
       out.push(fitText(text(this, x + 8, y + 116, personalName(c.name), 19, COLOR.ink, { fontStyle: 'bold' }), w - 16));
-      out.push(fitText(text(this, x + 8, y + 142, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move}`, 17, COLOR.muted), w - 16));
+      // 이 자리에서 쓰는 수치는 자리 색으로 크게, 나머지는 흐리게
+      const used: Slot[] = solo ? ['attack', 'defense'] : [slot];
+      const statOf: Record<Slot, [string, number]> = { attack: ['공', c.attack], defense: ['방', c.defense], intellect: ['지', c.intellect] };
+      let sx = x + 8;
+      for (const s of SLOT_ORDER) {
+        const on = used.includes(s);
+        const t = text(this, sx, y + 141, `${statOf[s][0]}${statOf[s][1]}`, on ? 19 : 17, on ? SLOT_INK[s] : COLOR.muted, { fontStyle: on ? 'bold' : 'normal' });
+        out.push(t);
+        sx += t.width + 10;
+      }
+      out.push(text(this, sx, y + 142, `이${c.move}`, 17, COLOR.muted));
       const over = !withinCap(c, cap);
       out.push(text(this, x + 8, y + 163, `소환수치 ${summonCost(c)}${over ? ' 초과' : ''}`, 17, over ? BAD : COLOR.gold, { fontStyle: 'bold' }));
       out.push(this.add.rectangle(x, y, w, h).setOrigin(0).setStrokeStyle(2, over ? 0xff6a5a : ATTR_COLORS[c.attribute]));
+      // 아래 자리 색 띠
+      out.push(this.add.rectangle(x, y + h - 5, w, 5, solo ? 0x6a4a18 : SLOT_COLORS[slot]).setOrigin(0));
     }
     const hit = this.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
     hit.on('pointerup', onTap);
@@ -548,7 +574,8 @@ export class LobbyScene extends Scene {
     parts.push(list);
     // 머리 줄은 목록 위에 덮음 (밀어 올린 카드가 비치지 않게)
     parts.push(this.add.rectangle(0, 0, W, PICK_TOP - 8, COLOR.bg).setOrigin(0).setInteractive());
-    parts.push(text(this, 18, 30, `팀 ${r + 1} · ${SLOT_NAMES[slot]} 자리`, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    const head = text(this, 18, 30, `팀 ${r + 1} · ${SLOT_NAMES[slot]} 자리`, 26, SLOT_INK[slot], { fontStyle: '900' }).setOrigin(0, 0.5);
+    parts.push(head, fitText(text(this, 30 + head.width, 32, `(${SLOT_ROLES[slot]})`, 18, COLOR.muted).setOrigin(0, 0.5), W - 190 - head.width));
     parts.push(button(this, W - 130, 8, '닫기', () => this.closePicker(), { w: 118, h: 48, size: 20, align: 'center', color: COLOR.subtle }));
     const note = full ? `체스맨이 이미 ${MAX_DEPLOY}장이에요. 다른 칸을 비우고 넣어 주세요` : cap === null ? '기본은 소환수치 낮은 순 · 상한 없음' : `기본은 소환수치 낮은 순 · 1장당 ${cap} 이하만 고를 수 있어요`;
     parts.push(fitText(text(this, 18, 62, note, 17, full ? BAD : COLOR.muted), W - 36));
