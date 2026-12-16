@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -34,7 +35,7 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setUserAgentString(s.getUserAgentString() + " DiceKnightsApp/0.1");
+        s.setUserAgentString(s.getUserAgentString() + " DiceKnightsApp/0.2");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @SuppressWarnings("deprecation")
@@ -95,10 +96,19 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
-        if (code == KeyEvent.KEYCODE_BACK && web.canGoBack()) {
-            web.goBack();
-            return true;
-        }
-        return super.onKeyDown(code, e);
+        if (code != KeyEvent.KEYCODE_BACK) return super.onKeyDown(code, e);
+        // 게임에 먼저 물어봄: 창 닫기·이전 화면은 게임이 처리 (true), 처음 화면에서 두 번째 누르면 false → 앱을 뒤로 보냄
+        web.evaluateJavascript("(function(){try{return window.dbrBack?String(window.dbrBack()):'none'}catch(x){return 'none'}})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String r) {
+                if (r != null && r.contains("true")) return;
+                if (r != null && r.contains("none") && web.canGoBack()) {
+                    web.goBack();
+                    return;
+                }
+                moveTaskToBack(true);
+            }
+        });
+        return true;
     }
 }

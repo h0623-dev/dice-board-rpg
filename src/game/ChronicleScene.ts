@@ -9,6 +9,7 @@ import { chessmanFace } from './portrait';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 const TOP = 84;
 
@@ -208,6 +209,7 @@ export class ChronicleScene extends Scene {
 
     // 머리 줄 (목록 위에 덮음)
     this.add.rectangle(0, 0, W, TOP, COLOR.bg).setOrigin(0).setDepth(10);
+    onBack(this, () => this.scene.start('title'));
     button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 138, 42, '내 연대기', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
     text(this, W - 16, 42, signedIn() ? '구글 계정에도 저장' : '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);

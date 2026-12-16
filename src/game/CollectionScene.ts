@@ -6,6 +6,7 @@ import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './ches
 import { chessmanPortrait } from './portrait';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 type Filter = 'all' | ChessmanDef['tier'];
 
@@ -50,6 +51,7 @@ export class CollectionScene extends Scene {
     this.grid = this.add.container(0, 0);
     // 머리 줄은 목록 위에 덮어 (밀어 올린 카드가 비쳐 보이지 않게)
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    onBack(this, () => this.scene.start('title'));
     button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 138, 38, `불씨 명부 ${CHESSMEN.length}명`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
     button(this, this.scale.width - 162, 12, '불씨 보관소', () => this.scene.start('shop', { back: 'collection' }), { w: 150, h: 52, size: 19, align: 'center', color: 0x6a4a18 }).setDepth(11);

@@ -35,6 +35,7 @@ import { chessmanPortrait } from './portrait';
 import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 type Tab = 'owned' | 'basic' | 'normal' | 'hero' | 'wish';
 export interface ShopData {
@@ -107,6 +108,7 @@ export class ShopScene extends Scene {
 
     const h = this.head;
     h.removeAll(true);
+    onBack(this, () => this.scene.start(this.back));
     h.add(button(this, 12, 12, '◀ 돌아가기', () => this.scene.start(this.back), { w: 150, h: 52, color: COLOR.subtle, align: 'center', size: 19 }));
     h.add(text(this, 178, 38, '불씨 보관소', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     h.add(text(this, W - 18, 38, `등유 ${save.oil}`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));

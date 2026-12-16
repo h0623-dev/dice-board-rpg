@@ -2,8 +2,8 @@
 <!-- 안드로이드 앱 포장 [제안 2026-12-17]: 공개 사이트를 전체 화면 웹뷰로 여는 얇은 앱 (tools/build-apk.sh) -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.h0623dev.diceknights"
-    android:versionCode="1"
-    android:versionName="0.1.0">
+    android:versionCode="2"
+    android:versionName="0.2.0">
     <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

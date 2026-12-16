@@ -8,6 +8,7 @@ import { loadSave } from './save';
 import { textInput } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
 import { COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 const LIST_TOP = 198;
 const FILTER_KEY = 'dbr-room-filter';
@@ -111,11 +112,13 @@ export class OnlineLobbyScene extends Scene {
     };
     box.field.addEventListener('keydown', (e) => e.key === 'Enter' && go());
     button(this, 60, H / 2 + 30, '들어가기', go, { w: W - 120, h: 64, size: 24, align: 'center' });
+    onBack(this, () => this.scene.start('title'));
     button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
   private notice(msg: string): void {
     const { width: W, height: H } = this.scale;
+    onBack(this, () => this.scene.start('title'));
     button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, W / 2, H / 2, msg, 22, COLOR.ink, { align: 'center', lineSpacing: 10 }).setOrigin(0.5);
   }
@@ -126,6 +129,7 @@ export class OnlineLobbyScene extends Scene {
   private drawStatic(): void {
     const { width: W, height: H } = this.scale;
     this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0).setDepth(-1);
+    onBack(this, () => this.leave());
     button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     button(this, 12, 76, '방 만들기', () => this.createDialog(), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });

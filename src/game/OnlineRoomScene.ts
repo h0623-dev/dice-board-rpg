@@ -39,6 +39,7 @@ import { loadSave } from './save';
 import { loadFriends } from './friends';
 import { textInput } from './textInput';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 const BAD = '#ff8a8a';
 const OK = '#9be37a';
@@ -125,6 +126,7 @@ export class OnlineRoomScene extends Scene {
     const { width: W } = this.scale;
     const c = this.body;
     c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
+    onBack(this, () => this.leave());
     c.add(button(this, 10, 8, '◀ 나가기', () => this.leave(), { w: 130, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     if (!v) {
       c.add(text(this, W / 2, 200, s.status === 'closed' ? '연결이 끊겼어요' : '방에 들어가는 중…', 22, COLOR.ink).setOrigin(0.5));

@@ -54,6 +54,7 @@ import type { FieldData } from './FieldScene';
 import { ONLINE_UNITS_KEY } from './net';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text } from './theme';
+import { onBack } from './backKey';
 
 /** 대기방 설정을 판이 끝나고 돌아와도 그대로 두려고 registry에 보관 */
 export const LOBBY_KEY = 'lobby-state';
@@ -172,6 +173,7 @@ export class LobbyScene extends Scene {
     const limit = room.mode === 'solo' ? MAX_PLAYERS : MODE_SIZE[room.mode];
 
     c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
+    onBack(this, () => this.scene.start('title'));
     c.add(button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     c.add(text(this, 136, 32, '대기방', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(text(this, W - 16, 32, `인원 ${active.length}/${limit}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));

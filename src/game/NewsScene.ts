@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { NEWS, markNewsSeen } from './news';
 import { COLOR, button, text } from './theme';
+import { onBack } from './backKey';
 
 const TOP = 84;
 
@@ -22,6 +23,7 @@ export class NewsScene extends Scene {
     this.add.rectangle(0, 0, W, H, COLOR.bg).setOrigin(0);
     this.list = this.add.container(0, 0);
     this.add.rectangle(0, 0, W, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    onBack(this, () => this.scene.start('title'));
     button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 160, 38, '업데이트 소식', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
 

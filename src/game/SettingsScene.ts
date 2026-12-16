@@ -10,6 +10,7 @@ import { LOBBY_KEY } from './LobbyScene';
 import { SFX_VOLUMES, sfx } from './sfx';
 import { loadSave, loadSpeed, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 /** 날짜·시각 짧게: 12월 16일 21:30 */
 function when(at: number): string {
@@ -37,6 +38,7 @@ export class SettingsScene extends Scene {
   create(): void {
     const { width: W } = this.scale;
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
+    onBack(this, () => this.scene.start('title'));
     button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 });
     text(this, 138, 42, '설정', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     this.panel = this.add.container(0, 0);

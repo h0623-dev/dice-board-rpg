@@ -2,6 +2,7 @@ import { Display, GameObjects, Scene } from 'phaser';
 import { GUIDE_SECTIONS, ITEMS, TILE_HELP, TILE_KINDS, TILE_NAMES, plainWinChance } from '../rules';
 import { assetId } from './assets';
 import { COLOR, button, fitText, text } from './theme';
+import { onBack } from './backKey';
 
 type Tab = 'rules' | 'tiles' | 'cards' | 'calc';
 const TOP = 150;
@@ -37,6 +38,7 @@ export class GuideScene extends Scene {
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0).setInteractive();
     this.list = this.add.container(0, 0);
     this.add.rectangle(0, 0, W, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    onBack(this, () => this.close());
     button(this, 12, 12, this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 160, 38, '규칙 안내', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
