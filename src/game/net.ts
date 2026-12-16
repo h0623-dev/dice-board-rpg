@@ -262,6 +262,8 @@ export class LobbySession {
   error = '';
   /** 들어갈 방 (만들기·빠른 입장의 답) */
   go: { roomId: string; password?: string } | null = null;
+  /** 누가 나를 방으로 불렀나 [제안] (대기실 화면에서 물음) */
+  invite: Extract<LobbyOut, { t: 'invite' }> | null = null;
   private link: Link<LobbyIn, LobbyOut>;
   private listeners = new Set<Listener>();
 
@@ -291,6 +293,9 @@ export class LobbySession {
         break;
       case 'go':
         this.go = { roomId: m.roomId, ...(m.password ? { password: m.password } : {}) };
+        break;
+      case 'invite':
+        this.invite = m;
         break;
       case 'error':
         this.error = m.text;

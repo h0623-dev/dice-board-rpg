@@ -79,7 +79,12 @@ export interface GameStart {
   series?: Series;
 }
 
-export type LobbyIn = { t: 'chat'; text: string; to?: string } | { t: 'create'; title: string; password?: string } | { t: 'quick' };
+export type LobbyIn =
+  | { t: 'chat'; text: string; to?: string }
+  | { t: 'create'; title: string; password?: string }
+  | { t: 'quick' }
+  /** 대기실에 있는 사람을 내 방으로 부름 [제안] (비밀방이면 비밀번호도 함께) */
+  | { t: 'invite'; to: string; roomId: string; password?: string };
 
 export type LobbyOut =
   | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[]; badges?: Record<string, string> }
@@ -87,6 +92,8 @@ export type LobbyOut =
   | { t: 'users'; users: string[]; badges?: Record<string, string> }
   | { t: 'chat'; line: ChatLine }
   | { t: 'go'; roomId: string; password?: string }
+  /** 누가 나를 방으로 부름 [제안] */
+  | { t: 'invite'; from: string; roomId: string; number: number; title: string; password?: string }
   | { t: 'error'; text: string };
 
 export type RoomIn =

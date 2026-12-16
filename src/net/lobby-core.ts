@@ -14,11 +14,14 @@ export interface LobbyHooks {
 
 const CHAT_GAP = 400;
 const CREATE_GAP = 3_000;
+/** 같은 사람이 부르기를 보내는 간격 */
+const INVITE_GAP = 2_000;
 
 interface User {
   name: string;
   lastChat: number;
   lastCreate: number;
+  lastInvite?: number;
   /** 대표 칭호 이름 */
   badge: string;
 }
@@ -77,6 +80,17 @@ export class LobbyCore {
         const title = cleanChat(msg.title, TITLE_MAX) || `${u.name}의 방`;
         const password = cleanText(msg.password, NAME_MAX);
         return this.create(client, title, password);
+      }
+      case 'invite': {
+        const to = cleanChat(msg.to, NAME_MAX);
+        const room = typeof msg.roomId === 'string' ? this.rooms.get(msg.roomId) : undefined;
+        if (!room) return this.hooks.send(client, { t: 'error', text: '방을 찾지 못했습니다' });
+        const target = [...this.users.entries()].find(([, x]) => x.name === to);
+        if (!target || target[0] === client) return this.hooks.send(client, { t: 'error', text: `${to} 님은 대기실에 없습니다` });
+        if (now - (u.lastInvite ?? 0) < INVITE_GAP) return this.hooks.send(client, { t: 'error', text: '잠시 뒤에 다시 불러 주세요' });
+        u.lastInvite = now;
+        const password = room.locked ? cleanText(msg.password, NAME_MAX) : '';
+        return this.hooks.send(target[0], { t: 'invite', from: u.name, roomId: room.id, number: room.number, title: room.title, ...(password ? { password } : {}) });
       }
       case 'quick': {
         const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client));

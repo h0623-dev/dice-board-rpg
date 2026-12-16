@@ -30,6 +30,7 @@ import { shareText } from './device';
 import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
+import { loadFriends } from './friends';
 import { textInput } from './textInput';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
 
@@ -81,7 +82,17 @@ export class OnlineRoomScene extends Scene {
     this.chatInput = input;
     button(this, W - 128, H - 160, '보내기', sendChat, { w: 116, h: 56, size: 19, align: 'center' });
     this.off = s.on(() => this.draw());
-    this.events.once('shutdown', () => this.off?.());
+    // 부르기에 대한 대기실의 답(예: 그 사람이 나감)도 여기서 보임
+    const lobby = online.lobby;
+    const offLobby = lobby?.on(() => {
+      if (!lobby.error) return;
+      this.toast(lobby.error);
+      lobby.error = '';
+    });
+    this.events.once('shutdown', () => {
+      this.off?.();
+      offLobby?.();
+    });
     this.draw();
   }
 
@@ -115,7 +126,7 @@ export class OnlineRoomScene extends Scene {
     }
     c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 420));
     c.add(text(this, W - 128, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    c.add(button(this, W - 116, 8, '초대 ↗', () => void this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a }));
+    c.add(button(this, W - 116, 8, '초대 ↗', () => this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a }));
     // 처음 들어와 편성이 비었으면 가진 카드로 자동 편성
     const me = v.seats.find((x) => x.you);
     if (me && me.units.length === 0 && !this.sentAuto) {
@@ -324,7 +335,52 @@ export class OnlineRoomScene extends Scene {
   }
 
   /** 초대 주소 보내기: 휴대폰은 공유 창, 아니면 복사. 받은 사람이 열면 이 방으로 바로 들어옴 [제안] */
-  private async invite(): Promise<void> {
+  /** 초대: 대기실에 있는 사람(친구 먼저)을 부르기 + 주소 공유 [제안] */
+  private invite(): void {
+    const v = this.session.view;
+    if (!v) return;
+    const lobby = online.lobby;
+    const inRoom = new Set([...v.seats.map((x) => x.name), ...(v.spectators ?? [])]);
+    const friends = loadFriends();
+    const people = lobby && lobby.status === 'open' ? lobby.users.filter((u) => u !== lobby.name && !inRoom.has(u)) : [];
+    if (!people.length) return void this.shareInvite();
+    people.sort((a, b) => Number(friends.includes(b)) - Number(friends.includes(a)) || a.localeCompare(b));
+    const rows = people.slice(0, 8);
+    const called = new Set<string>();
+    const { width: W, height: H } = this.scale;
+    this.closeCards();
+    this.chatInput?.setVisible(false);
+    const c = this.add.container(0, 0).setDepth(70);
+    const close = () => {
+      c.destroy();
+      this.chatInput?.setVisible(true);
+    };
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', close));
+    const boxH = 210 + rows.length * 62;
+    const y0 = (H - boxH) / 2;
+    c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(text(this, 40, y0 + 34, '대기실에서 부르기', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    c.add(button(this, W - 132, y0 + 10, '닫기', close, { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    rows.forEach((name, i) => {
+      const y = y0 + 76 + i * 62;
+      const isFriend = friends.includes(name);
+      c.add(fitText(text(this, 40, y + 26, `${isFriend ? '★ ' : ''}${name}`, 20, COLOR.ink, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 260));
+      const b = button(this, W - 196, y, '부르기', () => {
+        if (called.has(name)) return;
+        called.add(name);
+        lobby!.send({ t: 'invite', to: name, roomId: v.id, ...(this.session.password ? { password: this.session.password } : {}) });
+        b.setAlpha(0.5);
+        this.toast(`${name} 님을 불렀어요`);
+      }, { w: 160, h: 52, size: 18, align: 'center', color: 0x2f6fd6 });
+      c.add(b);
+    });
+    c.add(button(this, 40, y0 + boxH - 86, '초대 주소 보내기 ↗', () => {
+      close();
+      void this.shareInvite();
+    }, { w: W - 80, h: 64, size: 20, align: 'center', color: 0x1f5a6a }));
+  }
+
+  private async shareInvite(): Promise<void> {
     const v = this.session.view;
     if (!v) return;
     const lock = v.locked ? ' (비밀번호도 주소에 들어 있어요)' : '';

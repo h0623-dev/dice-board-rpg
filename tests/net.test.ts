@@ -340,6 +340,26 @@ describe('온라인 대기실', () => {
     expect(l.last('a', 'users')!.users).toEqual(['아린']);
   });
 
+  it('방으로 부르기: 있는 방·있는 사람만, 비밀방은 비밀번호도 함께', async () => {
+    const l = lobby();
+    l.core.join('a', '아린');
+    l.core.join('b', '보람');
+    const room = { id: 'r9', number: 9, title: '같이 해요', mapName: '', mode: '개인전', players: 1, max: 6, cap: null, rule: '정식전', status: 'waiting' as const, locked: false };
+    await l.core.message('a', { t: 'invite', to: '보람', roomId: 'r9' });
+    expect(l.last('a', 'error')!.text).toContain('방을 찾지');
+    l.core.report('r9', room);
+    await l.core.message('a', { t: 'invite', to: '없는사람', roomId: 'r9' });
+    expect(l.last('a', 'error')!.text).toContain('없습니다');
+    await l.core.message('a', { t: 'invite', to: '보람', roomId: 'r9', password: '1234' });
+    expect(l.last('b', 'invite')).toEqual({ t: 'invite', from: '아린', roomId: 'r9', number: 9, title: '같이 해요' });
+    l.core.report('r9', { ...room, locked: true });
+    await l.core.message('a', { t: 'invite', to: '보람', roomId: 'r9', password: '1234' });
+    expect(l.last('a', 'error')!.text).toContain('잠시 뒤');
+    await l.core.message('a', { t: 'chat', text: '잠깐' });
+    await l.core.message('a', { t: 'invite', to: '보람', roomId: 'r9', password: '1234' });
+    expect(l.last('b', 'invite')!.password).toBe('1234');
+  });
+
   it('대표 칭호: 아는 칭호만 이름 옆에 붙어 접속자·방 자리에 보임', async () => {
     const l = lobby();
     l.core.join('a', '아린', 'first-light');

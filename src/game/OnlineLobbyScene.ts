@@ -1,3 +1,4 @@
+import { haptics } from './device';
 import { GameObjects, Scene } from 'phaser';
 import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/protocol';
 import { leather } from './chrome';
@@ -170,6 +171,31 @@ export class OnlineLobbyScene extends Scene {
     }
     this.drawRooms(s.rooms);
     this.drawChat(s);
+    if (s.invite) {
+      const inv = s.invite;
+      s.invite = null;
+      this.inviteDialog(inv);
+    }
+  }
+
+  /** 누가 나를 방으로 부름 [제안]: 들어가기 / 괜찮아요 */
+  private inviteDialog(inv: { from: string; roomId: string; number: number; title: string; password?: string }): void {
+    const { width: W, height: H } = this.scale;
+    this.closeDialog();
+    haptics.buzz([40, 60, 40]);
+    const c = this.add.container(0, 0).setDepth(100);
+    c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
+    c.add(this.add.rectangle(40, H / 2 - 150, W - 80, 280, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
+    const friend = loadFriends().includes(inv.from);
+    c.add(fitText(text(this, W / 2, H / 2 - 104, `${friend ? '★ ' : ''}${inv.from} 님이 부릅니다`, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), W - 120));
+    c.add(fitText(text(this, W / 2, H / 2 - 54, `${inv.number}번 방 「${inv.title}」`, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), W - 120));
+    const bw = (W - 160) / 2;
+    c.add(button(this, 70, H / 2 + 10, '들어가기', () => {
+      this.closeDialog();
+      this.enterRoom(inv.roomId, inv.password ?? '');
+    }, { w: bw, h: 64, size: 22, align: 'center' }));
+    c.add(button(this, 90 + bw, H / 2 + 10, '괜찮아요', () => this.closeDialog(), { w: bw, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
+    this.dialog = c;
   }
 
   /** 「대기 중인 방만」 단추: 누를 때마다 켬·끔 (이 기기에 저장) */
