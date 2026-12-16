@@ -1,6 +1,6 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import { checkTransfer, type TransferData } from '../net/transfer';
-import { MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord } from '../rules';
+import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord } from '../rules';
 import { notify } from './notify';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
@@ -154,7 +154,7 @@ export function serverUrl(): string {
 function myBadge(): string {
   try {
     const save = parseSave(localStorage.getItem('dbr-chronicle'));
-    return currentBadge(save, MAPS.map((m) => m.id)) ? (save.badge ?? '') : '';
+    return currentBadge(save, STORY_MAPS.map((m) => m.id)) ? (save.badge ?? '') : '';
   } catch {
     return '';
   }

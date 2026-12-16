@@ -65,6 +65,15 @@ export const CARD_ABILITY_TURNS: Partial<Record<ItemId, number>> = {
 };
 
 /** 아이템 지속 턴 [원작] */
+/**
+ * 판 길이 제한 [원작: 「시간 내 골인이 없으면 전원 몰수」, 제한 값은 자료가 없어 새로 정함 — 제안 2026-12-17].
+ * 이 바퀴를 다 돌도록 아무도 도착하지 못하면 판이 끝나고 남은 거리로 순위만 매기며 등유는 모두 몰수.
+ * 봇끼리 1,680판을 돌려 50바퀴를 넘긴 판은 0.3%
+ */
+export const ROUND_LIMIT = 50;
+/** 남은 바퀴가 이만큼일 때 진행 기록에 알림 */
+const ROUND_WARN = [10, 5, 1];
+
 const GALE_BOOTS_TURNS = 3;
 const TRUCE_TURNS = 5;
 const COLLAPSE_TURNS = 2;
@@ -149,8 +158,25 @@ function endTurn(ctx: Ctx): void {
     if (u && u.jail > 0) u.jail -= 1;
   }
   s.turn.index = (s.turn.index + 1) % s.order.length;
-  if (s.turn.index === 0) s.turn.round += 1;
+  if (s.turn.index === 0) {
+    s.turn.round += 1;
+    if (s.turn.round > ROUND_LIMIT) return timeUp(ctx);
+    const left = ROUND_LIMIT - s.turn.round + 1;
+    if (ROUND_WARN.includes(left)) emit(ctx, { type: 'setup', text: `⏳ ${left === 1 ? '마지막 바퀴입니다' : `${left}바퀴 남았습니다`} — ${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못하면 등유를 모두 몰수합니다` });
+  }
   startTurn(ctx);
+}
+
+/** 바퀴 제한 끝: 아무도 도착하지 못함 → 남은 거리로 순위, 등유 몰수 */
+function timeUp(ctx: Ctx): void {
+  const s = ctx.s;
+  s.turn.round = ROUND_LIMIT;
+  s.motion = null;
+  s.battle = null;
+  s.forfeit = true;
+  s.ranking = s.players.map((p) => p.id).sort((a, b) => playerDistance(s, a) - playerDistance(s, b) || s.order.indexOf(a) - s.order.indexOf(b));
+  s.pending = { kind: 'over' };
+  emit(ctx, { type: 'setup', text: `⌛ ${ROUND_LIMIT}바퀴가 지나도록 아무도 첫 등불 탑에 닿지 못했습니다 — 등유 전원 몰수` });
 }
 
 /** 공격 계열은 내 턴 끝, 방어 계열은 다음 내 턴 시작에 1 감소 [원작] */

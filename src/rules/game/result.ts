@@ -43,7 +43,8 @@ export function gameResult(s: GameState): ResultRow[] {
       alliance: p.alliance,
       distance: playerDistance(s, pid),
       battleWins: p.battleWins,
-      gp: Math.floor(pot * rankShare(i + 1)) + WIN_GP * p.battleWins,
+      // 바퀴 제한으로 끝난 판은 전원 몰수 [원작]
+      gp: s.forfeit ? 0 : Math.floor(pot * rankShare(i + 1)) + WIN_GP * p.battleWins,
     };
   });
 }

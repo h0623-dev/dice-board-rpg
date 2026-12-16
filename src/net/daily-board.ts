@@ -64,6 +64,7 @@ export function verifyDaily(day: string, name: string, actions: unknown): { rank
     }
   }
   if (s.pending.kind !== 'over') return '끝나지 않은 판입니다';
+  if (s.forfeit) return '아무도 도착하지 못하고 끝난 판은 순위표에 올리지 않습니다';
   const me = gameResult(s).find((r) => r.player === humans[0]);
   if (!me) return '내 자리를 찾지 못했습니다';
   return { rank: me.rank, turns: s.turn.number };

@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -84,7 +84,7 @@ export class ChronicleScene extends Scene {
     y += 128;
 
     // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
-    const feats = achievements(save, MAPS.map((m) => m.id));
+    const feats = achievements(save, STORY_MAPS.map((m) => m.id));
     add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length}) · 이룬 칭호를 누르면 대표 칭호로 달아요`, 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     const fw = Math.floor((W - 32 - 2 * 8) / 3);
@@ -99,7 +99,7 @@ export class ChronicleScene extends Scene {
       tile.setInteractive().on('pointerup', () => {
         if (this.dragMoved) return;
         if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
-        storeSave(withBadge(loadSave(), worn ? null : f.id, MAPS.map((m) => m.id)));
+        storeSave(withBadge(loadSave(), worn ? null : f.id, STORY_MAPS.map((m) => m.id)));
         this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scrollY });
       });
       add(fitText(text(this, x + fw / 2, fy + 22, `${worn ? '◆ ' : done ? '★ ' : ''}${f.name}`, 19, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
@@ -225,7 +225,7 @@ export class ChronicleScene extends Scene {
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
     const canShare = !!rec && !!serverUrl();
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });

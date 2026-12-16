@@ -30,6 +30,8 @@ export interface ChronicleEntry {
   chessmen?: string[];
   /** 최소 진행 시간보다 빨리 끝나 등유를 받지 못함 [원작] */
   short?: boolean;
+  /** 바퀴 제한으로 끝나 아무도 이기지 못하고 등유 몰수 [원작] */
+  forfeit?: boolean;
   /** 온라인 대전 판 */
   online?: boolean;
   /** 온라인 판의 다른 사람 상대 이름 (같은 편 빼고) [제안] */
@@ -197,13 +199,13 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
-  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}) };
+  return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}) };
 }
 
 /** 사람(팀전이면 사람의 편)이 이겼나 */
 export function humanWon(e: ChronicleEntry): boolean {
   const first = e.rows[0];
-  if (!first) return false;
+  if (!first || e.forfeit) return false;
   return e.team ? e.rows.some((r) => r.human && r.side === first.side) : first.human;
 }
 
@@ -279,6 +281,7 @@ export function chessmanRanking(save: ChronicleSave): { id: string; stat: Chessm
 export function chronicleLine(e: ChronicleEntry, sideNames: readonly string[]): string {
   const w = e.rows[0];
   if (!w) return '';
+  if (e.forfeit) return `${e.turns}턴을 싸웠지만 아무도 첫 등불을 밝히지 못했다`;
   const who = e.team ? `${sideNames[w.side] ?? ''} ${w.name}` : w.name;
   return `${who}, ${e.turns}턴 만에 첫 등불을 밝혔다`;
 }

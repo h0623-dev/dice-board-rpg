@@ -152,6 +152,8 @@ export interface GameState {
   itemPool: ItemId[];
   /** 전투 없음 방: 상대 유닛과 싸우지 않음 (수문장은 그대로) */
   noBattle?: boolean;
+  /** 바퀴 제한 안에 아무도 도착하지 못해 끝남 → 등유 전원 몰수 [원작: 시간 내 골인이 없으면 전원 몰수] */
+  forfeit?: boolean;
   nextId: number;
 }
 

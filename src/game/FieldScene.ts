@@ -16,7 +16,8 @@ import {
   rivalryTitle,
   addReplay,
   newAchievements,
-  MAPS,
+  STORY_MAPS,
+  ROUND_LIMIT,
   packReplay,
   replayConfig,
   type OngoingGame,
@@ -317,7 +318,7 @@ export class FieldScene extends Scene {
     const shade = this.add.rectangle(0, 0, w, h, 0x0c0705, 0.82).setOrigin(0).setInteractive();
     const parts: GameObjects.GameObject[] = [shade];
     const cy = h / 2 - 120;
-    parts.push(text(this, w / 2, cy, `제${ch.no}장`, 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    parts.push(text(this, w / 2, cy, ch.no === 0 ? '외전' : `제${ch.no}장`, 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
     parts.push(text(this, w / 2, cy + 44, ch.title, 36, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
     parts.push(fitText(text(this, w / 2, cy + 86, this.state.map.name, 19, COLOR.ink).setOrigin(0.5), w - 60));
     parts.push(this.add.rectangle(w / 2 - 120, cy + 112, 240, 2, COLOR.brass).setOrigin(0));
@@ -377,10 +378,10 @@ export class FieldScene extends Scene {
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;
     const mine = entry.rows.find((r) => r.human);
-    if (day && mine) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
+    if (day && mine && !this.state.forfeit) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
-    const feats = newAchievements(before, after, MAPS.map((m) => m.id)).map((a) => a.name);
+    const feats = newAchievements(before, after, STORY_MAPS.map((m) => m.id)).map((a) => a.name);
     return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats };
   }
 
@@ -1348,8 +1349,11 @@ export class FieldScene extends Scene {
     this.ending = true;
     const s = this.state;
     const rows = gameResult(s);
-    const goal = s.map.tiles.find((t) => t.kind === 'goal');
-    if (goal && rows.length) {
+    // 도착 칸이 여럿인 맵: 이긴 쪽이 닿은 도착 칸에 깃발
+    const goals = s.map.tiles.filter((t) => t.kind === 'goal');
+    const reached = new Set(s.units.map((u) => u.tile));
+    const goal = goals.find((g) => reached.has(g.id)) ?? goals[0];
+    if (goal && rows.length && !s.forfeit) {
       const team = this.teamMode();
       const label = team ? SIDE_NAMES[rows[0].alliance] : rows[0].name;
       await this.board.plantFlag(goal.id, playerColor(rows[0].player), label);
@@ -1420,7 +1424,7 @@ export class FieldScene extends Scene {
     const s = this.state;
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
     const me = rows.find((r) => this.humans.has(r.player));
-    const body = `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴 — ${winner} 승리!${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
+    const body = `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴 — ${s.forfeit ? `${ROUND_LIMIT}바퀴 시간 초과, 아무도 도착하지 못함` : `${winner} 승리!`}${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
     const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
     // 이 판의 다시보기 주소를 서버에서 받아 함께 보냄 [제안]. 서버가 안 되면 게임 주소만
     let url = 'https://h0623-dev.github.io/dice-board-rpg/';
@@ -1465,7 +1469,8 @@ export class FieldScene extends Scene {
     const [left, top] = [-bw / 2, -boxH / 2];
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
-    parts.push(text(this, 0, top + 38, winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`, 34, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
+    parts.push(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
     parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · 판당 등유 ${matchGp(s)}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
@@ -1494,7 +1499,7 @@ export class FieldScene extends Scene {
       parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));
@@ -1542,7 +1547,7 @@ export class FieldScene extends Scene {
     }
     // 오늘의 도전: 판 기록을 서버 순위표에 올림 (서버가 다시 돌려 확인) [제안]
     const day = this.data0.daily;
-    if (day && got && serverUrl()) {
+    if (day && got && serverUrl() && !s.forfeit) {
       const me = s.players[[...this.humans][0] ?? 0];
       const board = button(this, left + 136, top + 14, '순위표', () => showDailyBoard(this, day), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
       this.gameOver.add(board);

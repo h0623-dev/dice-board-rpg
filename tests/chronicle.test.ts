@@ -68,7 +68,7 @@ describe('내 연대기 · 등유 지갑', () => {
   });
 
   it('장 첫머리: 맵 6곳 모두 1~6장, 본 맵은 한 번만 표시', () => {
-    expect(MAPS.map((m) => CHAPTERS[m.id]?.no).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(MAPS.map((m) => CHAPTERS[m.id]?.no).sort()).toEqual([0, 1, 2, 3, 4, 5, 6]);
     for (const m of MAPS) expect(CHAPTERS[m.id].lines.every((l) => l.length > 0)).toBe(true);
     const a = markChapterSeen(emptySave(), 'ring-woods');
     expect(markChapterSeen(a, 'ring-woods')).toBe(a);

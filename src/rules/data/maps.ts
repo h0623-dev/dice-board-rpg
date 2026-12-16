@@ -1,5 +1,6 @@
 import type { MapDef } from '../map';
 import { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT } from './maps-more';
+import { THREE_BEACONS } from './maps-beacons';
 import { arcPts, chain, linePts, onRing, round2, seq, t, type Pt } from './mapkit';
 
 /**
@@ -140,8 +141,11 @@ export const RING_WOODS: MapDef = {
   ],
 };
 
-/** 장 순서: 1 국경 숲 · 2 왕도의 성문들 · 3 나선 요새 · 4 결투 원형장 · 5 거울 정원 · 6 행군로 */
-export const MAPS: readonly MapDef[] = [RING_WOODS, GATE_CORRIDOR, SPIRAL_FORT, CRIMSON_ARENA, MIRROR_GARDEN, GRAND_MARCH];
+/** 장 순서: 1 국경 숲 · 2 왕도의 성문들 · 3 나선 요새 · 4 결투 원형장 · 5 거울 정원 · 6 행군로, 그 뒤 외전 (세 봉화대) */
+export const MAPS: readonly MapDef[] = [RING_WOODS, GATE_CORRIDOR, SPIRAL_FORT, CRIMSON_ARENA, MIRROR_GARDEN, GRAND_MARCH, THREE_BEACONS];
+
+/** 본편 6장 맵 (칭호 「여섯 땅의 정복자」는 이 여섯 맵 기준) */
+export const STORY_MAPS: readonly MapDef[] = MAPS.slice(0, 6);
 
 export function mapById(id: string): MapDef {
   const m = MAPS.find((x) => x.id === id);
@@ -149,4 +153,4 @@ export function mapById(id: string): MapDef {
   return m;
 }
 
-export { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT };
+export { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT, THREE_BEACONS };
