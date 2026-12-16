@@ -22,6 +22,8 @@ export interface RoomSummary {
   rule: string;
   status: 'waiting' | 'playing';
   locked: boolean;
+  /** 관전을 막은 방 (없으면 허용) */
+  noWatch?: boolean;
 }
 
 export interface ChatLine {

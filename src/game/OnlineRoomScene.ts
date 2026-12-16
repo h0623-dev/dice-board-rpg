@@ -138,7 +138,7 @@ export class OnlineRoomScene extends Scene {
         },
       ],
       [`소환수치 상한 · ${r.summonCap === null ? '무제한' : `1장당 ${r.summonCap} 이하`} · 룰 · ${roomRule(r).name}`, () => set({ summonCap: cycle(SUMMON_CAPS, r.summonCap) })],
-      [`턴 제한 · ${r.turnTime ? `${r.turnTime}초` : '없음'} · 봇 · ${BOT_LEVEL_NAMES[r.botLevel ?? 'normal']} · 전투 ${r.noBattle ? '없음' : '있음'}`, () => set({ turnTime: cycle(TURN_TIMES, r.turnTime ?? null) })],
+      [`턴 제한 · ${r.turnTime ? `${r.turnTime}초` : '없음'} · 봇 · ${BOT_LEVEL_NAMES[r.botLevel ?? 'normal']} · 전투 ${r.noBattle ? '없음' : '있음'} · 관전 ${r.noWatch ? '막음' : '허용'}`, () => set({ turnTime: cycle(TURN_TIMES, r.turnTime ?? null) })],
     ];
     rows.forEach(([label, go], i) => {
       const y = 76 + i * 58;
@@ -146,12 +146,13 @@ export class OnlineRoomScene extends Scene {
       else this.body.add(fitText(text(this, 20, y + 14, label, 18, COLOR.ink), W - 40));
     });
     if (host) {
-      // 작은 단추: 룰 · 봇 실력 · 전투
+      // 작은 단추: 룰 · 봇 실력 · 전투 · 관전
       const y = 76 + rows.length * 58;
-      const bw = (W - 24 - 16) / 3;
+      const bw = (W - 24 - 24) / 4;
       this.body.add(button(this, 12, y, `룰 바꾸기`, () => set({ rule: cycle(rules, r.rule === 'custom' ? 'standard' : r.rule) }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
-      this.body.add(button(this, 20 + bw, y, `봇 실력 바꾸기`, () => set({ botLevel: cycle(BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 20 + bw, y, `봇 실력`, () => set({ botLevel: cycle(BOT_LEVELS, r.botLevel ?? 'normal') }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
       this.body.add(button(this, 28 + bw * 2, y, r.noBattle ? '전투 켜기' : '전투 끄기', () => set({ noBattle: !r.noBattle }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
+      this.body.add(button(this, 36 + bw * 3, y, r.noWatch ? '관전 허용' : '관전 막기', () => set({ noWatch: !r.noWatch }), { w: bw, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
     }
   }
 

@@ -130,6 +130,7 @@ export class RoomCore {
     }
     if (this.banned.has(client)) return this.hooks.send(client, { t: 'denied', text: '방장이 내보낸 방이라 들어갈 수 없습니다' });
     if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
+    if (this.game && this.settings.noWatch) return this.hooks.send(client, { t: 'denied', text: '관전을 막은 방이라 판이 끝난 뒤에 들어갈 수 있습니다' });
     const name = this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
     const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0, badge: badgeName(badgeId) };
     if (!this.game) {
@@ -498,6 +499,7 @@ export class RoomCore {
       rule: roomRule(this.settings).name,
       status: this.phase,
       locked: !!this.password,
+      ...(this.settings.noWatch ? { noWatch: true } : {}),
     };
   }
 

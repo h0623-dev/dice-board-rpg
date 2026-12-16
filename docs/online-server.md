@@ -39,7 +39,7 @@ npx vite-node scripts/net-smoke.ts   # 두 기기 시험
 
 ## 4. 남은 것
 
-- 계정(로그인), 등유·카드를 서버에 저장, 채널 선택, 기사단, 대회 방, 관전 목록, 욕설 거르기.
+- 계정(로그인), 등유·카드를 서버에 저장, 채널 선택, 기사단, 대회 방. (관전·욕설 거르기·계정은 5절에서 함)
 
 ## 5. 더한 것
 
@@ -64,6 +64,7 @@ npx vite-node scripts/net-smoke.ts   # 두 기기 시험
   - 클라이언트 아이디 (2026-12-16 사용자가 만듦, 구글 클라우드 프로젝트 「Gulryeora Gisadan」 계열, 웹 애플리케이션): `src/net/account.ts`에 넣음. 앱 게시에 필요한 개인정보 처리방침은 `public/privacy.html` → https://h0623-dev.github.io/dice-board-rpg/privacy.html, 홈페이지는 공개 사이트 주소. 안드로이드 앱으로 포장할 때(나중)도 서버는 이 웹 클라이언트 아이디로 확인함.
   - 구글 클라이언트 아이디 만들기(사용자): 구글 클라우드 콘솔 → 새 프로젝트 → 「API 및 서비스 → OAuth 동의 화면」(외부, 앱 이름 「굴려라 기사단」, 범위는 기본 openid·email·profile) → 「사용자 인증 정보 → 사용자 인증 정보 만들기 → OAuth 클라이언트 ID」 → 웹 애플리케이션, 승인된 자바스크립트 원본 `https://h0623-dev.github.io`, `http://localhost:5173` → 만들어진 「클라이언트 ID」(…apps.googleusercontent.com)를 Claude에게 알려 줌. 리디렉션 URI는 필요 없음.
 - **대표 칭호 (2026-12-16) [제안]**: 대기실·방 웹소켓 주소에 `badge=칭호id`. 서버는 `badgeName`으로 아는 칭호만 이름으로 바꿈. 대기실은 `welcome`·`users`에 `badges: {이름: 칭호}`(옛 화면은 무시), 방은 `SeatView.badge`. 시험 `tests/net.test.ts`, `tests/badge.test.ts`.
+- **관전 허용 (2026-12-16) [원작: 방 설정]**: `RoomSettings.noWatch`(없으면 허용). 판 중 새 사람 입장은 `denied`, 이미 자리가 있는 사람의 재접속은 그대로. 방 요약 `RoomSummary.noWatch`로 대기실 목록에 표시. 시험 `tests/net.test.ts`.
 - **내 차례 알림 (2026-12-16) [제안]**: 서버 변경 없음. 화면(`RoomSession`)이 받은 `game`·`action`으로 판을 따라 계산해, 다른 앱·다른 탭을 보고 있을 때 내 차례(한 차례에 한 번)와 판 시작을 알림 (`src/game/notify.ts`). 설정 「내 차례 알림」으로 켜며 브라우저 허락이 필요. 알림은 서비스 워커로 띄우고 누르면 게임 창으로 돌아옴 (`public/sw.js`). 끈 상태에서도 창 제목은 「● 3턴, 내 차례예요!」로 바뀜. 아이폰은 홈 화면에 추가한 앱에서만 알림이 됨. 화면을 닫으면 웹소켓이 끊겨 알림도 오지 않음 (밀어 넣기 알림은 앱 포장 단계).
 - **기록 옮기기 (2026-12-16) [제안]**: `POST /move` (text/plain, `{data}`) → `{code}` (8자, `CODE_ALPHABET`), `GET /move?code=` → `{data}`. 옮기는 칸만(`TRANSFER_KEYS`), 150만 자까지, 연대기가 있어야 받음(`checkTransfer`). 대기실 객체 저장소에 `move:코드`, 목록 `move-index`, 24시간·300개 넘으면 지움(`pruneTransfers`). 코드 `src/net/transfer.ts`, 시험 `tests/transfer.test.ts`.
 - **판 다시보기 주소 (2026-12-15) [제안]**: `POST /replay` (글 모양 text/plain, `{record}`) → `{id}`, `GET /replay?id=` → `{record}`. 서버가 판을 끝까지 다시 돌려 확인(`checkSharedReplay`)한 뒤 대기실 객체 저장소에 `rep:번호`로 보관, 목록 `rep-index`, 7일·500판 넘으면 지움(`pruneShared`). 코드 `src/net/shared-replay.ts`, 시험 `tests/shared-replay.test.ts`. 결과 창 「공유」와 내 연대기 최근 판의 「공유 ↗」(`ChronicleScene.share`)가 이 주소를 씀.

@@ -92,6 +92,28 @@ describe('온라인 대기방', () => {
     expect(h.last('c', 'room')!.room.spectators).toEqual(['채원']);
   });
 
+  it('관전 막기: 판 중에는 새 사람이 못 들어오고, 끊긴 자리 주인은 돌아옴', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('b', { t: 'settings', settings: { ...h.last('a', 'room')!.room.settings, noWatch: true } });
+    expect(h.last('a', 'room')!.room.settings.noWatch).toBeUndefined();
+    h.room.message('a', { t: 'settings', settings: { ...h.last('a', 'room')!.room.settings, noWatch: true } });
+    expect(h.last('b', 'room')!.room.settings.noWatch).toBe(true);
+    expect(h.room.summary().noWatch).toBe(true);
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: h.last('b', 'room')!.room.seats[2].units });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    expect(h.room.phase).toBe('playing');
+    h.room.join('c', '채원', '');
+    expect(h.last('c', 'denied')!.text).toContain('관전');
+    h.room.leave('b');
+    h.room.join('b', '보람', '');
+    expect(h.last('b', 'game')).toBeDefined();
+    expect(h.all('b', 'denied').length).toBe(0);
+  });
+
   it('비밀번호가 틀리면 못 들어옴, 같은 이름은 번호를 붙임', () => {
     const h = harness('1234');
     h.room.join('a', '아린', '1234');

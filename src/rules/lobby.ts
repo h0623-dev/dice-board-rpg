@@ -91,6 +91,8 @@ export interface RoomSettings {
   randomMap?: boolean;
   /** 연전 판 수 (3·5, 없으면 한 판) [제안] */
   series?: number;
+  /** 관전 막기 [원작: 방 설정 「관전 허용」]. 없으면 관전 허용 */
+  noWatch?: boolean;
 }
 
 export const DEFAULT_ROOM: RoomSettings = { mapId: MAPS[0].id, summonCap: null, rule: 'standard', mode: 'solo', turnTime: 30 };
@@ -295,6 +297,7 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
       ...(r.noBattle === true ? { noBattle: true } : {}),
       ...(r.randomMap === true ? { randomMap: true } : {}),
       ...(r.series === 3 || r.series === 5 ? { series: r.series } : {}),
+      ...(r.noWatch === true ? { noWatch: true } : {}),
     };
     const kinds: SeatKind[] = ['human', 'bot', 'empty'];
     const seats: Seat[] = v.seats.map((s, i) => ({

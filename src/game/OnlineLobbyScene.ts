@@ -205,7 +205,7 @@ export class OnlineLobbyScene extends Scene {
       const cap = r.cap === null ? '상한 없음' : `상한 ${r.cap}`;
       this.list.add(fitText(text(this, 100, y + 52, `${r.mapName} · ${r.mode} · ${cap} · ${r.rule}`, 17, COLOR.muted), W - 300));
       this.list.add(text(this, W - 28, y + 22, `${r.players}/${r.max}`, 24, COLOR.ink, { fontStyle: '900' }).setOrigin(1, 0));
-      this.list.add(text(this, W - 28, y + 58, playing ? '진행 중 · 구경' : r.players >= r.max ? '꽉 참' : '대기 중', 17, playing ? '#9fc3ff' : r.players >= r.max ? BAD : '#9be37a', { fontStyle: 'bold' }).setOrigin(1, 0));
+      this.list.add(text(this, W - 28, y + 58, playing ? (r.noWatch ? '진행 중 · 관전 막음' : '진행 중 · 구경') : r.players >= r.max ? '꽉 참' : '대기 중', 17, playing ? '#9fc3ff' : r.players >= r.max ? BAD : '#9be37a', { fontStyle: 'bold' }).setOrigin(1, 0));
     });
     this.maxScroll = Math.max(0, rooms.length * (ROW_H + 8) - (this.listBottom - LIST_TOP));
     this.setScroll(this.scrollY);
@@ -239,6 +239,7 @@ export class OnlineLobbyScene extends Scene {
   // ─── 방 ────────────────────────────────────────────
 
   private pickRoom(r: RoomSummary): void {
+    if (r.status === 'playing' && r.noWatch) return this.toast('관전을 막은 방이에요. 판이 끝나면 들어갈 수 있어요');
     if (r.locked) return this.passwordDialog(r);
     this.enterRoom(r.id, '');
   }
