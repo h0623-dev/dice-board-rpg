@@ -1,3 +1,4 @@
+import { markDirty } from './cloud';
 // 친구 목록 [제안]: 로그인이 없어 이름으로만 기억 (이 기기에만 저장). 계정이 생기면 계정으로 옮김.
 const KEY = 'dbr-friends';
 export const FRIENDS_MAX = 50;
@@ -14,6 +15,7 @@ export function loadFriends(): string[] {
 function store(list: string[]): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
+    markDirty();
   } catch {
     /* 막힌 브라우저 */
   }

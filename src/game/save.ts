@@ -13,6 +13,7 @@ import {
   type Seat,
   type UnitConfig,
 } from '../rules';
+import { markDirty } from './cloud';
 
 /** 내 연대기·등유 지갑을 이 기기(브라우저)에 저장 */
 const KEY = 'dbr-chronicle';
@@ -28,6 +29,7 @@ export function loadSave(): ChronicleSave {
 export function storeSave(save: ChronicleSave): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(save));
+    markDirty();
   } catch {
     // 저장 공간이 없거나 막힌 브라우저: 이번 판 기록만 잃음
   }
@@ -47,6 +49,7 @@ export function loadReplays(): ReplaySave {
 export function storeReplays(save: ReplaySave): void {
   try {
     localStorage.setItem(REPLAY_KEY, JSON.stringify(save));
+    markDirty();
   } catch {
     // 저장 공간이 모자라면 다시보기만 못 함
   }
@@ -86,6 +89,7 @@ export function loadSpeed(): number {
 export function storeSpeed(v: number): void {
   try {
     localStorage.setItem(SPEED_KEY, String(v));
+    markDirty();
   } catch {
     // 막힌 브라우저: 이번 판만
   }
@@ -105,6 +109,7 @@ export function loadLobby(seed: number): { room: RoomSettings; seats: Seat[] } |
 export function storeLobby(st: { room: RoomSettings; seats: Seat[] }): void {
   try {
     localStorage.setItem(LOBBY_STORE, JSON.stringify(st));
+    markDirty();
   } catch {
     /* 이번만 기억 */
   }
@@ -124,6 +129,7 @@ export function loadFormations(): (UnitConfig[] | null)[] {
 export function storeFormations(slots: (UnitConfig[] | null)[]): void {
   try {
     localStorage.setItem(FORMATIONS_KEY, JSON.stringify(slots));
+    markDirty();
   } catch {
     /* 저장 못 함 */
   }
@@ -144,6 +150,7 @@ export function loadTipsSeen(): Set<string> {
 export function storeTipsSeen(seen: Set<string>): void {
   try {
     localStorage.setItem(TIPS_KEY, JSON.stringify([...seen]));
+    markDirty();
   } catch {
     /* 다음에 또 보임 */
   }

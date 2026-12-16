@@ -11,7 +11,16 @@ class_name = "Lobby"
 name = "ROOM"
 class_name = "Room"
 
+[[durable_objects.bindings]]
+name = "ACCOUNT"
+class_name = "Account"
+
 # 무료 요금제에서도 쓰는 저장소 방식
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Lobby", "Room"]
+
+# 계정(구글 로그인) 객체 추가 (2026-12-16)
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Account"]

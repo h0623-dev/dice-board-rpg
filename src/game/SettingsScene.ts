@@ -1,6 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
 import { appInstall, haptics, shareText } from './device';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
+import { cloudAvailable, deleteCloud, loginWithGoogle, logout, renderGoogleButton, signedIn } from './cloud';
+import { askWhichRecord } from './cloudDialog';
 import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
 import { LOBBY_KEY } from './LobbyScene';
@@ -37,6 +39,8 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const c = this.panel;
     let y = 104;
+    // 구글 계정 [제안 2026-12-16]: 로그인하면 기록을 계정(서버)에 저장해 어느 기기에서나 이어 함
+    if (cloudAvailable()) y = this.accountBlock(y);
     const row = (label: string, value: string, note: string, onTap: (() => void) | null) => {
       c.add(this.add.rectangle(16, y, W - 32, 92, 0x000000, 0.22).setOrigin(0).setStrokeStyle(1, COLOR.line));
       c.add(text(this, 34, y + 30, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
@@ -81,7 +85,7 @@ export class SettingsScene extends Scene {
     c.add(text(this, 20, y, '이 기기에 저장된 것', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     c.add(
-      text(this, 20, y, '연대기·등유 지갑·칭호·가진 카드, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 다른 기기로는 위 「코드 받기」로 옮겨요 (계정 저장은 서버 단계).', 17, COLOR.muted, {
+      text(this, 20, y, '연대기·등유 지갑·칭호·가진 카드, 다시보기 5판, 하다 만 판, 대기방 설정과 편성 저장 칸, 위의 설정. 구글 계정으로 로그인하면 계정에도 저장되고, 로그인 없이 다른 기기로는 「코드 받기」로 옮겨요.', 17, COLOR.muted, {
         wordWrap: { width: W - 40, useAdvancedWrap: true },
         lineSpacing: 6,
       }),
@@ -94,6 +98,68 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const t = text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(50);
     this.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 400, onComplete: () => t.destroy() });
+  }
+
+  /** 구글 계정 칸: 로그인 전이면 구글 단추, 로그인했으면 로그아웃·서버 기록 지우기 */
+  private accountBlock(y0: number): number {
+    const W = this.scale.width;
+    const c = this.panel;
+    const on = signedIn();
+    const h = on ? 168 : 176;
+    c.add(this.add.rectangle(16, y0, W - 32, h, 0x1f3a4a, 0.45).setOrigin(0).setStrokeStyle(2, COLOR.goldN));
+    c.add(text(this, 34, y0 + 30, on ? '구글 계정 · 연결됨' : '구글 계정', 21, on ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    c.add(
+      fitText(
+        text(this, 34, y0 + 64, on ? '연대기·등유·카드가 바뀌면 계정에 저장해요. 다른 기기에서 로그인하면 이어 해요.' : '로그인하면 연대기·등유·카드를 계정에 저장해 어느 기기에서나 이어 해요.', 17, COLOR.muted).setOrigin(0, 0.5),
+        W - 68,
+      ),
+    );
+    if (on) {
+      c.add(button(this, 34, y0 + 94, '로그아웃', () => void logout().then(() => (this.toast('로그아웃했어요 (이 기기 기록은 그대로)'), this.draw())), { w: 200, h: 56, size: 19, align: 'center', color: COLOR.subtle }));
+      c.add(button(this, 250, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 260, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
+    } else {
+      const holder = document.createElement('div');
+      Object.assign(holder.style, { width: '320px', height: '48px' });
+      const dom = this.add.dom(34, y0 + 100, holder).setOrigin(0);
+      c.add(dom);
+      const note = text(this, 380, y0 + 124, '구글 로그인 불러오는 중…', 17, COLOR.muted).setOrigin(0, 0.5);
+      c.add(note);
+      renderGoogleButton(holder, 320, (idToken) => void this.afterGoogle(idToken))
+        .then(() => note.setText(''))
+        .catch((err: unknown) => note.setText((err as Error).message));
+    }
+    return y0 + h + 12;
+  }
+
+  /** 구글에서 토큰을 받은 뒤 */
+  private async afterGoogle(idToken: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    this.toast('로그인하는 중…');
+    const r = await loginWithGoogle(idToken);
+    this.busy = false;
+    if (r.kind === 'error') return this.toast(`로그인하지 못했어요 — ${r.message}`);
+    if (r.kind === 'downloaded') return location.reload();
+    this.draw();
+    if (r.kind === 'uploaded') this.toast('로그인했어요 · 이 기기 기록을 계정에 저장했어요');
+    else askWhichRecord(this, r.head, 'login', (msg) => (this.toast(msg), this.draw()));
+  }
+
+  /** 계정(서버) 기록 지우기는 한 번 더 묻기 */
+  private confirmDeleteCloud(): void {
+    const W = this.scale.width;
+    const { c, top, close } = this.dialog(320);
+    c.add(text(this, W / 2, top + 90, '계정에 저장된 기록을 서버에서 지우고\n모든 기기에서 로그아웃할까요?\n이 기기의 기록은 그대로 남아요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5));
+    c.add(
+      button(this, W / 2 - 290, top + 200, '지우기', () => {
+        void deleteCloud().then((r) => {
+          close();
+          this.toast(r === true ? '계정 기록을 지웠어요' : `못 지웠어요 — ${r}`);
+          this.draw();
+        });
+      }, { w: 280, h: 64, color: 0xb23a48, align: 'center' }),
+    );
+    c.add(button(this, W / 2 + 10, top + 200, '그만두기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
   }
 
   /** 창 하나 (가운데 상자 + 바깥 누르면 닫힘). 닫는 함수와 상자 위쪽 y를 돌려줌 */

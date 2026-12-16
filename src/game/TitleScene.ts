@@ -8,6 +8,11 @@ import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeWatch } from './net';
 import { showDailyBoard } from './dailyBoard';
+import { cloudHead, signedIn, syncOnStart } from './cloud';
+import { askWhichRecord } from './cloudDialog';
+
+/** 이 창에서 계정 기록을 맞췄나 (처음 화면을 처음 열 때 한 번) */
+let cloudChecked = false;
 
 const TITLE = '굴려라 기사단';
 const SUBTITLE = '등불 전쟁 연대기';
@@ -50,6 +55,22 @@ export class TitleScene extends Scene {
       this.fullscreenButton();
       this.chronicleButton();
       this.loadingLine();
+      void this.cloudSync();
+    });
+  }
+
+  /** 구글 계정으로 로그인했으면 계정 기록과 맞춤 [제안]: 다른 기기가 더 새로우면 받아 오고, 엇갈리면 물음 */
+  private async cloudSync(): Promise<void> {
+    if (cloudChecked || !signedIn()) return;
+    cloudChecked = true;
+    const r = await syncOnStart();
+    if (r === 'pulled') return location.reload();
+    if (r !== 'conflict' || !this.scene.isActive()) return;
+    const head = await cloudHead();
+    if (typeof head === 'string' || !this.scene.isActive()) return;
+    askWhichRecord(this, head, 'conflict', (msg) => {
+      const t = text(this, this.scale.width / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(90);
+      this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 400, onComplete: () => t.destroy() });
     });
   }
 

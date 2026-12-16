@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest';
+import { AccountCore, SESSION_MAX, SESSION_TTL, accountKey, splitSession, verifyGoogleIdToken, type AccountStore, type GoogleKey } from '../src/net/account';
+import { emptySave } from '../src/rules';
+
+const CLIENT = 'test-client.apps.googleusercontent.com';
+
+function b64url(bytes: Uint8Array | string): string {
+  const b = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes;
+  let bin = '';
+  for (const x of b) bin += String.fromCharCode(x);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function keyPair(kid: string): Promise<{ priv: CryptoKey; pub: GoogleKey }> {
+  const k = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', k.publicKey);
+  return { priv: k.privateKey, pub: { kid, n: jwk.n!, e: jwk.e!, kty: 'RSA', alg: 'RS256' } };
+}
+
+async function sign(priv: CryptoKey, kid: string, body: Record<string, unknown>, alg = 'RS256'): Promise<string> {
+  const head = b64url(JSON.stringify({ alg, kid, typ: 'JWT' }));
+  const payload = b64url(JSON.stringify(body));
+  const sig = new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', priv, new TextEncoder().encode(`${head}.${payload}`)));
+  return `${head}.${payload}.${b64url(sig)}`;
+}
+
+const NOW = 1_800_000_000;
+const good = { iss: 'https://accounts.google.com', aud: CLIENT, sub: '1098765432101234567', exp: NOW + 3600, iat: NOW - 10 };
+
+describe('구글 로그인 토큰 확인', () => {
+  it('구글 열쇠로 서명된 이 게임의 토큰이면 계정 번호, 아니면 까닭', async () => {
+    const a = await keyPair('k1');
+    const other = await keyPair('k2');
+    const keys = [a.pub];
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', good), keys, CLIENT, NOW)).toEqual({ sub: good.sub });
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', { ...good, iss: 'accounts.google.com' }), keys, CLIENT, NOW)).toEqual({ sub: good.sub });
+    // 다른 열쇠로 서명했는데 kid만 맞춤
+    expect(await verifyGoogleIdToken(await sign(other.priv, 'k1', good), keys, CLIENT, NOW)).toContain('서명');
+    expect(await verifyGoogleIdToken(await sign(other.priv, 'k2', good), keys, CLIENT, NOW)).toContain('열쇠');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', { ...good, aud: 'someone-else' }), keys, CLIENT, NOW)).toContain('이 게임');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', { ...good, iss: 'https://evil.example' }), keys, CLIENT, NOW)).toContain('구글');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', { ...good, exp: NOW - 600 }), keys, CLIENT, NOW)).toContain('기한');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', { ...good, sub: undefined }), keys, CLIENT, NOW)).toContain('계정 번호');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', good, 'none'), keys, CLIENT, NOW)).toContain('방식');
+    expect(await verifyGoogleIdToken('a.b', keys, CLIENT, NOW)).toContain('모양');
+    expect(await verifyGoogleIdToken(await sign(a.priv, 'k1', good), keys, '', NOW)).toContain('켜져');
+    // 몸통을 바꿔치기하면 서명이 맞지 않음
+    const t = (await sign(a.priv, 'k1', good)).split('.');
+    t[1] = b64url(JSON.stringify({ ...good, sub: '42' }));
+    expect(await verifyGoogleIdToken(t.join('.'), keys, CLIENT, NOW)).toContain('서명');
+  });
+
+  it('계정 이름은 계정 번호의 해시, 접속 표는 이름.비밀', async () => {
+    const k = await accountKey('123');
+    expect(k).toMatch(/^[0-9a-f]{32}$/);
+    expect(await accountKey('123')).toBe(k);
+    expect(await accountKey('124')).not.toBe(k);
+    const secret = 'A'.repeat(32);
+    expect(splitSession(`${k}.${secret}`)).toEqual({ key: k, secret });
+    expect(splitSession(`${k}.${secret}.x`)).toBeNull();
+    expect(splitSession(`../x.${secret}`)).toBeNull();
+    expect(splitSession(42)).toBeNull();
+  });
+});
+
+function memStore(): AccountStore & { map: Map<string, unknown> } {
+  const map = new Map<string, unknown>();
+  return {
+    map,
+    get: async <T,>(k: string) => structuredClone(map.get(k)) as T | undefined,
+    put: async (k, v) => void map.set(k, structuredClone(v)),
+    delete: async (k) => {
+      for (const x of Array.isArray(k) ? k : [k]) map.delete(x);
+    },
+  };
+}
+
+const data = (games: number) => ({ version: 1 as const, items: { 'dbr-chronicle': JSON.stringify({ ...emptySave(), name: '기사', games, oil: games * 10 }) } });
+
+describe('계정 기록 서버 저장', () => {
+  it('로그인 → 올리기 → 다른 기기 로그인 → 받기, 판 번호가 엇갈리면 덮어쓰지 않음', async () => {
+    let now = 1_000;
+    let n = 0;
+    const core = new AccountCore(memStore(), () => now, () => `s${n++}`.padEnd(32, 'x'));
+    const a = await core.login();
+    expect(a.head).toEqual({ rev: 0, at: 0, summary: null });
+    expect(await core.check(a.secret)).toBe(true);
+    expect(await core.check('없는표'.padEnd(32, 'y'))).toBe(false);
+
+    expect(await core.save(data(3), 0)).toEqual({ rev: 1 });
+    const b = await core.login();
+    expect(b.head.rev).toBe(1);
+    expect(b.head.summary).toMatchObject({ name: '기사', games: 3, oil: 30 });
+    const got = await core.load(0);
+    expect(got.data?.items['dbr-chronicle']).toContain('"games":3');
+    // 판 번호가 같으면 묶음은 빼고 요약만
+    expect((await core.load(1)).data).toBeUndefined();
+
+    // 기기 B가 먼저 올림 → 기기 A가 옛 번호(1)로 올리면 엇갈림
+    expect(await core.save(data(5), 1)).toEqual({ rev: 2 });
+    const clash = await core.save(data(4), 1);
+    expect(clash).toMatchObject({ conflict: { rev: 2, summary: { games: 5 } } });
+    // 이 기기 기록 쓰기 = 덮어쓰기
+    expect(await core.save(data(4), 1, true)).toEqual({ rev: 3 });
+    expect((await core.load(0)).summary).toMatchObject({ games: 4 });
+
+    // 틀린 묶음은 거절
+    expect(await core.save({ version: 1, items: { 'dbr-server': 'x' } }, 3)).toContain('모르는');
+  });
+
+  it('접속 표: 기한이 지나면 무효, 기기 수 상한, 로그아웃·계정 지우기', async () => {
+    let now = 0;
+    let n = 0;
+    const store = memStore();
+    const core = new AccountCore(store, () => now, () => `t${n++}`.padEnd(32, 'z'));
+    const first = await core.login();
+    for (let i = 0; i < SESSION_MAX; i++) await core.login();
+    expect(await core.check(first.secret)).toBe(false);
+    const s = await core.login();
+    now += SESSION_TTL - 1;
+    expect(await core.check(s.secret)).toBe(true); // 쓰면 기한이 늘어남
+    now += SESSION_TTL - 1;
+    expect(await core.check(s.secret)).toBe(true);
+    now += SESSION_TTL + 1;
+    expect(await core.check(s.secret)).toBe(false);
+
+    const t = await core.login();
+    await core.logout(t.secret);
+    expect(await core.check(t.secret)).toBe(false);
+
+    const u = await core.login();
+    await core.save(data(1), 0);
+    await core.remove();
+    expect(await core.check(u.secret)).toBe(false);
+    expect(store.map.has('save')).toBe(false);
+  });
+});

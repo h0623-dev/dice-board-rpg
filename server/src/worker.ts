@@ -3,6 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
+import { AccountCore, GOOGLE_CERTS_URL, GOOGLE_CLIENT_ID, accountKey, splitSession, verifyGoogleIdToken, type GoogleKey } from '../../src/net/account';
 import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, parseTransferIndex, pruneTransfers } from '../../src/net/transfer';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
@@ -11,6 +12,11 @@ import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, 
 export interface Env {
   LOBBY: DurableObjectNamespace<Lobby>;
   ROOM: DurableObjectNamespace<Room>;
+  ACCOUNT: DurableObjectNamespace<Account>;
+  /** 구글 클라이언트 아이디를 바꿀 때 (비어 있으면 src/net/account.ts의 값) */
+  GOOGLE_CLIENT_ID?: string;
+  /** 내 컴퓨터 시험용 공개 열쇠 (wrangler dev --var로만 넣음. 공개 서버에는 없음) */
+  TEST_GOOGLE_JWKS?: string;
 }
 
 const HEADERS = { 'access-control-allow-origin': '*', 'content-type': 'text/plain; charset=utf-8' };
@@ -28,6 +34,7 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
     if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname.startsWith('/account/')) return account(req, url, env);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
@@ -291,5 +298,76 @@ export class Room extends DurableObject<Env> {
       random: () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32,
     });
     return core;
+  }
+}
+
+// ─── 계정 (구글 로그인 · 기록 서버 저장) [제안] ─────────────
+
+let googleKeys: { keys: GoogleKey[]; until: number } | null = null;
+
+/** 구글 공개 열쇠 (응답의 보관 기한만큼 기억) */
+async function loadGoogleKeys(env: Env): Promise<GoogleKey[]> {
+  if (env.TEST_GOOGLE_JWKS) return (JSON.parse(env.TEST_GOOGLE_JWKS) as { keys: GoogleKey[] }).keys;
+  if (googleKeys && googleKeys.until > Date.now()) return googleKeys.keys;
+  const res = await fetch(GOOGLE_CERTS_URL);
+  const v = (await res.json()) as { keys: GoogleKey[] };
+  const age = Number(/max-age=(\d+)/.exec(res.headers.get('cache-control') ?? '')?.[1] ?? 3600);
+  googleKeys = { keys: v.keys, until: Date.now() + Math.min(age, 86_400) * 1000 };
+  return v.keys;
+}
+
+/** POST /account/login {idToken} → {token, head}. 나머지는 {token, ...}로 계정 객체에 넘김 */
+async function account(req: Request, url: URL, env: Env): Promise<Response> {
+  if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
+  const raw = await req.text();
+  if (raw.length > TRANSFER_BYTES + 10_000) return json({ error: '기록이 너무 큽니다' }, 413);
+  let v: Record<string, unknown>;
+  try {
+    v = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return json({ error: '글 모양이 틀렸습니다' }, 400);
+  }
+  if (url.pathname === '/account/login') {
+    let keys: GoogleKey[];
+    try {
+      keys = await loadGoogleKeys(env);
+    } catch {
+      return json({ error: '구글 공개 열쇠를 받지 못했습니다' }, 502);
+    }
+    const who = await verifyGoogleIdToken(String(v.idToken ?? ''), keys, env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID, Math.floor(Date.now() / 1000));
+    if (typeof who === 'string') return json({ error: who }, 401);
+    const key = await accountKey(who.sub);
+    const res = await env.ACCOUNT.get(env.ACCOUNT.idFromName(key)).fetch('https://account/login', { method: 'POST', body: '{}' });
+    const out = (await res.json()) as { secret: string; head: unknown };
+    return json({ token: `${key}.${out.secret}`, head: out.head });
+  }
+  const s = splitSession(v.token);
+  if (!s) return json({ error: '다시 로그인해 주세요', relogin: true }, 401);
+  const op = url.pathname.slice('/account/'.length);
+  if (!['load', 'save', 'logout', 'delete'].includes(op)) return json({ error: '없는 주소' }, 404);
+  return env.ACCOUNT.get(env.ACCOUNT.idFromName(s.key)).fetch(`https://account/${op}`, { method: 'POST', body: JSON.stringify({ ...v, secret: s.secret, token: undefined }) });
+}
+
+export class Account extends DurableObject<Env> {
+  private core = new AccountCore(
+    this.ctx.storage,
+    () => Date.now(),
+    () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'[b % 62]).join(''),
+  );
+
+  async fetch(req: Request): Promise<Response> {
+    const op = new URL(req.url).pathname.slice(1);
+    const v = JSON.parse(await req.text()) as { secret?: string; rev?: unknown; data?: unknown; force?: unknown };
+    if (op === 'login') return json(await this.core.login());
+    if (typeof v.secret !== 'string' || !(await this.core.check(v.secret))) return json({ error: '로그인이 끝났어요. 다시 로그인해 주세요', relogin: true }, 401);
+    const rev = typeof v.rev === 'number' && Number.isInteger(v.rev) && v.rev >= 0 ? v.rev : 0;
+    if (op === 'load') return json(await this.core.load(rev));
+    if (op === 'save') {
+      const r = await this.core.save(v.data, rev, v.force === true);
+      return typeof r === 'string' ? json({ error: r }, 400) : json(r);
+    }
+    if (op === 'logout') return json(await this.core.logout(v.secret).then(() => ({ ok: true })));
+    if (op === 'delete') return json(await this.core.remove().then(() => ({ ok: true })));
+    return json({ error: '없는 주소' }, 404);
   }
 }
