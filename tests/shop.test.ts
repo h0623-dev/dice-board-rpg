@@ -3,6 +3,10 @@ import {
   CHESSMEN,
   DEFAULT_ROOM,
   MAX_COPIES,
+  MAX_WISH,
+  forSale,
+  toggleWish,
+  wishCost,
   PRICE_MAX,
   PRICE_MIN,
   Rng,
@@ -144,5 +148,35 @@ describe('보유 카드 제한', () => {
       const f = autoFormation(new Rng(i), null, allowed);
       expect(f.flatMap((u) => u.members.map((m) => m.chessman)).every((id) => allowed.has(id))).toBe(true);
     }
+  });
+});
+
+describe('찜한 카드', () => {
+  it('넣고 빼고, 파는 카드만, 최대 MAX_WISH장, 저장 후에도 그대로', () => {
+    const sale = CHESSMEN.filter(forSale);
+    let save = emptySave();
+    let r = toggleWish(save, sale[0].id);
+    expect(r).toMatchObject({ ok: true, on: true });
+    save = r.save;
+    expect(save.wish).toEqual([sale[0].id]);
+    r = toggleWish(save, sale[0].id);
+    expect(r).toMatchObject({ ok: true, on: false });
+    expect(r.save.wish).toBeUndefined();
+    const monster = CHESSMEN.find((c) => !forSale(c));
+    if (monster) expect(toggleWish(save, monster.id).ok).toBe(false);
+    for (const c of sale.slice(1, 1 + MAX_WISH)) save = toggleWish(save, c.id).save;
+    expect(save.wish).toHaveLength(MAX_WISH);
+    expect(toggleWish(save, sale[MAX_WISH + 2].id).ok).toBe(false);
+    expect(parseSave(JSON.stringify(save)).wish).toEqual(save.wish);
+    expect(parseSave(JSON.stringify({ ...save, wish: ['없는카드', sale[1].id, sale[1].id, 3] })).wish).toEqual([sale[1].id]);
+  });
+
+  it('모두 사려면 드는 등유: 3장 다 가진 카드는 빼고 셈', () => {
+    const sale = CHESSMEN.filter(forSale);
+    const market = marketFor(emptySave(), '2026-W51');
+    let save = toggleWish(toggleWish(emptySave(), sale[0].id).save, sale[1].id).save;
+    expect(wishCost(save, market)).toEqual({ cards: 2, oil: cardPrice(sale[0].id, market) + cardPrice(sale[1].id, market) });
+    save = { ...save, cards: { ...save.cards, [sale[0].id]: MAX_COPIES } };
+    expect(wishCost(save, market)).toEqual({ cards: 1, oil: cardPrice(sale[1].id, market) });
   });
 });

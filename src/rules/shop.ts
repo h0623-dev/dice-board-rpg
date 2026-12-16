@@ -174,3 +174,39 @@ export function receiveProblem(save: ChronicleSave, id: string): string | null {
 export function receiveGiftCard(save: ChronicleSave, id: string): ChronicleSave {
   return { ...save, cards: { ...save.cards, [id]: Math.min(MAX_COPIES, (save.cards[id] ?? 0) + 1) } };
 }
+
+/** 찜한 카드 최대 수 [제안] */
+export const MAX_WISH = 8;
+
+/** 저장된 찜 목록 읽기: 파는 체스맨만, 겹치지 않게, 최대 MAX_WISH장 */
+export function parseWish(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const out: string[] = [];
+  for (const id of v) {
+    if (typeof id !== 'string' || out.includes(id)) continue;
+    const c = CHESSMEN.find((x) => x.id === id);
+    if (c && forSale(c)) out.push(id);
+    if (out.length >= MAX_WISH) break;
+  }
+  return out;
+}
+
+/** 찜 넣기·빼기. 꽉 찼거나 팔지 않는 카드면 그대로 (ok: false) */
+export function toggleWish(save: ChronicleSave, id: string): { save: ChronicleSave; ok: boolean; on: boolean } {
+  const list = save.wish ?? [];
+  if (list.includes(id)) {
+    const rest = list.filter((x) => x !== id);
+    const { wish: _drop, ...base } = save;
+    void _drop;
+    return { save: rest.length ? { ...save, wish: rest } : base, ok: true, on: false };
+  }
+  const c = CHESSMEN.find((x) => x.id === id);
+  if (!c || !forSale(c) || list.length >= MAX_WISH) return { save, ok: false, on: false };
+  return { save: { ...save, wish: [...list, id] }, ok: true, on: true };
+}
+
+/** 찜한 카드를 모두 (한 장씩, 아직 3장이 아닌 것만) 사려면 드는 등유 */
+export function wishCost(save: ChronicleSave, market: Market): { cards: number; oil: number } {
+  const ids = (save.wish ?? []).filter((id) => (save.cards[id] ?? 0) < MAX_COPIES);
+  return { cards: ids.length, oil: ids.reduce((t, id) => t + cardPrice(id, market), 0) };
+}

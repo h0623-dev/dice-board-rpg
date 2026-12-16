@@ -19,6 +19,9 @@ import {
   sellCard,
   summonCost,
   weekKey,
+  MAX_WISH,
+  toggleWish,
+  wishCost,
   type Attribute,
   type ChessmanDef,
 } from '../rules';
@@ -33,7 +36,7 @@ import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
-type Tab = 'owned' | 'basic' | 'normal' | 'hero';
+type Tab = 'owned' | 'basic' | 'normal' | 'hero' | 'wish';
 export interface ShopData {
   /** 닫으면 돌아갈 화면 */
   back?: string;
@@ -118,14 +121,15 @@ export class ShopScene extends Scene {
       ['basic', TIER_NAMES.basic],
       ['normal', TIER_NAMES.normal],
       ['hero', TIER_NAMES.hero],
+      ['wish', `★ 찜 ${(save.wish ?? []).length}`],
     ];
-    const tw = Math.floor((W - 24 - 3 * 8) / 4);
+    const tw = Math.floor((W - 24 - 4 * 8) / 5);
     tabs.forEach(([t, label], i) =>
       h.add(
         button(this, 12 + i * (tw + 8), 110, label, () => ((this.tab = t), this.draw()), {
           w: tw,
           h: 52,
-          size: 18,
+          size: 17,
           align: 'center',
           color: this.tab === t ? COLOR.button : COLOR.subtle,
         }),
@@ -137,11 +141,14 @@ export class ShopScene extends Scene {
     h.add(button(this, 12, 170, `${attrLabel(this.attr)} ▶`, () => ((this.attr = nextAttr(this.attr)), this.draw()), { w: bw, h: 50, size: 18, align: 'center', color: this.attr === null ? COLOR.subtle : 0x6a4a18 }));
     h.add(button(this, 20 + bw, 170, `정렬 · ${this.sort === 0 ? '값 낮은 순' : SORTS[this.sort].name} ▶`, () => ((this.sort = (this.sort + 1) % SORTS.length), this.draw()), { w: bw, h: 50, size: 17, align: 'center', color: this.sort === 0 ? COLOR.subtle : 0x6a4a18 }));
     if (gifts) h.add(button(this, 28 + bw * 2, 170, '선물 받기 (코드)', () => this.askGift(), { w: bw, h: 50, size: 17, align: 'center', color: 0x1f5a6a }));
-    h.add(fitText(text(this, 18, 240, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」 · 마물 카드는 팔지 않음` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 36));
+    // 찜 탭: 모두 사려면 드는 등유 [제안]
+    const wc = wishCost(save, market);
+    if (this.tab === 'wish') h.add(fitText(text(this, 18, 240, wc.cards ? `찜한 카드 한 장씩 모두 사려면 등유 ${wc.oil} · ${wc.oil > save.oil ? `${wc.oil - save.oil} 더 모아야 해요` : '지금 살 수 있어요'}` : `카드 그림 왼쪽 아래 ☆을 누르면 찜해요 (최대 ${MAX_WISH}장)`, 17, wc.cards && wc.oil > save.oil ? BAD : COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 36));
+    else h.add(fitText(text(this, 18, 240, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」 · 마물 카드는 팔지 않음` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 36));
 
     this.grid.removeAll(true);
     const list = filterCards(
-      CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c))).sort((a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id)),
+      (this.tab === 'wish' ? (save.wish ?? []).map((id) => chessman(id)) : CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c)))).sort((a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id)),
       this.attr,
       this.sort,
     );
@@ -150,15 +157,15 @@ export class ShopScene extends Scene {
       const x = left + (i % COLS) * (CARD_W + GAP);
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
       const have = save.cards[c.id] ?? 0;
-      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil));
+      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil, (save.wish ?? []).includes(c.id)));
     });
-    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
+    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : this.tab === 'wish' ? '찜한 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
     const rows = Math.ceil(list.length / COLS);
     this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
     this.setScroll(keepScroll ? this.scrollY : 0);
   }
 
-  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number): GameObjects.Container {
+  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number, wished: boolean): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 140));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
@@ -189,8 +196,19 @@ export class ShopScene extends Scene {
     );
     // 가진 카드 칸: 그림 오른쪽 아래에 선물 단추 [개선]
     if (this.tab === 'owned' && have > 0 && serverUrl()) parts.push(button(this, CARD_W - 84, 92, '선물', () => this.giveGift(c), { w: 76, h: 44, size: 17, align: 'center', color: 0x1f5a6a }));
-    parts.push(this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line));
+    // 찜 단추 [제안]: 그림 왼쪽 아래 ☆/★
+    if (forSale(c)) parts.push(button(this, 8, 92, wished ? '★' : '☆', () => this.wish(c), { w: 52, h: 44, size: 22, align: 'center', color: wished ? 0x8a6a10 : COLOR.subtle }));
+    parts.push(this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(wished ? 3 : 1, wished ? COLOR.goldN : COLOR.line));
     return this.add.container(x, y, parts);
+  }
+
+  private wish(c: ChessmanDef): void {
+    if (this.drag?.moved) return;
+    const r = toggleWish(loadSave(), c.id);
+    if (!r.ok) return this.toast(`찜은 ${MAX_WISH}장까지예요`, true);
+    storeSave(r.save);
+    this.toast(r.on ? `「${c.name}」 찜했어요` : `「${c.name}」 찜을 뺐어요`);
+    this.draw(true);
   }
 
   private buy(c: ChessmanDef): void {

@@ -2,7 +2,7 @@
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
-import { parseCards, parseMarket, starterCards, type Market } from './shop';
+import { parseCards, parseMarket, parseWish, starterCards, type Market } from './shop';
 import type { GameState } from './game/state';
 
 export interface ChronicleRow {
@@ -81,6 +81,8 @@ export interface ChronicleSave {
   rivals?: Record<string, RivalStat>;
   /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
   gifts?: { week: string; sent: number };
+  /** 찜한 카드 (불씨 보관소에서 파는 체스맨 id, 최대 MAX_WISH장) [제안 2026-12-17] */
+  wish?: string[];
 }
 
 /** 온라인 상대 전적: 내가 그 사람보다 앞 순위로 끝낸 판이 「이김」 */
@@ -155,6 +157,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
+      ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {
