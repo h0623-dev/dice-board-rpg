@@ -4,7 +4,7 @@ import { keeper, mapOverview, type MapDef } from '../rules';
 import { COLOR, button, fitText, text } from './theme';
 
 /** 길 모양 + 출발·도착·갈림길·수문장·관문 표시 + 칸 수·수문장 이름·기본 등유. 바깥이나 닫기를 누르면 닫힘 */
-export function mapPreview(scene: Scene, map: MapDef): void {
+export function mapPreview(scene: Scene, map: MapDef, mine?: string): void {
   const { width: W, height: H } = scene.scale;
   const st = mapOverview(map);
   const bw = W - 40;
@@ -65,6 +65,7 @@ export function mapPreview(scene: Scene, map: MapDef): void {
     `도착 칸 ${st.goals}개 · 갈림길 ${st.forks}곳 · 관문 ${st.gates}개`,
     `수문장 ${st.keepers}${keepers.length ? ` (${keepers.join(', ')})` : ''}`,
     `기본 등유 ${map.baseGp}`,
+    ...(mine ? [mine] : []),
   ];
   c.add(text(scene, 44, ly + 30, lines.join('\n'), 19, COLOR.ink, { lineSpacing: 8, wordWrap: { width: bw - 48, useAdvancedWrap: true } }));
   const close = () => c.destroy();

@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-18-7',
+    title: '맵별 가장 빠른 승리',
+    items: [
+      '내 연대기 「맵별 성적」에 맵마다 가장 적은 턴으로 이긴 기록(최단 n턴)이 나와요. 내 기록을 깨 보세요.',
+      '맵별 성적 줄을 누르면 그 맵의 길 모양과 내 기록을 함께 볼 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-18-6',
     title: '온라인 방 맵 미리보기',
     items: [

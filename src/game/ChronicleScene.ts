@@ -7,6 +7,7 @@ import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeSave } from './save';
 import { chessmanFace } from './portrait';
 import { loadFriends, toggleFriend } from './friends';
+import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 const TOP = 84;
@@ -111,14 +112,20 @@ export class ChronicleScene extends Scene {
     y += Math.ceil(feats.length / 3) * 112 + 16;
 
     // 맵별 성적 (최근 기록 기준)
-    add(text(this, 20, y, '맵별 성적 (최근 기록)', 19, COLOR.muted, { fontStyle: 'bold' }));
+    add(text(this, 20, y, '맵별 성적 (최근 기록 · 줄을 누르면 맵 보기)', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
     const stats = mapStats(save);
     for (const m of MAPS) {
       const v = stats.get(m.id);
       add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
-      add(fitText(text(this, 32, y + 24, m.name, 19, COLOR.ink).setOrigin(0, 0.5), W - 260));
-      add(text(this, W - 32, y + 24, v ? `${v.games}판 ${v.wins}승` : '아직 없음', 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
+      const record = v ? `${v.games}판 ${v.wins}승${v.best ? ` · 최단 ${v.best}턴` : ''}` : '아직 없음';
+      // 줄을 누르면 맵 미리보기 + 내 기록 [제안]
+      const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
+      hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        if (!this.dragMoved) mapPreview(this, m, `내 기록 · ${record}`);
+      });
+      add(fitText(text(this, 32, y + 24, `${m.name} ▸`, 19, COLOR.ink).setOrigin(0, 0.5), W - 330));
+      add(text(this, W - 32, y + 24, record, 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
       y += 54;
     }
     y += 16;

@@ -287,12 +287,22 @@ export function chronicleLine(e: ChronicleEntry, sideNames: readonly string[]): 
 }
 
 /** 맵별 판 수·승리 수 */
-export function mapStats(save: ChronicleSave): Map<string, { games: number; wins: number }> {
-  const m = new Map<string, { games: number; wins: number }>();
+export interface MapRecord {
+  games: number;
+  wins: number;
+  /** 이긴 판 중 가장 적은 턴 [제안 2026-12-17] (이긴 적 없으면 없음) */
+  best?: number;
+}
+
+export function mapStats(save: ChronicleSave): Map<string, MapRecord> {
+  const m = new Map<string, MapRecord>();
   for (const e of save.entries) {
     const v = m.get(e.mapId) ?? { games: 0, wins: 0 };
     v.games += 1;
-    if (humanWon(e)) v.wins += 1;
+    if (humanWon(e)) {
+      v.wins += 1;
+      v.best = Math.min(v.best ?? Infinity, e.turns);
+    }
     m.set(e.mapId, v);
   }
   return m;

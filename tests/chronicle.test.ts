@@ -51,6 +51,22 @@ describe('내 연대기 · 등유 지갑', () => {
     expect(mapStats(save).get(e.mapId)!.games).toBe(MAX_ENTRIES);
   });
 
+  it('맵별 최단 승리 턴은 이긴 판만 셈', () => {
+    const base = chronicleEntry(done(1), [1], 't');
+    const win = { ...base, rows: base.rows.map((r, i) => ({ ...r, human: i === 0 })) };
+    const lose = { ...base, rows: base.rows.map((r, i) => ({ ...r, human: i === 1 })) };
+    let save = emptySave();
+    save = addGame(save, { ...win, turns: 30 });
+    save = addGame(save, { ...lose, turns: 12 });
+    save = addGame(save, { ...win, turns: 22 });
+    save = addGame(save, { ...win, turns: 18, forfeit: true });
+    const v = mapStats(save).get(base.mapId)!;
+    expect(v.games).toBe(4);
+    expect(v.wins).toBe(2);
+    expect(v.best).toBe(22);
+    expect(mapStats(addGame(emptySave(), { ...lose, turns: 9 })).get(base.mapId)!.best).toBeUndefined();
+  });
+
   it('팀전은 사람의 편이 이기면 승리', () => {
     const e = chronicleEntry(done(3), [], 't');
     const team = { ...e, team: true, rows: e.rows.map((r, i) => ({ ...r, side: i % 2, human: i === 2 })) };
