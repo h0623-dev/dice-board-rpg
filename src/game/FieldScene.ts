@@ -18,6 +18,7 @@ import {
   addReplay,
   newAchievements,
   nearestProgress,
+  mapRecordLine,
   STORY_MAPS,
   ROUND_LIMIT,
   packReplay,
@@ -426,7 +427,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[]; near: string | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[]; near: string | null; record: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -441,6 +442,8 @@ export class FieldScene extends Scene {
       luck = null;
     }
     const entry = luck === null ? base : { ...base, luck };
+    // 맵 첫 승리·최단 기록 [제안]
+    const record = mapRecordLine(before, entry);
     let after = addGame(before, entry);
     // 오늘의 도전: 그날 가장 좋은 순위
     const day = this.data0.daily;
@@ -454,7 +457,7 @@ export class FieldScene extends Scene {
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, wishes, near };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, wishes, near, record };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -1931,16 +1934,14 @@ export class FieldScene extends Scene {
         this.toast(`오늘의 순위표에 올렸어요${place ? ` · ${place}` : ''}`);
       });
     }
-    // 새로 이룬 칭호 알림 [제안]
-    if (got?.feats.length) this.time.delayedCall(day ? 2600 : 500, () => this.toast(`★ 칭호를 얻었어요: ${got.feats.map((f) => `「${f}」`).join(' ')}`, 4000, COLOR.gold));
-    if (got?.wishes.length) {
-      const wait = (day ? 2600 : 500) + (got.feats.length ? 4400 : 0);
-      this.time.delayedCall(wait, () => this.toast(`★ 찜한 카드를 이제 살 수 있어요: ${got.wishes.map((n) => `「${n}」`).join(' ')} (불씨 보관소)`, 4000, COLOR.gold));
-    }
-    // 다음 칭호까지 [제안]: 칭호 알림·찜 알림이 없을 때만 (알림이 겹치지 않게)
-    if (got?.near && !got.feats.length && !got.wishes.length) {
-      const near = got.near;
-      this.time.delayedCall(day ? 2600 : 600, () => this.toast(near, 3600));
+    // 판 끝 알림 [제안]: 맵 기록 → 새 칭호 → 찜한 카드 → (앞 둘이 없을 때) 다음 칭호, 겹치지 않게 차례로
+    if (got) {
+      const notes: [string, string][] = [];
+      if (got.record) notes.push([got.record, COLOR.gold]);
+      if (got.feats.length) notes.push([`★ 칭호를 얻었어요: ${got.feats.map((f) => `「${f}」`).join(' ')}`, COLOR.gold]);
+      if (got.wishes.length) notes.push([`★ 찜한 카드를 이제 살 수 있어요: ${got.wishes.map((n) => `「${n}」`).join(' ')} (불씨 보관소)`, COLOR.gold]);
+      if (got.near && !got.feats.length && !got.wishes.length) notes.push([got.near, COLOR.ink]);
+      notes.forEach(([msg, color], i) => this.time.delayedCall((day ? 2600 : 500) + i * 4400, () => this.toast(msg, 4000, color)));
     }
     this.gameOver.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });

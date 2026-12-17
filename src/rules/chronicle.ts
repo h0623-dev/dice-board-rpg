@@ -457,3 +457,11 @@ export function nearestProgress(before: ChronicleSave, after: ChronicleSave, map
   }
   return best;
 }
+
+/** 맵 기록 [제안 2026-12-17]: 이번 판이 그 맵 첫 승리거나 가장 적은 턴으로 이긴 판이면 알림 글 (최근 기록 기준, 몰수 판 제외) */
+export function mapRecordLine(before: ChronicleSave, e: ChronicleEntry): string | null {
+  if (!humanWon(e)) return null;
+  const prev = mapStats(before).get(e.mapId)?.best;
+  if (prev === undefined) return `${e.mapName}에서 처음 이겼어요 · ${e.turns}턴`;
+  return e.turns < prev ? `★ ${e.mapName} 최단 기록! ${e.turns}턴 (이전 ${prev}턴)` : null;
+}
