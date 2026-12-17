@@ -307,6 +307,30 @@ export const music = {
   get level(): number {
     return level;
   },
+  /** 판 메뉴용 끄기·켜기: 끌 때 크기를 기억했다가 켤 때 되돌림 */
+  toggle(): void {
+    const back = (() => {
+      try {
+        return Number(localStorage.getItem(KEY + '-on')) || 1;
+      } catch {
+        return 1;
+      }
+    })();
+    if (level > 0) {
+      try {
+        localStorage.setItem(KEY + '-on', String(level));
+      } catch {
+        /* 저장 못 해도 끔 */
+      }
+      level = 0;
+    } else level = back >= 1 && back < MUSIC_VOLUMES.length ? back : 1;
+    try {
+      localStorage.setItem(KEY, String(level));
+    } catch {
+      /* 저장 못 해도 이번에는 바뀜 */
+    }
+    tick();
+  },
   /** 다음 크기로 (끔 → 작게 → 보통 → 끔) */
   nextLevel(): number {
     level = (level + 1) % MUSIC_VOLUMES.length;

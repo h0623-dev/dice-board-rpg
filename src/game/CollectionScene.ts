@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
@@ -311,6 +311,16 @@ export class CollectionScene extends Scene {
     }
     parts.push(text(this, width / 2, y + 4, '초록 = 더 좋은 쪽 (소환수치는 낮을수록 가벼움)', 16, COLOR.muted).setOrigin(0.5));
     y += 36;
+    // 혼자 맞붙으면 [제안 2026-12-17]: 한쪽이 공격·다른 쪽이 방어할 때 공격 쪽이 이길 확률 (어빌리티·카드·지력 빼고)
+    const pct = (p: number) => `${Math.round(p * 100)}%`;
+    parts.push(this.add.rectangle(px + 16, y - 6, pw - 32, 104, 0x3a2a14, 0.9).setOrigin(0).setStrokeStyle(1, COLOR.brass));
+    parts.push(text(this, width / 2, y + 14, '혼자 맞붙으면 (어빌리티·카드·지원 빼고)', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
+    [[a, b], [b, a]].forEach(([x, z], i) => {
+      const p = duelChance(x, z);
+      const tone = p >= 0.6 ? GOOD : p <= 0.4 ? '#ff8a7a' : COLOR.ink;
+      parts.push(fitText(text(this, width / 2, y + 46 + i * 32, `${x.name} 공격 ${x.attack} → ${z.name} 방어 ${z.defense} : 공격 쪽이 이길 확률 ${pct(p)}`, 18, tone, { fontStyle: 'bold' }).setOrigin(0.5), pw - 48));
+    });
+    y += 114;
     // 이동 주사위 · 어빌리티 · 가진 카드
     pair.forEach((c, i) => {
       let cy = y;

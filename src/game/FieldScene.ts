@@ -96,6 +96,7 @@ import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 import { hardMove } from './hardBot';
 import { onBack } from './backKey';
+import { music } from './music';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -647,6 +648,8 @@ export class FieldScene extends Scene {
     const [mw, x0, y0] = [260, W - 268, this.L.top.h + 4];
     const items: [string, () => string | void][] = [
       [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
+      // 배경 음악 [제안 2026-12-17]: 끄기 · 켜기 (켜면 예전 크기, 처음이면 작게)
+      [music.level > 0 ? '음악 끄기' : '음악 켜기', () => music.toggle()],
       ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),

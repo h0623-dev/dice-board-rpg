@@ -285,3 +285,23 @@ export function plainWinChance(atkDice: number, atkIntellect: number, defDice: n
   });
   return winChance(side(atkDice, atkIntellect), side(defDice, defIntellect), 'none');
 }
+
+/**
+ * 체스맨 혼자 맞대결 [제안 2026-12-17, 도감 비교 창용]: a가 공격하고 b가 막을 때 a가 이길 확률.
+ * 혼자라 지원 자리(지력)는 없고, 속성 없는 칸에서, 어빌리티·전투 카드는 빼고 셈.
+ */
+export function duelChance(a: { name: string; attack: number; attribute: Attribute }, b: { name: string; defense: number; attribute: Attribute }): number {
+  const side = (name: string, dice: number, attribute: Attribute): Combatant => ({
+    name,
+    dice,
+    slotAttribute: attribute,
+    intellect: 0,
+    intellectAttribute: null,
+    extraDice: 0,
+    flatBonus: 0,
+    fixedTotal: null,
+    mirrorSpear: false,
+    isKeeper: false,
+  });
+  return winChance(side(a.name, a.attack, a.attribute), side(b.name, b.defense, b.attribute), 'none');
+}
