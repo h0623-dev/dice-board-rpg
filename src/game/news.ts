@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-22-9',
+    title: '판 메뉴 「이 맵의 칸 안내」',
+    items: [
+      '판 ☰ 메뉴 「이 맵의 칸 안내」를 누르면 지금 맵에 있는 칸 종류와 개수, 효과를 한 창에 모아 보여 줘요.',
+      '수수께끼 칸이 이미 정해졌으면 정해진 칸으로 셈해요.',
+    ],
+  },
+  {
     id: '2026-12-22-8',
     title: '판 메뉴 「봇에게 물어보기」',
     items: [

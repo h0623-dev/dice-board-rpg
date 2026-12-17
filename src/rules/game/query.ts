@@ -135,3 +135,15 @@ export function branchPreview(s: GameState, option: TileId): BranchPreview | nul
   }
   return { tile: at, steps, stop: why ?? 'done' };
 }
+
+/** 이 맵의 칸 안내 [제안 2026-12-17]: 지금 판에 있는 칸 종류마다 개수 (출발·도착 먼저, 그다음 많은 순, 빈 칸·장식 칸 빼고) */
+export function tileLegend(s: GameState): { kind: TileKind; count: number }[] {
+  const n = new Map<TileKind, number>();
+  for (const t of s.map.tiles) {
+    const k = kindAt(s, t.id);
+    if (k === 'empty' || k === 'deco') continue;
+    n.set(k, (n.get(k) ?? 0) + 1);
+  }
+  const head = (k: TileKind) => (k === 'start' ? 0 : k === 'goal' ? 1 : 2);
+  return [...n.entries()].map(([kind, count]) => ({ kind, count })).sort((a, b) => head(a.kind) - head(b.kind) || b.count - a.count || a.kind.localeCompare(b.kind));
+}

@@ -45,6 +45,8 @@ import {
   playerDistance,
   kindAt,
   TILE_NAMES,
+  TILE_HELP,
+  tileLegend,
   marketFor,
   newlyAffordable,
   weekKey,
@@ -681,6 +683,7 @@ export class FieldScene extends Scene {
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
       ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
+      ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내', () => this.openGuide()],
@@ -852,6 +855,34 @@ export class FieldScene extends Scene {
   }
 
   /** 진행 기록 창: 판 전체를 덮고, 위아래로 끌어 지난 일을 봄 (처음엔 가장 최근이 보이게 맨 아래) */
+  /** 이 맵의 칸 안내 [제안]: 지금 판에 있는 칸 종류 · 개수 · 효과 (수수께끼 칸이 정해졌으면 정해진 칸으로) */
+  private showLegend(): void {
+    const W = this.scale.width;
+    const H = this.scale.height;
+    const rows = tileLegend(this.state);
+    const c = this.add.container(0, 0).setDepth(970);
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
+    shade.on('pointerdown', () => c.destroy());
+    c.add(shade);
+    const body: GameObjects.GameObject[] = [];
+    let y = 24;
+    body.push(text(this, W / 2, y + 14, `${this.state.map.name} · 칸 안내`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    y += 50;
+    for (const r of rows) {
+      body.push(text(this, 36, y, `${TILE_NAMES[r.kind]} ×${r.count}`, 19, COLOR.ink, { fontStyle: 'bold' }));
+      const help = text(this, 36, y + 26, TILE_HELP[r.kind], 17, COLOR.muted, { wordWrap: { width: W - 88, useAdvancedWrap: true } });
+      body.push(help);
+      y += 34 + help.height;
+    }
+    body.push(text(this, W / 2, y + 4, '빈 칸·장식 칸은 효과가 없어 뺐어요 · 칸을 누르면 그 칸 설명', 16, COLOR.muted).setOrigin(0.5, 0));
+    y += 40;
+    const top = Math.max(12, (H - (y + 70)) / 2);
+    c.add(this.add.rectangle(16, top, W - 32, y + 70, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line).setInteractive());
+    for (const o of body) (o as GameObjects.Text).y += top;
+    c.add(body);
+    c.add(button(this, W / 2 - 100, top + y + 4, '닫기', () => c.destroy(), { w: 200, h: 52, align: 'center', size: 19 }));
+  }
+
   private showLog(): void {
     const { x: bx, y: by, w: bw, h: bh } = this.BOARD;
     const head = 64;
