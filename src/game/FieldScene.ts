@@ -1757,6 +1757,7 @@ export class FieldScene extends Scene {
   private drawTimeline(c: GameObjects.Container, x: number, y: number, w: number, h: number, actions: readonly Action[]): void {
     const t = distanceTimeline(this.config, actions);
     c.add(text(this, x, y + 4, '남은 칸 흐름 (바퀴마다)', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+    if (t.battles.length) c.add(text(this, x + w, y + 4, `▮ 전투 ${t.battles.length}번 (이긴 쪽 색)`, 16, COLOR.muted).setOrigin(1, 0.5));
     const gx = x + 44;
     const gy = y + 30;
     const gw = w - 56;
@@ -1776,6 +1777,15 @@ export class FieldScene extends Scene {
     c.add(text(this, gx - 8, gy + gh, '0', 16, COLOR.muted).setOrigin(1, 0.5));
     c.add(text(this, gx, gy + gh + 16, '시작', 16, COLOR.muted).setOrigin(0, 0.5));
     c.add(text(this, gx + gw, gy + gh + 16, `${last}바퀴`, 16, COLOR.muted).setOrigin(1, 0.5));
+    // 전투 눈금 [제안]: 그 바퀴 자리 바닥에 이긴 쪽 색 막대, 같은 바퀴는 위로 쌓음 (수문장 승리·결사 돌격은 회색)
+    const stack = new Map<number, number>();
+    for (const b of t.battles) {
+      const k = stack.get(b.round) ?? 0;
+      stack.set(b.round, k + 1);
+      const bx = px(Math.max(0, Math.min(last, b.round - 0.5)));
+      g.fillStyle(b.winner === null ? 0x9a8f80 : playerColor(b.winner), 0.95);
+      g.fillRect(bx - 4, gy + gh - 12 - k * 13, 8, 11);
+    }
     // 사람은 굵게, 같은 자리에 겹치면 조금씩 비켜 그림
     t.dist.forEach((d, p) => {
       const off = (p - (t.dist.length - 1) / 2) * 1.5;

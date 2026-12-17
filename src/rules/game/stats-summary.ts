@@ -95,6 +95,8 @@ export interface DistanceTimeline {
   dist: number[][];
   /** 점마다 그때까지 지난 행동 수 (다시보기에서 그 자리로 가는 데 씀) */
   at: number[];
+  /** 전투마다 몇 바퀴째였는지와 이긴 플레이어 (수문장이 이기거나 무효면 null) [제안 2026-12-17] */
+  battles: { round: number; winner: number | null }[];
 }
 
 /** 남은 칸 흐름 [제안 2026-12-17]: 판 시작, 바퀴가 바뀔 때마다, 판 끝에 남은 칸을 적음 */
@@ -103,6 +105,7 @@ export function distanceTimeline(config: GameConfig, actions: readonly Action[])
   const rounds: number[] = [];
   const dist: number[][] = state.players.map(() => []);
   const at: number[] = [];
+  const battles: { round: number; winner: number | null }[] = [];
   let done = 0;
   const mark = (round: number) => {
     rounds.push(round);
@@ -118,8 +121,14 @@ export function distanceTimeline(config: GameConfig, actions: readonly Action[])
   for (const a of actions) {
     if (state.pending.kind === 'over') break;
     const before = state.turn.round;
-    state = applyAction(state, a).state;
+    const r = applyAction(state, a);
+    state = r.state;
     done += 1;
+    for (const e of r.events) {
+      if (e.type !== 'battle-result' || e.text === '전투 무효' || e.text.endsWith('쓰러짐')) continue;
+      const owner = e.unit ? state.units.find((u) => u.id === e.unit)?.owner : undefined;
+      battles.push({ round: before, winner: owner ?? null });
+    }
     dirty = true;
     if (state.turn.round !== before) {
       mark(before);
@@ -128,7 +137,7 @@ export function distanceTimeline(config: GameConfig, actions: readonly Action[])
   }
   // 판 끝 (바퀴 도중에 끝났으면 그 바퀴), 행동이 하나도 없으면 시작점만 두 번
   if (dirty) mark(Math.max(state.turn.round, 1));
-  return { rounds, dist, at };
+  return { rounds, dist, at, battles };
 }
 
 export interface Highlight {

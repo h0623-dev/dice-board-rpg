@@ -23,6 +23,14 @@ describe('남은 칸 흐름', () => {
         if (Number.isFinite(now)) expect(t.dist[i][t.rounds.length - 1]).toBe(now);
       });
       if (run.state.pending.kind === 'over' && !run.state.forfeit) expect(Math.min(...t.dist.map((d) => d[d.length - 1]))).toBe(0);
+      // 전투 눈금: 바퀴 안, 플레이어가 이긴 전투 수 = 판의 전투 승 합
+      for (const b of t.battles) {
+        expect(b.round).toBeGreaterThanOrEqual(1);
+        expect(b.round).toBeLessThanOrEqual(run.state.turn.round);
+      }
+      const won = t.battles.filter((b) => b.winner !== null).length;
+      expect(won).toBe(run.state.players.reduce((n, p) => n + p.battleWins, 0));
+      run.state.players.forEach((p) => expect(t.battles.filter((b) => b.winner === p.id).length).toBe(p.battleWins));
     });
   }
 });
