@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-22-6',
+    title: '내 연대기 「이번 주」',
+    items: [
+      '내 연대기 맨 위 칸에 「이번 주 n판 n승 · 등유 +n」 줄이 생겼어요. 월요일부터 센 기록이에요.',
+      '지난주에 한 판이 있으면 「지난주 n판 n승」도 나란히 보여 줘요.',
+    ],
+  },
+  {
     id: '2026-12-22-5',
     title: '판 요약에 전투 눈금',
     items: [

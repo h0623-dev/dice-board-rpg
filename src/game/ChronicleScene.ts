@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, weekStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave, type TrendPoint } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -53,7 +53,9 @@ export class ChronicleScene extends Scene {
 
     // 요약: 지갑 · 판 수 · 승률
     const luck = luckAverage(save);
-    add(this.add.rectangle(16, y, W - 32, luck ? 168 : 128, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
+    const week = weekStats(save, new Date());
+    const showWeek = week.games > 0 || week.lastGames > 0;
+    add(this.add.rectangle(16, y, W - 32, 128 + (luck ? 40 : 0) + (showWeek ? 40 : 0), COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
     add(text(this, 36, y + 34, save.name ? `소환사 ${save.name} · 등유 지갑` : '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     add(text(this, 36, y + 80, `${save.oil}`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     const rate = save.games ? Math.round((save.wins / save.games) * 100) : 0;
@@ -64,6 +66,13 @@ export class ChronicleScene extends Scene {
       const tone = luck.avg >= 60 ? '#7ddc6a' : luck.avg <= 40 ? '#ff7a6a' : COLOR.ink;
       add(text(this, 36, y + 140, `주사위 운 평균 (최근 ${luck.games}판)`, 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
       add(text(this, W - 36, y + 140, `${luck.avg} ${luck.avg >= 60 ? '· 운이 좋은 편' : luck.avg <= 40 ? '· 운이 나쁜 편' : '· 보통'}`, 20, tone, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      y += 40;
+    }
+    // 이번 주 기록 [제안]: 월요일부터, 지난주와 나란히
+    if (showWeek) {
+      add(text(this, 36, y + 140, '이번 주', 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      const last = week.lastGames ? ` · 지난주 ${week.lastGames}판 ${week.lastWins}승` : '';
+      add(fitText(text(this, W - 36, y + 140, `${week.games}판 ${week.wins}승 · 등유 +${week.oil}${last}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5), W - 180));
       y += 40;
     }
     y += 140;

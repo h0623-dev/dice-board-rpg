@@ -2,7 +2,7 @@
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
-import { parseCards, parseMarket, parseWish, starterCards, type Market } from './shop';
+import { parseCards, parseMarket, parseWish, starterCards, weekKey, type Market } from './shop';
 import type { GameState } from './game/state';
 
 export interface ChronicleRow {
@@ -485,4 +485,34 @@ export function chessmanBestMap(save: ChronicleSave, id: string): { mapName: str
   }
   const best = [...by.values()].filter((v) => v.wins > 0).sort((a, b) => b.wins - a.wins || a.games - b.games || a.mapName.localeCompare(b.mapName))[0];
   return best ?? null;
+}
+
+/** 이번 주 기록 [제안 2026-12-17]: 월요일부터 (기기 현지 날짜, 최근 기록 기준) 판·승·벌어 온 등유, 지난주 판·승 */
+export interface WeekStats {
+  games: number;
+  wins: number;
+  oil: number;
+  lastGames: number;
+  lastWins: number;
+}
+
+export function weekStats(save: ChronicleSave, now: Date): WeekStats {
+  const thisWeek = weekKey(now);
+  const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) - 7);
+  const lastWeek = weekKey(mon);
+  const out: WeekStats = { games: 0, wins: 0, oil: 0, lastGames: 0, lastWins: 0 };
+  for (const e of save.entries) {
+    const d = new Date(e.at);
+    if (Number.isNaN(d.getTime())) continue;
+    const w = weekKey(d);
+    if (w === thisWeek) {
+      out.games += 1;
+      if (humanWon(e)) out.wins += 1;
+      out.oil += e.oil;
+    } else if (w === lastWeek) {
+      out.lastGames += 1;
+      if (humanWon(e)) out.lastWins += 1;
+    }
+  }
+  return out;
 }
