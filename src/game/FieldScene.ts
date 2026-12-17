@@ -19,6 +19,7 @@ import {
   newAchievements,
   nearestProgress,
   mapRecordLine,
+  mapRecordSummary,
   STORY_MAPS,
   ROUND_LIMIT,
   packReplay,
@@ -368,7 +369,12 @@ export class FieldScene extends Scene {
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
       this.showChapter(() => this.refresh());
-    } else this.refresh();
+    } else {
+      this.refresh();
+      // 이 맵 내 기록 [제안]: 사람이 있는 새 판이면 시작할 때 한 번
+      const line = this.humans.size > 0 && !this.resumeFrom && !this.data0.replay ? mapRecordSummary(save, state.map.id) : null;
+      if (line) this.time.delayedCall(400, () => this.toast(line, 2600));
+    }
   }
 
   /** 장 첫머리: 맵 배경 위에 장 번호·제목·글귀 3줄 [제안: 기획서 2-4절] */

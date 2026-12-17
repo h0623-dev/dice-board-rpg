@@ -465,3 +465,10 @@ export function mapRecordLine(before: ChronicleSave, e: ChronicleEntry): string 
   if (prev === undefined) return `${e.mapName}에서 처음 이겼어요 · ${e.turns}턴`;
   return e.turns < prev ? `★ ${e.mapName} 최단 기록! ${e.turns}턴 (이전 ${prev}턴)` : null;
 }
+
+/** 판 시작 때 그 맵의 내 기록 한 줄 [제안 2026-12-17] (최근 기록에 그 맵 판이 없으면 null) */
+export function mapRecordSummary(save: ChronicleSave, mapId: string): string | null {
+  const r = mapStats(save).get(mapId);
+  if (!r) return null;
+  return `이 맵 내 기록 · ${r.games}판 ${r.wins}승${r.best !== undefined ? ` · 최단 ${r.best}턴` : ''}`;
+}

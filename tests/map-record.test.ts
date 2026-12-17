@@ -27,3 +27,16 @@ describe('맵 기록 알림', () => {
     expect(mapRecordLine(s, game(10, 1, { forfeit: true }))).toBeNull();
   });
 });
+
+import { mapRecordSummary } from '../src/rules/chronicle';
+
+describe('판 시작 때 맵 기록', () => {
+  it('판·승·최단', () => {
+    let s = emptySave();
+    expect(mapRecordSummary(s, 'm1')).toBeNull();
+    s = addGame(s, game(30, 2));
+    expect(mapRecordSummary(s, 'm1')).toBe('이 맵 내 기록 · 1판 0승');
+    s = addGame(s, game(22, 1));
+    expect(mapRecordSummary(s, 'm1')).toBe('이 맵 내 기록 · 2판 1승 · 최단 22턴');
+  });
+});
