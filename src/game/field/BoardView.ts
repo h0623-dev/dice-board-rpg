@@ -512,7 +512,7 @@ export class BoardView {
 
   /**
    * 한 발판에 유닛이 여럿이면 크기는 그대로 두고 둘레로 퍼져 섬 (원작처럼 말이 작아지지 않게, 조금 겹쳐도 됨).
-   * units 순서(뒤 줄 → 앞 줄)대로 자리를 돌려줌. 팀원 수만큼 폭을 잡아 한 줄이 2.8칸을 넘지 않게 나누고,
+   * units 순서(뒤 줄 → 앞 줄)대로 자리를 돌려줌. 유닛마다 같은 폭을 잡아 한 줄이 2.8칸을 넘지 않게 나누고,
    * 줄마다 조금 엇갈려 뒤 줄 얼굴이 앞 줄 사이로 보이게. 여러 줄이면 앞(아래)쪽으로 조금 내려 섬
    */
   private clusterSpots(tile: TileId, units: readonly UnitState[]): { x: number; y: number }[] {
@@ -520,8 +520,8 @@ export class BoardView {
     const n = units.length;
     if (n === 1) return [p];
     const u = this.layout.unit;
-    // 유닛 하나가 차지하는 폭 (칸 단위, 옆과 10% 겹침): 혼자 0.52, 2인 팀 0.8, 3인 팀 0.98
-    const widths = units.map((x) => (x.members.length >= 3 ? 0.98 : x.members.length === 2 ? 0.8 : 0.52) * 0.9);
+    // 유닛 하나가 차지하는 폭 (칸 단위, 옆과 10% 겹침): 판에는 대표 하나만 서므로 모두 0.6
+    const widths = units.map(() => 0.6 * 0.9);
     const rows = Math.max(1, Math.ceil(widths.reduce((a, b) => a + b, 0) / 2.8));
     // 남는 유닛은 뒤 줄부터 (앞 줄이 덜 붐비게)
     const counts = Array.from({ length: rows }, (_, r) => Math.floor(n / rows) + (r < n % rows ? 1 : 0));
@@ -541,22 +541,20 @@ export class BoardView {
     return out;
   }
 
-  /** 유닛 하나: 플레이어 색 받침 + 팀원 전원이 서 있음 (공격 자리가 맨 앞). 몇 팀이 모여도 같은 크기 */
+  /**
+   * 유닛 하나: 플레이어 색 받침 + 대표(공격 자리) 체스맨 하나만 서 있음 (사용자 결정 2026-12-17 「메인 캐릭터만」).
+   * 팀원은 발밑 「+n」으로만 알리고, 전투·유닛 정보 창에는 그대로 나옴. 몇 팀이 모여도 같은 크기
+   */
   private makeUnit(u: UnitState): GameObjects.Container {
     const unit = this.layout.unit;
     const color = playerColor(u.owner);
     const parts: GameObjects.GameObject[] = [];
-    const n = u.members.length;
-    parts.push(this.scene.add.ellipse(0, 0, unit * (n === 1 ? 0.56 : 0.86), unit * (n === 1 ? 0.56 : 0.86) * this.layout.squash, color, 0.95).setStrokeStyle(2, COLOR.outline));
+    parts.push(this.scene.add.ellipse(0, 0, unit * 0.62, unit * 0.62 * this.layout.squash, color, 0.95).setStrokeStyle(2, COLOR.outline));
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
-    const others = u.members.filter((m) => m !== lead);
-    const spots = n === 1 ? [{ x: 0, y: 0 }] : n === 2 ? [{ x: unit * 0.2, y: -unit * 0.04 }, { x: -unit * 0.12, y: unit * 0.04 }] : [{ x: -unit * 0.24, y: -unit * 0.06 }, { x: unit * 0.24, y: -unit * 0.06 }, { x: 0, y: unit * 0.07 }];
-    // 뒤에 선 팀원 먼저, 대표(공격 자리)는 맨 앞
-    [...others, lead].forEach((m, i) => {
-      const spot = spots[i];
-      const h = unit * (m === lead ? 1.3 : 1.1);
-      parts.push(...this.figure(m.chessman, spot.x, spot.y, h, color));
-    });
+    if (lead) parts.push(...this.figure(lead.chessman, 0, 0, unit * 1.3, color));
+    if (u.members.length > 1) {
+      parts.push(text(this.scene, unit * 0.24, unit * 0.04, `+${u.members.length - 1}`, 14, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 3, y: 0 } }).setOrigin(0, 0.5));
+    }
     if (u.jail > 0) {
       parts.push(text(this.scene, 0, unit * 0.22, `감옥 ${u.jail}`, 14, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 3, y: 0 } }).setOrigin(0.5, 0));
     }
