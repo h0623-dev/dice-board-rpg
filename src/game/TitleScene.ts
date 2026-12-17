@@ -13,6 +13,7 @@ import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
 import { inAndroidApp } from './device';
+import { TIPS, tipAt } from './tips';
 
 /** 이 창에서 계정 기록을 맞췄나 (처음 화면을 처음 열 때 한 번) */
 let cloudChecked = false;
@@ -21,6 +22,9 @@ const TITLE = '굴려라 기사단';
 const SUBTITLE = '등불 전쟁 연대기';
 
 /** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
+/** 처음 화면 도움말 차례: 처음엔 아무 데서나, 들어올 때마다 다음 */
+let tipIndex = Math.floor(Math.random() * TIPS.length);
+
 const MENU = { labels: ['대기방', '빠른 시작', '구경하기', '도감'], subs: ['맵·인원·체스맨 편성하고 시작', '봇 3명과 바로', '봇끼리', '체스맨'] };
 
 /** 둥근 게임 단추 바탕: 진한 테두리, 아래 그림자, 위쪽 밝은 띠 */
@@ -189,6 +193,17 @@ export class TitleScene extends Scene {
     button(this, 100, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: serverUrl() ? 400 : 520, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
     // 순위표 (온라인 서버가 있을 때) [제안]
     if (serverUrl()) button(this, 508, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
+    this.tipLine(by - 268);
+  }
+
+  /** 알아 두면 좋은 것 [제안]: 들어올 때마다 다음 줄, 누르면 또 다음 줄 */
+  private tipLine(y: number): void {
+    const { width } = this.scale;
+    const box = this.add.rectangle(100, y, 520, 84, 0x1c120a, 0.78).setOrigin(0).setStrokeStyle(2, 0xc9a24a, 0.7).setInteractive({ useHandCursor: true });
+    text(this, 116, y + 8, '알아 두면 좋은 것 · 누르면 다음 ▸', 16, '#e8c470', { fontStyle: '700' });
+    const t = text(this, width / 2, y + 54, tipAt(tipIndex), 18, '#ffffff', { fontStyle: '600', align: 'center', wordWrap: { width: 490, useAdvancedWrap: true } }).setOrigin(0.5);
+    box.on('pointerdown', () => t.setText(tipAt(++tipIndex)));
+    tipIndex++;
   }
 
   /** 오늘의 도전 시작: 나는 0번 자리, 소환사 이름으로 */

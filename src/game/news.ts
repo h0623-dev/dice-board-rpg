@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-21-9',
+    title: '처음 화면 「알아 두면 좋은 것」',
+    items: [
+      '처음 화면에 숨은 기능을 한 줄씩 알려 주는 칸이 생겼어요. 들어올 때마다 다른 줄이 나와요.',
+      '칸을 누르면 다음 도움말로 넘어가요. 모두 14가지예요.',
+    ],
+  },
+  {
     id: '2026-12-21-8',
     title: '카드를 사면 모은 수 · 칭호 알림',
     items: [
