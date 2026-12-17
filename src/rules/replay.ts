@@ -22,6 +22,8 @@ export interface ReplayRecord {
   startHand: number | null;
   /** 전투 없음 방 (예전 기록엔 없음) */
   noBattle?: boolean;
+  /** 보관한 판: 최근 판에서 밀려나도 남김 [제안 2026-12-17] */
+  kept?: boolean;
   actions: Action[];
 }
 
@@ -30,8 +32,10 @@ export interface ReplaySave {
   items: ReplayRecord[];
 }
 
-/** 저장해 두는 판 수 */
+/** 저장해 두는 판 수 (보관하지 않은 최근 판) */
 export const MAX_REPLAYS = 5;
+/** 보관할 수 있는 판 수 [제안 2026-12-17] */
+export const MAX_KEPT = 5;
 /** 한 판 행동 수 상한 (깨진 기록·너무 긴 판은 저장하지 않음) */
 export const MAX_REPLAY_ACTIONS = 4000;
 
@@ -68,10 +72,36 @@ export function replayToEnd(r: ReplayRecord): GameState {
   return state;
 }
 
-/** 새 기록을 앞에 넣고 최근 MAX_REPLAYS판만 남김. 너무 긴 판은 넣지 않음 */
+/** 최근 MAX_REPLAYS판(보관 안 한 것) + 보관한 판 MAX_KEPT판까지, 새 판이 앞 */
+function trimReplays(items: readonly ReplayRecord[]): ReplayRecord[] {
+  const sorted = [...items].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const recent = sorted.filter((r) => !r.kept).slice(0, MAX_REPLAYS);
+  const kept = sorted.filter((r) => r.kept).slice(0, MAX_KEPT);
+  return sorted.filter((r) => recent.includes(r) || kept.includes(r));
+}
+
+/** 새 기록을 앞에 넣고 최근 MAX_REPLAYS판(+ 보관한 판)만 남김. 너무 긴 판은 넣지 않음 */
 export function addReplay(save: ReplaySave, r: ReplayRecord): ReplaySave {
   if (r.actions.length === 0 || r.actions.length > MAX_REPLAY_ACTIONS) return save;
-  return { version: 1, items: [r, ...save.items.filter((x) => x.at !== r.at)].slice(0, MAX_REPLAYS) };
+  return { version: 1, items: trimReplays([r, ...save.items.filter((x) => x.at !== r.at)]) };
+}
+
+/** 보관하기·풀기 [제안 2026-12-17]. 보관이 꽉 찼으면 까닭 (푼 판은 최근 판이 아니면 바로 사라질 수 있음) */
+export function toggleKeep(save: ReplaySave, at: string): ReplaySave | string {
+  const r = save.items.find((x) => x.at === at);
+  if (!r) return '다시보기 기록이 없어요';
+  if (!r.kept && save.items.filter((x) => x.kept).length >= MAX_KEPT) return `보관은 ${MAX_KEPT}판까지예요. 다른 판의 보관을 먼저 풀어 주세요`;
+  const items = save.items.map((x) => {
+    if (x.at !== at) return x;
+    const { kept: _k, ...rest } = x;
+    return r.kept ? rest : { ...rest, kept: true };
+  });
+  return { version: 1, items: trimReplays(items) };
+}
+
+/** 보관한 판 (새 판이 앞) */
+export function keptReplays(save: ReplaySave): ReplayRecord[] {
+  return save.items.filter((r) => r.kept);
 }
 
 export function emptyReplays(): ReplaySave {
@@ -94,7 +124,7 @@ export function parseReplays(raw: string | null): ReplaySave {
         return false;
       }
     });
-    return { version: 1, items: items.slice(0, MAX_REPLAYS) };
+    return { version: 1, items: trimReplays(items.map((r) => (r.kept === true ? r : (({ kept: _k, ...rest }) => rest)(r)))) };
   } catch {
     return emptyReplays();
   }

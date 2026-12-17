@@ -1,10 +1,10 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, weekStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, MAX_KEPT, type ChronicleEntry, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
-import { loadReplays, loadSave, storeSave } from './save';
+import { loadReplays, loadSave, storeReplays, storeSave } from './save';
 import { chessmanFace } from './portrait';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
@@ -194,6 +194,15 @@ export class ChronicleScene extends Scene {
       y += 46;
     }
 
+    // 보관한 다시보기 [제안]: 최근 판에서 밀려나도 남김
+    const kept = keptReplays(this.replays);
+    if (kept.length) {
+      add(text(this, 20, y + 22, `보관한 다시보기 (${kept.length}/${MAX_KEPT})`, 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      y += 52;
+      for (const r of kept) y = this.keptRow(r, y, W) + 8;
+      y += 12;
+    }
+
     // 최근 판
     const fi = (this.registry.get('chronicle-filter') as number | undefined) ?? 0;
     const filter = FILTERS[fi] ?? FILTERS[0];
@@ -316,17 +325,44 @@ export class ChronicleScene extends Scene {
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
     const canShare = !!rec && !!serverUrl();
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 360 : rec ? W - 250 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), canShare ? W - 450 : rec ? W - 340 : W - 64));
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
       this.list.add(b);
     }
+    // 보관 [제안]: ☆ 누르면 최근 판에서 밀려나도 남김
+    if (rec) this.list.add(this.keepButton(rec, canShare ? W - 396 : W - 284, y + h - 52));
     // 지난 판도 다시보기 주소로 공유 [제안 2026-12-15]
     if (rec && canShare) {
       const sb: GameObjects.Container = button(this, W - 312, y + h - 52, '공유 ↗', () => !this.dragMoved && void this.share(e, rec, sb), { w: 104, h: 48, size: 18, align: 'center', color: COLOR.subtle });
       this.list.add(sb);
     }
+    return y + h;
+  }
+
+  /** 보관 단추: ★ 보관함 / ☆ 보관 */
+  private keepButton(rec: ReplayRecord, x: number, y: number): GameObjects.Container {
+    return button(this, x, y, rec.kept ? '★ 보관' : '☆ 보관', () => {
+      if (this.dragMoved) return;
+      const next = toggleKeep(this.replays, rec.at);
+      if (typeof next === 'string') return this.toast(next);
+      storeReplays(next);
+      this.scene.restart({ scroll: this.scrollY, toast: rec.kept ? '보관을 풀었어요' : '이 판을 보관했어요 · 최근 판에서 밀려나도 남아요' });
+    }, { w: 84, h: 48, size: 17, align: 'center', color: rec.kept ? 0x8a5a1c : COLOR.subtle });
+  }
+
+  /** 보관한 판 한 줄: 날짜·맵·참가자, ▶ 다시 보기, ★ (풀기) */
+  private keptRow(r: ReplayRecord, y: number, W: number): number {
+    const h = 96;
+    this.list.add(this.add.rectangle(16, y, W - 32, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.goldN));
+    const d = new Date(r.at);
+    const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const map = MAPS.find((m) => m.id === r.mapId)?.name ?? '';
+    this.list.add(fitText(text(this, 32, y + 28, `${when} · ${map}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 330));
+    this.list.add(fitText(text(this, 32, y + 64, r.players.map((p) => p.name).join(' · '), 18, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
+    this.list.add(this.keepButton(r, W - 296, y + 24));
+    this.list.add(button(this, W - 200, y + 24, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: r }), { w: 172, h: 48, size: 18, align: 'center' }));
     return y + h;
   }
 
