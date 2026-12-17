@@ -469,10 +469,20 @@ export class FieldScene extends Scene {
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
-  /** 배경 음악 고르기 (music.ts가 자주 물어봄): 전투 연출 중이면 격돌, 판이 끝나면 처음 화면 곡, 아니면 행군 */
-  bgmMood(): 'field' | 'battle' | 'title' {
+  /**
+   * 배경 음악 고르기 (music.ts가 자주 물어봄): 전투 연출 중이면 격돌, 아니면 행군.
+   * 판이 끝나면 이 기기 사람(팀전이면 그 편)이 이겼을 때 승리 가락, 졌을 때 아쉬운 가락 (구경 판·몰수는 처음 화면 곡)
+   */
+  bgmMood(): 'field' | 'battle' | 'title' | 'victory' | 'defeat' {
     if (this.overlay?.open) return 'battle';
-    if (this.state?.pending.kind === 'over') return 'title';
+    if (this.state?.pending.kind === 'over') {
+      if (this.humans.size === 0 || this.data0.replay || this.state.forfeit) return 'title';
+      const rows = gameResult(this.state);
+      const first = rows[0];
+      if (!first) return 'title';
+      const won = this.teamMode() ? [...this.humans].some((h) => this.state.players[h]?.alliance === first.alliance) : this.humans.has(first.player);
+      return won ? 'victory' : 'defeat';
+    }
     return 'field';
   }
 

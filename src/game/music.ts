@@ -8,7 +8,7 @@ import type { Game } from 'phaser';
  *  - 「격돌」 전투 연출 중 (E 단조, 빠른 저음 + 전쟁 북)
  * 곡이 바뀌면 1초 동안 서로 겹쳐 바뀜. 크기는 끔·작게·보통 (이 기기에 저장, 기본 작게).
  */
-export type Track = 'title' | 'field' | 'battle';
+export type Track = 'title' | 'field' | 'battle' | 'victory' | 'defeat';
 
 const KEY = 'dice-music';
 export const MUSIC_VOLUMES = [
@@ -32,11 +32,44 @@ interface Song {
   /** 반주 뜯기 모양 (화음 음 번호, 8분음표 8개. -1은 쉼) */
   arp: number[];
   bass: 'long' | 'walk' | 'drive';
+  /** 한 번만 연주하고 처음 화면 곡으로 넘어감 (판이 끝날 때의 짧은 가락) */
+  once?: boolean;
 }
 
-const D4 = 62, E4 = 64, F4 = 65, FS4 = 66, G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, DS5 = 75, E5 = 76, F5 = 77, FS5 = 78, G5 = 79;
+const CS4 = 61, BB4 = 70, CS5 = 73, A5 = 81, D4 = 62, E4 = 64, F4 = 65, FS4 = 66, G4 = 67, A4 = 69, B4 = 71, C5 = 72, D5 = 74, DS5 = 75, E5 = 76, F5 = 77, FS5 = 78, G5 = 79;
 
 const SONGS: Record<Track, Song> = {
+  // 판 끝 [제안 2026-12-17]: 이기면 밝은 나팔 가락, 지면 느린 피리 가락 (한 번만, 그 뒤 처음 화면 곡)
+  victory: {
+    bpm: 100,
+    chords: [[50, 54, 57], [55, 59, 62], [57, 61, 64], [50, 54, 57]],
+    melody: [
+      [[0, A4, 1], [1, D5, 1], [2, FS5, 2], [4, A5, 4]],
+      [[0, G5, 2], [2, FS5, 1], [3, E5, 1], [4, D5, 2], [6, B4, 2]],
+      [[0, CS5, 2], [2, E5, 2], [4, A5, 2], [6, G5, 2]],
+      [[0, FS5, 8]],
+    ],
+    lead: 'horn',
+    drums: 'march',
+    arp: [0, 1, 2, 1, 0, 1, 2, 1],
+    bass: 'long',
+    once: true,
+  },
+  defeat: {
+    bpm: 70,
+    chords: [[50, 53, 57], [46, 50, 53], [55, 58, 62], [57, 61, 64]],
+    melody: [
+      [[0, A4, 3], [3, G4, 1], [4, F4, 4]],
+      [[0, F4, 2], [2, G4, 2], [4, D4, 4]],
+      [[0, BB4, 3], [3, A4, 1], [4, G4, 4]],
+      [[0, E4, 2], [2, CS4, 2], [4, A4, 4]],
+    ],
+    lead: 'flute',
+    drums: 'none',
+    arp: [0, -1, 1, -1, 2, -1, 1, -1],
+    bass: 'long',
+    once: true,
+  },
   title: {
     bpm: 84,
     chords: [[50, 53, 57], [48, 52, 55], [55, 59, 62], [50, 53, 57], [53, 57, 60], [48, 52, 55], [57, 60, 64], [50, 53, 57]],
@@ -114,6 +147,8 @@ interface Playing {
 }
 let playing: Playing | null = null;
 let wanted: Track | null = null;
+/** 다 연주한 한 번짜리 곡 (같은 곡을 계속 원해도 처음 화면 곡으로) */
+let doneOnce: Track | null = null;
 
 function noiseBuffer(c: AudioContext): AudioBuffer {
   if (noise && noise.sampleRate === c.sampleRate) return noise;
@@ -235,6 +270,7 @@ function scheduleStep(c: AudioContext, p: Playing, t: number, eighth: number): v
   const pos = p.step % 8;
   const chord = song.chords[bar % bars];
   const second = bar >= bars;
+  if (song.once && p.step >= bars * 8) return; // 한 번만: 다 치고 나면 조용히 (곧 처음 화면 곡으로)
   const out = p.out;
 
   // 바탕 화음 (마디 처음)
@@ -276,7 +312,10 @@ function tick(): void {
   const c = ctx;
   if (!c || !bus) return;
   bus.gain.value = BASE_GAIN * MUSIC_VOLUMES[level].gain;
-  const target = level > 0 ? wanted : null;
+  if (wanted !== doneOnce) doneOnce = null;
+  if (playing && SONGS[playing.track].once && playing.step >= (SONGS[playing.track].chords.length + 1) * 8) doneOnce = playing.track;
+  const want = wanted && wanted === doneOnce ? 'title' : wanted;
+  const target = level > 0 ? want : null;
   if ((playing?.track ?? null) !== target) {
     if (playing) {
       const old = playing.out;
@@ -289,7 +328,8 @@ function tick(): void {
       out.gain.setValueAtTime(0, c.currentTime);
       out.gain.setTargetAtTime(1, c.currentTime, 0.35);
       out.connect(bus);
-      playing = { track: target, out, next: c.currentTime + 0.1, step: 0 };
+      // 한 번짜리 곡은 결과 나팔(효과음)이 끝난 뒤에
+      playing = { track: target, out, next: c.currentTime + (SONGS[target].once ? 1.6 : 0.1), step: 0 };
     }
   }
   if (!playing || c.state !== 'running') return;
