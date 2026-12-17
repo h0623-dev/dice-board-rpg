@@ -70,11 +70,9 @@ npm test           # 규칙 엔진 테스트
 npm run typecheck  # 타입 검사
 npm run build      # dist/ 빌드
 npm run sim -- --seed 7 --players 4   # 텍스트로 한 판 시뮬레이션
-npm run tripo -- balance             # Tripo 크레딧 잔액 (체스맨 3D 모델)
-npm run tripo -- model <id> --dry-run # 3D 모델 만들기 (--dry-run 빼면 실제 요금)
 ```
 
-체스맨 말 그림은 지금 Codex가 2D로 그립니다 (`npm run codex-art`). Tripo 3D 렌더는 보류 중이며, 다시 쓸 때는 `npm run dev` 후 http://localhost:5173/tools/render-pieces.html (절차는 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 6절).
+체스맨 말 그림은 Codex가 2D로 그립니다 (`npm run codex-art`). 게임에 3D는 넣지 않습니다 (2026-12-17).
 
 휴대폰에서 해 보기: 배포 주소(위)를 열면 됩니다. 아직 올리지 않은 수정을 보려면 PC와 휴대폰을 같은 와이파이에 두고 `npm run dev -- --host` 를 실행한 뒤, 터미널에 나오는 Network 주소(예: http://192.168.0.10:5173)를 휴대폰 브라우저에서 엽니다. 세로로 들고 합니다.
 
@@ -87,4 +85,4 @@ npm run tripo -- model <id> --dry-run # 3D 모델 만들기 (--dry-run 빼면 �
 | M2 | 필드·전투 화면 | 1차 완료: 판(ㄹ자 배치), 말·수문장·폭탄, 플레이어 목록·체스맨 게이지·손패, 행동 버튼(주사위·어빌리티·카드·합류·갈림길·공격·전투 카드), 전투 창(주사위 연출), 결과 화면. 모드: 봇 3명과 대전 / 한 PC 4인 / 봇끼리 구경. 그림은 manifest에 파일이 생기면 자동 적용, 없으면 임시 도형 |
 | M2+ | 모바일·캐릭터 | 모바일 가로 화면용 큰 버튼·글자, 판 아래 한 줄 알림 + 기록 창, 내 체스맨을 누르면 상세, 카드를 누르면 설명. 체스맨 도감 18종(능력치·어빌리티·소환수치). 홈 화면 추가(PWA)용 manifest, 세로로 들면 돌려 달라는 안내 (2026-12-11부터는 세로 화면 기준으로 새로 짬) |
 | 아트 | Codex 파일럿 14종 | [이슈 #1](https://github.com/h0623-dev/dice-board-rpg/issues/1) 요청됨 |
-| 아트 | 체스맨 18종 카드·기준 그림 + 앱 아이콘 (31장) | [이슈 #2](https://github.com/h0623-dev/dice-board-rpg/issues/2) 요청됨. 3D 모델·말 그림 16종은 기준 그림이 나온 뒤 Tripo로 |
+| 아트 | 체스맨 18종 카드·기준 그림 + 앱 아이콘 (31장) | [이슈 #2](https://github.com/h0623-dev/dice-board-rpg/issues/2) 요청됨. 말 그림은 Codex 2D로 완료 |

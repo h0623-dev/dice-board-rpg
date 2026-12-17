@@ -126,7 +126,7 @@ async function fitPose(id: string): Promise<void> {
   writeManifest(root, m);
 }
 
-/** 3D 기준 그림 PNG → 1024×1024 JPEG (Tripo 입력, 저장소 용량을 1/10로) */
+/** 전신 기준 그림 PNG → 1024×1024 JPEG (저장소 용량을 1/10로) */
 async function refToJpeg(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
@@ -137,7 +137,7 @@ async function refToJpeg(id: string): Promise<void> {
   await sharp(src).resize(1024, 1024).flatten({ background: '#c8c8c8' }).jpeg({ quality: 92 }).toFile(join(root, next));
   unlinkSync(src);
   e.path = next;
-  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} PNG → 1024x1024 JPEG (Tripo 입력용, 저장소 용량)`;
+  e.notes = `${e.notes ?? ''} / 원본 ${meta.width}x${meta.height} PNG → 1024x1024 JPEG (저장소 용량)`;
   writeManifest(root, m);
 }
 
