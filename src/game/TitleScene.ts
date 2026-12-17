@@ -11,6 +11,7 @@ import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite
 import { showDailyBoard } from './dailyBoard';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
+import { onUpdateReady, updateReady } from './update';
 import { inAndroidApp } from './device';
 
 /** 이 창에서 계정 기록을 맞췄나 (처음 화면을 처음 열 때 한 번) */
@@ -55,6 +56,7 @@ export class TitleScene extends Scene {
       if (!this.scene.isActive()) return;
       this.menu();
       this.fullscreenButton();
+      this.updateButton();
       this.chronicleButton();
       this.loadingLine();
       void this.cloudSync();
@@ -214,6 +216,21 @@ export class TitleScene extends Scene {
     // 업데이트 소식 [제안]: 부제 오른쪽, 안 본 소식이 있으면 ●
     const fresh = hasNewNews();
     button(this, this.scale.width - 146, 214, fresh ? '● 새 소식' : '소식', () => this.scene.start('news'), { w: 130, h: 44, size: 18, align: 'center', color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
+  }
+
+  /** 새 버전 알림 [제안]: 새로 배포된 것이 있으면 부제 아래 단추, 누르면 새로 불러옴 (판 중에는 띄우지 않음) */
+  private updateButton(): void {
+    let shown = false;
+    const show = (): void => {
+      if (shown || !this.scene.isActive()) return;
+      shown = true;
+      button(this, 100, 284, '⟳ 새 버전이 나왔어요 · 눌러서 새로 불러오기', () => location.reload(), { w: 520, h: 52, size: 19, align: 'center', color: 0x2f7a3a }).setDepth(10);
+    };
+    if (updateReady()) show();
+    else {
+      const off = onUpdateReady(show);
+      this.events.once('shutdown', off);
+    }
   }
 
   private fullscreenButton(): void {
