@@ -47,6 +47,7 @@ import {
   TILE_NAMES,
   TILE_HELP,
   tileLegend,
+  dailyCompare,
   marketFor,
   newlyAffordable,
   weekKey,
@@ -1994,6 +1995,9 @@ export class FieldScene extends Scene {
     if (got) {
       const notes: [string, string][] = [];
       if (got.record) notes.push([got.record, COLOR.gold]);
+      // 오늘의 도전: 어제와 비교 [제안]
+      const cmp = day ? dailyCompare(got.daily, day) : null;
+      if (cmp) notes.push([cmp, COLOR.ink]);
       if (got.feats.length) notes.push([`★ 칭호를 얻었어요: ${got.feats.map((f) => `「${f}」`).join(' ')}`, COLOR.gold]);
       if (got.wishes.length) notes.push([`★ 찜한 카드를 이제 살 수 있어요: ${got.wishes.map((n) => `「${n}」`).join(' ')} (불씨 보관소)`, COLOR.gold]);
       if (got.near && !got.feats.length && !got.wishes.length) notes.push([got.near, COLOR.ink]);

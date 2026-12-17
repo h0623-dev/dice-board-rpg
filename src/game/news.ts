@@ -11,6 +11,13 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-23',
+    title: '오늘의 도전 「어제와 비교」',
+    items: [
+      '오늘의 도전을 끝내면 어제도 했을 때 「어제 3위 → 오늘 최고 2위 ▲」처럼 어제 순위와 비교해 알려 줘요.',
+    ],
+  },
+  {
     id: '2026-12-22-9',
     title: '판 메뉴 「이 맵의 칸 안내」',
     items: [

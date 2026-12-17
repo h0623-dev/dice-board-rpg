@@ -112,3 +112,12 @@ export function dailyCalendar(rec: DailyRecord | null, today: string, weeks = 4)
     return { day, rank: days[day] ?? null, future: day > today };
   });
 }
+
+/** 어제와 비교 [제안 2026-12-17]: 어제도 했으면 「어제 3위 → 오늘 최고 1위 ▲」 (안 했으면 null) */
+export function dailyCompare(rec: DailyRecord | null, day: string): string | null {
+  const y = rec?.days?.[prevDay(day)];
+  const t = rec?.days?.[day];
+  if (y === undefined || t === undefined) return null;
+  const mark = t < y ? ' ▲' : t > y ? ' ▼' : ' (같음)';
+  return `어제 ${y}위 → 오늘 최고 ${t}위${mark}`;
+}
