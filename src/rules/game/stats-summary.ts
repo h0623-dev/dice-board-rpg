@@ -1,4 +1,5 @@
 // 판 요약 [제안]: 처음 설정 + 행동 목록을 다시 돌려 플레이어마다 기록을 셈 (결과 창 「판 요약」)
+import { chessman } from '../data/chessmen';
 import { applyAction } from './engine';
 import { currentPlayer, playerDistance } from './query';
 import { createGame, type GameConfig } from './setup';
@@ -148,6 +149,8 @@ export function gameHighlights(config: GameConfig, actions: readonly Action[]): 
   let far: { turn: number; at: number; who: string; steps: number } | null = null;
   let turnStart = 0;
   let turnOf = state.turn.number;
+  /** 유닛별 전투 승 (수훈 팀) */
+  const wins = new Map<string, number>();
   for (let i = 0; i < actions.length; i++) {
     const a = actions[i];
     if (state.pending.kind === 'over') break;
@@ -169,6 +172,7 @@ export function gameHighlights(config: GameConfig, actions: readonly Action[]): 
           big = x > y ? { turn: fight.turn, at: fight.at, win: fight.atk, lose: fight.def, a: x, b: y } : { turn: fight.turn, at: fight.at, win: fight.def, lose: fight.atk, a: y, b: x };
         }
       }
+      if (e.type === 'battle-result' && e.unit) wins.set(e.unit, (wins.get(e.unit) ?? 0) + 1);
       if (e.type === 'move-roll' && e.steps && (!far || e.steps > far.steps)) {
         const who = nameOf(before, e.unit);
         if (who) far = { turn: before.turn.number, at: turnStart, who, steps: e.steps };
@@ -194,6 +198,10 @@ export function gameHighlights(config: GameConfig, actions: readonly Action[]): 
       }
     }
   }
+  // 수훈 팀 [제안 2026-12-17]: 전투를 가장 많이 이긴 유닛 (2승 이상, 같으면 먼저 이룬 쪽)
+  const best = [...wins].sort((x, y) => y[1] - x[1])[0];
+  const unit = best && best[1] >= 2 ? state.units.find((u) => u.id === best[0]) : undefined;
+  if (unit && best) out.push({ text: `수훈 팀 · ${state.players[unit.owner].name}의 ${unit.members.map((m) => chessman(m.chessman).name).join('·')} (전투 ${best[1]}승)`, at: null });
   const sum = gameSummary(config, actions);
   const lucky = sum.filter((p) => p.luck !== null && p.dice >= 8).sort((a, b) => b.luck! - a.luck!)[0];
   if (lucky && lucky.luck! >= 60) out.push({ text: `운이 가장 좋았던 사람 · ${state.players[lucky.player].name} (운 ${lucky.luck})`, at: null });

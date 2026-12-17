@@ -41,3 +41,35 @@ describe('이 판의 명장면', () => {
     expect(gameHighlights(sampleConfig(1, 4), [])).toEqual([]);
   });
 });
+
+describe('수훈 팀', () => {
+  it('전투 결과마다 이긴 유닛이 적히고, 가장 많이 이긴 유닛의 승수와 같음', () => {
+    let found = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const { config, actions } = play(seed);
+      let st = createGame(config).state;
+      const wins = new Map<string, number>();
+      let results = 0;
+      for (const a of actions) {
+        const r = applyAction(st, a);
+        for (const e of r.events) {
+          if (e.type !== 'battle-result') continue;
+          if (/승리 \(/.test(e.text)) results++;
+          if (e.unit) wins.set(e.unit, (wins.get(e.unit) ?? 0) + 1);
+        }
+        st = r.state;
+      }
+      // 수문장이 이긴 판정만 유닛이 없음
+      const unitWins = [...wins.values()].reduce((n, v) => n + v, 0);
+      expect(unitWins).toBeLessThanOrEqual(results);
+      expect(unitWins).toBe(st.players.reduce((n, p) => n + p.battleWins, 0));
+      const line = gameHighlights(config, actions).find((h) => h.text.startsWith('수훈 팀'));
+      const top = Math.max(0, ...wins.values());
+      if (line) {
+        found++;
+        expect(line.text).toContain(`(전투 ${top}승)`);
+      } else expect(top < 2 || gameHighlights(config, actions).length === 4).toBe(true);
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+});

@@ -979,7 +979,7 @@ function resolveBattle(ctx: Ctx, out: BattleOutcome): void {
         }
       } else {
         if (defU) s.players[defU.owner].battleWins += 1;
-        emit(ctx, { type: 'battle-result', text: `${dName} 승리 (${score})` });
+        emit(ctx, { type: 'battle-result', ...(defU ? { unit: defU.id } : {}), text: `${dName} 승리 (${score})` });
         retreat(ctx, att, out.diff, out.loserToStart);
       }
       break;
