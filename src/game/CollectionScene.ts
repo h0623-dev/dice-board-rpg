@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
@@ -53,7 +53,14 @@ export class CollectionScene extends Scene {
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
     onBack(this, () => this.scene.start('title'));
     button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
-    text(this, 138, 38, `불씨 명부 ${CHESSMEN.length}명`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, 138, 24, `불씨 명부 ${CHESSMEN.length}명`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
+    // 모은 체스맨 [제안 2026-12-17]: 카드를 한 장이라도 가진 종류 / 전체, 글 오른쪽에 진척 막대
+    const got = ownedKinds(loadSave());
+    const label = text(this, 138, 56, `모음 ${got}/${CHESSMEN.length}`, 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
+    const bx = 138 + label.width + 10;
+    const barW = Math.max(40, this.scale.width - 162 - 12 - bx);
+    this.add.rectangle(bx, 51, barW, 10, 0x000000, 0.5).setOrigin(0).setDepth(11);
+    this.add.rectangle(bx, 51, Math.max(0, barW * (got / CHESSMEN.length)), 10, COLOR.goldN).setOrigin(0).setDepth(11);
     button(this, this.scale.width - 162, 12, '불씨 보관소', () => this.scene.start('shop', { back: 'collection' }), { w: 150, h: 52, size: 19, align: 'center', color: 0x6a4a18 }).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
     this.drawTabs();

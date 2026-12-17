@@ -182,7 +182,8 @@ describe('칭호', () => {
     const { achievements, MAPS: maps } = await import('../src/rules');
     const ids = maps.map((m) => m.id);
     const empty = achievements(emptySave(), ids);
-    expect(empty.every((a) => a.now === 0)).toBe(true);
+    // 명부 수집가는 처음 받는 기본 카드만큼 시작함
+    expect(empty.filter((a) => a.id !== 'collector').every((a) => a.now === 0)).toBe(true);
     let save = emptySave();
     for (let seed = 1; seed <= 6; seed++) {
       const s = done(seed);
@@ -250,5 +251,18 @@ describe('주사위 운 평균', () => {
     save = addGame(save, { ...e, luck: 999 });
     expect(luckAverage(save)).toEqual({ avg: 56, games: 2 });
     expect(luckAverage(parseSave(JSON.stringify(save)))).toEqual({ avg: 56, games: 2 });
+  });
+});
+
+describe('명부 수집가', () => {
+  it('카드를 가진 체스맨 종류 수로 셈', async () => {
+    const { COLLECTOR_GOAL, ownedKinds } = await import('../src/rules');
+    const ids = MAPS.map((m) => m.id);
+    const save = { ...emptySave(), cards: { a: 1, b: 0, c: 3 } };
+    expect(ownedKinds(save)).toBe(2);
+    const many = { ...emptySave(), cards: Object.fromEntries(Array.from({ length: COLLECTOR_GOAL + 3 }, (_, i) => [`x${i}`, 1])) };
+    const f = achievements(many, ids).find((a) => a.id === 'collector')!;
+    expect(f.now).toBe(COLLECTOR_GOAL);
+    expect(achievements(save, ids).find((a) => a.id === 'collector')!.now).toBe(2);
   });
 });

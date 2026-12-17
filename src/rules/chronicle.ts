@@ -375,6 +375,14 @@ export function battleLine(turn: number, attacker: string, defender: string, for
   return `${forced ? '무조건 전투 · ' : ''}등불 전쟁 ${turn}년, ${josa(attacker, '이', '가')} ${josa(defender, '과', '와')} 맞섰다`;
 }
 
+/** 명부 수집가 칭호 목표 (체스맨 종류 수) [제안 2026-12-17] */
+export const COLLECTOR_GOAL = 40;
+
+/** 카드를 한 장 이상 가진 체스맨 종류 수 */
+export function ownedKinds(save: ChronicleSave): number {
+  return Object.values(save.cards).filter((n) => n > 0).length;
+}
+
 /** 칭호 [제안]: 연대기 기록으로 계산 (따로 저장하지 않음, 장식만) */
 export interface Achievement {
   id: string;
@@ -403,12 +411,14 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },
     { id: 'unfading', name: '꺼지지 않는 등불', how: '오늘의 도전 7일 연속 하기', now: Math.max(save.daily?.bestStreak ?? 0, save.daily?.streak ?? (save.daily ? 1 : 0)), goal: 7 },
     { id: 'giant-slayer', name: '강적 사냥꾼', how: '어려운 봇을 이기기 (최근 기록)', now: save.entries.some((e) => e.bot === 'hard' && humanWon(e)) ? 1 : 0, goal: 1 },
+    // 명부 수집가 [제안 2026-12-17]: 카드를 한 장이라도 가진 체스맨 수
+    { id: 'collector', name: '명부 수집가', how: `체스맨 ${COLLECTOR_GOAL}명 모으기 (가진 카드)`, now: ownedKinds(save), goal: COLLECTOR_GOAL },
   ];
   return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
 }
 
 /** 칭호 id 목록 (대표 칭호로 달 수 있는 것) */
-export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading', 'giant-slayer'];
+export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading', 'giant-slayer', 'collector'];
 
 /** 칭호 이름. 모르는 id면 빈 글 */
 export function badgeName(id: unknown): string {
