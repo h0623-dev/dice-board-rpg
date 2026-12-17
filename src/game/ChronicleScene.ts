@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, withBadge, withOrder, findReplay, type ChronicleEntry, type ReplaySave, type TrendPoint } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -67,6 +67,7 @@ export class ChronicleScene extends Scene {
       y += 40;
     }
     y += 140;
+    y = this.drawTrend(y, W, rankTrend(save), add);
     const cards = Object.values(save.cards).reduce((n, k) => n + k, 0);
     add(button(this, 16, y, `불씨 보관소 · 가진 카드 ${cards}장`, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' }), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
     y += 68;
@@ -232,6 +233,33 @@ export class ChronicleScene extends Scene {
   }
 
   /** 오늘의 도전 달력: 월요일부터 7칸 × 4주, 오늘이 든 주가 맨 아래 */
+  /** 최근 20판 순위 흐름 [제안 2026-12-17]: 판마다 막대 하나 (높을수록 앞 순위, 이긴 판은 금빛, 몰수는 붉은 바닥), 아래에 순위 숫자 */
+  private drawTrend(y: number, W: number, points: TrendPoint[], add: <T extends GameObjects.GameObject>(o: T) => T): number {
+    if (points.length < 3) return y;
+    const wins = trendWins(points);
+    add(text(this, 20, y, `최근 ${points.length}판 순위 흐름 · 높을수록 앞 순위`, 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    const boxH = 150;
+    add(this.add.rectangle(16, y, W - 32, boxH, 0x000000, 0.25).setOrigin(0).setStrokeStyle(1, COLOR.line));
+    const slot = (W - 64) / 20;
+    const bw = Math.min(26, slot - 6);
+    const base = y + 104;
+    points.forEach((p, i) => {
+      const cx = 32 + slot * i + slot / 2;
+      const h = 10 + p.height * 76;
+      const color = p.forfeit ? 0x8a2a2a : p.won ? COLOR.goldN : COLOR.brass;
+      add(this.add.rectangle(cx - bw / 2, base - h, bw, h, color, p.won || p.forfeit ? 1 : 0.7).setOrigin(0));
+      add(text(this, cx, base + 22, p.forfeit ? '몰' : `${p.rank}`, 17, p.won ? COLOR.gold : p.forfeit ? '#ff7a6a' : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
+    });
+    add(this.add.rectangle(28, base, W - 56, 2, COLOR.line).setOrigin(0));
+    y += boxH + 10;
+    const tone = wins.before === null ? COLOR.ink : wins.recent > wins.before ? '#7ddc6a' : wins.recent < wins.before ? '#ff7a6a' : COLOR.ink;
+    const recentN = Math.min(10, points.length);
+    const line = `최근 ${recentN}판 ${wins.recent}승${wins.before === null ? '' : ` · 그 전 ${Math.min(10, points.length - 10)}판 ${wins.before}승 ${wins.recent > wins.before ? '▲ 좋아지는 중' : wins.recent < wins.before ? '▼ 주춤' : '· 그대로'}`}`;
+    add(text(this, W - 20, y, line, 18, tone, { fontStyle: 'bold' }).setOrigin(1, 0));
+    return y + 40;
+  }
+
   private drawCalendar(y: number, W: number, daily: Parameters<typeof dailyCalendar>[0], add: <T extends GameObjects.GameObject>(o: T) => T): number {
     const today = dayKey(new Date());
     const cal = dailyCalendar(daily, today);

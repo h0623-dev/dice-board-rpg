@@ -216,6 +216,36 @@ export function luckAverage(save: ChronicleSave): { avg: number; games: number }
   return { avg: Math.round(list.reduce((a, b) => a + b, 0) / list.length), games: list.length };
 }
 
+/** 순위 흐름 한 판 [제안 2026-12-17]: 내(사람 줄 중 가장 앞) 순위, 꼴찌 순위, 높이 0~1 (1위 1, 꼴찌 0), 이겼나·몰수 */
+export interface TrendPoint {
+  rank: number;
+  last: number;
+  height: number;
+  won: boolean;
+  forfeit: boolean;
+}
+
+/** 최근 n판 순위 흐름 (오래된 판부터) [제안 2026-12-17] */
+export function rankTrend(save: ChronicleSave, n = 20): TrendPoint[] {
+  return save.entries
+    .slice(0, n)
+    .filter((e) => e.rows.some((r) => r.human))
+    .map((e) => {
+      const rank = Math.min(...e.rows.filter((r) => r.human).map((r) => r.rank));
+      const last = Math.max(...e.rows.map((r) => r.rank));
+      const forfeit = !!e.forfeit;
+      return { rank, last, height: forfeit ? 0 : last <= 1 ? 1 : (last - rank) / (last - 1), won: humanWon(e), forfeit };
+    })
+    .reverse();
+}
+
+/** 최근 10판과 그 전 10판의 이긴 판 수 (그 전 판이 없으면 before = null) */
+export function trendWins(points: readonly TrendPoint[]): { recent: number; before: number | null } {
+  const recent = points.slice(-10);
+  const prev = points.slice(-20, -10);
+  return { recent: recent.filter((p) => p.won).length, before: prev.length >= 5 ? prev.filter((p) => p.won).length : null };
+}
+
 /** 사람(팀전이면 사람의 편)이 이겼나 */
 export function humanWon(e: ChronicleEntry): boolean {
   const first = e.rows[0];
