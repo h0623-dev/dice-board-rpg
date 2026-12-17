@@ -446,3 +446,14 @@ export function newAchievements(before: ChronicleSave, after: ChronicleSave, map
   const had = new Set(achievements(before, mapIds).filter((a) => a.now >= a.goal).map((a) => a.id));
   return achievements(after, mapIds).filter((a) => a.now >= a.goal && !had.has(a.id));
 }
+
+/** 다음 칭호 [제안 2026-12-17]: 이번에 나아갔지만 아직 못 이룬 칭호 중 가장 가까운 것 (비율, 같으면 앞 순서) */
+export function nearestProgress(before: ChronicleSave, after: ChronicleSave, mapIds: readonly string[]): Achievement | null {
+  const was = new Map(achievements(before, mapIds).map((a) => [a.id, a.now]));
+  let best: Achievement | null = null;
+  for (const a of achievements(after, mapIds)) {
+    if (a.now >= a.goal || a.now <= (was.get(a.id) ?? 0)) continue;
+    if (!best || a.now / a.goal > best.now / best.goal) best = a;
+  }
+  return best;
+}

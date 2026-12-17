@@ -17,6 +17,7 @@ import {
   rivalryTitle,
   addReplay,
   newAchievements,
+  nearestProgress,
   STORY_MAPS,
   ROUND_LIMIT,
   packReplay,
@@ -425,7 +426,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[] } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[]; near: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -448,9 +449,12 @@ export class FieldScene extends Scene {
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
     const feats = newAchievements(before, after, STORY_MAPS.map((m) => m.id)).map((a) => a.name);
+    // 다음 칭호까지 [제안]: 이번 판으로 나아간 칭호 중 가장 가까운 것
+    const n = nearestProgress(before, after, STORY_MAPS.map((m) => m.id));
+    const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, wishes };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, wishes, near };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -1932,6 +1936,11 @@ export class FieldScene extends Scene {
     if (got?.wishes.length) {
       const wait = (day ? 2600 : 500) + (got.feats.length ? 4400 : 0);
       this.time.delayedCall(wait, () => this.toast(`★ 찜한 카드를 이제 살 수 있어요: ${got.wishes.map((n) => `「${n}」`).join(' ')} (불씨 보관소)`, 4000, COLOR.gold));
+    }
+    // 다음 칭호까지 [제안]: 칭호 알림·찜 알림이 없을 때만 (알림이 겹치지 않게)
+    if (got?.near && !got.feats.length && !got.wishes.length) {
+      const near = got.near;
+      this.time.delayedCall(day ? 2600 : 600, () => this.toast(near, 3600));
     }
     this.gameOver.setScale(0.85).setAlpha(0);
     this.tweens.add({ targets: this.gameOver, scale: 1, alpha: 1, duration: 260, ease: 'Back.Out' });
