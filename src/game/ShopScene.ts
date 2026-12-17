@@ -22,6 +22,9 @@ import {
   MAX_WISH,
   toggleWish,
   wishCost,
+  STORY_MAPS,
+  newAchievements,
+  ownedKinds,
   type Attribute,
   type ChessmanDef,
 } from '../rules';
@@ -215,12 +218,17 @@ export class ShopScene extends Scene {
 
   private buy(c: ChessmanDef): void {
     if (this.drag?.moved) return;
-    const r = buyCard(loadSave(), c.id, weekKey(new Date()));
+    const before = loadSave();
+    const r = buyCard(before, c.id, weekKey(new Date()));
     if (!r.ok) return this.toast(r.reason, true);
     storeSave(r.save);
     sfx.stamp(this);
     haptics.buzz(20);
-    this.toast(`${c.name} 샀어요 (등유 −${r.price})`);
+    // 처음 모은 체스맨이면 모은 수를 함께, 칭호(명부 수집가 등)를 이루면 금빛으로 한 번 더 [제안 2026-12-17]
+    const fresh = !(before.cards[c.id] > 0);
+    this.toast(`${c.name} 샀어요 (등유 −${r.price})${fresh ? ` · 새 체스맨! 모음 ${ownedKinds(r.save)}/${CHESSMEN.length}` : ''}`);
+    const feats = newAchievements(before, r.save, STORY_MAPS.map((m) => m.id));
+    if (feats.length) this.time.delayedCall(2100, () => this.toast(`★ 칭호를 얻었어요: ${feats.map((f) => `「${f.name}」`).join(' ')}`, false, COLOR.gold));
     this.draw(true);
   }
 
@@ -343,10 +351,10 @@ export class ShopScene extends Scene {
     input.field.focus();
   }
 
-  private toast(msg: string, bad = false): void {
+  private toast(msg: string, bad = false, color?: string): void {
     const W = this.scale.width;
     const t = fitText(
-      text(this, W / 2, this.scale.height - 90, msg, 20, bad ? BAD : '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(50),
+      text(this, W / 2, this.scale.height - 90, msg, 20, bad ? BAD : (color ?? '#ffffff'), { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(50),
       W - 40,
     );
     this.tweens.add({ targets: t, alpha: 0, delay: 1600, duration: 400, onComplete: () => t.destroy() });
