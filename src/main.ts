@@ -15,6 +15,7 @@ import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { installBackKey } from './game/backKey';
 import { startUpdateCheck } from './game/update';
+import { startMusic } from './game/music';
 import { GAME_W, gameHeight } from './game/layout';
 
 // 오프라인 저장용으로 받은 파일 목록을 넉넉히 기억 (기본 250개는 그림 수보다 적음)
@@ -46,6 +47,9 @@ installBackKey(game);
 
 // 새 버전이 배포됐는지 가끔 확인 (처음 화면에 「새 버전」 단추)
 startUpdateCheck();
+
+// 배경 음악 (코드로 연주, 설정에서 끔·작게·보통)
+startMusic(game);
 
 // 배포판: 오프라인 실행용 서비스 워커 (한 번 열어 둔 뒤에는 인터넷 없이도 열림). 개발 서버에서는 쓰지 않음
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

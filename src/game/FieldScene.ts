@@ -468,6 +468,13 @@ export class FieldScene extends Scene {
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
+  /** 배경 음악 고르기 (music.ts가 자주 물어봄): 전투 연출 중이면 격돌, 판이 끝나면 처음 화면 곡, 아니면 행군 */
+  bgmMood(): 'field' | 'battle' | 'title' {
+    if (this.overlay?.open) return 'battle';
+    if (this.state?.pending.kind === 'over') return 'title';
+    return 'field';
+  }
+
   /** 팀전인가 (같은 편 번호를 나눠 가진 플레이어가 있음) */
   private teamMode(): boolean {
     return new Set(this.state.players.map((p) => p.alliance)).size < this.state.players.length;

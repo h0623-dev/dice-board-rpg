@@ -1,4 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
+import { music, MUSIC_VOLUMES } from './music';
 import { appInstall, haptics, inAndroidApp, shareText } from './device';
 import { notify } from './notify';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
@@ -62,13 +63,18 @@ export class SettingsScene extends Scene {
       else c.add(text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5));
       y += 96;
     };
-    row('효과음', sfx.enabled ? '켬' : '끔', '주사위·전투·나팔 소리', () => (sfx.toggle(), this.draw()));
-    // 효과음 크기 [제안 2026-12-17]: 바꾸면 주사위 소리로 들려 줌
-    row('효과음 크기', SFX_VOLUMES[sfx.volume].name, sfx.enabled ? '누를 때마다 아주 작게 → 작게 → 보통' : '효과음을 켜야 들려요', () => {
-      sfx.nextVolume();
+    // 효과음: 끔 → 아주 작게 → 작게 → 보통 (한 줄로 합침, 바꾸면 주사위 소리로 들려 줌)
+    row('효과음', sfx.enabled ? SFX_VOLUMES[sfx.volume].name : '끔', '주사위·전투·나팔 소리 · 누를 때마다 크기가 바뀜', () => {
+      if (!sfx.enabled) {
+        sfx.toggle();
+        while (sfx.volume !== 0) sfx.nextVolume();
+      } else if (sfx.volume === SFX_VOLUMES.length - 1) sfx.toggle();
+      else sfx.nextVolume();
       sfx.clack(this);
       this.draw();
     });
+    // 배경 음악 [제안 2026-12-17]: 끔 → 작게 → 보통
+    row('배경 음악', MUSIC_VOLUMES[music.level].name, '처음 화면·판·전투마다 다른 곡 · 누를 때마다 크기가 바뀜', () => (music.nextLevel(), this.draw()));
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
     // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
     row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {
