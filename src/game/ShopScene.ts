@@ -13,6 +13,7 @@ import {
   receiveProblem,
   sendGiftCard,
   cardPrice,
+  priceTag,
   forSale,
   marketFor,
   resalePrice,
@@ -162,7 +163,7 @@ export class ShopScene extends Scene {
       const x = left + (i % COLS) * (CARD_W + GAP);
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
       const have = save.cards[c.id] ?? 0;
-      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil, (save.wish ?? []).includes(c.id)));
+      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil, (save.wish ?? []).includes(c.id), forSale(c) ? priceTag(c.id, market) : null));
     });
     if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : this.tab === 'wish' ? '찜한 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
     const rows = Math.ceil(list.length / COLS);
@@ -170,7 +171,7 @@ export class ShopScene extends Scene {
     this.setScroll(keepScroll ? this.scrollY : 0);
   }
 
-  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number, wished: boolean): GameObjects.Container {
+  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number, wished: boolean, tag: 'cheap' | 'dear' | null = null): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 140));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
@@ -179,6 +180,8 @@ export class ShopScene extends Scene {
     parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
     parts.push(fitText(text(this, 10, 172, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move} · 소환 ${summonCost(c)}`, 17, COLOR.muted), CARD_W - 16));
     parts.push(text(this, 10, 200, price === null ? '팔지 않음' : `값 ${price}`, 20, price !== null && price > oil ? BAD : COLOR.gold, { fontStyle: '900' }));
+    // 이번 주 값이 기본값보다 싸면 ▼ 쌈(초록), 비싸면 ▲ 비쌈(주황) [제안]
+    if (tag) parts.push(text(this, CARD_W - 10, 204, tag === 'cheap' ? '▼ 쌈' : '▲ 비쌈', 16, tag === 'cheap' ? '#7ddc6a' : '#ffa35a', { fontStyle: 'bold' }).setOrigin(1, 0));
     const full = have >= MAX_COPIES;
     parts.push(
       button(this, 8, 236, full ? '꽉 참' : '사기', () => this.buy(c), {

@@ -219,3 +219,10 @@ export function newlyAffordable(before: ChronicleSave, after: ChronicleSave, mar
     return price <= after.oil && price > before.oil;
   });
 }
+
+/** 값 표시 [제안 2026-12-17]: 지금 값이 기본값보다 5% 넘게 싸면 'cheap', 비싸면 'dear' (시세·이번 주 산 수 모두 반영) */
+export function priceTag(id: string, market: Market): 'cheap' | 'dear' | null {
+  const base = basePrice(chessman(id));
+  const now = cardPrice(id, market);
+  return now < base * 0.95 ? 'cheap' : now > base * 1.05 ? 'dear' : null;
+}
