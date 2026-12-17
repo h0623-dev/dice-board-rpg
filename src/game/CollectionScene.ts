@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, chessmanBestMap, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
@@ -182,14 +182,17 @@ export class CollectionScene extends Scene {
     const have = save.cards[c.id] ?? 0;
     const own = have ? `가진 카드 ${have}/${MAX_COPIES}` : c.tier === 'monster' ? '없음' : '없음 (불씨 보관소)';
     parts.push(fitText(text(this, rx, py + 214, `${mine ? `${mine.games}판 ${mine.wins}승` : '낸 적 없음'} · ${own}`, 17, mine || have ? COLOR.ink : COLOR.muted, { fontStyle: 'bold' }), rw));
+    // 잘 맞은 맵 [제안]: 이 체스맨을 내고 가장 많이 이긴 맵
+    const best = chessmanBestMap(save, c.id);
+    if (best) parts.push(fitText(text(this, rx, py + 242, `잘 맞은 맵 · ${best.mapName} ${best.wins}승`, 16, COLOR.gold), rw));
     // 필드 말 미리보기
-    parts.push(text(this, rx, py + 250, '필드 말', 17, COLOR.muted));
+    parts.push(text(this, rx, py + 274, '필드 말', 17, COLOR.muted));
     const piece = assetId.piece(c.id);
     if (this.textures.exists(piece)) {
       const img = this.add.image(rx + rw / 2, py + 20 + ah, piece).setOrigin(0.5, 1);
-      img.setScale(Math.min(140 / img.height, 1));
+      img.setScale(Math.min(120 / img.height, 1));
       parts.push(img);
-    } else parts.push(text(this, rx, py + 280, '말 그림 준비 중', 16, '#6f7f94'));
+    } else parts.push(text(this, rx, py + 304, '말 그림 준비 중', 16, '#6f7f94'));
 
     let y = py + ah + 50;
     const x = px + 24;

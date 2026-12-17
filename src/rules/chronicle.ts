@@ -472,3 +472,17 @@ export function mapRecordSummary(save: ChronicleSave, mapId: string): string | n
   if (!r) return null;
   return `이 맵 내 기록 · ${r.games}판 ${r.wins}승${r.best !== undefined ? ` · 최단 ${r.best}턴` : ''}`;
 }
+
+/** 체스맨이 가장 많이 이긴 맵 [제안 2026-12-17] (최근 기록, 사람이 낸 판. 같으면 판 수 적은 쪽 → 이름 순, 이긴 적 없으면 null) */
+export function chessmanBestMap(save: ChronicleSave, id: string): { mapName: string; games: number; wins: number } | null {
+  const by = new Map<string, { mapName: string; games: number; wins: number }>();
+  for (const e of save.entries) {
+    if (!e.chessmen?.includes(id)) continue;
+    const v = by.get(e.mapId) ?? { mapName: e.mapName, games: 0, wins: 0 };
+    v.games += 1;
+    if (humanWon(e)) v.wins += 1;
+    by.set(e.mapId, v);
+  }
+  const best = [...by.values()].filter((v) => v.wins > 0).sort((a, b) => b.wins - a.wins || a.games - b.games || a.mapName.localeCompare(b.mapName))[0];
+  return best ?? null;
+}

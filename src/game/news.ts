@@ -11,6 +11,13 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-22-4',
+    title: '도감 「잘 맞은 맵」',
+    items: [
+      '도감에서 체스맨을 누르면 전적 아래에 그 체스맨을 내고 가장 많이 이긴 맵을 「잘 맞은 맵 · (맵) n승」으로 보여 줘요.',
+    ],
+  },
+  {
     id: '2026-12-22-3',
     title: '판 위에는 대표 체스맨만',
     items: [
