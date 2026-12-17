@@ -98,6 +98,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
 import { hardMove } from './hardBot';
+import { advice } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -677,6 +678,8 @@ export class FieldScene extends Scene {
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
       ...(this.humans.size > 0 && !this.data0.replay ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
+      // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
+      ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
@@ -1112,6 +1115,12 @@ export class FieldScene extends Scene {
       const next = this.nextAction();
       if (next) void this.step(next);
     });
+  }
+
+  /** 봇에게 물어볼 수 있나: 사람이 두는 판의 내 차례 (다시보기·자동 진행 중 빼고) */
+  private canAsk(): boolean {
+    const pd = this.state.pending;
+    return !this.data0.replay && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
   }
 
   /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
