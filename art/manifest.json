@@ -18264,7 +18264,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Otto: a balding head with grey side hair, a curled moustache, twinkling brown eyes, a gold-trimmed brown travel coat with many map scrolls in pockets, a large backpack, holding a golden measuring wheel on a stick. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18288,7 +18288,10 @@
       "references": [
         "assets/images/chessmen/pieces/otto.webp",
         "assets/images/chessmen/cards/otto.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Otto: a balding head with grey side hair, a curled moustache, twinkling brown eyes, a gold-trimmed brown travel coat with many map scrolls in pockets, a large backpack, holding a golden measuring wheel on a stick. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right. Landscape 3:2 transparent alpha. Match image 1 sprite scale, stocky adult proportions and line weight exactly, image 2 for face and details. His left hand on viewer right grips the shaft tightly above his head, golden spoked wheel high to screen left, straight continuous shaft angled across above hat with capped end on right. Other hand secures feathered hat brim. Two connected arms, natural five-fingered hands. Joyful determined gaze down-left. Coat tails fly to right. Warm upper left sunlight with cool shaded folds, soft highlights. Show charge only by bright metallic highlights. Zero effects or motion lines, no signature. Keep entire silhouette inside canvas.\n\nEdit only the background of this exact Otto sprite. Remove ALL glow, lighting haze, brown and white gradient backdrop, all translucent halos and light around the wheel. Pure transparent alpha zero everywhere outside the crisp outlined character and prop, INCLUDING THROUGH ALL OPEN SPACES BETWEEN WHEEL SPOKES. Plain isolated game sprite. Preserve the entire figure, hands, face, jumping pose, outfit, wheel and colors exactly. No effects, text or shadows. Landscape 3:2.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-zara-run",
@@ -18297,7 +18300,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Zara: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18321,7 +18324,10 @@
       "references": [
         "assets/images/chessmen/pieces/zara.webp",
         "assets/images/chessmen/cards/zara.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create one landscape 3:2 transparent 576x384 sprite. Reference 1 fixes full body proportions, silhouette details and line weight. Reference 2 fixes face, palette and exact blade and grip design. Action pose sprite of the same game board piece: Zara: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Keep both eyes visible looking left, 6–7 heads tall, warm upper-left sunlight and subtly cool self-shading, soft highlights. Both bare hands each firmly wrap four short naturally curled fingers and one opposing thumb around the brown handle below a separate gold bladed open ring, as on the card. Keep the hands clear of the fabric and each other. No effects or motion marks at all. Original 2D fantasy game art. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signatures, other IP, cropped extremities.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-zara-strike",
@@ -18330,7 +18336,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Zara: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand. Pose: hurling a golden chakram forward to the left in a spinning dance throw, veils swirling. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18354,7 +18360,10 @@
       "references": [
         "assets/images/chessmen/pieces/zara.webp",
         "assets/images/chessmen/cards/zara.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Zara: long dark wavy hair with gold coins, tan skin, golden eyes, a flowing gold and sand-colored desert dancer outfit with veils, holding a sharp golden chakram disc in each hand. Pose: hurling a golden chakram forward to the left in a spinning dance throw, veils swirling. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Use reference 1 for exact 6.5 heads tall proportions, sandals, full costume and line weight, reference 2 for face and weapon construction. One original 2D fantasy anime game sprite, landscape 3:2 target 576x384 with clear margins. Capture the last instant BEFORE release: leading arm sweeps fully extended towards screen LEFT, its fist still gripping the short leather handle with the open bladed gold ring projecting left beyond the fist. Other arm drawn back to screen right, gripping the second identical weapon. Two hands only, each with four naturally curled fingers and one opposed thumb. Focused golden eyes looking left, twisting torso, bent leading leg and trailing pointed sandal, hair and ivory veils sweeping right. Warm upper left light, cool toned shading, soft highlights, clear moderate saturation. No motion accents or effects whatsoever. True alpha including ring holes. No signature or existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-zara-jump",
