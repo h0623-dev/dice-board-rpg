@@ -87,6 +87,10 @@ export class BattleStage {
   private lastRoll: BattleRoll | null = null;
   /** 공격 쪽이 사람이면 단추를 눌러야 굴림, 아니면 잠깐 뒤 저절로 눌림 */
   private manual = false;
+  /** 자동 진행 중이면 사람 쪽 굴리기 단추도 저절로 눌림 */
+  private autoPress = false;
+  /** 사람이 굴리기 단추를 누르길 기다리는 중이면 그 누름 */
+  private waitingPress: (() => void) | null = null;
   private rollBtn: { box: GameObjects.Container; disc: GameObjects.Arc } | null = null;
   open = false;
 
@@ -286,8 +290,14 @@ export class BattleStage {
     return { box, disc };
   }
 
+  /** 자동 진행 켜기·끄기. 굴리기 단추를 기다리는 중에 켜면 바로 누름 */
+  setAutoPress(on: boolean): void {
+    this.autoPress = on;
+    if (on) this.waitingPress?.();
+  }
+
   /**
-   * 굴리기 단추: 공격 쪽이 사람이면 누를 때까지 기다리고, 아니면 잠깐 뒤 저절로 눌림 (원작은 이 단추를 눌러 굴림).
+   * 굴리기 단추: 공격 쪽이 사람이면 누를 때까지 기다리고 (자동 진행 중이면 저절로), 아니면 잠깐 뒤 저절로 눌림 (원작은 이 단추를 눌러 굴림).
    * 동점으로 다시 굴릴 때도 다시 누름
    */
   private pressRoll(speed: number): Promise<void> {
@@ -300,13 +310,15 @@ export class BattleStage {
       const go = () => {
         if (done) return;
         done = true;
+        this.waitingPress = null;
         btn.disc.removeInteractive();
         this.say('');
         sfx.clack(this.scene, 0.7);
         this.scene.tweens.add({ targets: btn.box, scale: 0.85, duration: 80, yoyo: true, onComplete: () => (btn.box.setVisible(false), resolve()) });
       };
-      if (this.manual) {
+      if (this.manual && !this.autoPress) {
         this.say('굴리기 단추를 누르세요');
+        this.waitingPress = go;
         btn.disc.setInteractive({ useHandCursor: true }).once('pointerup', go);
       } else this.scene.time.delayedCall(550 / speed, go);
     });

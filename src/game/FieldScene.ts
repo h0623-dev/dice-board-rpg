@@ -1163,6 +1163,7 @@ export class FieldScene extends Scene {
   /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
   private setAuto(on: boolean): void {
     this.auto = on;
+    this.overlay.setAutoPress(on);
     this.autoTag?.destroy();
     this.autoTag = null;
     if (on) {
