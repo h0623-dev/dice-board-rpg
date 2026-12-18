@@ -2900,11 +2900,14 @@
       ],
       "id": "map-bg-three-beacons",
       "path": "assets/images/maps/three-beacons.webp",
-      "status": "requested",
+      "status": "generated",
       "prompt": "Fantasy dice board game map in a vivid stylized mobile RPG world-map style, seen from a high three-quarter angle like a raised diorama game board. Bold dark outlines, crisp cel shading, saturated colors, warm golden late-afternoon sunlight with clear shadows, clearly readable shapes. Theme: a lantern kingdom at war with a shadow legion made of fog and soot; old stone architecture, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern must hang from an iron bracket, hook or chain, or sit on top of a post; none float. Follow the attached layout guide exactly: along every brown line paint a wide light earthen trail with small cobblestones, exactly as wide as the brown band, and keep the trail completely clear of objects (the game places hexagon stepping stones on it). Scene: open rolling grassland with three roads splitting from one crossroads near the left. The trail enters from the far left, meets a small stone crossroads shrine, then splits three ways. The upper road runs along a rocky ridge with jagged stones, thorn bushes and a broken watchtower (dangerous, short). The middle road zigzags through wheat fields and windmills. The lower road winds past a calm river bank, orchards and supply wagons (safe, long). At the very end of each of the three roads stands a stone signal-fire beacon tower with a large burning brazier on top, each beacon in a different banner color (crimson upper, blue middle, gold lower); the trail ends right at the foot of each tower. Small drifts of purple-gray fog in the far corners only. The outer border of the land drops into rocky cliffs with soft clouds beyond, like the edge of a game board island.",
-      "notes": "맵 배경 「세 봉화대 들판 (외전)」 — 도착 칸 3개 맵 (2026-12-17). 배치 안내도 art/refs/maps/three-beacons-layout.png와 화풍 참고 art/refs/maps/style-ring-woods.webp를 함께 보냄",
+      "notes": "맵 배경 「세 봉화대 들판 (외전)」 — 도착 칸 3개 맵 (2026-12-17). 배치 안내도 art/refs/maps/three-beacons-layout.png와 화풍 참고 art/refs/maps/style-ring-woods.webp를 함께 보냄 · 안내도 대비 교차로가 약 20px 왼쪽에 있으며 길 끝과 봉화대 사이에 좁은 풀밭이 남음.",
       "producer": "codex",
-      "requestedAt": "2026-12-17"
+      "requestedAt": "2026-12-17",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Retouch image 1 following the exact path stencil in image 2. Keep identical scenery, palette, 1536x1024. The entrance path should start at x=75 y=512 with a rounded end on grass just left of the shrine. Keep path straight. The blue tower should sit just to right of road end at x=1340 y=510. Straighten the final section of middle road so it leads gently UP to the right from (1037,550) to (1290,510), no bend. Keep road free of obstacles. Keep everything else fixed. No dots, people, text, tiles or borders.",
+      "tool": "image_gen"
     },
     {
       "kind": "map-bg",
