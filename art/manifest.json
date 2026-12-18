@@ -17436,7 +17436,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Osric: short brown hair, a kind round face with rosy cheeks, green eyes, heavy rounded green plate armor, carrying a huge round tortoise-shell shaped shield and a short mace. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -17460,7 +17460,10 @@
       "references": [
         "assets/images/chessmen/pieces/osric.webp",
         "assets/images/chessmen/cards/osric.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Identity-preserving 2D fantasy RPG sprite edit. Reference 1 is the standing game piece, match its scale, stocky build, head size, line weight and rendering exactly. Reference 2 provides face, materials and equipment details. Change only the pose. Action pose sprite of the same game board piece: Osric: short brown hair, a kind round face with rosy cheeks, green eyes, heavy rounded green plate armor, carrying a huge round tortoise-shell shaped shield and a short mace. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2, target 576x384, centered with clear alpha margins. No effects or motion marks at all. Keep the big gold-rimmed green shell shield on the near left arm (viewer right), hand hidden behind shield. Keep short silver flanged mace in right brown glove on viewer left, drawn low beside hip, shaft aligned through a firm closed fist with four naturally curled fingers and one opposing thumb, wrist connected to armored forearm. Cream cape flying right. Warm upper-left light, soft highlights and cool shading. No other IP, brands or signature. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-osric-strike",
