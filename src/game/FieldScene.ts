@@ -41,6 +41,7 @@ import {
   gameResult,
   matchGp,
   chessman,
+  championChessman,
   branchPreview,
   playerDistance,
   kindAt,
@@ -1907,6 +1908,26 @@ export class FieldScene extends Scene {
   }
 
   /** 결과 화면: 순위 · 남은 거리 · 전투 승 · 얻은 등유(GP) (기획서 3절 결과, 15절 보상) */
+  /**
+   * 결과 창 위에 이긴 쪽 대표 체스맨이 뛰어오름 [제안 2026-12-18]: 1위(팀전은 이긴 편 1위)의 도착한 유닛 공격 자리,
+   * 뛰어오르기 동작 그림(없으면 말 그림). 결과 창 위에 자리가 없거나 시간 초과 몰수 판이면 안 보임
+   */
+  private championPose(player: number | undefined, boxH: number): void {
+    if (player === undefined || this.state.forfeit || !this.gameOver) return;
+    const id = championChessman(this.state, player);
+    if (!id) return;
+    const key = [`chessman-pose-${id}-jump`, assetId.piece(id)].find((k) => this.textures.exists(k));
+    const space = (this.BOARD.h - boxH) / 2 - 6;
+    if (!key || space < 110) return;
+    const img = this.add.image(0, -boxH / 2 + 4, key).setOrigin(0.5, 1);
+    const scale = Math.min(230, space + 4) / img.height;
+    const y = img.y;
+    img.setScale(scale * 0.7).setAlpha(0).setY(y + 40);
+    this.gameOver.addAt(img, 0);
+    this.tweens.add({ targets: img, y, alpha: 1, scale, duration: 420, delay: 250, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: img, y: y - 10, duration: 900, delay: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
   private showGameOver(): void {
     if (this.gameOver) return;
     const s = this.state;
@@ -1971,6 +1992,7 @@ export class FieldScene extends Scene {
     }
     parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
+    this.championPose(rows[0]?.player, boxH);
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
     const by = boxH / 2 - 72;
     const bwid = (bw - 48 - 24) / 3;

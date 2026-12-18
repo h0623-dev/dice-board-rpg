@@ -82,6 +82,18 @@ export function playerDistance(s: GameState, player: number): number {
 }
 
 /**
+ * 결과 창에 세울 대표 체스맨 [제안 2026-12-18]: 그 플레이어에서 가장 앞선(도착한) 유닛의 공격 자리 체스맨.
+ * 거리가 같으면 먼저 낸 유닛. 유닛이 없으면 null
+ */
+export function championChessman(s: GameState, player: number): string | null {
+  const units = unitsOf(s, player);
+  if (!units.length) return null;
+  const best = units.reduce((a, b) => (unitDistance(s, b) < unitDistance(s, a) ? b : a));
+  const lead = best.members.find((m) => m.slot === 'attack') ?? best.members[0];
+  return lead?.chessman ?? null;
+}
+
+/**
  * 매설 화약·소집령을 놓을 수 있는 칸 [제안]
  * 앞 1~6칸 중 아무도 없고 수문장·폭탄이 없는 칸. 출발·도착·관문 칸은 제외.
  */

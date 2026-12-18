@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-24',
+    title: '결과 창에 승리 동작',
+    items: [
+      '판이 끝나면 결과 창 위로 이긴 사람의 대표 체스맨(도착한 팀의 공격 자리)이 뛰어오르며 승리를 축하해요.',
+      '화면이 짧은 기기에서는 결과 창을 가리지 않게 나오지 않아요.',
+    ],
+  },
+  {
     id: '2026-12-23-9',
     title: '도감에서 전투 동작 보기',
     items: [
