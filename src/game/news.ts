@@ -11,6 +11,13 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-23-6',
+    title: '새 앱 아이콘 「검과 주사위」',
+    items: [
+      '홈 화면·안드로이드 앱 아이콘이 엇갈린 두 검과 상아 주사위 그림으로 바뀌었어요.',
+    ],
+  },
+  {
     id: '2026-12-23-5',
     title: '처음 화면 도움말에 「내 기록」',
     items: [

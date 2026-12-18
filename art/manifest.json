@@ -2947,8 +2947,8 @@
       "style": "B",
       "size": "512x512",
       "transparent": false,
-      "status": "requested",
-      "finalPrompt": "Use case: stylized-concept. Asset: square, opaque 512×512 mobile web home-screen app icon for an original anime-style fantasy dice board game about knight orders. Composition: two long knight swords crossed in an X behind one large ivory six-sided die. The die is tilted in three-quarter view at the center, clearly the dominant shape, with round inset pips in deep crimson with thin gold rims. The swords have polished steel blades, gold cross-guards with a small red gem, and dark leather grips; their hilts point down-left and down-right and the tips up-left and up-right, partly hidden behind the die. A warm golden glow and a few small sparks burst where the blades cross behind the die. Background: full-bleed smooth gradient from deep crimson at the bottom to dark night navy at the top, with a faint soft radial light behind the die. Keep all important shapes inside the central 80% for rounded launcher masks. Bold, chunky silhouette readable at 48 px. Clean anime fantasy-game linework with dark-brown contours, cel shading, two or three main colors plus bright highlights, warm upper-left lighting and cool shadows, matching the attached card illustrations. No text, letters, numbers, logos, watermarks, signatures, borders, frames, badges, characters, hands, tiny details, or references to existing games, anime, artists or brands.",
+      "status": "generated",
+      "finalPrompt": "Use case: stylized-concept. Asset: square, opaque 512×512 mobile web home-screen app icon for an original anime-style fantasy dice board game about knight orders. Composition: two long knight swords crossed in an X behind one large ivory six-sided die. The die is tilted in three-quarter view at the center, clearly the dominant shape, with round inset pips in deep crimson with thin gold rims. The swords have polished steel blades, gold cross-guards with a small red gem, and dark leather grips; their hilts point down-left and down-right and the tips up-left and up-right, partly hidden behind the die. A warm golden glow and a few small sparks burst where the blades cross behind the die. Background: full-bleed smooth gradient from deep crimson at the bottom to dark night navy at the top, with a faint soft radial light behind the die. Keep all important shapes inside the central 80% for rounded launcher masks. Bold, chunky silhouette readable at 48 px. Clean anime fantasy-game linework with dark-brown contours, cel shading, two or three main colors plus bright highlights, warm upper-left lighting and cool shadows. No text, letters, numbers, logos, watermarks, signatures, borders, frames, badges, characters, hands, tiny details, or references to existing games, anime, artists or brands. Show exactly one centered circular pip on the top face, five on the left face and three diagonal on the right face. Leave a full 10% margin of background on every side, including beyond the sword tips and pommels. Square corners.",
       "tool": "image_gen",
       "prompt": "App icon for the original fantasy dice board game 「굴려라 기사단」: two crossed knight swords behind one big tilted ivory six-sided die with round crimson-gold pips, warm golden glow and a few sparks where the blades meet, on a deep crimson-to-night-navy background. Bold, simple shape readable at 48px. Keep all important shapes inside the central 80% (safe zone for rounded masks).",
       "avoid": [
@@ -2961,7 +2961,8 @@
         "tiny details",
         "existing game characters"
       ],
-      "notes": "모바일 웹 홈 화면 아이콘 (public/manifest.webmanifest). 사용자 결정 2026-12-15: 시안 6번 「검과 주사위」 (게임 이름 「굴려라 기사단」). 가운데 80% 안에 주요 모양. 예전 그림(상아 주사위 + 남색, 2026-12-10)은 새 그림이 나올 때까지 그대로 씀"
+      "notes": "모바일 웹 홈 화면 아이콘 (public/manifest.webmanifest). 사용자 결정 2026-12-15: 시안 6번 「검과 주사위」 (게임 이름 「굴려라 기사단」). 가운데 80% 안에 주요 모양. 예전 그림(상아 주사위 + 남색, 2026-12-10)은 새 그림이 나올 때까지 그대로 씀",
+      "generatedAt": "2026-12-18"
     },
     {
       "id": "theme-1-keyart",
