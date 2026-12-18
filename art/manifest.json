@@ -17940,7 +17940,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -17964,7 +17964,10 @@
       "references": [
         "assets/images/chessmen/pieces/pip.webp",
         "assets/images/chessmen/cards/pip.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Single 2D fantasy RPG sprite, landscape 3:2 for 576x384. Reference 1 is the standing sprite for exact scale, line weight and identity, reference 2 the detailed face and costume reference. Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, other IP, extra props. Strict overrides: absolutely NO effects or motion accents, only warm upper-left highlights on the polished gold tube and cool cel shadows on the figure. No cape, his yellow sash ends fly up to the right. Show the single complete large hoop tilted into a wide perspective ellipse overhead, both raised hands gripping the rim at separate points, thumbs opposed to four naturally curled fingers each, wrists fully connected. Keep the hoop clear of the face. Confident toothy grin, eyes aimed down-left, compact airborne bent legs with both white and gold shoes visible. Match standing sprite limb lengths, youthful slender 6-head proportions, dark brown contour. Center with clear alpha margin on every side, including entire hoop.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rosa-run",
@@ -17973,7 +17976,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Use reference 1 as the exact model for body, scale and rendering and reference 2 for face and equipment detail. Landscape 3:2, single isolated game sprite on clear alpha. Action pose sprite of the same game board piece: Rosa: wavy dark-red hair in a bandana, freckles, warm brown eyes, a gold and brown driver jacket, fingerless gloves, holding a long cart whip with a small golden disc at its tip. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Keep the same 6.5 heads adult build, warm upper-left light, cool cel shadows, soft highlights. Confident open smile. Cream striped headscarf, no added cape. One bent arm pumps forward with a compact fist, the other trails low behind gripping a brown gold-capped handle, whip cord trailing in a smooth shallow curve to the right ending in one attached small gold disc. Natural wrists and five anatomically correct fingers per hand, fingers curled around grip. Leave clear margins around both boots and entire whip. No motion accents, effects or other IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Rosa: wavy dark-red hair in a bandana, freckles, warm brown eyes, a gold and brown driver jacket, fingerless gloves, holding a long cart whip with a small golden disc at its tip. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18006,7 +18012,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Rosa: wavy dark-red hair in a bandana, freckles, warm brown eyes, a gold and brown driver jacket, fingerless gloves, holding a long cart whip with a small golden disc at its tip. Pose: cracking the long cart whip forward to the left, the golden disc tip snapping. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18030,7 +18036,10 @@
       "references": [
         "assets/images/chessmen/pieces/rosa.webp",
         "assets/images/chessmen/cards/rosa.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Rosa: wavy dark-red hair in a bandana, freckles, warm brown eyes, a gold and brown driver jacket, fingerless gloves, holding a long cart whip with a small golden disc at its tip. Pose: cracking the long cart whip forward to the left, the golden disc tip snapping. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Image 1 fixes full-body proportions, scale, boots, silhouette and line weight. Image 2 fixes face, costume details and whip construction. Single original 2D fantasy game sprite, 3:2 landscape for 576x384. Keep her tall, 7 heads, modest forward step, bent front knee, rear boot braced, torso three quarters toward viewer's left, determined joyful smile looking left. Right arm extends screen-left gripping the brown gold-capped handle, a single continuous brown lash forms a sweeping S out to the far left with one small attached gold disc. Free hand in a relaxed fist behind her on screen right. Anatomically correct five digits per hand, natural grip. Both boots and whip entirely inside frame. Match reference rich colors, soft warm upper-left highlights and cool shadow tones on clothes. Genuine transparent alpha. Absolutely no motion accents or effects, text, numbers, logos, signatures, watermark, frame, border, base, pedestal, ground, cast shadow, scenery, chibi proportions, extra limbs, facing right or existing franchise imagery.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-rosa-jump",
