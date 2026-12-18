@@ -19776,7 +19776,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Original fantasy RPG anime sprite. Reference 1 is the exact model for scale, silhouette details, proportions, line weight and colors. Reference 2 clarifies the face and coat only. Warm upper-left lighting, cool blue shadows, moderate saturation and soft highlights. Action pose sprite of the same game board piece: Soot Hound: a large lean wolf-like hound made of black soot and smoke, glowing ember-orange eyes, smoldering ember cracks along its back, a smoky tail like a trail of chimney smoke, sharp ash-grey claws. Pose: springing up into the air, the whole body arched high and ready to crash down toward the lower left, fog and smoke trailing upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Exactly one airborne pounce at its apex, rump higher than shoulders, two forepaws reaching down-left at staggered heights, two hind legs folded back in midair, four toes per paw like reference. Only the attached smoky fur and tail stream upward. No separate effects or motion lines. Center on transparent 3:2 landscape canvas for 576x384, with margin around every tip. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, rating, labels, other IP.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Soot Hound: a large lean wolf-like hound made of black soot and smoke, glowing ember-orange eyes, smoldering ember cracks along its back, a smoky tail like a trail of chimney smoke, sharp ash-grey claws. Pose: springing up into the air, the whole body arched high and ready to crash down toward the lower left, fog and smoke trailing upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -19809,7 +19812,7 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/chessmen/cards/bardos.webp"
       ],
@@ -19831,7 +19834,10 @@
       ],
       "notes": "프롤로그 1장면 (기획서 2-4절, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "1024x1536 opaque portrait, full bleed. Scene: a hundred years ago, the shadow lord Bardos (grey hair, black iron armor with crimson trim, crimson cloak, dark greatsword) stands on a cliff above a medieval city at night, raising his sword as a huge wave of purple-black fog and soot swallows the city; lantern lights across the rooftops go out one by one, only a few small warm lights remain. Bright, saturated mobile RPG story illustration in the same anime game art style as the attached chessman cards (clean dark outlines, cel shading, glowing effects), characters drawn with the same faces, hair, outfits and weapons as their cards. Theme: the Lantern War Chronicle, a world where people live only under lanterns and a shadow legion of fog and soot tries to put them out. Vertical phone layout: the bottom 30% is darker and calm with no faces (story text goes there). Every hand has five fingers and really grips what it holds; every lantern hangs from a bracket, chain or post, never floats. Keep top 15% quiet deep night sky for title and bottom 30% very dark softly shaded cliff fading into shadow for story and buttons, seamless with the illustration. All action between these zones. Bardos alone left, full standing figure in three-quarter view facing right, stern face visible with swept silver hair, short grey beard, red eyes and crossed cheek scar, gold cords and star clasps, cape blowing left. One raised gauntleted fist wrapped firmly around the leather grip just below the ornate gold crossguard with ruby diamond, thumb opposing four curled fingers, straight dark blade with crimson center rising diagonally to upper right, other arm naturally obscured behind cape. City below on right, wave curling like a breaker over spires, few surviving amber lights attached to buildings. Warm upper left rim light, cool blue shadows, crisp linework, soft highlights, clear metal, 7-head proportions, original 2D anime fantasy. Avoid text, letters, numbers, logo, watermark, frame, border, chibi proportions, existing game characters, gore, blood, floating lanterns, extra fingers, signature, UI, 3D.",
+      "tool": "image_gen"
     },
     {
       "id": "prologue-2",
@@ -19840,7 +19846,10 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Vertical 1024x1536 full-bleed original fantasy game illustration. Scene: the first lantern knight Rokan (white hair, red armor, flaming greatsword) stands on a hill at dawn holding his burning sword high, and behind him four knight-order banners rise together: crimson sword, blue chalice, green staff and gold disc, with knights carrying lanterns; golden light pushes the purple fog back. Bright, saturated mobile RPG story illustration in the same anime game art style as the attached chessman cards (clean dark outlines, cel shading, glowing effects), characters drawn with the same faces, hair, outfits and weapons as their cards. Theme: the Lantern War Chronicle, a world where people live only under lanterns and a shadow legion of fog and soot tries to put them out. Vertical phone layout: the bottom 30% is darker and calm with no faces (story text goes there). Every hand has five fingers and really grips what it holds; every lantern hangs from a bracket, chain or post, never floats.\nUse the attached Rokan card strictly as character and rendering reference. His confident grin, sharp red eyes, jagged scar over his left eye (viewer right), tousled short white hair, red scarf and flowing cape, cracked crimson plate with scalloped polished gold trim, diamond ruby chest piece and broad cracked steel blade with gold edges and ruby gold crossguard must match. Warm upper left sunlight, cool blue shadows, soft highlights, crisp anime lines, expressive face, 6-7 heads tall. Heroic low angle. Keep top center clear sky for title, blade rising diagonally into upper left. Rokan centered, boots at 68% height. His raised right black gloved fist grips the hilt below guard, thumb opposing four curled fingers, other fist at side. Only two supporting knights in closed helmets, one each side, each grips a vertical lantern pole with a luminous lantern fixed directly atop it. Natural connected wrists, realistic finger joints. Four separate planted banners behind, clear simple pictorial motifs on fabric. Bottom 30% entirely quiet deep dark violet mist over shadowed hillside, low contrast, empty for buttons and story. No actual UI. Avoid: text, letters, numbers, logo, watermark, frame, border, chibi proportions, existing game characters, gore, blood, floating lanterns, extra fingers, signatures, brands, extra hands, disconnected objects.",
+      "tool": "image_gen",
       "references": [
         "assets/images/chessmen/cards/rokan.webp"
       ],
