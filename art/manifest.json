@@ -17832,7 +17832,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Vesna: long straight jade-green hair with a lantern-shaped hair clasp, soft gold eyes, a layered green and white robe with geometric ward patterns, holding a wand from which small green lanterns float in a circle. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -17856,7 +17856,10 @@
       "references": [
         "assets/images/chessmen/pieces/vesna.webp",
         "assets/images/chessmen/cards/vesna.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Vesna: long straight jade-green hair with a lantern-shaped hair clasp, soft gold eyes, a layered green and white robe with geometric ward patterns, holding a wand from which small green lanterns float in a circle. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Strict physical details override any floating or effects wording: reproduce the exact short brown wand with diamond gold fitting supporting a large slender gold elliptical hoop with THREE green lanterns hanging directly from visible closed gold suspension rings around the hoop. Light confined inside lantern glass. No effects whatsoever. Raise her right hand high to screen left above her head firmly wrapped around the handle, four curled fingers and opposing thumb. Left arm back with hand hidden in long flared sleeve. Focused gaze down-left. Preserve the gold-edged floor length robes flowing up behind, green gold shoes, hair clasp and tassel. Original fantasy anime, 6–7 heads tall when standing, soft warm upper-left highlights, cool shade, moderate saturation. Single centered complete isolated sprite on landscape 3:2 alpha canvas, generous clearance around hoop and shoes. Avoid signature, existing IP, text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-pip-run",
@@ -17865,7 +17868,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -17889,7 +17892,10 @@
       "references": [
         "assets/images/chessmen/pieces/pip.webp",
         "assets/images/chessmen/cards/pip.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create one isolated original 2D fantasy RPG sprite, landscape 3:2 for 576x384. Match reference 1 standing piece for proportions and line weight, reference 2 for face and costume details only. Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Stage him sprinting inside the single continuous polished gold hoop, front shoe planted on its lower inner rim, rear shoe lifted, both hands gripping opposite sides at different heights, hoop tilted back in perspective. Clear five-digit natural grips with thumbs opposed to four curled fingers, rim hidden inside each palm. Keep his mischievous grin, cowlick, two tunic fasteners, flowing yellow sash tails, no added cape. Youthful 6-head anatomy, vivid moderate color, soft warm upper left highlights and cool cel shadows. Full hoop and both shoes uncropped with transparent margins. Strictly no effects or motion marks, no signature, no existing IP or branding. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-pip-strike",
@@ -17898,7 +17904,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: rolling forward to the left inside the golden hoop wheel and kicking out with one foot. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -17922,7 +17928,10 @@
       "references": [
         "assets/images/chessmen/pieces/pip.webp",
         "assets/images/chessmen/cards/pip.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Pip: spiky orange hair, bright gold eyes, a sleeveless gold and white acrobat outfit with puffy pants, wrist wraps, riding on and holding a large golden hoop wheel. Pose: rolling forward to the left inside the golden hoop wheel and kicking out with one foot. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signatures, any motion accents or effects. Landscape 3:2 transparent sprite. Single complete upright gold hoop seen as an ellipse as tall as standing Pip. His leading white and gold shoe kicks horizontally far to screen LEFT beyond the hoop, leg passing in front of the rim, other foot braced on inside bottom rim, knee bent. Both hands firmly grip opposite sides of the hoop, four curled fingers and opposing thumb each, wrists connected naturally, no intersections. Sash streams right. Determined grin, eyes looking LEFT. Exactly match first image's proportions and line weight, second image's facial details. Warm upper left light, cool cel shadows, subtle highlights. Keep entire hoop and both shoes in frame with clear margin.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-pip-jump",
