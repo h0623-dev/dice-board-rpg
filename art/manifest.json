@@ -4,12 +4,15 @@
   "assets": [
     {
       "id": "concept-b",
-      "path": "assets/images/concepts/b-hd-remaster.png",
+      "path": "assets/images/concepts/b-hd-remaster.webp",
       "kind": "key-art",
       "style": "B",
       "size": "1536x1024",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Key art for an original fantasy dice board game, high-resolution 2D fantasy illustration seen from a three-quarter isometric view. A winding path of hexagonal stone tiles crosses a painted landscape of meadows, a river and a ruined tower in warm sunlight. On one tile stands a party of three original summoned heroes on round display bases: a swordsman with a broad blade, a knight with a tall shield, and a robed mage holding a staff. Two other small parties wait further along the path. One tile holds a treasure chest, another is a dark jail tile with iron bars. A large white six-sided die with round pips tumbles above the party. Landscape 1536x1024 full bleed. Original polished 2D anime RPG art with crisp fine ink outlines, cel shading, soft highlights, expressive eyes, natural 6–7 head proportions, vivid yet balanced color, warm sunlight from upper left, cool blue shadows. Make the three foreground figures large and clearly separated on one spacious hex, fully visible head to toe. Auburn-haired crimson scarf swordsman on left grips a broad sword directed out to left, silver knight center wears a closed visor with tall kite shield strapped to forearm, green cloaked mage on right grips a vertical wooden crystal staff. Simple natural poses with anatomically correct gloved hands, five normal fingers, convincing grips with curled fingers and opposing thumbs, wrists connected to arms, no extra limbs or intersections. Distant parties each consist of two tiny hooded cloaked miniatures viewed from behind with hands concealed. Beautiful river rapids and wildflowers. Die shows 1, 2 and 3 on three faces with circular dots only. No text, numbers, logo, watermark, signature, frame, border, UI, chibi proportions, existing game characters or brands.",
+      "tool": "image_gen",
       "prompt": "Key art for an original fantasy dice board game, high-resolution 2D fantasy illustration seen from a three-quarter isometric view. A winding path of hexagonal stone tiles crosses a painted landscape of meadows, a river and a ruined tower in warm sunlight. On one tile stands a party of three original summoned heroes on round display bases: a swordsman with a broad blade, a knight with a tall shield, and a robed mage holding a staff. Two other small parties wait further along the path. One tile holds a treasure chest, another is a dark jail tile with iron bars. A large white six-sided die with round pips tumbles above the party.",
       "avoid": [
         "text",
@@ -19,7 +22,7 @@
         "chibi proportions",
         "existing game characters"
       ],
-      "notes": "B 확정 키 아트 (파일럿 1차)"
+      "notes": "B 확정 키 아트 (파일럿 1차) / 원본 1536x1024 PNG → 1536x1024 webp"
     },
     {
       "id": "chessman-card-ragen",
