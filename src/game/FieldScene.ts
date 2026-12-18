@@ -48,6 +48,8 @@ import {
   TILE_HELP,
   tileLegend,
   dailyCompare,
+  findReplay,
+  toggleKeep,
   marketFor,
   newlyAffordable,
   weekKey,
@@ -176,6 +178,8 @@ export class FieldScene extends Scene {
   private fromLobby = false;
   /** 이 판을 시작한 시각 (하다 만 판 저장용) */
   private startedAt = '';
+  /** 이 판을 연대기에 적은 시각 (다시보기 보관에 씀) */
+  private recordedAt = '';
   /** 이 판을 진행한 시간 (화면이 돌아가는 동안만, 이어 하기면 이어서) */
   private playedMs = 0;
   private replayAt = 0;
@@ -461,6 +465,7 @@ export class FieldScene extends Scene {
     if (day && mine && !this.state.forfeit) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
+    this.recordedAt = entry.at;
     const feats = newAchievements(before, after, STORY_MAPS.map((m) => m.id)).map((a) => a.name);
     // 다음 칭호까지 [제안]: 이번 판으로 나아간 칭호 중 가장 가까운 것
     const n = nearestProgress(before, after, STORY_MAPS.map((m) => m.id));
@@ -1839,6 +1844,22 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 결과 창 보관 단추: 누르면 보관하기·풀기, 모양이 바로 바뀜 */
+  private keepButton(at: string, x: number, y: number): GameObjects.Container {
+    const kept = !!findReplay(loadReplays(), at)?.kept;
+    const b = button(this, x, y, kept ? '★ 보관' : '☆ 보관', () => {
+      const next = toggleKeep(loadReplays(), at);
+      if (typeof next === 'string') return this.toast(next, 3000);
+      storeReplays(next);
+      b.destroy();
+      // 푼 판이 최근 5판이 아니면 다시보기 기록이 지워짐 → 단추도 없앰
+      if (!findReplay(next, at)) return this.toast('보관을 풀어 이 다시보기는 지워졌어요 (최근 5판이 아님)', 3200);
+      this.toast(kept ? '보관을 풀었어요' : '이 판을 보관했어요 · 연대기 「보관한 다시보기」에 남아요', 3000);
+      this.gameOver?.add(this.keepButton(at, x, y));
+    }, { w: 100, h: 48, color: kept ? 0x8a5a1c : COLOR.subtle, align: 'center', size: 18 });
+    return b;
+  }
+
   /** 결과 화면 친구 단추: 누르면 넣기·빼기, 모양이 바로 바뀜 */
   private friendButton(c: GameObjects.Container, x: number, y: number, name: string): void {
     const friend = loadFriends().includes(name);
@@ -1902,7 +1923,8 @@ export class FieldScene extends Scene {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
     const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
-    parts.push(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+    // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
+    parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * (this.data0.daily ? 250 : 230)));
     parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · 판당 등유 ${matchGp(s)}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
@@ -1978,6 +2000,9 @@ export class FieldScene extends Scene {
       const share = button(this, left + bw - 116, top + 14, '공유', () => void this.shareResult(rows, winSide, share), { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
       this.gameOver.add(share);
     }
+    // 다시보기 보관 [제안]: 이 판(또는 보고 있는 다시보기)이 저장돼 있으면 ☆ 보관 / ★ 보관
+    const keepAt = this.data0.replay?.at ?? this.recordedAt;
+    if (keepAt && findReplay(loadReplays(), keepAt)) this.gameOver.add(this.keepButton(keepAt, left + bw - (this.data0.replay ? 116 : 226), top + 14));
     // 오늘의 도전: 판 기록을 서버 순위표에 올림 (서버가 다시 돌려 확인) [제안]
     const day = this.data0.daily;
     if (day && got && serverUrl() && !s.forfeit) {

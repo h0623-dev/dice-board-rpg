@@ -11,6 +11,14 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-23-3',
+    title: '결과 창에서 바로 보관',
+    items: [
+      '판이 끝난 결과 창 위쪽에 「☆ 보관」 단추가 생겼어요. 누르면 이 판 다시보기를 보관해요.',
+      '다시보기를 보다가 끝난 결과 창에서도 보관하거나 풀 수 있어요.',
+    ],
+  },
+  {
     id: '2026-12-23-2',
     title: '다시보기 「보관」',
     items: [
