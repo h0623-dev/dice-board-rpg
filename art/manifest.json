@@ -18840,7 +18840,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18864,7 +18864,10 @@
       "references": [
         "assets/images/chessmen/pieces/vesper.webp",
         "assets/images/chessmen/cards/vesper.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create one original fantasy RPG sprite on transparent RGBA canvas, landscape 3:2 for 576x384. Reference 1 is the exact model for proportions, line weight, colors and full outfit, reference 2 for face and details. Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Match 6–7 head tall anatomy, expressive eyes, soft highlights, warm upper-left lighting and cool shaded folds. Preserve feather, lace jabot, tricorn, gold embroidery and boots. Two black-gloved hands, five natural digits each, one fist forward, trailing hand firmly wrapped around grip between pommel and gold cup guard, single straight narrow blade trailing to screen right clear of limbs. Leave margin around all extremities and blade. No motion accents or effects, signature or imitation of existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-vesper-strike",
@@ -18873,7 +18876,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: a lightning-fast rapier lunge to the left, coat tails flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18897,7 +18900,10 @@
       "references": [
         "assets/images/chessmen/pieces/vesper.webp",
         "assets/images/chessmen/cards/vesper.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: a lightning-fast rapier lunge to the left, coat tails flaring. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Use image 1 as exact model sheet for silhouette, 6-7 head anatomy, fine outline weight and full costume, image 2 for face and details. Single sprite, landscape 3:2 for 576x384, generous clear margins around entire plume, blade tip and both boots. Strong fencing thrust, leading knee bent, rear leg extended right, torso leaning forward with chest still visible, eyes aiming left. Right arm extended left at shoulder level, black gloved fist securely gripping short handle behind round gold cup guard, slim straight crimson blade thrust horizontally to far left. Free black gloved hand drawn back in a relaxed fist. Two hands, five anatomically natural digits each. Warm upper left light, cool cel shadows, soft highlights. No motion accents or effects whatsoever, no signature, no existing IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-vesper-jump",
@@ -18906,7 +18912,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18930,7 +18936,10 @@
       "references": [
         "assets/images/chessmen/pieces/vesper.webp",
         "assets/images/chessmen/cards/vesper.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create ONE isolated 2D game sprite, 3:2 landscape for 576x384. Image 1 is the standing sprite reference for exact proportions, costume and line weight. Image 2 is the detail reference for identity, face and sword. Action pose sprite of the same game board piece: Vesper: long sleek black hair with crimson tips, crimson eyes, an ornate black and crimson dueling coat with gold buttons and lace, a small tricorn hat, holding a slender crimson rapier. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Show her right black-gloved fist raised above her hat on screen left gripping the rapier between gold cup guard and pommel, blade angled out to screen LEFT almost horizontally above her head, fully visible. Represent light only with a crisp highlight inside the blade. Absolutely no VFX, trails, sparks or motion lines. Her free left arm extends back toward screen right for balance. Two anatomically correct gloved hands each with four natural fingers and opposing thumb. Eyes focused down-left, one knee tucked high to the left, other boot swept back. Hair, plume and split coat tails billow up to the right. Match original 6–7 head scale, gold-trim boots, white lace jabot and cuffs, warm upper-left light, cool cel shadows, soft highlights. Clear padding around every extremity. True transparent alpha. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signatures, other IP.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-aurel-run",
