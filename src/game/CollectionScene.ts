@@ -41,7 +41,7 @@ export class CollectionScene extends Scene {
     super('collection');
   }
 
-  create(): void {
+  create(data?: { open?: string; back?: 'chronicle' }): void {
     this.detail = null;
     this.compareWith = null;
     this.compareBar = null;
@@ -51,8 +51,10 @@ export class CollectionScene extends Scene {
     this.grid = this.add.container(0, 0);
     // 머리 줄은 목록 위에 덮어 (밀어 올린 카드가 비쳐 보이지 않게)
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
-    onBack(this, () => this.scene.start('title'));
-    button(this, 12, 12, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    // 연대기 「체스맨별 전적」에서 왔으면 ◀ 연대기로 돌아감 [제안]
+    const back = data?.back ?? 'title';
+    onBack(this, () => this.scene.start(back));
+    button(this, 12, 12, back === 'chronicle' ? '◀ 연대기' : '◀ 처음', () => this.scene.start(back), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 138, 24, `불씨 명부 ${CHESSMEN.length}명`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5).setDepth(11);
     // 모은 체스맨 [제안 2026-12-17]: 카드를 한 장이라도 가진 종류 / 전체, 글 오른쪽에 진척 막대
     const got = ownedKinds(loadSave());
@@ -65,6 +67,9 @@ export class CollectionScene extends Scene {
     this.tabs = this.add.container(0, 0).setDepth(11);
     this.drawTabs();
     this.drawGrid();
+    // 바로 열 체스맨 (연대기에서 누른 줄)
+    const open = data?.open ? CHESSMEN.find((c) => c.id === data.open) : undefined;
+    if (open) this.showDetail(open);
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (!this.detail && p.y > TOP - 8) this.drag = { y: p.y, start: this.scrollY, moved: false };
     });

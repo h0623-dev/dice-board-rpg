@@ -314,11 +314,18 @@ function addStats(stats: Record<string, ChessmanStat>, e: ChronicleEntry): Recor
   return out;
 }
 
-/** 체스맨별 전적: 많이 낸 순 (같으면 승률 높은 순) */
-export function chessmanRanking(save: ChronicleSave): { id: string; stat: ChessmanStat }[] {
-  return Object.entries(save.chessmen)
+/** 승률 순에 들려면 낸 판 수 [제안 2026-12-17] */
+export const RATE_MIN_GAMES = 3;
+
+/** 체스맨별 전적: 많이 낸 순 (같으면 승률 높은 순). by 'rate'면 승률 순 — 3판 이상 낸 체스맨 먼저(같으면 많이 낸 순), 그 뒤 나머지 [제안 2026-12-17] */
+export function chessmanRanking(save: ChronicleSave, by: 'games' | 'rate' = 'games'): { id: string; stat: ChessmanStat }[] {
+  const rate = (x: ChessmanStat) => x.wins / x.games;
+  const list = Object.entries(save.chessmen)
     .map(([id, stat]) => ({ id, stat }))
-    .sort((a, b) => b.stat.games - a.stat.games || b.stat.wins / b.stat.games - a.stat.wins / a.stat.games || a.id.localeCompare(b.id));
+    .sort((a, b) => b.stat.games - a.stat.games || rate(b.stat) - rate(a.stat) || a.id.localeCompare(b.id));
+  if (by === 'games') return list;
+  const enough = (x: ChessmanStat) => (x.games >= RATE_MIN_GAMES ? 0 : 1);
+  return list.sort((a, b) => enough(a.stat) - enough(b.stat) || (enough(a.stat) === 0 ? rate(b.stat) - rate(a.stat) : 0) || b.stat.games - a.stat.games || a.id.localeCompare(b.id));
 }
 
 /** 연대기 한 쪽에 적히는 글 (기획서 2-4절 엔딩 「○○, ○턴 만에 첫 등불을 밝혔다」) */

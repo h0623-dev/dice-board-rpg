@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, MAX_KEPT, type ChronicleEntry, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, MAX_KEPT, type ChronicleEntry, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -152,14 +152,22 @@ export class ChronicleScene extends Scene {
     }
     y += 16;
 
-    // 체스맨별 전적 (많이 낸 8장, 기록이 잘려도 셈)
-    const ranked = chessmanRanking(save).slice(0, 8);
+    // 체스맨별 전적 (8장, 기록이 잘려도 셈). 많이 낸 순 ↔ 승률 순 [제안], 줄을 누르면 도감 상세
+    const bySort = (this.registry.get('chronicle-chess-sort') as 'games' | 'rate' | undefined) ?? 'games';
+    const ranked = chessmanRanking(save, bySort).slice(0, 8);
     if (ranked.length > 0) {
-      add(text(this, 20, y, '체스맨별 전적 (많이 낸 순)', 19, COLOR.muted, { fontStyle: 'bold' }));
-      y += 34;
+      add(text(this, 20, y + 4, '체스맨별 전적 · 누르면 도감', 19, COLOR.muted, { fontStyle: 'bold' }));
+      add(button(this, W - 216, y - 10, bySort === 'games' ? '많이 낸 순 ▶' : `승률 순 (${RATE_MIN_GAMES}판 이상) ▶`, () => {
+        if (this.dragMoved) return;
+        this.registry.set('chronicle-chess-sort', bySort === 'games' ? 'rate' : 'games');
+        this.scene.restart({ scroll: this.scrollY });
+      }, { w: 200, h: 44, size: 16, align: 'center', color: bySort === 'rate' ? 0x2f6fd6 : COLOR.subtle }));
+      y += 44;
       for (const { id, stat } of ranked) {
         const def = chessman(id);
         add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
+        const hit = add(this.add.rectangle(16, y, W - 32, 56, 0xffffff, 0.001).setOrigin(0));
+        hit.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
         for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
         add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
         const rate = Math.round((stat.wins / stat.games) * 100);
