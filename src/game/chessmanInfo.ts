@@ -27,3 +27,15 @@ export function moveDiceText(c: ChessmanDef): string {
 export function costOf(c: ChessmanDef): number {
   return summonCost(c);
 }
+
+/** 전투 동작 그림 (달리기·한 방·뛰어오르기) [제안 2026-12-18 도감 「전투 동작」] */
+export const POSES = [
+  { name: 'run', label: '달리기' },
+  { name: 'strike', label: '한 방' },
+  { name: 'jump', label: '뛰어오르기' },
+] as const;
+
+/** 이 체스맨에게 있는 동작 그림 (has = 그림 키가 있는지) */
+export function chessmanPoses(id: string, has: (key: string) => boolean): { key: string; label: string }[] {
+  return POSES.map((p) => ({ key: `chessman-pose-${id}-${p.name}`, label: p.label })).filter((p) => has(p.key));
+}
