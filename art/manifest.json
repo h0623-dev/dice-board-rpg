@@ -19880,7 +19880,10 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Vertical 1024x1536 full-bleed original fantasy game illustration. Scene: inside an old candle-lit library at night, a huge open leather-bound chronicle book lies on a stand; its last page is blank and softly glowing, while outside the tall gothic window purple fog creeps over the city and the lanterns flicker. No characters, no readable text on the pages. Bright, saturated mobile RPG story illustration in the same anime game art style as the attached chessman cards (clean dark outlines, cel shading, glowing effects). Theme: the Lantern War Chronicle, a world where people live only under lanterns and a shadow legion of fog and soot tries to put them out. Vertical phone layout: the bottom 30% is darker and calm with no faces (story text goes there). Every lantern hangs from a bracket, chain or post, never floats.\nBoth attached cards are rendering references only. Empty library, no people, faces or hands. Beautiful crisp anime linework and soft highlights, warm golden illumination from upper left against cool blue shadows. A single sweeping view with depth. Leave the upper center quiet dark indigo night sky through the window for title placement. Cluster distant gothic spires and luminous violet rolling mist around 30% height. Two warm amber lanterns outside sit firmly atop visible black iron posts on the terrace. Bookshelves and candles at sides. The hero object is the large foreshortened open tome, rich oxblood leather and gleaming brass corners, resting securely on a carved dark oak lectern. Both pages entirely unmarked ivory parchment with soft golden magic rising from the last page. Center the book at 51% of canvas height, finish all bright detail by 68%. Bottom 30% uninterrupted deep midnight violet shadow fading naturally from the lectern into quiet empty darkness for story and buttons. No actual UI. Avoid: text, letters, numbers, logo, watermark, frame, border, chibi proportions, existing game characters, gore, blood, floating lanterns, extra fingers, signatures, brands, glyphs, writing on book spines.",
+      "tool": "image_gen",
       "references": [
         "assets/images/chessmen/cards/rokan.webp",
         "assets/images/chessmen/cards/mirel.webp"
@@ -19912,7 +19915,7 @@
       "style": "B",
       "size": "1024x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/chessmen/cards/rokan.webp",
         "assets/images/chessmen/cards/mirel.webp"
@@ -19935,7 +19938,10 @@
       ],
       "notes": "프롤로그 4장면 (기획서 2-4절, 2026-12-13 요청)",
       "producer": "codex",
-      "requestedAt": "2026-12-13"
+      "requestedAt": "2026-12-13",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "1024x1536 vertical full bleed 2D story key art. Scene: seen from behind, a young summoner in a travelling cloak holds up a small glowing lantern at the start of a long winding path of hexagonal stepping stones; far away on a mountain stands one tall slender tower glowing gold at its top (the first lantern tower), with four tiny knight-order banners along the path. The summoner's face is not shown. Bright, saturated mobile RPG story illustration in the same anime game art style as the attached chessman cards (clean dark outlines, cel shading, glowing effects), characters drawn with the same faces, hair, outfits and weapons as their cards. Theme: the Lantern War Chronicle, a world where people live only under lanterns and a shadow legion of fog and soot tries to put them out. Vertical phone layout: the bottom 30% is darker and calm with no faces (story text goes there). Every hand has five fingers and really grips what it holds; every lantern hangs from a bracket, chain or post, never floats.\nThree people clustered in the middle band, heads at 40–50% height. Center foreground hooded young summoner seen strictly from behind raises right hand in the clear gap to their right, gripping the top of a metal bail loop attached on both sides to a small warm lantern hanging vertically below the fist. Other arm concealed by cloak. Left companion looking back in three-quarter view: image 1 Rokan, white hair, red eyes, red lightning facial mark, cracked crimson and gold armor, dark glove gripping his greatsword resting on shoulder. Right companion turning back toward summoner: image 2 Mirel, blue eyes, lavender hair, white hood and blue white gold robes, gripping her wooden diamond staff on outer side and silver goblet in other hand. Keep props separate and wrists connected, natural short curled fingers and opposing thumbs. Normal 6–7 head proportions. Winding hex path clearly seen between them leading up to the single beacon tower at 25% height. Exactly four small plain pennants on poles. Warm upper left sunlight, cool blue fog shadows, luminous gold against twilight blue, soft highlights. Top 17% quiet open sky for title, bottom 30% simple deep shadow shapes of cloaks and ground fading to dark navy for dialogue and buttons. No UI or markings. Avoid text, letters, numbers, logo, watermark, frame, border, chibi proportions, existing game characters, gore, blood, floating lanterns, extra fingers, signatures, brands.\n\nEdit only the small brass lantern and its handle in the central summoner's raised hand. Correct the offset joint: make the lantern body smaller and centered directly beneath the fist, with a symmetric arched handle grasped at its apex by the same fist. The two ends of the bail must physically connect to the left and right shoulders of the lantern lid. Left attachment hidden behind the sleeve, right hinge visible. The lantern hangs behind the forearm, occluded on its left by the sleeve. Keep the warm glow. Preserve everything else exactly including all hands, faces, weapons, tower, four flags, sky, dark bottom space, framing and 1024x1536 resolution. No text, no border.",
+      "tool": "image_gen"
     }
   ]
 }
