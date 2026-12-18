@@ -18732,7 +18732,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create one transparent 3:2 landscape game sprite for 576x384. Reference 1 standing sprite defines exact scale, 6–7 heads adult proportions, line weight and outfit including silver greaves, reference 2 defines face, armor and sword details. Original fantasy anime, crisp cel colors, soft warm upper-left highlights and cool shaded planes. Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Free arm pumps forward with a natural gloved fist, other gloved fist grips red handle firmly behind the gold guard, blade trailing to screen right, only tight flame edging intrinsic to the sword. Five anatomically natural fingers per hand including thumb. Keep both boots, cape and sword tip inside frame with clear margins. No added effects, speed lines, particles, glow halo, signature, UI or borrowed IP. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: dashing forward to the left at full speed: body leaning strongly forward, front leg far forward and back leg pushing off with the back foot off the ground, mid-stride, weapon held ready low and back (not swinging), hair, cape and clothes streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18765,7 +18768,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: a mighty diagonal flame-sword slash down to the left, cape whipping. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18789,7 +18792,10 @@
       "references": [
         "assets/images/chessmen/pieces/kaelen.webp",
         "assets/images/chessmen/cards/kaelen.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Use image 1 as the exact model for scale, design and rendering and image 2 for face and equipment detail. Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: a mighty diagonal flame-sword slash down to the left, cape whipping. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Landscape 3:2. One isolated 2D sprite. Same 6–7 heads adult build, warm upper left highlights and cool shaded planes. Show the end of the cut: sword tip at far lower left, straight blade angled diagonally down-left, his right dark-gloved fist firmly wrapped around red grip behind ruby gold guard, pommel visible, wrist natural. His other gloved fist drawn back to screen right. Exactly two hands with five naturally curled digits each attached to correct forearms. Forward knee bent stepping left, trailing leg braced right, chest still visible, ponytail and cape flowing right. Keep silver armor, gold trim, red tabard. No effects or motion lines, only fine fire hugging the blade itself. Keep both boots, cape and blade fully inside with clear margins. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, existing franchise designs.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-kaelen-jump",
@@ -18798,7 +18804,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -18822,7 +18828,10 @@
       "references": [
         "assets/images/chessmen/pieces/kaelen.webp",
         "assets/images/chessmen/cards/kaelen.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Image 1 is the exact sprite model for proportions, line weight and colors. Image 2 shows face, armor and sword details. Action pose sprite of the same game board piece: Kaelen: long crimson-red hair tied loosely, piercing gold eyes, ornate crimson and gold plate armor with a flame crest, a long crimson cape with gold trim, holding a great flame-wreathed longsword. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Single landscape 3:2 isolated 2D sprite. Keep 6–7 head adult proportions, warm upper-left highlights, cool cel shadows, gold-edged silver plates and red tabard. Show the wind-up: right arm bent and lifted, dark gloved fist above forehead gripping red handle, ruby pommel on left and gold ruby guard on right, straight blade sweeping almost horizontally back above his head toward upper right, completely clear of hair. Show charge only as bright metal with the signature fine flame tight against blade, no extra effects or streaks. Focused gaze down-left. Other arm back toward screen right with compact clenched gloved fist. Two anatomically connected hands, each four naturally curled fingers and one thumb. One knee tucked high forward to left, other boot kicked back, cape and ponytail flying up to right. Entire sword, boots and cape inside frame with padding. Avoid text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, franchise imagery.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-vesper-run",
