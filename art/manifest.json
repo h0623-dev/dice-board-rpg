@@ -19560,7 +19560,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Elwin: long flowing mint-green hair in a loose braid, sky-blue eyes, an ornate gold and white scout coat with feather trims, winged golden boots, holding a light bow-blade glaive. Pose: leaping up into the air, both feet off the ground with knees bent, the held item or weapon raised high overhead charging with light, ready to strike down toward the lower left, hair and cape flying upward. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -19584,7 +19584,10 @@
       "references": [
         "assets/images/chessmen/pieces/elwin.webp",
         "assets/images/chessmen/cards/elwin.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create ONE transparent 3:2 landscape full-body 2D RPG battle sprite for 576x384. Repose reference 1 exactly, using reference 2 for fine details. Elwin leaping LEFT in midair, three-quarter front turned toward screen LEFT, eyes aiming down-left, lively confident smile, torso pitched left, leading knee lifted left and rear knee bent with boot trailing right, both feet airborne. Raise her single bow-blade glaive high OVERHEAD poised to strike down toward lower left. One continuous straight white shaft nearly horizontal above crown, silver crescent with gold inset, white wing and emerald on LEFT end, gold pointed butt right. Right hand grips pole firmly overhead, left arm sweeps back for balance with relaxed closed fist. Two connected arms, natural wrists, five correctly jointed short fingers per hand, thumb opposed, solid contact, no intersections. Show charge only as bright blade highlight. Loose mint green braid, flowing locks and feather-trimmed cape fly upward to right. Match sky blue eyes, winged gold tiara, white and forest green scout coat, gold trim, gems, brown belt, white leggings and winged gold boots precisely. Match standing piece scale, six to seven heads tall when unfolded, line weight, dark brown outline, vivid clean anime cel shading, soft warm upper left highlights and cool shadows. Clear silhouette at small scale. Entire weapon, hair and boots inside canvas. True alpha background. No effects, motion marks, glow, ground, cast shadow, base, pedestal, scenery, text, numbers, logo, signature, watermark, frame, border, chibi proportions, extra limbs, facing right, existing franchise imagery or other figures.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-fog-wraith-run",
@@ -19593,7 +19596,10 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Action pose sprite of the same game board piece: Fog Wraith: a hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Pose: rushing forward to the left at full speed, body stretched low and long, smoke and fog streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Image 1 is the primary sprite reference, match its scale, line weight and rendering exactly. Image 2 is the detail reference. Landscape 3:2 for 576x384, clear margins around all tips. Lean the hood and chest far forward, the ragged cloak and curled lower body trail horizontally right as one continuous silhouette. No legs. Warm upper-left rim light, cool shadows. Exactly two connected lavender arms. Screen-left hand reaches forward left with five naturally spread normal-length fingers, gently tapered, no hooked claws. Screen-right hand at belt clasps the top of the lantern's metal ring with four curled fingers and an opposing thumb like image 1, ring visibly connected below to the cap of the single small unlit lantern dangling beside the belt. No detached particles or effects. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right, signature, other IP.",
+      "tool": "image_gen",
       "prompt": "Action pose sprite of the same game board piece: Fog Wraith: a hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Pose: rushing forward to the left at full speed, body stretched low and long, smoke and fog streaming back to the right. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -19626,7 +19632,7 @@
       "style": "B",
       "size": "576x384",
       "transparent": true,
-      "status": "requested",
+      "status": "generated",
       "prompt": "Action pose sprite of the same game board piece: Fog Wraith: a hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Pose: swooping forward to the left with both smoky claw hands reaching out, cloak trailing fog. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible.",
       "avoid": [
         "text",
@@ -19650,7 +19656,10 @@
       "references": [
         "assets/images/chessmen/pieces/fog-wraith.webp",
         "assets/images/chessmen/cards/fog-wraith.webp"
-      ]
+      ],
+      "generatedAt": "2026-12-18",
+      "finalPrompt": "Create one 3:2 landscape 576x384 transparent RGBA game sprite. Reference 1 is the exact standing sprite to re-pose, reference 2 the same character's card for details. Action pose sprite of the same game board piece: Fog Wraith: a hooded ghostly figure made of drifting purple-grey fog, a tattered smoky cloak, two glowing pale-violet eyes in a dark hood, long thin smoky arms ending in wispy claw hands, its lower body fading into mist, a broken extinguished lantern hanging from its belt. Pose: swooping forward to the left with both smoky claw hands reaching out, cloak trailing fog. Full body, the character faces and moves to the LEFT (three-quarter view turned to the left, like the attached piece sprite), dynamic anime action pose with natural anatomy and believable weight, same face, hair, outfit, colors and weapon as the attached piece sprite and card illustration, the same anime style with clean dark-brown outline and cel shading, same proportions. Bold readable silhouette when shown small. No effects except tiny motion accents, no ground, no shadow, no base. Transparent background, the whole figure visible. Resolve lantern placement as follows: as in the standing sprite one hand actually grips the metal ring of the small unlit cracked lantern, now thrust forward at belt height toward screen left, with the lantern hanging directly below the fist. The other arm reaches farther to screen left with a splayed open lavender hand at shoulder height. Both arms extend in the attack, staggered so both read clearly. Exactly two hands attached to two arms, each with four normal fingers and one opposing thumb, natural short nails, no hooked or elongated fingers. Preserve original hood size, slim hands, brown buckled belt, warm upper left rim light and cool shadows, soft highlights, same fine line weight. Sweep the attached ragged cloak and curling tail to screen right. Full silhouette with clear margins. No detached mist, effects, motion marks, lettering, signature or existing franchise designs. Avoid: text, numbers, logo, watermark, frame, border, base, pedestal, ground, cast shadow, background scenery, chibi proportions, extra limbs, facing right.",
+      "tool": "image_gen"
     },
     {
       "id": "chessman-pose-fog-wraith-jump",
