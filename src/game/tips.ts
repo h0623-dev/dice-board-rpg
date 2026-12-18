@@ -1,5 +1,6 @@
 // 처음 화면 「알아 두면 좋은 것」 [제안] (2026-12-17): 숨은 기능을 한 줄씩 알려 줌.
-// 들어올 때마다 다른 줄부터, 누르면 다음 줄.
+// 들어올 때마다 다른 줄부터, 누르면 다음 줄. 내 기록에서 나온 줄(다음 칭호·살 수 있는 찜 카드·이번 주 싼 카드)이 있으면 그것부터.
+import { CHESSMEN, MAX_COPIES, cardPrice, forSale, marketFor, nearestAchievement, priceTag, type ChronicleSave } from '../rules';
 
 export const TIPS: readonly string[] = [
   '갈림길 단추에는 그 길로 가면 몇 칸째 어디에 멈추는지 적혀 있어요.',
@@ -23,4 +24,17 @@ export const TIPS: readonly string[] = [
 export function tipAt(i: number): string {
   const n = TIPS.length;
   return TIPS[((Math.floor(i) % n) + n) % n];
+}
+
+/** 내 기록에서 나온 도움말 [제안 2026-12-17] */
+export function personalTips(save: ChronicleSave, mapIds: readonly string[], week: string): string[] {
+  const out: string[] = [];
+  const near = nearestAchievement(save, mapIds);
+  if (near) out.push(`다음 칭호 「${near.name}」까지 ${near.now}/${near.goal} · ${near.how}`);
+  const market = marketFor(save, week);
+  const wish = (save.wish ?? []).filter((id) => (save.cards[id] ?? 0) < MAX_COPIES && cardPrice(id, market) <= save.oil);
+  if (wish.length) out.push(`찜한 카드 ${wish.length}장을 지금 살 수 있어요 · 불씨 보관소`);
+  const cheap = CHESSMEN.filter((c) => forSale(c) && (save.cards[c.id] ?? 0) < MAX_COPIES && priceTag(c.id, market) === 'cheap').length;
+  if (cheap) out.push(`이번 주 「▼ 쌈」 카드가 ${cheap}장 있어요 · 불씨 보관소`);
+  return out;
 }

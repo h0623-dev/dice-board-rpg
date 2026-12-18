@@ -523,3 +523,13 @@ export function weekStats(save: ChronicleSave, now: Date): WeekStats {
   }
   return out;
 }
+
+/** 지금 가장 가까운 칭호 [제안 2026-12-17]: 못 이룬 칭호 중 진척 비율이 가장 높은 것 (0이면 빼고, 같으면 앞 순서). 없으면 null */
+export function nearestAchievement(save: ChronicleSave, mapIds: readonly string[]): Achievement | null {
+  let best: Achievement | null = null;
+  for (const a of achievements(save, mapIds)) {
+    if (a.now >= a.goal || a.now <= 0) continue;
+    if (!best || a.now / a.goal > best.now / best.goal) best = a;
+  }
+  return best;
+}

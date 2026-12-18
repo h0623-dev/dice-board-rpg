@@ -3,7 +3,7 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { MAPS, dailyConfig, dayKey, prevDay, resumeState } from '../rules';
+import { MAPS, STORY_MAPS, dailyConfig, dayKey, prevDay, resumeState, weekKey } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
@@ -13,7 +13,7 @@ import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
 import { inAndroidApp } from './device';
-import { TIPS, tipAt } from './tips';
+import { TIPS, personalTips } from './tips';
 
 /** 이 창에서 계정 기록을 맞췄나 (처음 화면을 처음 열 때 한 번) */
 let cloudChecked = false;
@@ -24,6 +24,8 @@ const SUBTITLE = '등불 전쟁 연대기';
 /** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
 /** 처음 화면 도움말 차례: 처음엔 아무 데서나, 들어올 때마다 다음 */
 let tipIndex = Math.floor(Math.random() * TIPS.length);
+/** 내 기록 도움말을 이번에 켠 뒤 처음 보여 줬나 */
+let personalShown = false;
 
 const MENU = { labels: ['대기방', '빠른 시작', '구경하기', '도감'], subs: ['맵·인원·체스맨 편성하고 시작', '봇 3명과 바로', '봇끼리', '체스맨'] };
 
@@ -201,8 +203,14 @@ export class TitleScene extends Scene {
     const { width } = this.scale;
     const box = this.add.rectangle(100, y, 520, 84, 0x1c120a, 0.78).setOrigin(0).setStrokeStyle(2, 0xc9a24a, 0.7).setInteractive({ useHandCursor: true });
     text(this, 116, y + 8, '알아 두면 좋은 것 · 누르면 다음 ▸', 16, '#e8c470', { fontStyle: '700' });
-    const t = text(this, width / 2, y + 54, tipAt(tipIndex), 18, '#ffffff', { fontStyle: '600', align: 'center', wordWrap: { width: 490, useAdvancedWrap: true } }).setOrigin(0.5);
-    box.on('pointerdown', () => t.setText(tipAt(++tipIndex)));
+    // 내 기록에서 나온 줄이 있으면 처음 들어올 때 그것부터, 그 뒤로 일반 도움말과 함께 돌아감
+    const mine = personalTips(loadSave(), STORY_MAPS.map((m) => m.id), weekKey(new Date()));
+    const list = [...mine, ...TIPS];
+    if (mine.length && !personalShown) tipIndex = 0;
+    personalShown = true;
+    const at = (i: number) => list[((i % list.length) + list.length) % list.length];
+    const t = text(this, width / 2, y + 54, at(tipIndex), 18, '#ffffff', { fontStyle: '600', align: 'center', wordWrap: { width: 490, useAdvancedWrap: true } }).setOrigin(0.5);
+    box.on('pointerdown', () => t.setText(at(++tipIndex)));
     tipIndex++;
   }
 
