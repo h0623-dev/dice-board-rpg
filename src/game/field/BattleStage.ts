@@ -99,6 +99,8 @@ export class BattleStage {
   private boostTag: GameObjects.Text | null = null;
   /** 빨리 보기를 켜고 끌 때 판 화면이 시간 배율을 바꿈 */
   onBoost: ((on: boolean) => void) | null = null;
+  /** 전투 늘 빠르게 [제안 2026-12-19]: 켜져 있으면 전투 창이 처음부터 빨리 보기로 열림 (설정·판 메뉴) */
+  alwaysFast = false;
   open = false;
 
   constructor(
@@ -170,15 +172,16 @@ export class BattleStage {
     this.root.add(this.boostTag);
     this.showBoostTag();
     this.open = true;
+    if (this.alwaysFast) this.setBoost(true, false);
   }
 
-  /** 전투 빨리 보기 켜기·끄기 [제안 2026-12-19] */
-  setBoost(on: boolean): void {
+  /** 전투 빨리 보기 켜기·끄기 [제안 2026-12-19]. sound = 눌러서 켤 때 휙 소리 */
+  setBoost(on: boolean, sound = true): void {
     if (this.boosted === on) return;
     this.boosted = on;
     this.onBoost?.(on);
     this.showBoostTag();
-    if (on) sfx.whoosh(this.scene);
+    if (on && sound) sfx.whoosh(this.scene);
   }
 
   private showBoostTag(): void {

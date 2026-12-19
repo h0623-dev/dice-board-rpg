@@ -94,7 +94,7 @@ import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadReplays, loadSave, loadSpeed, loadTipsSeen, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
+import { loadBattleFast, loadReplays, loadSave, loadSpeed, loadTipsSeen, storeBattleFast, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
@@ -367,6 +367,7 @@ export class FieldScene extends Scene {
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
     this.overlay.onBoost = (on) => this.setBoost(on);
+    this.overlay.alwaysFast = loadBattleFast();
     // 장면을 다시 열어도 앞 판의 빨리 보기 배율이 남지 않게 (시계 배율은 장면이 바뀌어도 그대로라서)
     this.setBoost(false);
     this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
@@ -688,6 +689,8 @@ export class FieldScene extends Scene {
       [music.level > 0 ? '음악 끄기' : '음악 켜기', () => music.toggle()],
       ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
       [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
+      // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
+      [this.overlay.alwaysFast ? '전투 보통으로 보기' : `전투 늘 빠르게 (×${BATTLE_BOOST})`, () => this.setAlwaysFast(!this.overlay.alwaysFast)],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
       ...(this.humans.size > 0 && !this.data0.replay ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
@@ -818,6 +821,13 @@ export class FieldScene extends Scene {
    * 전투 빨리 보기 [제안 2026-12-19]: 전투 창을 누르면 그 전투만 움직임·기다림이 3배 빨라짐 (규칙·주사위는 그대로).
    * 사람이 고르는 차례 시계는 배율을 되돌려 그대로 셈
    */
+  private setAlwaysFast(on: boolean): void {
+    this.overlay.alwaysFast = on;
+    storeBattleFast(on);
+    if (this.overlay.open) this.overlay.setBoost(on, false);
+    this.toast(on ? `전투를 처음부터 ${BATTLE_BOOST}배로 보여 줘요 · 전투 창을 누르면 그 전투만 보통` : '전투를 보통 빠르기로 보여 줘요 · 전투 창을 누르면 그 전투만 빠르게');
+  }
+
   private setBoost(on: boolean): void {
     const k = on ? BATTLE_BOOST : 1;
     this.tweens.timeScale = k;

@@ -95,6 +95,26 @@ export function storeSpeed(v: number): void {
   }
 }
 
+/** 전투 늘 빠르게 [제안 2026-12-19]: 켜면 전투 창이 처음부터 빨리 보기 (누르면 그 전투만 보통). 다음 판에도 그대로 */
+const BATTLE_FAST_KEY = 'dbr-battle-fast';
+
+export function loadBattleFast(): boolean {
+  try {
+    return localStorage.getItem(BATTLE_FAST_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function storeBattleFast(on: boolean): void {
+  try {
+    localStorage.setItem(BATTLE_FAST_KEY, on ? '1' : '0');
+    markDirty();
+  } catch {
+    // 막힌 브라우저: 이번 판만
+  }
+}
+
 /** 대기방 설정·자리 (새로 열어도 그대로) */
 const LOBBY_STORE = 'dbr-lobby';
 

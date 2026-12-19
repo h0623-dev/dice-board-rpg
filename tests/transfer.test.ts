@@ -50,6 +50,19 @@ describe('기록을 다른 기기로 옮기기', () => {
     expect(to.get('dbr-client')).toBe('새기기');
   });
 
+  it('전투 늘 빠르게 설정도 옮김 [제안 2026-12-19]', () => {
+    expect(TRANSFER_KEYS).toContain('dbr-battle-fast');
+    const from = new Map<string, string>([
+      ['dbr-chronicle', playedSave()],
+      ['dbr-battle-fast', '1'],
+    ]);
+    const data = packTransfer((k) => from.get(k) ?? null);
+    expect(typeof checkTransfer(JSON.parse(JSON.stringify(data)))).toBe('object');
+    const to = new Map<string, string>();
+    applyTransfer(data, (k, v) => to.set(k, v), (k) => to.delete(k));
+    expect(to.get('dbr-battle-fast')).toBe('1');
+  });
+
   it('요약: 이름·판 수·승리·등유·카드 장 수', () => {
     const s = summarizeTransfer({ version: 1, items: { 'dbr-chronicle': playedSave() } });
     expect(s.name).toBe('등불지기');

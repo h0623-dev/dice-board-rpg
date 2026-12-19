@@ -12,6 +12,7 @@ export const TRANSFER_KEYS = [
   'dbr-friends',
   'dbr-tips',
   'dbr-speed',
+  'dbr-battle-fast',
   'dbr-buzz',
   'dice-sfx',
 ] as const;

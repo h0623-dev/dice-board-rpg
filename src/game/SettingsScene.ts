@@ -9,7 +9,7 @@ import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
 import { LOBBY_KEY } from './LobbyScene';
 import { SFX_VOLUMES, sfx } from './sfx';
-import { loadSave, loadSpeed, storeSpeed, storeTipsSeen } from './save';
+import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 
@@ -20,7 +20,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-buzz', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -91,6 +91,9 @@ export class SettingsScene extends Scene {
     } : null);
     const speed = loadSpeed();
     row('판 속도', speed === 3 ? '빠르게 ×3' : '보통 ×1', '말 이동·주사위·전투 연출 빠르기', () => (storeSpeed(speed === 3 ? 1 : 3), this.draw()));
+    // 전투 늘 빠르게 [제안 2026-12-19]
+    const fast = loadBattleFast();
+    row('전투 늘 빠르게', fast ? '켬 ×3' : '끔', '켜면 전투를 처음부터 3배로 · 끄면 전투 창을 누를 때만', () => (storeBattleFast(!fast), this.draw()));
     row('처음 하는 사람 도움말', '다시 켜기', '갈림길·공격·전투 카드 설명을 처음부터 다시 보여 줌', () => {
       storeTipsSeen(new Set());
       this.toast('도움말을 다시 켰어요');
