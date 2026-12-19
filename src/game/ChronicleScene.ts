@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, MAX_KEPT, type ChronicleEntry, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, MAX_KEPT, type ChronicleEntry, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -9,6 +9,7 @@ import { chessmanFace } from './portrait';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { assetId } from './assets';
 import { onBack } from './backKey';
 
 const TOP = 84;
@@ -76,6 +77,7 @@ export class ChronicleScene extends Scene {
       y += 40;
     }
     y += 140;
+    y = this.drawPartner(y, W, save, add);
     y = this.drawTrend(y, W, rankTrend(save), add);
     const cards = Object.values(save.cards).reduce((n, k) => n + k, 0);
     add(button(this, 16, y, `불씨 보관소 · 가진 카드 ${cards}장`, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' }), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
@@ -256,6 +258,43 @@ export class ChronicleScene extends Scene {
   private setScroll(v: number): void {
     this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
     this.list.setY(-this.scrollY);
+  }
+
+  /**
+   * 내 단짝 [제안 2026-12-19, 장식만]: 가장 많이 낸 체스맨(3판 이상)을 뛰어오르는 동작 그림으로.
+   * 함께한 판 수로 단계(함께 걷는 길 → 믿음직한 전우 → 평생의 단짝). 누르면 도감 상세
+   */
+  private drawPartner(y: number, W: number, save: ReturnType<typeof loadSave>, add: <T extends GameObjects.GameObject>(o: T) => T): number {
+    const p = partnerOf(save);
+    if (!p) {
+      // 아직 없으면 한 줄 안내 (체스맨을 낸 적이 있을 때만)
+      const top = chessmanRanking(save, 'games')[0];
+      if (!top) return y;
+      add(fitText(text(this, W / 2, y + 22, `같은 체스맨과 ${PARTNER_MIN_GAMES}판을 함께하면 「내 단짝」이 생겨요 · 지금 ${chessman(top.id).name} ${top.stat.games}판`, 17, COLOR.muted).setOrigin(0.5), W - 40));
+      return y + 56;
+    }
+    const def = chessman(p.id);
+    const boxH = 168;
+    add(this.add.rectangle(16, y, W - 32, boxH, 0x2a1c10, 0.95).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[def.attribute]));
+    const hit = add(this.add.rectangle(16, y, W - 32, boxH, 0xffffff, 0.001).setOrigin(0));
+    hit.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.dragMoved && this.scene.start('collection', { open: p.id, back: 'chronicle' }));
+    // 왼쪽: 뛰어오르기 동작 그림 (없으면 말 그림, 그것도 없으면 얼굴)
+    const key = [`chessman-pose-${p.id}-jump`, assetId.piece(p.id)].find((k) => this.textures.exists(k));
+    const cx = 16 + 120;
+    if (key) {
+      const img = add(this.add.image(cx, y + boxH - 4, key).setOrigin(0.5, 1));
+      img.setScale(Math.min(232 / img.width, (boxH + 10) / img.height));
+      this.tweens.add({ targets: img, y: img.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    } else for (const o of chessmanFace(this, p.id, cx - 60, y + 24, 120, ATTR_COLORS[def.attribute])) add(o);
+    // 오른쪽: 단계 · 이름 · 함께한 판 · 다음 단계
+    const tx = 16 + 250;
+    const tw = W - 32 - 250 - 16;
+    const rate = Math.round((p.stat.wins / p.stat.games) * 100);
+    add(fitText(text(this, tx, y + 30, `내 단짝 · ${p.tier}`, 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5), tw));
+    add(fitText(text(this, tx, y + 68, def.name, 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), tw));
+    add(fitText(text(this, tx, y + 106, `${p.stat.games}판 함께 · ${p.stat.wins}승 (${rate}%)`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), tw));
+    add(fitText(text(this, tx, y + 140, p.next ? `「${p.next.name}」까지 ${p.next.left}판 · 누르면 도감 ▸` : '가장 높은 단계예요 · 누르면 도감 ▸', 17, COLOR.muted).setOrigin(0, 0.5), tw));
+    return y + boxH + 16;
   }
 
   /** 오늘의 도전 달력: 월요일부터 7칸 × 4주, 오늘이 든 주가 맨 아래 */

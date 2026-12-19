@@ -328,6 +328,33 @@ export function chessmanRanking(save: ChronicleSave, by: 'games' | 'rate' = 'gam
   return list.sort((a, b) => enough(a.stat) - enough(b.stat) || (enough(a.stat) === 0 ? rate(b.stat) - rate(a.stat) : 0) || b.stat.games - a.stat.games || a.id.localeCompare(b.id));
 }
 
+/** 내 단짝 [제안 2026-12-19, 장식만]: 이만큼 함께 낸 체스맨부터 단짝으로 보여 줌 */
+export const PARTNER_MIN_GAMES = 3;
+/** 함께한 판 수에 따른 단짝 단계 (장식만, 규칙 영향 없음) */
+export const PARTNER_TIERS = [
+  { games: 3, name: '함께 걷는 길' },
+  { games: 10, name: '믿음직한 전우' },
+  { games: 30, name: '평생의 단짝' },
+] as const;
+
+export interface Partner {
+  id: string;
+  stat: ChessmanStat;
+  /** 지금 단계 이름 */
+  tier: string;
+  /** 다음 단계와 남은 판 수 (마지막 단계면 없음) */
+  next: { name: string; left: number } | null;
+}
+
+/** 내 단짝: 많이 낸 순 1위 체스맨 (같으면 승률·이름 순, chessmanRanking과 같음). 3판 미만이면 없음 */
+export function partnerOf(save: ChronicleSave): Partner | null {
+  const top = chessmanRanking(save, 'games')[0];
+  if (!top || top.stat.games < PARTNER_MIN_GAMES) return null;
+  const tier = [...PARTNER_TIERS].reverse().find((t) => top.stat.games >= t.games)!;
+  const next = PARTNER_TIERS.find((t) => top.stat.games < t.games);
+  return { id: top.id, stat: top.stat, tier: tier.name, next: next ? { name: next.name, left: next.games - top.stat.games } : null };
+}
+
 /** 연대기 한 쪽에 적히는 글 (기획서 2-4절 엔딩 「○○, ○턴 만에 첫 등불을 밝혔다」) */
 export function chronicleLine(e: ChronicleEntry, sideNames: readonly string[]): string {
   const w = e.rows[0];
