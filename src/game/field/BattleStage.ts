@@ -54,6 +54,8 @@ const SCORE_X = 118;
 const ROLL_Y = 34;
 
 /** 점수는 두 자리 (00부터) */
+/** 전투 빨리 보기 배율 */
+export const BATTLE_BOOST = 3;
 const pad2 = (n: number) => String(Math.max(0, n)).padStart(2, '0');
 
 /**
@@ -92,6 +94,11 @@ export class BattleStage {
   /** 사람이 굴리기 단추를 누르길 기다리는 중이면 그 누름 */
   private waitingPress: (() => void) | null = null;
   private rollBtn: { box: GameObjects.Container; disc: GameObjects.Arc } | null = null;
+  /** 전투 빨리 보기 [제안 2026-12-19]: 전투 창을 누르면 이 전투만 연출이 빨라짐 (닫으면 보통으로) */
+  private boosted = false;
+  private boostTag: GameObjects.Text | null = null;
+  /** 빨리 보기를 켜고 끌 때 판 화면이 시간 배율을 바꿈 */
+  onBoost: ((on: boolean) => void) | null = null;
   open = false;
 
   constructor(
@@ -120,6 +127,9 @@ export class BattleStage {
 
     const dim = this.scene.add.rectangle(0, 0, this.board.area.w * 2, this.board.area.h * 2, 0x0d0805, 0.58).setInteractive();
     this.root.add(dim);
+    // 전투 빨리 보기: 굴리기 단추가 아닌 곳을 누르면 켜고, 다시 누르면 끔
+    this.boosted = false;
+    dim.on('pointerup', () => this.setBoost(!this.boosted));
     // 위 제목줄: 붉은 군기 띠 위 연대기 문장
     this.root.add(ribbon(this.scene, Math.min(this.board.area.w - 20, 640), 46, 0x8c2f24).setPosition(0, -262));
     this.root.add(fitText(text(this.scene, 0, -262, title, 19, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5), Math.min(this.board.area.w - 20, 640) - 90));
@@ -155,7 +165,24 @@ export class BattleStage {
     this.result = text(this.scene, 0, DICE_Y + 40, '', 19, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#1c120acc', padding: { x: 10, y: 6 }, wordWrap: { width: 230, useAdvancedWrap: true } }).setOrigin(0.5);
     this.result.setVisible(false);
     this.root.add([this.message, this.result]);
+    // 아래 가운데 작은 안내: 「화면을 누르면 빠르게 ▶▶」 ↔ 「▶▶ 3배 빠르게 · 누르면 보통」
+    this.boostTag = text(this.scene, 0, Math.min(this.board.area.h / 2 - 22, 330), '', 17, '#ffe7b8', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 10, y: 5 } }).setOrigin(0.5, 1);
+    this.root.add(this.boostTag);
+    this.showBoostTag();
     this.open = true;
+  }
+
+  /** 전투 빨리 보기 켜기·끄기 [제안 2026-12-19] */
+  setBoost(on: boolean): void {
+    if (this.boosted === on) return;
+    this.boosted = on;
+    this.onBoost?.(on);
+    this.showBoostTag();
+    if (on) sfx.whoosh(this.scene);
+  }
+
+  private showBoostTag(): void {
+    this.boostTag?.setText(this.boosted ? `▶▶ ${BATTLE_BOOST}배 빠르게 · 누르면 보통` : '화면을 누르면 빠르게 ▶▶').setColor(this.boosted ? '#ffd257' : '#ffe7b8');
   }
 
   /** 솟아오르는 발판 + 그 위에 선 팀원(또는 수문장) + 이름띠. 캐릭터 묶음을 돌려줌 */
@@ -864,6 +891,8 @@ export class BattleStage {
 
   close(): void {
     this.open = false;
+    this.setBoost(false);
+    this.boostTag = null;
     this.board.setMinimapVisible(true);
     this.scene.tweens.add({ targets: this.root, alpha: 0, duration: 200, onComplete: () => this.root.setVisible(false).removeAll(true) });
   }

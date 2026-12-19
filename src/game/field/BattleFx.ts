@@ -198,11 +198,14 @@ export class BattleFx {
     this.scene.tweens.add({ targets: g, alpha: 0, scale: 1.12, delay: hold, duration: 160 / speed, onComplete: () => g.destroy() });
   }
 
-  /** 히트 스톱: 모든 움직임을 아주 느리게 했다가 되돌림 (맞는 순간이 짧게 멈춘 듯 보임) */
+  /**
+   * 히트 스톱: 모든 움직임을 아주 느리게 했다가 되돌림 (맞는 순간이 짧게 멈춘 듯 보임).
+   * 되돌릴 때는 1이 아니라 시계 배율로 (전투 빨리 보기 중이면 트윈도 같은 배율, FieldScene.setBoost)
+   */
   hitStop(ms: number, speed: number): void {
-    const tw = this.scene.tweens;
-    tw.timeScale = 0.06;
-    this.scene.time.delayedCall(ms / speed, () => (tw.timeScale = 1));
+    const { tweens, time } = this.scene;
+    tweens.timeScale = 0.06 * time.timeScale;
+    time.delayedCall(ms / speed, () => (tweens.timeScale = time.timeScale));
   }
 
   /** 화면이 맞은 쪽으로 살짝 당겨졌다 돌아옴 */

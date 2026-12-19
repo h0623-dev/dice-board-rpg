@@ -85,7 +85,7 @@ import {
 } from '../rules';
 import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
-import { BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
+import { BATTLE_BOOST, BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
 import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
@@ -366,7 +366,10 @@ export class FieldScene extends Scene {
     this.playerBar.onPick = (pid) => this.showPlayer(pid);
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
-    this.tip = text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
+    this.overlay.onBoost = (on) => this.setBoost(on);
+    // 장면을 다시 열어도 앞 판의 빨리 보기 배율이 남지 않게 (시계 배율은 장면이 바뀌어도 그대로라서)
+    this.setBoost(false);
+    this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
 
     for (const e of events) this.log(e);
     this.board.sync(state);
@@ -807,6 +810,19 @@ export class FieldScene extends Scene {
         if (this.clockLeft <= 0) this.timeUp();
       },
     });
+    // 전투 빨리 보기 중이어도 차례 시계는 진짜 1초마다
+    this.clock.timeScale = 1 / this.time.timeScale;
+  }
+
+  /**
+   * 전투 빨리 보기 [제안 2026-12-19]: 전투 창을 누르면 그 전투만 움직임·기다림이 3배 빨라짐 (규칙·주사위는 그대로).
+   * 사람이 고르는 차례 시계는 배율을 되돌려 그대로 셈
+   */
+  private setBoost(on: boolean): void {
+    const k = on ? BATTLE_BOOST : 1;
+    this.tweens.timeScale = k;
+    this.time.timeScale = k;
+    if (this.clock) this.clock.timeScale = 1 / k;
   }
 
   private stopClock(): void {
