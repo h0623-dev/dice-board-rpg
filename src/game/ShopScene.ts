@@ -30,6 +30,7 @@ import {
   type ChessmanDef,
 } from '../rules';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
+import { findBar, findChessmen, foundNote, type FindBar } from './findBar';
 import { TIER_NAMES } from './chessmanInfo';
 import { haptics, shareText } from './device';
 import { sendGift, serverUrl, takeGift } from './net';
@@ -51,7 +52,7 @@ const COLS = 3;
 const CARD_W = 222;
 const CARD_H = 300;
 const GAP = 12;
-const TOP = 262;
+const TOP = 320;
 const BAD = '#ff8a8a';
 
 /**
@@ -63,6 +64,11 @@ export class ShopScene extends Scene {
   /** 속성 거르기·정렬 [제안] (도감과 같음) */
   private attr: Attribute | null = null;
   private sort = 0;
+  /** 찾는 말 [제안 2026-12-27]. 찾는 동안에는 탭과 상관없이 파는 카드·가진 카드 모두에서 찾음 */
+  private find = '';
+  private bar!: FindBar;
+  /** 떠 있는 창 수 (찾기 칸이 눌리지 않게) */
+  private dialogs = 0;
   private back = 'title';
   private head!: GameObjects.Container;
   private grid!: GameObjects.Container;
@@ -84,6 +90,10 @@ export class ShopScene extends Scene {
     this.grid = this.add.container(0, 0);
     this.add.rectangle(0, 0, this.scale.width, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
     this.head = this.add.container(0, 0).setDepth(11);
+    this.find = '';
+    this.dialogs = 0;
+    this.bar = findBar(this, 12, 260, this.scale.width - 24, { covered: () => this.dialogs > 0, onChange: (q) => ((this.find = q), this.draw()) });
+    this.bar.box.setDepth(11);
     this.draw();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
       if (p.y > TOP - 8) this.drag = { y: p.y, start: this.scrollY, moved: false };
@@ -132,12 +142,12 @@ export class ShopScene extends Scene {
     const tw = Math.floor((W - 24 - 4 * 8) / 5);
     tabs.forEach(([t, label], i) =>
       h.add(
-        button(this, 12 + i * (tw + 8), 110, label, () => ((this.tab = t), this.draw()), {
+        button(this, 12 + i * (tw + 8), 110, label, () => ((this.tab = t), this.bar.clear(), (this.find = ''), this.draw()), {
           w: tw,
           h: 52,
           size: 17,
           align: 'center',
-          color: this.tab === t ? COLOR.button : COLOR.subtle,
+          color: this.tab === t && !this.find ? COLOR.button : COLOR.subtle,
         }),
       ),
     );
@@ -149,36 +159,51 @@ export class ShopScene extends Scene {
     if (gifts) h.add(button(this, 28 + bw * 2, 170, '선물 받기 (코드)', () => this.askGift(), { w: bw, h: 50, size: 17, align: 'center', color: 0x1f5a6a }));
     // 찜 탭: 모두 사려면 드는 등유 [제안]
     const wc = wishCost(save, market);
-    if (this.tab === 'wish') h.add(fitText(text(this, 18, 240, wc.cards ? `찜한 카드 한 장씩 모두 사려면 등유 ${wc.oil} · ${wc.oil > save.oil ? `${wc.oil - save.oil} 더 모아야 해요` : '지금 살 수 있어요'}` : `카드 그림 왼쪽 아래 ☆을 누르면 찜해요 (최대 ${MAX_WISH}장)`, 17, wc.cards && wc.oil > save.oil ? BAD : COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 36));
+    if (this.tab === 'wish' && !this.find) h.add(fitText(text(this, 18, 240, wc.cards ? `찜한 카드 한 장씩 모두 사려면 등유 ${wc.oil} · ${wc.oil > save.oil ? `${wc.oil - save.oil} 더 모아야 해요` : '지금 살 수 있어요'}` : `카드 그림 왼쪽 아래 ☆을 누르면 찜해요 (최대 ${MAX_WISH}장)`, 17, wc.cards && wc.oil > save.oil ? BAD : COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 36));
     else h.add(fitText(text(this, 18, 240, gifts ? `선물 이번 주 ${giftsLeft(save, week)}/${GIFT_WEEKLY}번 남음 · 가진 카드의 「선물」 · 마물 카드는 팔지 않음` : '마물 카드는 여기서 팔지 않아요', 17, COLOR.muted).setOrigin(0, 0.5), W - 36));
 
     this.grid.removeAll(true);
-    const list = filterCards(
-      (this.tab === 'wish' ? (save.wish ?? []).map((id) => chessman(id)) : CHESSMEN.filter((c) => (this.tab === 'owned' ? (save.cards[c.id] ?? 0) > 0 : c.tier === this.tab && forSale(c)))).sort((a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id)),
-      this.attr,
-      this.sort,
+    const mine = (c: ChessmanDef) => (save.cards[c.id] ?? 0) > 0;
+    const inTab = this.find
+      ? CHESSMEN.filter((c) => forSale(c) || mine(c))
+      : this.tab === 'wish'
+        ? (save.wish ?? []).map((id) => chessman(id))
+        : CHESSMEN.filter((c) => (this.tab === 'owned' ? mine(c) : c.tier === this.tab && forSale(c)));
+    const list = findChessmen(
+      filterCards(
+        inTab.sort((a, b) => summonCost(a) - summonCost(b) || a.id.localeCompare(b.id)),
+        this.attr,
+        this.sort,
+      ),
+      this.find,
     );
+    this.bar.setCount(list.length);
     const left = (W - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
-    list.forEach((c, i) => {
+    list.forEach((f, i) => {
+      const c = f.c;
       const x = left + (i % COLS) * (CARD_W + GAP);
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
       const have = save.cards[c.id] ?? 0;
-      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil, (save.wish ?? []).includes(c.id), forSale(c) ? priceTag(c.id, market) : null));
+      this.grid.add(this.card(c, x, y, have, forSale(c) ? cardPrice(c.id, market) : null, have > 0 && forSale(c) ? resalePrice(c.id, market) : null, save.oil, (save.wish ?? []).includes(c.id), forSale(c) ? priceTag(c.id, market) : null, foundNote(f)));
     });
-    if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : this.tab === 'wish' ? '찜한 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
+    if (list.length === 0 && this.find) {
+      const hidden = findChessmen(inTab, this.find).length;
+      const none = hidden ? `「${this.find}」 ${hidden}명은 속성 거르기에 가려졌어요` : findChessmen(CHESSMEN, this.find).length ? `「${this.find}」 카드는 여기서 팔지 않아요` : `「${this.find}」에 맞는 카드가 없어요`;
+      this.grid.add(fitText(text(this, W / 2, TOP + 60, none, 20, COLOR.muted).setOrigin(0.5), W - 40));
+    } else if (list.length === 0) this.grid.add(text(this, W / 2, TOP + 60, this.attr ? '이 속성의 카드가 없어요' : this.tab === 'wish' ? '찜한 카드가 없어요' : '가진 카드가 없어요', 20, COLOR.muted).setOrigin(0.5));
     const rows = Math.ceil(list.length / COLS);
     this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
     this.setScroll(keepScroll ? this.scrollY : 0);
   }
 
-  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number, wished: boolean, tag: 'cheap' | 'dear' | null = null): GameObjects.Container {
+  private card(c: ChessmanDef, x: number, y: number, have: number, price: number | null, resale: number | null, oil: number, wished: boolean, tag: 'cheap' | 'dear' | null, note: string | null): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 140));
     parts.push(this.add.rectangle(CARD_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
     parts.push(text(this, CARD_W - 36, 20, ATTRIBUTE_NAMES[c.attribute], 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5));
     parts.push(text(this, 8, 8, `${have}/${MAX_COPIES}`, 19, have ? '#ffffff' : '#bbbbbb', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }));
     parts.push(fitText(text(this, 10, 146, c.name, 18, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
-    parts.push(fitText(text(this, 10, 172, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move} · 소환 ${summonCost(c)}`, 17, COLOR.muted), CARD_W - 16));
+    parts.push(fitText(text(this, 10, 172, note ?? `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move} · 소환 ${summonCost(c)}`, 17, note ? '#8fd3ff' : COLOR.muted), CARD_W - 16));
     parts.push(text(this, 10, 200, price === null ? '팔지 않음' : `값 ${price}`, 20, price !== null && price > oil ? BAD : COLOR.gold, { fontStyle: '900' }));
     // 이번 주 값이 기본값보다 싸면 ▼ 쌈(초록), 비싸면 ▲ 비쌈(주황) [제안]
     if (tag) parts.push(text(this, CARD_W - 10, 204, tag === 'cheap' ? '▼ 쌈' : '▲ 비쌈', 16, tag === 'cheap' ? '#7ddc6a' : '#ffa35a', { fontStyle: 'bold' }).setOrigin(1, 0));
@@ -256,6 +281,8 @@ export class ShopScene extends Scene {
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 660, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
     const c = this.add.container(0, 0, [shade, box]).setDepth(60);
+    this.dialogs += 1;
+    c.once('destroy', () => (this.dialogs -= 1));
     const close = () => c.destroy();
     shade.on('pointerdown', close);
     return { c, top: H / 2 - h / 2, close };
@@ -342,6 +369,8 @@ export class ShopScene extends Scene {
       sfx.stamp(this);
       haptics.buzz([30, 40, 30]);
       this.tab = 'owned';
+      this.bar.clear();
+      this.find = '';
       this.draw();
       this.toast(`${v.from} 님이 보낸 「${chessman(v.card).name}」 카드를 받았어요`);
     };

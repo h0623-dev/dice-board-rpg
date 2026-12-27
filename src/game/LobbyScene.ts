@@ -50,6 +50,7 @@ import { cardRulesPanel } from './cardRules';
 import { mapPreview } from './mapPreview';
 import { trialPanel, trialSummary } from './trialPanel';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
+import { findBar, findChessmen, foundNote } from './findBar';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
 import { ONLINE_UNITS_KEY } from './net';
@@ -82,7 +83,7 @@ const PICK_COLS = 3;
 const PICK_W = 222;
 const PICK_H = 236;
 const PICK_GAP = 12;
-const PICK_TOP = 148;
+const PICK_TOP = 206;
 
 /**
  * 대기방 (원작 화면 흐름의 대기방, docs/game-design.md 3·5·14절):
@@ -108,6 +109,8 @@ export class LobbyScene extends Scene {
   /** 고르기 창 거르기 [제안] (창을 다시 열어도 기억) */
   private pickAttr: Attribute | null = null;
   private pickSort = 0;
+  /** 고르기 창에서 찾는 말 [제안 2026-12-27] (창을 닫으면 지움) */
+  private pickFind = '';
   private pickUsable = false;
   private pickList: GameObjects.Container | null = null;
   /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
@@ -592,7 +595,12 @@ export class LobbyScene extends Scene {
     const note = full ? `체스맨이 이미 ${MAX_DEPLOY}장이에요. 다른 칸을 비우고 넣어 주세요` : cap === null ? '기본은 소환수치 낮은 순 · 상한 없음' : `기본은 소환수치 낮은 순 · 1장당 ${cap} 이하만 고를 수 있어요`;
     parts.push(fitText(text(this, 18, 62, note, 17, full ? BAD : COLOR.muted), W - 36));
     // 거르기 줄 [제안]: 속성 · 정렬 · 쓸 수 있는 것만 · (있으면) 이 자리 비우기
-    const again = () => this.openPicker(r, j);
+    const again = () => {
+      this.pickFind = bar.text();
+      this.openPicker(r, j);
+    };
+    const bar = findBar(this, 12, 144, W - 24, { value: this.pickFind, onChange: (q) => ((this.pickFind = q), fill()) });
+    parts.push(bar.box);
     const bw = Math.floor((W - 24 - 24) / 4);
     const small = { h: 48, size: 17, align: 'center' as const };
     parts.push(button(this, 12, 88, `${attrLabel(this.pickAttr)} ▶`, () => ((this.pickAttr = nextAttr(this.pickAttr)), again()), { ...small, w: bw, color: this.pickAttr === null ? COLOR.subtle : 0x6a4a18 }));
@@ -609,22 +617,33 @@ export class LobbyScene extends Scene {
       return '';
     };
     const sorted = [...CHESSMEN].sort((a, b) => (human ? Number(!this.owned.has(a.id)) - Number(!this.owned.has(b.id)) : 0) || summonCost(a) - summonCost(b));
-    const all = filterCards(sorted, this.pickAttr, this.pickSort).filter((c) => !this.pickUsable || !why(c) || c.id === current);
-    if (!all.length) list.add(text(this, W / 2, PICK_TOP + 60, '조건에 맞는 체스맨이 없어요', 20, COLOR.muted).setOrigin(0.5));
     const left = (W - (PICK_COLS * PICK_W + (PICK_COLS - 1) * PICK_GAP)) / 2;
-    all.forEach((c, i) => {
-      const x = left + (i % PICK_COLS) * (PICK_W + PICK_GAP);
-      const y = PICK_TOP + Math.floor(i / PICK_COLS) * (PICK_H + PICK_GAP);
-      list.add(this.pickCard(c, x, y, slot, c.id === current, why(c), () => this.choose(r, j, c.id)));
-    });
-    const rows = Math.ceil(all.length / PICK_COLS);
-    this.maxScroll = Math.max(0, PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
-    this.pickList = list;
+    // 찾는 말을 칠 때마다 목록만 다시 그림 (칸은 그대로 두어 자판이 내려가지 않게)
+    const fill = () => {
+      list.removeAll(true);
+      const shown = findChessmen(filterCards(sorted, this.pickAttr, this.pickSort).filter((c) => !this.pickUsable || !why(c) || c.id === current), this.pickFind);
+      bar.setCount(shown.length);
+      if (!shown.length) {
+        const hidden = this.pickFind ? findChessmen(CHESSMEN, this.pickFind).length : 0;
+        const none = hidden ? `「${this.pickFind}」 ${hidden}명은 거르기에 가려졌어요` : this.pickFind ? `「${this.pickFind}」에 맞는 체스맨이 없어요` : '조건에 맞는 체스맨이 없어요';
+        list.add(fitText(text(this, W / 2, PICK_TOP + 60, none, 20, COLOR.muted).setOrigin(0.5), W - 40));
+      }
+      shown.forEach((f, i) => {
+        const c = f.c;
+        const x = left + (i % PICK_COLS) * (PICK_W + PICK_GAP);
+        const y = PICK_TOP + Math.floor(i / PICK_COLS) * (PICK_H + PICK_GAP);
+        list.add(this.pickCard(c, x, y, slot, c.id === current, why(c), foundNote(f), () => this.choose(r, j, c.id)));
+      });
+      const rows = Math.ceil(shown.length / PICK_COLS);
+      this.maxScroll = Math.max(0, PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
+      this.pickList = list;
+      this.setScroll(0);
+    };
+    fill();
     this.picker = this.add.container(0, 0, parts).setDepth(200);
-    this.setScroll(0);
   }
 
-  private pickCard(c: ChessmanDef, x: number, y: number, slot: Slot, selected: boolean, reason: string, onPick: () => void): GameObjects.Container {
+  private pickCard(c: ChessmanDef, x: number, y: number, slot: Slot, selected: boolean, reason: string, note: string | null, onPick: () => void): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, PICK_W, PICK_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, PICK_W, 140));
     parts.push(this.add.rectangle(PICK_W - 8, 8, 56, 24, ATTR_COLORS[c.attribute]).setOrigin(1, 0).setStrokeStyle(1, COLOR.outline));
@@ -634,7 +653,7 @@ export class LobbyScene extends Scene {
     const key = { attack: `공격 ${c.attack}`, defense: `방어 ${c.defense}`, intellect: `지력 ${c.intellect}` }[slot];
     parts.push(text(this, 10, 172, key, 20, COLOR.gold, { fontStyle: '900' }));
     parts.push(text(this, PICK_W - 10, 174, `소환 ${summonCost(c)}`, 17, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0));
-    parts.push(fitText(text(this, 10, 204, `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move}`, 17, COLOR.muted), PICK_W - 16));
+    parts.push(fitText(text(this, 10, 204, note ?? `공${c.attack} 방${c.defense} 지${c.intellect} 이${c.move}`, 17, note ? '#8fd3ff' : COLOR.muted), PICK_W - 16));
     if (reason) {
       parts.push(this.add.rectangle(0, 0, PICK_W, PICK_H, 0x000000, 0.62).setOrigin(0));
       parts.push(text(this, PICK_W / 2, 70, reason, 22, '#ffffff', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }).setOrigin(0.5));
@@ -661,6 +680,7 @@ export class LobbyScene extends Scene {
     this.picker?.destroy();
     this.picker = null;
     this.pickList = null;
+    this.pickFind = '';
   }
 
   private setScroll(v: number): void {

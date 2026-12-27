@@ -5,6 +5,7 @@ import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, chessmanPoses, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
+import { findBar, findChessmen, foundNote, type FindBar } from './findBar';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 import { sfx } from './sfx';
@@ -16,7 +17,7 @@ const COLS = 3;
 const CARD_W = 222;
 const CARD_H = 250;
 const GAP = 12;
-const TOP = 204;
+const TOP = 262;
 
 /** 도감 거르기를 다른 화면에 다녀와도 기억 */
 const VIEW_KEY = 'collection-view';
@@ -26,6 +27,9 @@ export class CollectionScene extends Scene {
   private filter: Filter = 'all';
   private attr: Attribute | null = null;
   private ownedOnly = false;
+  /** 찾는 말 [제안 2026-12-27]. 찾는 동안에는 등급 탭과 상관없이 모두에서 찾음 */
+  private find = '';
+  private bar!: FindBar;
   private sort = 0;
   private grid!: GameObjects.Container;
   private tabs!: GameObjects.Container;
@@ -47,6 +51,7 @@ export class CollectionScene extends Scene {
     this.compareWith = null;
     this.compareBar = null;
     this.scrollY = 0;
+    this.find = '';
     const view = this.registry.get(VIEW_KEY) as { filter: Filter; attr: Attribute | null; ownedOnly: boolean; sort: number } | undefined;
     if (view) Object.assign(this, view);
     this.grid = this.add.container(0, 0);
@@ -66,6 +71,15 @@ export class CollectionScene extends Scene {
     this.add.rectangle(bx, 51, Math.max(0, barW * (got / CHESSMEN.length)), 10, COLOR.goldN).setOrigin(0).setDepth(11);
     button(this, this.scale.width - 162, 12, '불씨 보관소', () => this.scene.start('shop', { back: 'collection' }), { w: 150, h: 52, size: 19, align: 'center', color: 0x6a4a18 }).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
+    this.bar = findBar(this, 12, 196, this.scale.width - 24, {
+      covered: () => !!this.detail,
+      onChange: (q) => {
+        this.find = q;
+        this.drawTabs();
+        this.drawGrid();
+      },
+    });
+    this.bar.box.setDepth(11);
     this.drawTabs();
     this.drawGrid();
     // 바로 열 체스맨 (연대기에서 누른 줄)
@@ -112,12 +126,12 @@ export class CollectionScene extends Scene {
     tabs.forEach(([f, label], i) => {
       const count = f === 'all' ? CHESSMEN.length : CHESSMEN.filter((c) => c.tier === f).length;
       this.tabs.add(
-        button(this, 12 + i * 140, 76, `${label} ${count}`, () => ((this.filter = f), redraw()), {
+        button(this, 12 + i * 140, 76, `${label} ${count}`, () => ((this.filter = f), this.bar.clear(), (this.find = ''), redraw()), {
           w: 132,
           h: 52,
           size: 18,
           align: 'center',
-          color: this.filter === f ? COLOR.button : COLOR.subtle,
+          color: this.filter === f && !this.find ? COLOR.button : COLOR.subtle,
         }),
       );
     });
@@ -126,24 +140,32 @@ export class CollectionScene extends Scene {
   private drawGrid(): void {
     this.grid.removeAll(true);
     const cards = loadSave().cards;
-    const list = filterCards(
-      CHESSMEN.filter((c) => (this.filter === 'all' || c.tier === this.filter) && (!this.ownedOnly || (cards[c.id] ?? 0) > 0)),
-      this.attr,
-      this.sort,
+    const list = findChessmen(
+      filterCards(
+        CHESSMEN.filter((c) => (this.find || this.filter === 'all' || c.tier === this.filter) && (!this.ownedOnly || (cards[c.id] ?? 0) > 0)),
+        this.attr,
+        this.sort,
+      ),
+      this.find,
     );
-    if (!list.length) this.grid.add(text(this, this.scale.width / 2, TOP + 60, this.ownedOnly ? '조건에 맞는 가진 카드가 없어요' : '조건에 맞는 체스맨이 없어요', 20, COLOR.muted).setOrigin(0.5));
+    this.bar.setCount(list.length);
+    if (!list.length) {
+      const hidden = this.find ? findChessmen(CHESSMEN, this.find).length : 0;
+      const none = hidden ? `「${this.find}」 ${hidden}명은 속성·가진 것만 거르기에 가려졌어요` : this.find ? `「${this.find}」에 맞는 체스맨이 없어요` : this.ownedOnly ? '조건에 맞는 가진 카드가 없어요' : '조건에 맞는 체스맨이 없어요';
+      this.grid.add(fitText(text(this, this.scale.width / 2, TOP + 60, none, 20, COLOR.muted).setOrigin(0.5), this.scale.width - 40));
+    }
     const left = (this.scale.width - (COLS * CARD_W + (COLS - 1) * GAP)) / 2;
-    list.forEach((c, i) => {
+    list.forEach((f, i) => {
       const x = left + (i % COLS) * (CARD_W + GAP);
       const y = TOP + Math.floor(i / COLS) * (CARD_H + GAP);
-      this.grid.add(this.card(c, x, y, cards[c.id] ?? 0));
+      this.grid.add(this.card(f.c, x, y, cards[f.c.id] ?? 0, foundNote(f)));
     });
     const rows = Math.ceil(list.length / COLS);
     this.maxScroll = Math.max(0, TOP + rows * (CARD_H + GAP) + 24 - this.scale.height);
     this.setScroll(0);
   }
 
-  private card(c: ChessmanDef, x: number, y: number, have: number): GameObjects.Container {
+  private card(c: ChessmanDef, x: number, y: number, have: number, note: string | null): GameObjects.Container {
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, CARD_W, CARD_H, COLOR.panelDark).setOrigin(0)];
     parts.push(...chessmanPortrait(this, c.id, 0, 0, CARD_W, 170));
     if (c.tier === 'hero') parts.push(this.add.rectangle(0, 0, CARD_W, 170).setOrigin(0).setStrokeStyle(3, COLOR.goldN));
@@ -152,7 +174,7 @@ export class CollectionScene extends Scene {
     // 가진 장 수 (불씨 보관소와 같은 모양)
     if (have > 0) parts.push(text(this, 8, 8, `${have}/${MAX_COPIES}`, 18, '#ffffff', { fontStyle: '900', stroke: '#000000', strokeThickness: 5 }));
     parts.push(fitText(text(this, 10, 178, c.name, 19, COLOR.ink, { fontStyle: 'bold' }), CARD_W - 20));
-    parts.push(fitText(text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
+    parts.push(fitText(note ? text(this, 10, 210, note, 17, '#8fd3ff', { fontStyle: 'bold' }) : text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
     const frame = this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
     // 밀어서 넘기는 중이면 열지 않음
     frame.on('pointerup', () => !this.drag?.moved && this.pick(c));

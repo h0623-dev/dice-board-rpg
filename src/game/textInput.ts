@@ -9,6 +9,8 @@ export interface TextInputOptions {
   password?: boolean;
   /** 엔터를 누르면 */
   onEnter?: (value: string) => void;
+  /** 휴대폰 자판의 엔터 자리 (기본 보내기) */
+  enter?: 'send' | 'search';
   /** 글자 크기 (기본 21) */
   size?: number;
   /** 굵은 글자 */
@@ -26,7 +28,11 @@ export interface TextInputOptions {
 }
 
 /** 글자 입력 칸: 게임 화면에 그린 칸 + 자판을 받는 보이지 않는 입력 칸(field) */
-export type TextField = GameObjects.Container & { field: HTMLInputElement };
+export type TextField = GameObjects.Container & {
+  field: HTMLInputElement;
+  /** 위에 다른 창이 떠 있는 동안 켬: 칸은 그대로 보이지만 눌리지 않음 */
+  cover(on: boolean): void;
+};
 
 const INK = '#2a1a0c';
 const HINT = '#8f7a5c';
@@ -74,7 +80,7 @@ export function textInput(scene: Scene, x: number, y: number, w: number, h: numb
   el.maxLength = o.max ?? 200;
   el.value = o.value ?? '';
   el.autocomplete = 'off';
-  el.enterKeyHint = 'send';
+  el.enterKeyHint = o.enter ?? 'send';
   el.spellcheck = false;
   if (o.upper) el.autocapitalize = 'characters';
   if (o.label ?? o.placeholder) el.setAttribute('aria-label', o.label ?? o.placeholder ?? '');
@@ -105,6 +111,8 @@ export function textInput(scene: Scene, x: number, y: number, w: number, h: numb
   c.add([bg, mark, hint, shown, caret, dom]);
   c.setSize(w, h);
   c.field = el;
+  // Phaser가 장면마다 이 값을 입력 칸에 적음
+  c.cover = (on) => void (dom.pointerEvents = on ? 'none' : 'auto');
 
   const measure = measurer(`${weight} ${size}px ${FONT}`);
   let focused: boolean | null = null;
