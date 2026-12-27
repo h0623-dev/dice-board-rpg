@@ -344,7 +344,7 @@ export class OnlineRoomScene extends Scene {
 
   /** 편성은 혼자 하기 대기방의 편성 창을 빌려 씀 (가진 카드만, 저장 칸도 함께) */
   private editFormation(seat: SeatView, v: RoomView): void {
-    this.scene.start('lobby', { editFor: { units: seat.units, cap: v.settings.summonCap, name: seat.name, back: 'online-room' } });
+    this.scene.start('lobby', { editFor: { units: seat.units, cap: v.settings.summonCap, settings: v.settings, name: seat.name, back: 'online-room' } });
   }
 
   /** 초대 주소 보내기: 휴대폰은 공유 창, 아니면 복사. 받은 사람이 열면 이 방으로 바로 들어옴 [제안] */

@@ -48,6 +48,7 @@ import {
 import { bannerChip, leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import { mapPreview } from './mapPreview';
+import { trialPanel, trialSummary } from './trialPanel';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
@@ -92,6 +93,8 @@ const PICK_TOP = 148;
 interface EditFor {
   units: UnitConfig[];
   cap: number | null;
+  /** 방의 맵·룰 (편성 시험용) */
+  settings: RoomSettings;
   name: string;
   /** 완료를 누르면 돌아갈 장면 */
   back: string;
@@ -125,7 +128,7 @@ export class LobbyScene extends Scene {
     this.editOnly = data?.editFor ?? null;
     const saved = this.editOnly ? undefined : ((this.registry.get(LOBBY_KEY) as LobbyState | undefined) ?? loadLobby(Date.now() % 1_000_000_000) ?? undefined);
     this.st = this.editOnly
-      ? { room: { ...DEFAULT_ROOM, summonCap: this.editOnly.cap }, seats: [{ kind: 'human', name: this.editOnly.name, units: structuredClone(this.editOnly.units), side: 0 }] }
+      ? { room: { ...DEFAULT_ROOM, ...this.editOnly.settings, summonCap: this.editOnly.cap }, seats: [{ kind: 'human', name: this.editOnly.name, units: structuredClone(this.editOnly.units), side: 0 }] }
       : (saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) });
     // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
     const me = loadSave().name;
@@ -458,7 +461,13 @@ export class LobbyScene extends Scene {
     const problems = formationProblems(units, cap);
     if (problems.length) {
       parts.push(text(this, 18, by + 32, problems.slice(0, 3).map((p) => `⚠ ${p}`).join('\n'), 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
-    } else parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
+    } else {
+      parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
+      // 편성 시험 [제안 2026-12-27]: 봇에게 맡겨 100판 돌려 보기
+      const last = trialSummary(units, this.st.room);
+      parts.push(fitText(text(this, 18, by + 60, last ?? '얼마나 센지 궁금하면 봇끼리 100판을 돌려 봐요 ▸', 17, last ? COLOR.gold : COLOR.muted), W - 250));
+      parts.push(button(this, W - 212, by + 30, last ? '시험 결과' : '편성 시험', () => trialPanel(this, units, this.st.room, () => this.editor && this.drawEditor()), { w: 196, h: 56, size: 20, align: 'center', color: 0x2f7d5a }));
+    }
 
     // 내 편성 저장 칸 3개 [제안]: 왼쪽 = 불러오기, 오른쪽 = 지금 편성 저장
     const slots = loadFormations();
