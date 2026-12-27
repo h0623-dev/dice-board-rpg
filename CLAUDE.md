@@ -36,6 +36,7 @@
 
 - TypeScript + Vite + Phaser 3 (브라우저, 데스크톱·모바일 공용). Node 22.
 - 화면: **휴대폰 세로 화면 기준** (사용자 결정 2026-12-11 「모바일 버전으로 새롭게 구축」, 세로 선택). 게임 크기 너비 720, 높이는 폰 비율에 맞춰 1280~1600 (Scale.FIT, `src/game/layout.ts`의 `gameHeight`·`portraitLayout`). 위에서부터 차례·메뉴 → 플레이어 칩 → 맵 판 → 아래 엄지 자리(내 체스맨·손패·행동 단추). 단추 높이 48px 이상, 글자 17px 이상 (720 너비는 폰에서 약 0.5배로 보이므로), 마우스 올리기(hover)에 기대지 않고 누르기로 동작. 모바일 웹(PWA) 먼저, 앱 포장은 나중 (사용자 결정 2026-12-10).
+- **[절대 규칙] UI는 HTML로 짜지 않습니다** (사용자 지시 2026-12-27 「UI는 절대 HTML로 짜지마」). 단추·글·창·목록·입력 칸 모양 등 화면에 보이는 것은 모두 Phaser로 그립니다. 새로 만드는 화면에 HTML 요소(`document.createElement`로 만든 화면 요소, `this.add.dom`, `index.html`에 더하는 화면 요소, CSS로 꾸민 칸)를 쓰지 않습니다. 예전에 만든 HTML 부분 — 글자 입력 칸 `src/game/textInput.ts`(채팅·로비 이름·방 제목·비밀번호·코드), 프롤로그 이름 칸(`src/game/PrologueScene.ts`), 설정의 구글 로그인 단추(`src/game/SettingsScene.ts`), `index.html`의 「불러오는 중」·「세로로 세워 주세요」 안내 — 는 사용자 확인을 받아 Phaser로 옮깁니다.
 - 게임 규칙은 렌더링과 분리된 순수 TS 모듈 `src/rules/` (시드 고정 난수, Vitest 테스트). 이 폴더에서는 Phaser·DOM을 import하지 않습니다.
 - 검증: `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions `ci.yml`이 push마다 실행합니다. 사용자 PC에는 Node.js LTS(26.x, `C:\Program Files\nodejs`)가 설치돼 있어 로컬에서도 실행할 수 있습니다. 새로 연 셸에 PATH가 없으면 그 경로를 앞에 붙입니다.
 - 저장소: **공개** (사용자 지시 2026-12-10 "공개로 전환해서 개발"). 누구나 코드와 그림을 볼 수 있으므로 비밀 값·개인정보(실명, 개인 이메일, 로컬 경로의 사용자 이름)를 커밋하지 않습니다. 커밋 작성자는 GitHub noreply 주소.
