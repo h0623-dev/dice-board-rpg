@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { NAME_MAX, PROLOGUE, SEAT_NAMES, cleanName, withName } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
+import { textInput, type TextField } from './textInput';
 import { COLOR, button, text } from './theme';
 
 /**
@@ -12,7 +13,7 @@ import { COLOR, button, text } from './theme';
 export class PrologueScene extends Scene {
   private page = 0;
   private layer!: GameObjects.Container;
-  private input0: HTMLInputElement | null = null;
+  private nameField: TextField | null = null;
 
   constructor() {
     super('prologue');
@@ -21,9 +22,6 @@ export class PrologueScene extends Scene {
   create(): void {
     this.page = 0;
     this.layer = this.add.container(0, 0);
-    this.events.once('shutdown', () => this.removeInput());
-    this.scale.on('resize', this.placeInput, this);
-    this.events.once('shutdown', () => this.scale.off('resize', this.placeInput, this));
     this.show();
   }
 
@@ -69,68 +67,29 @@ export class PrologueScene extends Scene {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
     const y = H * 0.7 + 120;
-    this.layer.add(this.add.rectangle(W / 2 - 220, y, 440, 64, 0xfff3d6).setOrigin(0).setStrokeStyle(3, COLOR.brass));
-    this.layer.add(button(this, W / 2 - 160, y + 84, '연대기에 적기', () => this.finish(), { w: 320, h: 64, size: 24, align: 'center' }));
-    this.makeInput(save.name || SEAT_NAMES[0]);
-    this.formY = y;
-    this.placeInput();
-  }
-
-  private formY = 0;
-
-  /** 글자 입력은 휴대폰 자판이 뜨도록 진짜 입력 칸을 캔버스 위에 겹침 */
-  private makeInput(value: string): void {
-    this.removeInput();
-    const el = document.createElement('input');
-    el.type = 'text';
-    el.maxLength = NAME_MAX;
-    el.value = value;
-    el.setAttribute('aria-label', '소환사 이름');
-    el.placeholder = '이름 (8자까지)';
-    Object.assign(el.style, {
-      position: 'fixed',
-      border: 'none',
-      background: 'transparent',
-      color: '#2a1608',
-      textAlign: 'center',
-      fontFamily: 'Pretendard, sans-serif',
-      fontWeight: '700',
-      outline: 'none',
-      zIndex: '10',
-    } satisfies Partial<CSSStyleDeclaration>);
-    el.addEventListener('keydown', (e) => e.key === 'Enter' && this.finish());
-    document.body.appendChild(el);
-    this.input0 = el;
-  }
-
-  private placeInput(): void {
-    const el = this.input0;
-    if (!el) return;
-    const r = this.game.canvas.getBoundingClientRect();
-    const s = r.width / this.scale.width;
-    const W = this.scale.width;
-    Object.assign(el.style, {
-      left: `${r.left + (W / 2 - 210) * s}px`,
-      top: `${r.top + (this.formY + 6) * s}px`,
-      width: `${420 * s}px`,
-      height: `${52 * s}px`,
-      fontSize: `${Math.max(16, 28 * s)}px`,
+    this.nameField = textInput(this, W / 2 - 220, y, 440, 64, {
+      value: save.name || SEAT_NAMES[0],
+      max: NAME_MAX,
+      placeholder: '이름 (8자까지)',
+      label: '소환사 이름',
+      size: 28,
+      bold: true,
+      center: true,
+      fill: 0xfff3d6,
+      stroke: COLOR.brass,
+      onEnter: () => this.finish(),
     });
-  }
-
-  private removeInput(): void {
-    this.input0?.remove();
-    this.input0 = null;
+    this.layer.add(this.nameField);
+    this.layer.add(button(this, W / 2 - 160, y + 84, '연대기에 적기', () => this.finish(), { w: 320, h: 64, size: 24, align: 'center' }));
   }
 
   private finish(): void {
-    const raw = this.input0?.value ?? '';
+    const raw = this.nameField?.field.value ?? '';
     if (!cleanName(raw)) {
-      this.input0?.focus();
+      this.nameField?.field.focus();
       return;
     }
     storeSave(withName(loadSave(), raw));
-    this.removeInput();
     this.scene.start('title');
   }
 }

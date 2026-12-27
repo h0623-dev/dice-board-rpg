@@ -3,7 +3,7 @@ import { music, MUSIC_VOLUMES } from './music';
 import { appInstall, haptics, inAndroidApp, shareText } from './device';
 import { notify } from './notify';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
-import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, renderGoogleButton, saveNow, signedIn } from './cloud';
+import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, openGoogleLogin, prepareGoogle, saveNow, signedIn } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
@@ -191,25 +191,32 @@ export class SettingsScene extends Scene {
       c.add(fitText(text(this, 34, y0 + 108, '앱에서는 구글 로그인을 쓸 수 없어요.', 18, '#e0b080', { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 68));
       c.add(fitText(text(this, 34, y0 + 140, '브라우저에서 하던 기록은 그쪽 설정의 「코드 받기」 → 여기 「코드 넣기」로 옮겨요.', 17, COLOR.muted).setOrigin(0, 0.5), W - 68));
     } else {
-      const holder = document.createElement('div');
-      Object.assign(holder.style, { width: '320px', height: '48px' });
-      const dom = this.add.dom(34, y0 + 100, holder).setOrigin(0);
-      c.add(dom);
-      const note = text(this, 380, y0 + 124, '구글 로그인 불러오는 중…', 17, COLOR.muted).setOrigin(0, 0.5);
+      const note = fitText(text(this, 372, y0 + 124, '구글 로그인 불러오는 중…', 17, COLOR.muted).setOrigin(0, 0.5), W - 406);
+      const prepare = () =>
+        void prepareGoogle().then(
+          () => note.active && note.setText(''),
+          (err: unknown) => note.active && fitText(note.setText((err as Error).message), W - 406),
+        );
+      const login = () => {
+        if (this.busy) return;
+        const opened = openGoogleLogin((r) => ('token' in r ? void this.afterGoogle(r.token) : this.toast(r.error)));
+        if (opened) return;
+        this.toast('구글 로그인을 불러오고 있어요. 잠시 뒤 다시 눌러 주세요');
+        prepare();
+      };
       c.add(note);
-      renderGoogleButton(holder, 320, (idToken) => void this.afterGoogle(idToken))
-        .then(() => note.setText(''))
-        .catch((err: unknown) => note.setText((err as Error).message));
+      c.add(button(this, 34, y0 + 96, '구글 계정으로 로그인', login, { w: 322, h: 56, size: 20, align: 'center', color: 0x2f6fd6, onRelease: true }));
+      prepare();
     }
     return y0 + h + 12;
   }
 
-  /** 구글에서 토큰을 받은 뒤 */
-  private async afterGoogle(idToken: string): Promise<void> {
+  /** 구글 로그인 창에서 토큰을 받은 뒤 */
+  private async afterGoogle(accessToken: string): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     this.toast('로그인하는 중…');
-    const r = await loginWithGoogle(idToken);
+    const r = await loginWithGoogle(accessToken);
     this.busy = false;
     if (r.kind === 'error') return this.toast(`로그인하지 못했어요 — ${r.message}`);
     if (r.kind === 'downloaded') return location.reload();
@@ -283,10 +290,7 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const { c, top, close } = this.dialog(360);
     c.add(text(this, W / 2, top + 50, '받은 옮기기 코드 (8자)', 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
-    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12 });
-    input.field.style.textAlign = 'center';
-    input.field.style.fontSize = '28px';
-    input.field.autocapitalize = 'characters';
+    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12, size: 28, center: true, upper: true });
     c.add(input);
     const note = text(this, W / 2, top + 192, '', 18, COLOR.muted, { align: 'center' }).setOrigin(0.5);
     c.add(note);

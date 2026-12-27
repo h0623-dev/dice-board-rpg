@@ -3,7 +3,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { LobbyCore } from '../../src/net/lobby-core';
 import { RoomCore } from '../../src/net/room-core';
-import { AccountCore, GOOGLE_CERTS_URL, GOOGLE_CLIENT_ID, accountKey, splitSession, verifyGoogleIdToken, type GoogleKey } from '../../src/net/account';
+import { AccountCore, GOOGLE_CERTS_URL, GOOGLE_CLIENT_ID, accountKey, splitSession, verifyGoogleAccessToken, verifyGoogleIdToken, type GoogleKey } from '../../src/net/account';
 import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, normalizeCode, parseTransferIndex, pruneTransfers } from '../../src/net/transfer';
 import { GIFT_MAX, GIFT_TTL, checkGift, parseGift } from '../../src/net/gift';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
@@ -355,7 +355,7 @@ async function loadGoogleKeys(env: Env): Promise<GoogleKey[]> {
   return v.keys;
 }
 
-/** POST /account/login {idToken} → {token, head}. 나머지는 {token, ...}로 계정 객체에 넘김 */
+/** POST /account/login {accessToken} (예전 판은 {idToken}) → {token, head}. 나머지는 {token, ...}로 계정 객체에 넘김 */
 async function account(req: Request, url: URL, env: Env): Promise<Response> {
   if (req.method !== 'POST') return json({ error: '없는 방법' }, 405);
   const raw = await req.text();
@@ -367,13 +367,16 @@ async function account(req: Request, url: URL, env: Env): Promise<Response> {
     return json({ error: '글 모양이 틀렸습니다' }, 400);
   }
   if (url.pathname === '/account/login') {
-    let keys: GoogleKey[];
+    const clientId = env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID;
+    const now = Math.floor(Date.now() / 1000);
+    let who: { sub: string } | string;
     try {
-      keys = await loadGoogleKeys(env);
+      who = typeof v.accessToken === 'string'
+        ? await verifyGoogleAccessToken(v.accessToken, clientId, now, (u, init) => fetch(u, init))
+        : await verifyGoogleIdToken(String(v.idToken ?? ''), await loadGoogleKeys(env), clientId, now);
     } catch {
-      return json({ error: '구글 공개 열쇠를 받지 못했습니다' }, 502);
+      return json({ error: '구글에 로그인을 확인하지 못했습니다. 잠시 뒤 다시 해 주세요' }, 502);
     }
-    const who = await verifyGoogleIdToken(String(v.idToken ?? ''), keys, env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID, Math.floor(Date.now() / 1000));
     if (typeof who === 'string') return json({ error: who }, 401);
     const key = await accountKey(who.sub);
     const res = await env.ACCOUNT.get(env.ACCOUNT.idFromName(key)).fetch('https://account/login', { method: 'POST', body: '{}' });

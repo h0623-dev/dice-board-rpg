@@ -316,10 +316,7 @@ export class ShopScene extends Scene {
     const W = this.scale.width;
     const { c, top, close } = this.dialog(360);
     c.add(text(this, W / 2, top + 50, '받은 선물 코드 (8자)', 22, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5));
-    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12 });
-    input.field.style.textAlign = 'center';
-    input.field.style.fontSize = '28px';
-    input.field.autocapitalize = 'characters';
+    const input = textInput(this, W / 2 - 240, top + 92, 480, 64, { placeholder: '예: ABCD-EFGH', max: 12, size: 28, center: true, upper: true });
     c.add(input);
     const note = fitText(text(this, W / 2, top + 192, '', 18, COLOR.muted, { align: 'center' }).setOrigin(0.5), 620);
     c.add(note);

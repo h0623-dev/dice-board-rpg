@@ -5,7 +5,7 @@ import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/pro
 import { leather } from './chrome';
 import { LobbySession, RoomSession, online, serverUrl } from './net';
 import { loadSave } from './save';
-import { textInput } from './textInput';
+import { textInput, type TextField } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
 import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
@@ -26,7 +26,7 @@ export class OnlineLobbyScene extends Scene {
   private list!: GameObjects.Container;
   private chatBox!: GameObjects.Container;
   private dialog: GameObjects.Container | null = null;
-  private chatField: HTMLInputElement | null = null;
+  private chatField: TextField | null = null;
   /** 대기 중인 방만 보기 [제안] */
   private waitingOnly = false;
   private filterBtn: GameObjects.Container | null = null;
@@ -144,7 +144,7 @@ export class OnlineLobbyScene extends Scene {
     this.add.rectangle(0, this.listBottom, W, 2, COLOR.brass).setOrigin(0);
     // 채팅 입력: 「@이름 할 말」은 귓속말
     const input = textInput(this, 12, H - 74, W - 150, 60, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
-    this.chatField = input.field;
+    this.chatField = input;
     const sendChat = () => {
       const v = input.field.value.trim();
       if (!v) return;
@@ -200,7 +200,7 @@ export class OnlineLobbyScene extends Scene {
       this.enterRoom(inv.roomId, inv.password ?? '');
     }, { w: bw, h: 64, size: 22, align: 'center' }));
     c.add(button(this, 90 + bw, H / 2 + 10, '괜찮아요', () => this.closeDialog(), { w: bw, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
-    this.dialog = c;
+    this.openDialog(c);
   }
 
   /** 「대기 중인 방만」 단추: 누를 때마다 켬·끔 (이 기기에 저장) */
@@ -303,7 +303,7 @@ export class OnlineLobbyScene extends Scene {
     };
     c.add(button(this, 70, H / 2 + 40, '만들기', make, { w: (W - 160) / 2, h: 64, size: 22, align: 'center' }));
     c.add(button(this, 90 + (W - 160) / 2, H / 2 + 40, '그만두기', () => this.closeDialog(), { w: (W - 160) / 2, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
-    this.dialog = c;
+    this.openDialog(c);
   }
 
   /** 접속자·친구 창 [제안]: 귓속말 준비, 친구 넣기·빼기 (친구는 이 기기에 이름으로 저장) */
@@ -344,8 +344,8 @@ export class OnlineLobbyScene extends Scene {
         c.add(button(this, W - 336, y, '귓속말', () => {
           this.closeDialog();
           if (this.chatField) {
-            this.chatField.value = `@${r.name} `;
-            this.chatField.focus();
+            this.chatField.field.value = `@${r.name} `;
+            this.chatField.field.focus();
           }
         }, { w: 130, h: 52, size: 18, align: 'center' }));
       c.add(button(this, W - 196, y, isFriend ? '친구 빼기' : '친구 넣기', () => {
@@ -355,7 +355,7 @@ export class OnlineLobbyScene extends Scene {
         if (this.session) this.drawChat(this.session);
       }, { w: 160, h: 52, size: 18, align: 'center', color: isFriend ? COLOR.subtle : 0x2f6fd6 }));
     });
-    this.dialog = c;
+    this.openDialog(c);
   }
 
   private passwordDialog(r: RoomSummary): void {
@@ -375,12 +375,19 @@ export class OnlineLobbyScene extends Scene {
     pw.field.addEventListener('keydown', (e) => e.key === 'Enter' && go());
     c.add(button(this, 70, H / 2 + 10, '들어가기', go, { w: (W - 160) / 2, h: 64, size: 22, align: 'center' }));
     c.add(button(this, 90 + (W - 160) / 2, H / 2 + 10, '그만두기', () => this.closeDialog(), { w: (W - 160) / 2, h: 64, size: 22, align: 'center', color: COLOR.subtle }));
+    this.openDialog(c);
+  }
+
+  /** 창이 떠 있는 동안은 아래 채팅 칸이 눌리지 않게 숨김 */
+  private openDialog(c: GameObjects.Container): void {
     this.dialog = c;
+    this.chatField?.setVisible(false);
   }
 
   private closeDialog(): void {
     this.dialog?.destroy();
     this.dialog = null;
+    this.chatField?.setVisible(true);
   }
 
   private reconnect(): void {

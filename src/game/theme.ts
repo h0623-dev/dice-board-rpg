@@ -100,6 +100,8 @@ export interface ButtonOptions {
   size?: number;
   align?: 'left' | 'center';
   disabled?: boolean;
+  /** 손을 뗄 때 실행. 새 창을 여는 단추용 (휴대폰 브라우저는 손을 뗄 때만 새 창을 허용) */
+  onRelease?: boolean;
 }
 
 /** 두 색 섞기 (t=0이면 a, 1이면 b) */
@@ -149,8 +151,9 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
     g.y = 2;
     t.y = h / 2 + 3;
     scene.time.delayedCall(110, up);
-    onClick();
+    if (!o.onRelease) onClick();
   });
+  if (o.onRelease) hit.on('pointerup', onClick);
   hit.on('pointerout', up);
   return c;
 }

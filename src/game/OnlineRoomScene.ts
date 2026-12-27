@@ -37,7 +37,7 @@ import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
 import { loadFriends } from './friends';
-import { textInput } from './textInput';
+import { textInput, type TextField } from './textInput';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 
@@ -55,7 +55,7 @@ export class OnlineRoomScene extends Scene {
   private arm: { seat: number; kind: 'kick' | 'host'; at: number } | null = null;
   /** 사용자 지정 룰 카드 창 (열려 있으면 방 소식마다 새로 그림) */
   private cards: GameObjects.Container | null = null;
-  private chatInput: GameObjects.DOMElement | null = null;
+  private chatInput: TextField | null = null;
 
   constructor() {
     super('online-room');

@@ -9,6 +9,7 @@ import { LobbyScene } from './game/LobbyScene';
 import { OnlineLobbyScene } from './game/OnlineLobbyScene';
 import { OnlineRoomScene } from './game/OnlineRoomScene';
 import { NewsScene } from './game/NewsScene';
+import { RotateScene } from './game/RotateScene';
 import { SettingsScene } from './game/SettingsScene';
 import { ShopScene } from './game/ShopScene';
 import { TitleScene } from './game/TitleScene';
@@ -32,14 +33,14 @@ const game = new Game({
   height: gameHeight(window.innerWidth, window.innerHeight),
   backgroundColor: '#1c130c',
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
-  // 글자 입력 칸(채팅 등)을 게임 위에 얹을 수 있게
+  // 휴대폰 자판을 받는 보이지 않는 입력 칸을 게임 위에 겹칠 수 있게 (textInput.ts). 화면에 보이는 것은 모두 Phaser로 그림
   dom: { createContainer: true },
-  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene],
+  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene, RotateScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
 });
 
-// 코드를 받는 동안 보이던 HTML 글자(index.html #boot)는 게임이 뜨면 지움
+// 코드를 받는 동안 보이던 그림판(index.html #boot)은 게임이 뜨면 지움
 game.events.once('ready', () => document.getElementById('boot')?.remove());
 
 // 휴대폰 「뒤로」 단추·Esc: 창 닫기 → 이전 화면 → 처음 화면에서는 두 번 눌러 나가기

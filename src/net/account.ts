@@ -1,6 +1,7 @@
 // 계정(구글 로그인)과 기록 서버 저장 [제안] (2026-12-16). 플랫폼과 무관한 순수 코드 (서버 server/src/worker.ts와 시험이 같이 씀).
 //
-// 흐름: 게임 화면의 구글 로그인 단추 → 구글 신분 토큰(ID 토큰) → 서버가 구글 공개 열쇠로 서명·발급처·대상·기한 확인
+// 흐름: 게임 화면에 그린 로그인 단추 → 구글 로그인 창 → 접근 토큰 → 서버가 구글에 물어 이 게임에 준 토큰인지·기한 확인
+// (구글이 그려 주는 HTML 단추만 ID 토큰을 줌. 예전 판을 띄워 둔 기기를 위해 ID 토큰 확인도 남김)
 // → 구글 계정 번호(sub)의 해시로 계정 객체를 찾아 접속 표(session)를 줌. 이름·이메일은 저장하지 않음.
 // 기록은 「기록 옮기기」와 같은 묶음(TransferData)으로 계정마다 한 벌. 판(rev) 번호로 두 기기가 엇갈린 것을 알아챔.
 import { checkTransfer, summarizeTransfer, type TransferData, type TransferSummary } from './transfer';
@@ -14,6 +15,9 @@ export const GOOGLE_CLIENT_ID = '869616881691-6d706fglp45s7jq90a07g596pn3pure6.a
 export const GOOGLE_ISSUERS = ['accounts.google.com', 'https://accounts.google.com'];
 /** 구글 공개 열쇠 주소 */
 export const GOOGLE_CERTS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
+/** 접근 토큰이 누구에게·어느 앱에 준 것인지 묻는 주소, 계정 번호를 묻는 주소 */
+export const GOOGLE_TOKENINFO_URL = 'https://oauth2.googleapis.com/tokeninfo';
+export const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 /** 접속 표 기한 */
 export const SESSION_TTL = 90 * 86_400_000;
 /** 한 계정에 동시에 살아 있는 접속 표 수 (기기 수) */
@@ -70,8 +74,31 @@ export async function verifyGoogleIdToken(token: string, keys: readonly GoogleKe
   if (body.aud !== clientId) return '이 게임에 준 토큰이 아닙니다';
   if (typeof body.exp !== 'number' || body.exp + 300 < now) return '로그인 토큰 기한이 지났습니다';
   if (typeof body.iat === 'number' && body.iat - 300 > now) return '로그인 토큰 시각이 이상합니다';
-  if (typeof body.sub !== 'string' || !/^[0-9A-Za-z_-]{1,255}$/.test(body.sub)) return '계정 번호가 없습니다';
+  if (typeof body.sub !== 'string' || !SUB.test(body.sub)) return '계정 번호가 없습니다';
   return { sub: body.sub };
+}
+
+const SUB = /^[0-9A-Za-z_-]{1,255}$/;
+
+/**
+ * 구글 접근 토큰 확인. 맞으면 계정 번호(sub), 아니면 까닭 글. 구글에 닿지 못하면 던짐.
+ * 다른 앱에 준 토큰을 가져와 남의 계정에 들어오지 못하게 대상(aud)이 이 게임인지 꼭 봄.
+ */
+export async function verifyGoogleAccessToken(token: string, clientId: string, now: number, get: (url: string, init?: RequestInit) => Promise<Response>): Promise<{ sub: string } | string> {
+  if (!clientId) return '이 서버에는 구글 로그인이 켜져 있지 않습니다';
+  if (!/^[\w.~+/=-]{10,4096}$/.test(token)) return '로그인 토큰 모양이 틀렸습니다';
+  const res = await get(`${GOOGLE_TOKENINFO_URL}?access_token=${encodeURIComponent(token)}`);
+  if (res.status >= 500) throw new Error('구글 응답 없음');
+  if (!res.ok) return '구글이 인정하지 않은 토큰입니다';
+  const info = (await res.json()) as Record<string, unknown>;
+  if (info.aud !== clientId) return '이 게임에 준 토큰이 아닙니다';
+  if (!(Number(info.exp) > now)) return '로그인 토큰 기한이 지났습니다';
+  let sub = info.sub;
+  if (typeof sub !== 'string') {
+    const me = await get(GOOGLE_USERINFO_URL, { headers: { authorization: `Bearer ${token}` } });
+    if (me.ok) sub = ((await me.json()) as Record<string, unknown>).sub;
+  }
+  return typeof sub === 'string' && SUB.test(sub) ? { sub } : '계정 번호가 없습니다';
 }
 
 /** 계정 객체 이름: 구글 계정 번호의 SHA-256 앞 32자 (계정 번호를 그대로 쓰지 않음) */

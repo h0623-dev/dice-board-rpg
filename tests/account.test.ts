@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AccountCore, SESSION_MAX, SESSION_TTL, accountKey, splitSession, verifyGoogleIdToken, type AccountStore, type GoogleKey } from '../src/net/account';
+import { AccountCore, SESSION_MAX, SESSION_TTL, accountKey, splitSession, verifyGoogleAccessToken, verifyGoogleIdToken, type AccountStore, type GoogleKey } from '../src/net/account';
 import { emptySave } from '../src/rules';
 
 const CLIENT = 'test-client.apps.googleusercontent.com';
@@ -133,5 +133,39 @@ describe('계정 기록 서버 저장', () => {
     await core.remove();
     expect(await core.check(u.secret)).toBe(false);
     expect(store.map.has('save')).toBe(false);
+  });
+});
+
+describe('구글 접근 토큰 확인', () => {
+  const TOKEN = 'ya29.test-token_1234567890';
+  const reply = (info: unknown, status = 200, me: unknown = {}, meStatus = 200) => async (url: string, init?: RequestInit) => {
+    if (url.includes('tokeninfo')) {
+      expect(url).toContain(encodeURIComponent(TOKEN));
+      return new Response(JSON.stringify(info), { status });
+    }
+    expect(new Headers(init?.headers).get('authorization')).toBe(`Bearer ${TOKEN}`);
+    return new Response(JSON.stringify(me), { status: meStatus });
+  };
+  const info = { aud: CLIENT, azp: CLIENT, sub: good.sub, scope: 'openid', exp: String(NOW + 3000) };
+
+  it('이 게임에 준 토큰이면 계정 번호 (예전 ID 토큰 로그인과 같은 번호)', async () => {
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply(info))).toEqual({ sub: good.sub });
+    // 계정 번호가 빠졌으면 구글에 한 번 더 물음
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, sub: undefined }, 200, { sub: good.sub }))).toEqual({ sub: good.sub });
+  });
+
+  it('다른 앱의 토큰·지난 토큰·가짜 토큰은 막음', async () => {
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, aud: 'someone-else' }))).toContain('이 게임');
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, aud: undefined }))).toContain('이 게임');
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, exp: String(NOW - 1) }))).toContain('기한');
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, exp: undefined }))).toContain('기한');
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ error: 'invalid_token' }, 400))).toContain('인정하지');
+    expect(await verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({ ...info, sub: undefined }, 200, {}, 401))).toContain('계정 번호');
+    expect(await verifyGoogleAccessToken('짧음&x=1', CLIENT, NOW, reply(info))).toContain('모양');
+    expect(await verifyGoogleAccessToken(TOKEN, '', NOW, reply(info))).toContain('켜져 있지');
+  });
+
+  it('구글이 답하지 않으면 던짐 (틀린 토큰과 구별)', async () => {
+    await expect(verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({}, 503))).rejects.toThrow();
   });
 });

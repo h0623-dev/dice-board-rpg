@@ -30,53 +30,43 @@
         inset: 0;
         padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       }
-      /* 세로 화면 전용 게임: 휴대폰을 가로로 들면 세로로 돌려 달라고 안내 */
-      #rotate {
-        display: none;
-        position: fixed;
-        inset: 0;
-        z-index: 10;
-        background: #1c130c;
-        color: #f4f1ea;
-        font: 600 20px/1.6 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        padding: 24px;
-      }
-      #rotate .phone {
-        width: 48px;
-        height: 80px;
-        margin: 0 auto 20px;
-        border: 4px solid #e9c46a;
-        border-radius: 10px;
-        transform: none;
-      }
-      /* 게임 코드를 받는 동안 (main.ts가 게임이 뜨면 지움) */
+      /* 게임 코드를 받는 동안의 그림판 (main.ts가 게임이 뜨면 지움) */
       #boot {
         position: fixed;
         inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #8a9bb0;
-        font: 600 18px/1.6 "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        width: 100%;
+        height: 100%;
         pointer-events: none;
-        animation: boot-pulse 1.2s ease-in-out infinite alternate;
-      }
-      @keyframes boot-pulse {
-        from { opacity: 0.45; }
-        to { opacity: 1; }
-      }
-      @media (orientation: landscape) and (max-height: 600px) {
-        #rotate { display: flex; }
       }
     </style>
   </head>
   <body>
-    <div id="boot">불러오는 중…</div>
+    <canvas id="boot"></canvas>
+    <script>
+      // 게임 코드(그리기 도구 포함)를 받기 전이라, 「불러오는 중…」을 그림판에 직접 그림
+      (() => {
+        const c = document.getElementById('boot');
+        const g = c.getContext('2d');
+        const draw = (t) => {
+          if (!c.isConnected || !g) return;
+          const r = window.devicePixelRatio || 1;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          c.width = Math.round(w * r);
+          c.height = Math.round(h * r);
+          g.scale(r, r);
+          g.globalAlpha = 0.725 - 0.275 * Math.cos((t / 1200) * Math.PI);
+          g.fillStyle = '#8a9bb0';
+          g.font = '600 18px -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('불러오는 중…', w / 2, h / 2);
+          requestAnimationFrame(draw);
+        };
+        requestAnimationFrame(draw);
+      })();
+    </script>
     <div id="app"></div>
-    <div id="rotate"><div><div class="phone"></div>휴대폰을 세로로 세워 주세요</div></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

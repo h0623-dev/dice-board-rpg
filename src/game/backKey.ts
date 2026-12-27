@@ -54,7 +54,8 @@ export function installBackKey(game: Game): void {
 
   /** true: 게임 안에서 처리함. false: 나가도 됨 */
   const back = (): boolean => {
-    const scenes = game.scene.getScenes(true, true) as Scene[];
+    // 늘 켜져 있는 가로 화면 안내 장면은 빼고 (처음 자리의 장면에 알림을 띄움)
+    const scenes = (game.scene.getScenes(true, true) as Scene[]).filter((s) => s.scene.key !== 'rotate');
     for (const s of scenes) {
       const shade = topShade(s);
       if (shade) {

@@ -106,8 +106,8 @@ export type LoginOutcome =
   | { kind: 'error'; message: string };
 
 /** 구글 토큰으로 로그인. 서버 기록이 없으면 이 기기 기록을 올리고, 이 기기가 비었으면 서버 기록을 받고, 둘 다 있으면 고르게 함 */
-export async function loginWithGoogle(idToken: string): Promise<LoginOutcome> {
-  const v = await call<{ token: string; head: CloudHead }>('/account/login', { idToken });
+export async function loginWithGoogle(accessToken: string): Promise<LoginOutcome> {
+  const v = await call<{ token: string; head: CloudHead }>('/account/login', { accessToken });
   if (failed(v)) return { kind: 'error', message: v.error };
   writeState({ token: v.token, rev: 0, dirty: false });
   if (v.head.rev === 0) {
@@ -299,29 +299,58 @@ export async function deleteCloud(): Promise<true | string> {
   return true;
 }
 
-// ─── 구글 로그인 단추 ───────────────────────────────
+// ─── 구글 로그인 창 ────────────────────────────────
+// 단추는 게임 화면에 그림. 구글은 직접 그린 단추에는 접근 토큰 방식(oauth2)을 쓰게 함.
 
-interface GoogleId {
-  initialize(o: { client_id: string; callback: (r: { credential?: string }) => void; ux_mode?: string; auto_select?: boolean; use_fedcm_for_prompt?: boolean }): void;
-  renderButton(el: HTMLElement, o: Record<string, unknown>): void;
+interface TokenClient {
+  requestAccessToken(): void;
+}
+
+interface GoogleOAuth {
+  initTokenClient(o: {
+    client_id: string;
+    scope: string;
+    callback: (r: { access_token?: string; error?: string }) => void;
+    error_callback?: (e: { type?: string }) => void;
+  }): TokenClient;
 }
 
 declare global {
   interface Window {
-    google?: { accounts?: { id?: GoogleId } };
+    google?: { accounts?: { oauth2?: GoogleOAuth } };
   }
 }
 
-let gsi: Promise<GoogleId> | null = null;
+let gsi: Promise<void> | null = null;
+let client: TokenClient | null = null;
+let onLogin: ((r: { token: string } | { error: string }) => void) | null = null;
 
-/** 구글 로그인 스크립트 받기 (처음 한 번) */
-export function loadGoogle(): Promise<GoogleId> {
-  gsi ??= new Promise<GoogleId>((resolve, reject) => {
-    if (window.google?.accounts?.id) return resolve(window.google.accounts.id);
+const LOGIN_ERROR: Record<string, string> = {
+  popup_failed_to_open: '로그인 창이 막혔어요. 브라우저에서 새 창 열기를 허용해 주세요',
+  popup_closed: '로그인 창을 닫았어요',
+  access_denied: '로그인을 허락하지 않았어요',
+};
+
+/** 구글 로그인 준비 (처음 한 번 스크립트를 받음). 단추를 누르기 전에 미리 불러 둠 */
+export function prepareGoogle(): Promise<void> {
+  gsi ??= new Promise<void>((resolve, reject) => {
+    const ready = () => {
+      const oauth = window.google?.accounts?.oauth2;
+      if (!oauth) return reject(new Error('구글 로그인을 불러오지 못했어요'));
+      const fail = (type?: string) => onLogin?.({ error: LOGIN_ERROR[type ?? ''] ?? '구글 로그인을 마치지 못했어요' });
+      client = oauth.initTokenClient({
+        client_id: googleClientId(),
+        scope: 'openid',
+        callback: (r) => (r.access_token ? onLogin?.({ token: r.access_token }) : fail(r.error)),
+        error_callback: (e) => fail(e.type),
+      });
+      resolve();
+    };
+    if (window.google?.accounts?.oauth2) return ready();
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client?hl=ko';
     s.async = true;
-    s.onload = () => (window.google?.accounts?.id ? resolve(window.google.accounts.id) : reject(new Error('구글 로그인을 불러오지 못했어요')));
+    s.onload = ready;
     s.onerror = () => reject(new Error('구글 로그인을 불러오지 못했어요 (인터넷 연결)'));
     document.head.appendChild(s);
   }).catch((e: unknown) => {
@@ -331,9 +360,10 @@ export function loadGoogle(): Promise<GoogleId> {
   return gsi;
 }
 
-/** el 안에 구글 로그인 단추를 그림. 누르고 고르면 onToken(구글 ID 토큰) */
-export async function renderGoogleButton(el: HTMLElement, width: number, onToken: (idToken: string) => void): Promise<void> {
-  const id = await loadGoogle();
-  id.initialize({ client_id: googleClientId(), callback: (r) => r.credential && onToken(r.credential), ux_mode: 'popup', auto_select: false });
-  id.renderButton(el, { type: 'standard', theme: 'filled_black', size: 'large', text: 'signin_with', shape: 'pill', locale: 'ko', width });
+/** 구글 로그인 창 열기. 손을 떼는 순간 바로 불러야 브라우저가 새 창을 막지 않음. 아직 준비 전이면 false */
+export function openGoogleLogin(done: (r: { token: string } | { error: string }) => void): boolean {
+  if (!client) return false;
+  onLogin = done;
+  client.requestAccessToken();
+  return true;
 }

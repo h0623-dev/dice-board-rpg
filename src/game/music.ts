@@ -400,7 +400,7 @@ export function startMusic(game: Game): void {
     // 판 위에서 규칙 안내를 열면 판 화면은 멈춤 상태 → 판 곡을 그대로 이어 감
     const field = game.scene.getScene('field') as unknown as ({ sys: { isActive(): boolean; isPaused(): boolean }; bgmMood?: () => Track | null } | null);
     const onField = !!field && (field.sys.isActive() || field.sys.isPaused());
-    wanted = onField && field?.bgmMood ? field.bgmMood() : scenes.some((s) => s.scene.key !== 'boot') ? 'title' : null;
+    wanted = onField && field?.bgmMood ? field.bgmMood() : scenes.some((s) => s.scene.key !== 'boot' && s.scene.key !== 'rotate') ? 'title' : null;
     tick();
   }, 120);
 }
