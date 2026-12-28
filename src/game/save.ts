@@ -117,6 +117,25 @@ export function storeBattleFast(on: boolean): void {
   }
 }
 
+/** 닿는 칸 보기 [제안 2026-12-28]: 켜 두면 내 차례마다 멈출 수 있는 칸과 확률이 보임. 다음 판에도 그대로 */
+const REACH_KEY = 'dbr-reach';
+
+export function loadReachOn(): boolean {
+  try {
+    return localStorage.getItem(REACH_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function storeReachOn(on: boolean): void {
+  try {
+    localStorage.setItem(REACH_KEY, on ? '1' : '0');
+  } catch {
+    // 막힌 브라우저: 이번 판만
+  }
+}
+
 /** 대기방 설정·자리 (새로 열어도 그대로) */
 const LOBBY_STORE = 'dbr-lobby';
 

@@ -1,6 +1,6 @@
 // 봇에게 물어보기 [제안] (2026-12-17): 보통 실력 봇이라면 지금 무엇을 할지 한 줄로.
 // 판 메뉴에서 내 차례일 때만. 행동은 대신 내지 않음.
-import { TILE_NAMES, botAction, branchPreview, chessman, itemName, josa, keeperLabel, kindAt, tileLabel, tilePlace, unitLabel, type Action, type GameState, type TileId } from '../rules';
+import { TILE_NAMES, botAction, branchPreview, chessman, itemName, josa, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitLabel, type Action, type GameState, type Reach, type TileId } from '../rules';
 
 /** 행동 하나를 한국어 한 줄로 */
 export function actionText(s: GameState, a: Action): string {
@@ -29,6 +29,17 @@ export function actionText(s: GameState, a: Action): string {
     case 'card':
       return a.item ? `전투 카드 「${itemName(a.item)}」 내기` : '전투 카드 내지 않기';
   }
+}
+
+/** 닿는 칸을 켰을 때 아래 글 [제안 2026-12-28] */
+export function reachText(s: GameState, r: Reach): string {
+  const goal = r.tiles.filter((t) => kindAt(s, t.tile) === 'goal').reduce((a, t) => Math.max(a, t.chance), 0);
+  const parts = [`굴리면 ${r.min === r.max ? r.min : `${r.min}~${r.max}`}칸.`];
+  if (r.stuck > 0) parts.push(`감옥에서 나올 확률은 ${reachPercent(1 - r.stuck)}.`);
+  if (goal > 0) parts.push(`이번에 도착할 확률은 ${reachPercent(goal)}!`);
+  parts.push('파란 칸의 숫자는 거기 멈출 확률이에요.');
+  if (r.tiles.some((t) => t.choice)) parts.push('갈림길 뒤는 그 길을 고를 때예요.');
+  return parts.join(' ');
 }
 
 /** 갈림길 단추 글: 「보물상자 쪽 → 3칸째 행운에 멈춤 · 남은 9칸」 */

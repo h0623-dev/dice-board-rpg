@@ -119,23 +119,24 @@ export interface BranchPreview {
   stop: 'done' | 'goal' | 'keeper' | 'fork' | 'end' | 'raid';
 }
 
+/** 걸음이 남아도 이 칸에서 멈추는 까닭 (엔진의 걸음 규칙과 같게) */
+export function halts(s: GameState, u: UnitState, id: TileId): 'goal' | 'keeper' | 'raid' | null {
+  if (keeperAt(s, id)) return 'keeper';
+  if (kindAt(s, id) === 'goal') return 'goal';
+  if (hasUnitEffect(u, 'raider') && id !== s.map.start && unitsAt(s, id).some((o) => o.id !== u.id && !allied(s, o.owner, u.owner))) return 'raid';
+  return null;
+}
+
 /** 갈림길 미리보기 [제안 2026-12-17]: 지금 남은 걸음으로 option 쪽을 고르면 어디서 멈추나 (엔진의 걸음 규칙과 같게, 칸 효과 전까지) */
 export function branchPreview(s: GameState, option: TileId): BranchPreview | null {
   const m = s.motion;
   const p = s.pending;
   if (!m || p.kind !== 'branch' || !p.options.includes(option)) return null;
   const u = unitById(s, m.unit);
-  const raider = hasUnitEffect(u, 'raider');
   let at = option;
   let steps = 1;
   let left = m.remaining - 1;
-  const stopAt = (id: TileId): BranchPreview['stop'] | null => {
-    if (keeperAt(s, id)) return 'keeper';
-    if (kindAt(s, id) === 'goal') return 'goal';
-    if (raider && id !== s.map.start && unitsAt(s, id).some((o) => o.id !== u.id && !allied(s, o.owner, u.owner))) return 'raid';
-    return null;
-  };
-  let why = stopAt(at);
+  let why = halts(s, u, at);
   while (!why && left > 0) {
     const t = tile(s.map, at);
     if (t.next.length === 0) return { tile: at, steps, stop: 'end' };
@@ -143,7 +144,7 @@ export function branchPreview(s: GameState, option: TileId): BranchPreview | nul
     at = t.next[0];
     steps += 1;
     left -= 1;
-    why = stopAt(at);
+    why = halts(s, u, at);
   }
   return { tile: at, steps, stop: why ?? 'done' };
 }

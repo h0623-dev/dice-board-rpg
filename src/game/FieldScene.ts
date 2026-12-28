@@ -86,6 +86,9 @@ import {
   type Target,
   type TileId,
   type UnitState,
+  type Reach,
+  rollReach,
+  reachPercent,
 } from '../rules';
 import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
@@ -98,7 +101,7 @@ import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadBattleFast, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
+import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReachOn, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { resultCard } from './resultView';
@@ -115,7 +118,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
-import { advice, branchText, choiceText } from './advice';
+import { advice, branchText, choiceText, reachText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -250,6 +253,13 @@ export class FieldScene extends Scene {
   /** 「배우기」에서 정해 둔 데까지 마침 */
   private lessonOver = false;
   private rollMark!: GameObjects.Container;
+  /** 닿는 칸 보기: 켬끔 단추와, 켜면서 멀어졌으면 끌 때 되돌릴 배율 */
+  private reachBtn!: GameObjects.Container;
+  private reachOn = false;
+  private reachZoom: number | null = null;
+  /** 내 말이 여럿일 때 닿는 칸을 볼 (둥근 단추가 굴릴) 말과, 다음 말로 바꾸는 단추 */
+  private rollPick: string | null = null;
+  private nextBtn: GameObjects.Container | null = null;
   /** 어려운 봇이 한 수를 셈하는 중 */
   private thinking = false;
   private autoQueued = false;
@@ -414,6 +424,7 @@ export class FieldScene extends Scene {
     this.drawTopBar();
     this.drawTicker();
     this.drawRollButton();
+    this.drawReachButton();
     this.drawClock();
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
     this.playerBar.onPick = (pid) => this.showPlayer(pid);
@@ -920,7 +931,64 @@ export class FieldScene extends Scene {
     this.rollAction = a;
     this.rollBtn.setVisible(a !== null);
     if (!a) this.rollMark.setVisible(false);
+    this.syncReach();
     (this.rollBtn.getAt(this.rollBtn.length - 1) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
+  }
+
+  /** 「전체 보기」 옆 단추: 굴리기 전에 멈출 수 있는 칸과 확률을 켜고 끔 [제안 2026-12-28] */
+  private drawReachButton(): void {
+    const { x, y } = this.board.besideZoom;
+    this.reachOn = loadReachOn();
+    this.reachZoom = null;
+    this.rollPick = null;
+    this.nextBtn = null;
+    this.reachBtn = button(this, x, y, '닿는 칸 보기', () => this.toggleReach(), { w: 136, h: 44, size: 16, align: 'center', color: 0x1f6f94 }).setDepth(300).setVisible(false);
+  }
+
+  private toggleReach(): void {
+    if (this.busy) return;
+    this.reachOn = !this.reachOn;
+    storeReachOn(this.reachOn);
+    this.showTileTip(null, 0, 0, false);
+    if (!this.reachOn && this.reachZoom) {
+      this.board.setZoom(this.reachZoom);
+      this.reachZoom = null;
+    }
+    this.refresh();
+  }
+
+  /** 지금 굴리기 단추가 굴릴 유닛이 닿는 칸. 굴릴 차례가 아니면 null */
+  private reach(): (Reach & { unit: string }) | null {
+    const a = this.rollAction;
+    if (a?.type !== 'roll' || this.auto || this.inLesson()) return null;
+    return { ...rollReach(this.state, a.unit), unit: a.unit };
+  }
+
+  /** 유닛과 닿는 칸이 한눈에 들어오게 */
+  private focusReach(r: Reach & { unit: string }): void {
+    const near = this.board.zoomLevel;
+    this.board.fitTiles([unitById(this.state, r.unit).tile, ...r.tiles.map((t) => t.tile)]);
+    if (this.board.zoomLevel < near) this.reachZoom ??= near;
+  }
+
+  private syncReach(): void {
+    const r = this.reach();
+    this.reachBtn.setVisible(r !== null);
+    (this.reachBtn.getAt(1) as GameObjects.Text).setText(this.reachOn ? '닿는 칸 끄기' : '닿는 칸 보기');
+    this.nextBtn?.destroy();
+    this.nextBtn = null;
+    if (r && this.reachOn) {
+      const rolls = this.rolls();
+      const next = rolls[(rolls.findIndex((a) => a.unit === r.unit) + 1) % rolls.length];
+      if (rolls.length > 1) {
+        const pick = () => {
+          this.rollPick = next.unit;
+          this.refresh();
+        };
+        this.nextBtn = button(this, this.reachBtn.x + 144, this.reachBtn.y, `${this.shortUnit(unitById(this.state, next.unit))} 보기`, pick, { w: 136, h: 44, size: 16, align: 'center', color: COLOR.subtle }).setDepth(300);
+      }
+    }
+    this.board.showReach(r && this.reachOn ? r.tiles.map((t) => ({ tile: t.tile, chance: t.chance, label: reachPercent(t.chance) })) : []);
   }
 
   /** 깃발 끝 모양: 소환사만 고른 기사단 모양, 나머지는 기본 (제비 꼬리) */
@@ -1604,15 +1672,34 @@ export class FieldScene extends Scene {
   }
 
   /** 사람 차례 시작이면 둥근 굴리기 단추에 굴릴 유닛을 정함 (카메라가 비추는 첫 유닛) */
+  private rolls(): Extract<Action, { type: 'roll' }>[] {
+    return legalActions(this.state).filter((a): a is Extract<Action, { type: 'roll' }> => a.type === 'roll');
+  }
+
+  /** 둥근 단추가 굴릴 것: 고른 말이 있으면 그 말, 없으면 첫 번째 */
+  private pickedRoll(): Extract<Action, { type: 'roll' }> | undefined {
+    const rolls = this.rolls();
+    return rolls.find((a) => a.unit === this.rollPick) ?? rolls[0];
+  }
+
+  /** 닿는 칸을 켰을 때 아래 글: 몇 칸 가나, 도착 확률, 숫자 읽는 법 */
+  private reachHint(): string | null {
+    const roll = this.pickedRoll();
+    if (!this.reachOn || !roll || this.auto || this.inLesson()) return null;
+    const who = this.rolls().length > 1 ? `${this.shortUnit(unitById(this.state, roll.unit))}: ` : '';
+    return who + reachText(this.state, rollReach(this.state, roll.unit));
+  }
+
   private syncRollButton(human: boolean): void {
     const s = this.state;
     if (!human || this.busy || this.submenu || s.pending.kind !== 'turn') return this.updateRollButton(null, '');
     const want = this.lessonWant();
     if (want && want.type !== 'roll') return this.updateRollButton(null, '');
-    const rolls = legalActions(s).filter((a): a is Extract<Action, { type: 'roll' }> => a.type === 'roll');
+    const rolls = this.rolls();
     if (rolls.length === 0) return this.updateRollButton(null, '');
-    const u = unitById(s, rolls[0].unit);
-    this.updateRollButton(rolls[0], rolls.length > 1 || u.jail ? `${this.shortUnit(u)}${u.jail ? ' 탈출' : ''}` : '');
+    const roll = this.pickedRoll()!;
+    const u = unitById(s, roll.unit);
+    this.updateRollButton(roll, rolls.length > 1 || u.jail ? `${this.shortUnit(u)}${u.jail ? ' 탈출' : ''}` : '');
   }
 
   /** 지금 움직일 유닛 쪽으로 카메라를 옮김 (같은 대기 상태에서는 다시 옮기지 않아 끌어서 둘러보기를 방해하지 않음) */
@@ -1623,11 +1710,14 @@ export class FieldScene extends Scene {
     if (p.kind === 'over' || p.kind === 'battle-card') return;
     // 발밑 빛 고리: 차례 시작이면 그 플레이어의 유닛 전부, 갈림길·공격 선택이면 그 유닛
     this.board.setActive(p.kind === 'turn' ? s.units.filter((u) => u.owner === p.player).map((u) => u.id) : [p.unit]);
-    const unitId = p.kind === 'turn' ? s.units.find((u) => u.owner === p.player)?.id : p.unit;
-    const key = `${s.turn.number}|${p.player}|${p.kind}|${unitId}`;
+    const r = this.reachOn ? this.reach() : null;
+    const unitId = p.kind === 'turn' ? (r?.unit ?? s.units.find((u) => u.owner === p.player)?.id) : p.unit;
+    // 닿는 칸이 보이면 그 칸들이 바뀔 때(켬·다른 말·카드로 주사위가 늘어남)도 다시 맞춤
+    const key = `${s.turn.number}|${p.player}|${p.kind}|${unitId}|${r ? r.tiles.map((t) => t.tile).join(',') : ''}`;
     if (!unitId || key === this.focusKey) return;
     this.focusKey = key;
-    this.board.focusTile(unitById(s, unitId).tile);
+    if (r) this.focusReach(r);
+    else this.board.focusTile(unitById(s, unitId).tile);
   }
 
   private renderPanel(view: MenuView, state: GameState = this.state): void {
@@ -1671,6 +1761,7 @@ export class FieldScene extends Scene {
   private async step(a: Action): Promise<void> {
     if (this.busy) return;
     this.closeTip();
+    if (a.type === 'roll') this.rollPick = null;
     this.busy = true;
     this.stopClock();
     this.updateRollButton(null, '');
@@ -1825,7 +1916,7 @@ export class FieldScene extends Scene {
     if (want?.type === 'item') view.markCard = want.item;
     switch (p.kind) {
       case 'turn': {
-        view.hint = '주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.';
+        view.hint = this.reachHint() ?? '주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.';
         const buttons: MenuButton[] = [];
         for (const a of acts) {
           if (a.type !== 'roll') continue;

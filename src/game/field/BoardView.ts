@@ -57,6 +57,9 @@ export class BoardView {
   private markLayer: GameObjects.Container;
   private pieceLayer: GameObjects.Container;
   private fxLayer: GameObjects.Container;
+  /** 닿는 칸: 칸 테두리 (말 아래) · 확률 글 (말보다 앞에) */
+  private reachPads: GameObjects.Graphics;
+  private reachLayer: GameObjects.Container;
   private highlightTween: Phaser.Tweens.Tween | null = null;
   private tokens = new Map<string, Token>();
   private lastTiles = '';
@@ -100,8 +103,10 @@ export class BoardView {
     this.fxLayer = scene.add.container();
     this.markLayer = scene.add.container();
     this.pieceLayer = scene.add.container();
+    this.reachPads = scene.add.graphics();
+    this.reachLayer = scene.add.container();
     this.stageLayer = scene.add.container();
-    this.world.add([this.tileLayer, this.fxLayer, this.markLayer, this.pieceLayer, lightMotes(scene, this.layout.width, this.layout.height), this.stageLayer]);
+    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.pieceLayer, lightMotes(scene, this.layout.width, this.layout.height), this.reachLayer, this.stageLayer]);
     this.drawHitZones();
     // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
     this.world.bringToTop(this.stageLayer);
@@ -156,7 +161,23 @@ export class BoardView {
     const cy = (this.scroll.y + this.view.h / 2) / this.zoom;
     this.zoom = z;
     this.setScroll(this.centerScroll(cx, cy));
+    this.sizeReach();
     this.mini?.zoomBtn && ((this.mini.zoomBtn.getAt(1) as GameObjects.Text).setText(z > 1.05 ? '전체 보기' : '가까이'));
+  }
+
+  /** 이 칸들이 모두 보일 만큼만 멀어지고 그 가운데를 비춤 (이미 다 들어오면 배율은 그대로) */
+  fitTiles(ids: readonly TileId[]): void {
+    if (ids.length === 0) return;
+    const u = this.layout.unit;
+    const at = ids.map((id) => this.layout.pos[id]);
+    const [x0, x1] = [Math.min(...at.map((p) => p.x)) - u, Math.max(...at.map((p) => p.x)) + u];
+    // 위로는 서 있는 말의 키만큼 더
+    const [y0, y1] = [Math.min(...at.map((p) => p.y)) - u * 1.4, Math.max(...at.map((p) => p.y)) + u * 0.8];
+    // 아래쪽 단추 줄과 전체 지도에 가리는 만큼은 비움
+    const covered = this.view.y + this.view.h - this.mini.zoomBtn.y;
+    const z = Math.max(MIN_ZOOM, Math.min(this.zoom, this.view.w / (x1 - x0), (this.view.h - covered) / (y1 - y0)));
+    if (z < this.zoom) this.setZoom(z);
+    this.focusWorld((x0 + x1) / 2, (y0 + y1) / 2 + covered / 2 / this.zoom);
   }
 
   /** 월드 점을 화면 가운데로 (부드럽게). instant면 바로 */
@@ -732,6 +753,38 @@ export class BoardView {
     }
     this.fxLayer.add(g);
     this.highlightTween = this.scene.tweens.add({ targets: g, alpha: 0.3, duration: 520, yoyo: true, repeat: -1 });
+  }
+
+  /** 닿는 칸 [제안 2026-12-28]: 멈출 수 있는 칸마다 확률. 빈 목록이면 지움 */
+  showReach(tiles: readonly { tile: TileId; label: string; chance: number }[]): void {
+    this.reachLayer.removeAll(true);
+    const u = this.layout.unit;
+    const g = this.reachPads.clear();
+    for (const t of tiles) {
+      const p = this.layout.pos[t.tile];
+      // 자주 멈추는 칸일수록 진하게
+      g.fillStyle(0x36c3ff, 0.08 + 0.3 * Math.min(1, t.chance * 2)).fillPoints(this.hexPoints(p.x, p.y, u * 0.56), true);
+      g.lineStyle(7, 0x0b3550, 0.9).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
+      g.lineStyle(4, 0x8fe3ff, 1).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
+      const label = text(this.scene, 0, 0, t.label, 21, '#ffffff', { fontStyle: '900' }).setOrigin(0.5);
+      const [w, h] = [label.width + 14, label.height + 4];
+      const plate = this.scene.add.graphics();
+      plate.fillStyle(0x0b3550, 0.94).fillRoundedRect(-w / 2, -h / 2, w, h, 9);
+      plate.lineStyle(2, 0xbdf0ff, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 9);
+      this.reachLayer.add(this.scene.add.container(p.x, p.y + u * this.layout.squash * 0.3, [plate, label]));
+    }
+    this.sizeReach();
+  }
+
+  /** 확률 글은 배율이 바뀌어도 화면에서 같은 크기 (아주 멀리 보면 칸끼리 겹치지 않게 조금 작게) */
+  private sizeReach(): void {
+    const k = Math.min(1, 0.55 + this.zoom * 0.45) / this.zoom;
+    for (const o of this.reachLayer.list) if (o instanceof GameObjects.Container) o.setScale(k);
+  }
+
+  /** 「전체 보기」 단추 바로 오른쪽 자리 */
+  get besideZoom(): { x: number; y: number } {
+    return { x: this.mini.zoomBtn.x + 120, y: this.mini.zoomBtn.y };
   }
 
   tileName(s: GameState, id: TileId): string {
