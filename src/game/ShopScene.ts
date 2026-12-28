@@ -333,7 +333,7 @@ export class ShopScene extends Scene {
         void shareText('굴려라 기사단 카드 선물', `굴려라 기사단 카드 선물 「${c.name}」 — 불씨 보관소 「선물 받기」에 코드 ${code} (7일 안에)`, 'https://h0623-dev.github.io/dice-board-rpg/').then((how) => {
           if (how === 'copied') this.toast('코드를 복사했어요');
         });
-      }, { w: 290, h: 64, align: 'center' }),
+      }, { w: 290, h: 64, align: 'center', onRelease: true }),
     );
     box.add(button(this, W / 2 + 10, top + 330, '닫기', close, { w: 290, h: 64, align: 'center', color: COLOR.subtle }));
   }

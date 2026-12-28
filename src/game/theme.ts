@@ -100,7 +100,7 @@ export interface ButtonOptions {
   size?: number;
   align?: 'left' | 'center';
   disabled?: boolean;
-  /** 손을 뗄 때 실행. 새 창을 여는 단추용 (휴대폰 브라우저는 손을 뗄 때만 새 창을 허용) */
+  /** 손을 뗄 때 실행. 새 창·공유 창을 여는 단추용 (휴대폰 브라우저는 손을 뗄 때만 허용) */
   onRelease?: boolean;
 }
 

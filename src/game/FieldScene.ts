@@ -97,6 +97,8 @@ import { chessmanFace } from './portrait';
 import { loadBattleFast, loadReplays, loadSave, loadSpeed, loadTipsSeen, storeBattleFast, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
+import { resultCard } from './resultView';
+import { sharePanel } from './sharePanel';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
@@ -1900,29 +1902,39 @@ export class FieldScene extends Scene {
     c.add(b);
   }
 
-  /** 결과를 글로: 「굴려라 기사단 · 맵 · N턴 — ○○ 승리! 나는 N위」 */
-  private async shareResult(rows: ReturnType<typeof gameResult>, winSide: number | null, btn: GameObjects.Container): Promise<void> {
+  /** 결과 자랑하기: 결과 그림을 미리 보고 보내거나, 이 판 다시보기 주소를 글과 함께 보냄 */
+  private openShare(rows: ReturnType<typeof gameResult>, winSide: number | null): void {
     const s = this.state;
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
     const me = rows.find((r) => this.humans.has(r.player));
     const body = `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴 — ${s.forfeit ? `${ROUND_LIMIT}바퀴 시간 초과, 아무도 도착하지 못함` : `${winner} 승리!`}${me ? ` 나는 ${rows.length}명 중 ${me.rank}위` : ''}`;
-    const label = btn.list.find((o): o is GameObjects.Text => o instanceof GameObjects.Text);
-    // 이 판의 다시보기 주소를 서버에서 받아 함께 보냄 [제안]. 서버가 안 되면 게임 주소만
-    let url = 'https://h0623-dev.github.io/dice-board-rpg/';
+    const home = 'https://h0623-dev.github.io/dice-board-rpg/';
+    const order = loadSave().order;
+    sharePanel(this, {
+      card: resultCard(s, this.humans, this.startedAt, order === null ? null : ORDERS[order].name),
+      mapId: s.map.id,
+      body: `${body}\n${home}`,
+      link: () => this.shareLink(body, home),
+      toast: (msg) => this.toast(msg, 3200),
+    });
+  }
+
+  /** 이 판의 다시보기 주소를 서버에서 받아 함께 보냄 [제안]. 서버가 안 되면 게임 주소만 */
+  private async shareLink(body: string, home: string): Promise<void> {
+    let url = home;
     let watch = false;
     if (serverUrl() && this.actions.length) {
-      label?.setText('올리는 중…');
+      if (!this.sharedUrl) this.toast('다시보기 주소를 받는 중…', 1200);
       try {
         url = this.sharedUrl ??= await shareReplay(packReplay(this.config, this.actions, this.startedAt));
         watch = true;
       } catch (err) {
         this.toast(`다시보기 주소를 받지 못해 게임 주소만 보냅니다 — ${(err as Error).message}`);
       }
-      label?.setText('공유');
     }
     const how = await shareText('굴려라 기사단', watch ? `${body} — 이 판 다시보기 ▶` : body, url);
-    if (label && how !== 'shared') label.setText(how === 'copied' ? '복사함' : '못 함');
-    if (how === 'copied' && watch) this.toast('이 판 다시보기 주소를 복사했어요 (7일 동안 볼 수 있음)');
+    if (how === 'copied') this.toast(watch ? '이 판 다시보기 주소를 복사했어요 (7일 동안 볼 수 있음)' : '게임 주소를 복사했어요');
+    else if (how === 'failed') this.toast('공유하지 못했어요');
   }
 
   /** 연전 다음 판: 같은 자리·편성, 새 시드. 맵 무작위면 맵도 다시 고름 */
@@ -2044,10 +2056,9 @@ export class FieldScene extends Scene {
     this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     // 판 요약 (플레이어마다 전투·최고점·카드·어빌리티·이동)
     this.gameOver.add(button(this, left + 16, top + 14, '판 요약', () => this.showSummary(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
-    // 결과 공유 (휴대폰은 공유 창, 아니면 글 복사)
+    // 결과 자랑하기 [제안 2026-12-28]: 결과 그림 · 다시보기 주소
     if (!this.data0.replay) {
-      const share = button(this, left + bw - 116, top + 14, '공유', () => void this.shareResult(rows, winSide, share), { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
-      this.gameOver.add(share);
+      this.gameOver.add(button(this, left + bw - 116, top + 14, '자랑 ↗', () => this.openShare(rows, winSide), { w: 100, h: 48, color: 0x1f5a6a, align: 'center', size: 18, onRelease: true }));
     }
     // 다시보기 보관 [제안]: 이 판(또는 보고 있는 다시보기)이 저장돼 있으면 ☆ 보관 / ★ 보관
     const keepAt = this.data0.replay?.at ?? this.recordedAt;

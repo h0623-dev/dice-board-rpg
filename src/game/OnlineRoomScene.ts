@@ -134,7 +134,7 @@ export class OnlineRoomScene extends Scene {
     }
     c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 420));
     c.add(text(this, W - 128, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    c.add(button(this, W - 116, 8, '초대 ↗', () => this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a }));
+    c.add(button(this, W - 116, 8, '초대 ↗', () => this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a, onRelease: true }));
     // 처음 들어와 편성이 비었으면 가진 카드로 자동 편성
     const me = v.seats.find((x) => x.you);
     if (me && me.units.length === 0 && !this.sentAuto) {
@@ -390,7 +390,7 @@ export class OnlineRoomScene extends Scene {
     c.add(button(this, 40, y0 + boxH - 86, '초대 주소 보내기 ↗', () => {
       close();
       void this.shareInvite();
-    }, { w: W - 80, h: 64, size: 20, align: 'center', color: 0x1f5a6a }));
+    }, { w: W - 80, h: 64, size: 20, align: 'center', color: 0x1f5a6a, onRelease: true }));
   }
 
   private async shareInvite(): Promise<void> {

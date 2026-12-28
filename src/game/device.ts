@@ -93,6 +93,36 @@ export async function shareText(title: string, body: string, url: string): Promi
   }
 }
 
+/**
+ * 그림 파일 보내기 [제안 2026-12-28]. 휴대폰은 공유 창, 공유 창이 파일을 못 받으면(컴퓨터) 파일로 저장.
+ * 안드로이드 앱의 웹뷰는 둘 다 안 되어 null.
+ */
+export function shareImage(blob: Blob, name: string, title: string, body: string): { how: 'share' | 'save'; run: () => Promise<'shared' | 'saved' | 'failed'> } | null {
+  const file = new File([blob], name, { type: blob.type });
+  if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
+    return {
+      how: 'share',
+      run: () =>
+        navigator.share({ files: [file], title, text: body }).then(
+          () => 'shared' as const,
+          // 공유 창을 닫은 것은 실패가 아님
+          (err: unknown) => ((err as Error)?.name === 'AbortError' ? 'shared' : 'failed'),
+        ),
+    };
+  }
+  if (inAndroidApp()) return null;
+  return {
+    how: 'save',
+    run: async () => {
+      // 화면에 넣지 않는 내려받기 고리 (파일 저장은 브라우저가 이 방법만 줌)
+      const url = URL.createObjectURL(blob);
+      Object.assign(document.createElement('a'), { href: url, download: name }).click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      return 'saved';
+    },
+  };
+}
+
 /** 홈 화면에 추가 (설치형 웹앱). 크롬 계열은 브라우저가 주는 설치 창, 아이폰은 공유 단추 안내 */
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;

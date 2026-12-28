@@ -280,7 +280,7 @@ export class SettingsScene extends Scene {
         void shareText('굴려라 기사단 기록 옮기기', `굴려라 기사단 기록 옮기기 코드: ${showCode(code)} (24시간)`, 'https://h0623-dev.github.io/dice-board-rpg/').then((how) => {
           if (how === 'copied') this.toast('코드를 복사했어요');
         });
-      }, { w: 280, h: 64, align: 'center' }),
+      }, { w: 280, h: 64, align: 'center', onRelease: true }),
     );
     c.add(button(this, W / 2 + 10, top + 320, '닫기', close, { w: 280, h: 64, align: 'center', color: COLOR.subtle }));
   }
