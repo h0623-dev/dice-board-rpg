@@ -9,6 +9,7 @@ import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
+import { loadPuzzleItems, puzzleListPanel } from './puzzles';
 import { showDailyBoard } from './dailyBoard';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
@@ -49,7 +50,7 @@ export class TitleScene extends Scene {
     super('title');
   }
 
-  create(): void {
+  create(data?: { puzzles?: boolean }): void {
     const { width, height } = this.scale;
     // 처음 실행: 프롤로그와 이름 적기부터
     if (!loadSave().prologueSeen) {
@@ -70,6 +71,12 @@ export class TitleScene extends Scene {
       this.chronicleButton();
       this.loadingLine();
       void this.cloudSync();
+      // 문제를 풀다 돌아왔으면 문제 목록을 다시 엶
+      // (장면에 넘긴 값은 다음에 들어올 때도 남아 있으므로 한 번 쓰고 지움)
+      if (data?.puzzles) {
+        data.puzzles = false;
+        void this.openPuzzles();
+      }
     });
   }
 
@@ -210,10 +217,22 @@ export class TitleScene extends Scene {
       : alive
         ? `오늘의 도전 · 하면 연속 ${alive}일!`
         : `오늘의 도전 · ${map?.name ?? ''}`;
-    button(this, 100, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: serverUrl() ? 400 : 520, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
+    button(this, 40, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: serverUrl() ? 372 : 492, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
     // 순위표 (온라인 서버가 있을 때) [제안]
-    if (serverUrl()) button(this, 508, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
+    if (serverUrl()) button(this, 420, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
+    // 한 수 문제 [제안 2026-12-28]
+    button(this, 540, by + 286, '한 수 문제', () => this.afterAssets(() => void this.openPuzzles()), { w: 140, h: 60, size: 20, align: 'center', color: 0x1f5a6a });
     this.tipLine(by - 268);
+  }
+
+  private async openPuzzles(): Promise<void> {
+    try {
+      const list = await loadPuzzleItems();
+      if (this.scene.isActive()) puzzleListPanel(this, list, () => undefined);
+    } catch {
+      const note = text(this, this.scale.width / 2, this.scale.height - 90, '문제를 받지 못했어요. 인터넷을 확인해 주세요', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(60);
+      this.time.delayedCall(3000, () => note.destroy());
+    }
   }
 
   /** 알아 두면 좋은 것 [제안]: 들어올 때마다 다음 줄, 누르면 또 다음 줄 */

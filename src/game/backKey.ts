@@ -20,7 +20,7 @@ export function onBack(scene: Scene, fn: () => void): void {
 
 const EXIT_WINDOW = 2200;
 
-/** 화면 전체를 덮은 반투명 덮개 중 맨 위의 것 (누르면 창이 닫히는 것만) */
+/** 화면 전체를 덮은 반투명 덮개 중 맨 위의 것 (누르면 창이 닫히는 것만. 전투 무대의 막처럼 onPress로 다른 일을 하는 것은 뺌) */
 function topShade(scene: Scene): GameObjects.Rectangle | null {
   const W = scene.scale.width;
   const H = scene.scale.height;
@@ -33,7 +33,7 @@ function topShade(scene: Scene): GameObjects.Rectangle | null {
       if (o instanceof GameObjects.Container) walk(o.list, vis);
       else if (o instanceof GameObjects.Rectangle && o.input?.enabled && o.isFilled && o.fillAlpha > 0.2 && o.fillAlpha < 0.96) {
         const b = o.getBounds();
-        if (b.width >= W * 0.95 && b.height >= H * 0.9 && o.listenerCount('pointerdown') > 0) best = o;
+        if (b.width >= W * 0.95 && b.height >= H * 0.9 && o.listenerCount('pointerdown') > 0 && !o.getData('press')) best = o;
       }
     }
   };

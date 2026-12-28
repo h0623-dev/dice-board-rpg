@@ -12,6 +12,8 @@ import {
   type RoomSettings,
   type Seat,
   type UnitConfig,
+  parsePuzzles,
+  type PuzzleSave,
 } from '../rules';
 import { markDirty } from './cloud';
 
@@ -173,5 +175,24 @@ export function storeTipsSeen(seen: Set<string>): void {
     markDirty();
   } catch {
     /* 다음에 또 보임 */
+  }
+}
+
+const PUZZLE_KEY = 'dbr-puzzles';
+
+/** 「한 수 문제」에서 처음 고른 수 (이 기기에만) [제안 2026-12-28] */
+export function loadPuzzles(): PuzzleSave {
+  try {
+    return parsePuzzles(localStorage.getItem(PUZZLE_KEY));
+  } catch {
+    return parsePuzzles(null);
+  }
+}
+
+export function storePuzzles(save: PuzzleSave): void {
+  try {
+    localStorage.setItem(PUZZLE_KEY, JSON.stringify(save));
+  } catch {
+    /* 저장이 막힌 브라우저: 이번에만 */
   }
 }

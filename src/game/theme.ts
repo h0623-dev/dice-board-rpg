@@ -124,6 +124,8 @@ function buttonBase(color: number): number {
  */
 export function onPress<T extends GameObjects.GameObject>(o: T, fn: (p: Input.Pointer) => void): T {
   let pressed = false;
+  // 「뒤로」 단추(backKey)가 이것을 누르면 닫히는 창으로 여기지 않게 표시
+  o.setData('press', true);
   o.on('pointerdown', () => (pressed = true));
   o.on('pointerout', () => (pressed = false));
   o.on('pointerup', (p: Input.Pointer) => {

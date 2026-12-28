@@ -23,6 +23,7 @@ import {
   STORY_MAPS,
   ROUND_LIMIT,
   packReplay,
+  answerPuzzle,
   practiceAt,
   practiceLead,
   practiceLine,
@@ -99,7 +100,7 @@ import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
-import { loadBattleFast, loadReplays, loadSave, loadSpeed, loadTipsSeen, storeBattleFast, storeOngoing, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
+import { loadBattleFast, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { resultCard } from './resultView';
@@ -108,11 +109,12 @@ import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
 import { practicePanel } from './practicePanel';
+import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
-import { advice } from './advice';
+import { actionText, advice } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -134,7 +136,7 @@ export interface FieldData {
   /** 다시보기를 멈춘 채로 시작 (연습 판에서 돌아왔을 때) */
   replayHold?: boolean;
   /** 직접 해 보기 [제안 2026-12-28]: 이 기록의 at수 뒤부터 이어서 두는 연습 판 (등유·연대기·이어 하기에 남기지 않음) */
-  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome'] };
+  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome']; /** 「한 수 문제」: 첫 수를 두면 답을 보여 줌 */ puzzle?: { index: number; total: number } };
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -236,6 +238,10 @@ export class FieldScene extends Scene {
   private auto = false;
   /** 연습 판을 넘겨받기 전에 기록대로 보여 줄 수 (전투 도중에 시작할 때) */
   private lead: Action[] = [];
+  /** 「한 수 문제」의 답을 아직 고르지 않음 */
+  private answering = false;
+  private answerShown = false;
+  private puzzleTag: GameObjects.Text | null = null;
   /** 어려운 봇이 한 수를 셈하는 중 */
   private thinking = false;
   private autoQueued = false;
@@ -320,6 +326,8 @@ export class FieldScene extends Scene {
     this.autoTag = null;
     this.recordedAt = '';
     this.lead = [];
+    this.answering = !!data.practice?.puzzle;
+    this.answerShown = false;
   }
 
   create(): void {
@@ -354,7 +362,8 @@ export class FieldScene extends Scene {
       state = replayStateAt(practice.record, lead);
       this.actions = practice.record.actions.slice(0, lead);
       const seat = state.players[this.data0.humans[0]]?.name ?? '';
-      events.push({ type: 'setup', text: `연습 판: ${practice.at > 0 ? `${state.turn.number}턴 장면부터` : '처음부터'} ${seat} 자리로 둡니다` });
+      if (practice.puzzle) events.push({ type: 'setup', text: `문제 장면: ${state.turn.number}턴, ${seat} 자리에서 고릅니다` });
+      else events.push({ type: 'setup', text: `연습 판: ${practice.at > 0 ? `${state.turn.number}턴 장면부터` : '처음부터'} ${seat} 자리로 둡니다` });
     }
     // 온라인: 이미 지난 행동을 소리 없이 돌려 지금 자리까지
     if (this.net) {
@@ -399,14 +408,18 @@ export class FieldScene extends Scene {
     this.dock = new Dock(this, this.L.dock);
     this.overlay = new BattleStage(this, this.board);
     this.overlay.onBoost = (on) => this.setBoost(on);
-    this.overlay.alwaysFast = loadBattleFast();
+    // 전투 도중 문제는 앞의 굴림을 빠르게, 굴리기 단추도 저절로 (이어서 두면 내 설정으로)
+    const hurry = this.answering && this.lead.length > 0;
+    if (hurry) this.speed = 3;
+    this.overlay.alwaysFast = hurry || loadBattleFast();
+    if (hurry) this.overlay.setAutoPress(true);
     // 장면을 다시 열어도 앞 판의 빨리 보기 배율이 남지 않게 (시계 배율은 장면이 바뀌어도 그대로라서)
     this.setBoost(false);
     this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
 
     for (const e of events) this.log(e);
     this.board.sync(state);
-    if (practice) text(this, this.BOARD.x + 10, this.BOARD.y + 10, '연습 판 · 기록에 남지 않아요', 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#2f7d5add', padding: { x: 10, y: 6 } }).setDepth(640);
+    if (practice) this.drawPracticeTag();
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
@@ -563,6 +576,8 @@ export class FieldScene extends Scene {
   private confirmLeave(): void {
     if (this.net && this.state.pending.kind !== 'over') return this.confirmLeaveOnline();
     const practice = this.data0.practice;
+    // 문제를 풀기 전이면 잃을 것이 없으니 바로 목록으로
+    if (this.answering) return this.backToReplay();
     if (this.state.pending.kind === 'over') {
       if (practice) this.backToReplay();
       else this.scene.start(this.home());
@@ -572,17 +587,57 @@ export class FieldScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, practice ? '연습을 그만두고 다시보기로 돌아갈까요?' : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, practice ? (practice.puzzle ? '연습을 그만두고 문제 목록으로 갈까요?' : '연습을 그만두고 다시보기로 돌아갈까요?') : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? '다시보기로' : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? (practice.puzzle ? '문제 목록으로' : '다시보기로') : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
   }
 
-  /** 연습 판에서 보던 다시보기로 (시작한 장면에 멈춘 채) */
+  private drawPracticeTag(): void {
+    const z = this.data0.practice?.puzzle;
+    const label = z && this.answering ? `문제 ${z.index + 1}/${z.total} · 1위를 하려면 어떤 수가 가장 좋을까요?` : '연습 판 · 기록에 남지 않아요';
+    this.puzzleTag?.destroy();
+    this.puzzleTag = text(this, this.BOARD.x + 10, this.BOARD.y + 10, label, 18, '#ffffff', { fontStyle: 'bold', backgroundColor: z && this.answering ? '#8a5a1cee' : '#2f7d5add', padding: { x: 10, y: 6 } }).setDepth(640);
+  }
+
+  /** 「한 수 문제」: 고른 수를 두지 않고 답부터 보여 줌 */
+  private async answerPuzzle(a: Action): Promise<void> {
+    const z = this.data0.practice?.puzzle;
+    if (!z || !this.answering || this.answerShown) return;
+    this.answerShown = true;
+    const list = await loadPuzzleItems();
+    const item = list[z.index];
+    if (!item || !this.scene.isActive()) return;
+    storePuzzles(answerPuzzle(loadPuzzles(), item, pickIndex(this.state, a)));
+    const c = puzzleAnswerPanel(this, item, this.state, a, {
+      ...z,
+      // 갈림길은 칸 이름이 같을 수 있어 어디서 멈추는지까지, 칸에 놓는 카드는 놓을 자리까지 적음
+      label: (x) => (x.type === 'branch' ? this.branchLabel(this.state, x.tile) : `${actionText(this.state, x)}${'tile' in x && x.tile ? ` · ${tileLabel(this.state, x.tile)}` : ''}`),
+      onAgain: () => {
+        c.destroy();
+        this.answerShown = false;
+        this.refresh();
+      },
+      onGoOn: () => {
+        c.destroy();
+        this.answering = false;
+        this.speed = loadSpeed();
+        this.overlay.alwaysFast = loadBattleFast();
+        this.overlay.setAutoPress(false);
+        this.drawPracticeTag();
+        this.act(a);
+      },
+      onNext: () => startPuzzle(this, list, z.index + 1),
+      onList: () => this.backToReplay(),
+    });
+  }
+
+  /** 연습 판에서 보던 다시보기로 (시작한 장면에 멈춘 채). 문제였으면 문제 목록으로 */
   private backToReplay(): void {
     const p = this.data0.practice;
-    if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home } satisfies FieldData);
+    if (p?.puzzle) this.scene.start('title', { puzzles: true });
+    else if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home } satisfies FieldData);
   }
 
   /** 온라인 판을 나가기: 방에서 나와 대기실로. 남은 내 차례는 서버가 자동으로 진행 */
@@ -735,7 +790,7 @@ export class FieldScene extends Scene {
       // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
       [this.overlay.alwaysFast ? '전투 보통으로 보기' : `전투 늘 빠르게 (×${BATTLE_BOOST})`, () => this.setAlwaysFast(!this.overlay.alwaysFast)],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
-      ...(this.humans.size > 0 && !this.data0.replay ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
+      ...(this.humans.size > 0 && !this.data0.replay && !this.answering ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
       ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
@@ -743,7 +798,7 @@ export class FieldScene extends Scene {
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내', () => this.openGuide()],
-      [this.data0.practice ? '다시보기로' : '처음 화면으로', () => this.confirmLeave()],
+      [this.data0.practice ? (this.data0.practice.puzzle ? '문제 목록으로' : '다시보기로') : '처음 화면으로', () => this.confirmLeave()],
     ];
     const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
     items.forEach(([label, run], i) =>
@@ -1226,7 +1281,7 @@ export class FieldScene extends Scene {
   /** 봇에게 물어볼 수 있나: 사람이 두는 판의 내 차례 (다시보기·자동 진행 중 빼고) */
   private canAsk(): boolean {
     const pd = this.state.pending;
-    return !this.data0.replay && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
+    return !this.data0.replay && !this.answering && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
   }
 
   /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
@@ -1296,6 +1351,8 @@ export class FieldScene extends Scene {
 
   /** 처음 하는 사람 도움말 [제안]: 그 상황을 처음 만나면 한 번만 판 아래쪽에 짧게 */
   private maybeTip(): void {
+    // 문제 글을 가리지 않게, 답을 고른 뒤부터
+    if (this.answering) return;
     if (this.tipBox || this.data0.replay) return;
     const p = this.state.pending;
     const key = p.kind === 'turn' ? (this.state.turn.rolled ? '' : 'turn') : p.kind;
@@ -1493,6 +1550,7 @@ export class FieldScene extends Scene {
     if (this.busy || this.netWait) return;
     this.submenu = null;
     this.closePopup();
+    if (this.answering) return void this.answerPuzzle(a);
     // 온라인: 서버에 보내고, 서버가 돌려준 행동을 받아 돌림
     if (this.net) {
       this.netWait = true;
@@ -2102,7 +2160,7 @@ export class FieldScene extends Scene {
     } else if (practice) {
       // 연습 판: 같은 장면에서 다시 · 보던 다시보기로
       this.gameOver.add(button(this, left + 24, by, '그 장면부터 다시', () => this.scene.restart({ humans: this.data0.humans, practice } satisfies FieldData), { w: bwid, h: 56, align: 'center', size: 19 }));
-      this.gameOver.add(button(this, left + 36 + bwid, by, '다시보기로', () => this.backToReplay(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 36 + bwid, by, practice.puzzle ? '문제 목록으로' : '다시보기로', () => this.backToReplay(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
       const again: [string, () => void] = series
         ? seriesDone(series)

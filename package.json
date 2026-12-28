@@ -14,6 +14,7 @@
     "codex-art": "vite-node scripts/codex-art.ts",
     "map-guide": "vite-node scripts/map-guide.ts",
     "font-chars": "vite-node scripts/font-chars.ts",
+    "puzzles": "vite-node scripts/puzzles.ts",
     "server:dev": "wrangler dev -c server/wrangler.toml --port 8787",
     "server:deploy": "wrangler deploy -c server/wrangler.toml"
   },
