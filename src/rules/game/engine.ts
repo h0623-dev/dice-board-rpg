@@ -874,9 +874,12 @@ function rollBattleNow(ctx: Ctx): void {
   const defK = targetKeeper(ctx, b.target);
   const aName = unitLabel(s, att);
   const dName = defU ? unitLabel(s, defU) : keeperLabel(defK!);
+  // 고정값끼리 같으면(파쇄 일격 24 : 불괴의 성벽 24) 몇 번을 굴려도 동점이라, 다음 굴림부터는 고정 없이 주사위로 겨룸 [제안 2026-12-28]
+  let plain = false;
   for (let guard = 0; guard < 100; guard++) {
     const a = combatantForUnit(s, att, 'attacker', b.mirror.attacker, aName);
     const d = defU ? combatantForUnit(s, defU, 'defender', b.mirror.defender, dName) : combatantFromKeeper(keeperDef(defK!.keeper));
+    if (plain) a.fixedTotal = d.fixedTotal = null;
     const roll = rollBattle(ctx.rng, a, d, s.attribute);
     emit(ctx, { type: 'battle-roll', roll, text: battleRollText(roll, aName, dName) });
     if (roll.attacker.total !== roll.defender.total) {
@@ -884,7 +887,8 @@ function rollBattleNow(ctx: Ctx): void {
       b.first = firstToAct(roll);
       return;
     }
-    emit(ctx, { type: 'battle-roll', text: '동점 → 다시 굴림' });
+    plain = plain || (a.fixedTotal !== null && d.fixedTotal !== null);
+    emit(ctx, { type: 'battle-roll', text: plain ? '동점 → 고정값 없이 주사위로 다시 굴림' : '동점 → 다시 굴림' });
     b.mirror = { attacker: false, defender: false };
   }
   throw new Error('동점이 계속됩니다');

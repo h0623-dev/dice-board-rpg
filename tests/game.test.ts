@@ -413,6 +413,22 @@ describe('어빌리티', () => {
     expect(combatantForUnit(s, unit(s, 'p1u0'), 'attacker', false, '').fixedTotal).toBeNull();
   });
 
+  it('고정값끼리 같으면(24 : 24) 멈추지 않고 고정 없이 주사위로 다시 굴림', () => {
+    const s0 = newGame(line(empties(30)), [[solo('rokan')], [solo('graum')]]);
+    place(s0, 'p1u0', 5);
+    unit(s0, 'p0u0').effects.push({ type: 'fixed', chessman: 'rokan', role: 'attack', value: 24, turns: 2, tick: 'end' });
+    unit(s0, 'p1u0').effects.push({ type: 'fixed', chessman: 'graum', role: 'defense', value: 24, turns: 2, tick: 'start' });
+    // 공격 4개·방어 4개를 두 번: 첫 굴림은 24 : 24, 둘째 굴림은 주사위 합
+    const r = play(roll(s0, 'p0u0', [5]), { type: 'attack', target: { kind: 'unit', id: 'p1u0' } }, [1, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 5, 1, 1, 1, 1]);
+    const rolls = r.ev.filter((e) => e.type === 'battle-roll' && e.roll).map((e) => e.roll!);
+    expect(rolls).toHaveLength(2);
+    expect([rolls[0].attacker.fixed, rolls[0].defender.fixed]).toEqual([24, 24]);
+    expect([rolls[1].attacker.fixed, rolls[1].defender.fixed]).toEqual([null, null]);
+    expect(rolls[1].attacker.dice).toEqual([6, 6, 6, 5]);
+    expect(texts(r.ev)).toContain('고정값 없이 주사위로');
+    expect(r.ev.some((e) => e.type === 'battle-result' && e.unit === 'p0u0')).toBe(true);
+  });
+
   it('차원 보행은 칸 수를 골라야 한다', () => {
     const s = newGame(line(empties(12)), [[solo('nia')], [solo('belk')]]);
     unit(s, 'p0u0').members[0].gauge = 100;

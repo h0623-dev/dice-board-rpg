@@ -185,6 +185,8 @@ describe('이길 확률 어림', () => {
     expect(strong).toBeGreaterThan(0.8);
     expect(winChance(base, { ...base, fixedTotal: 24 }, 'none')).toBe(0);
     expect(winChance({ ...base, fixedTotal: 24 }, base, 'none')).toBeCloseTo(1, 9);
+    // 고정값끼리 같으면 고정 없이 주사위로 겨룸
+    expect(winChance({ ...base, dice: 4, fixedTotal: 24 }, { ...base, fixedTotal: 24 }, 'none')).toBe(strong);
     const p = winChance(attacker, defender, 'none');
     expect(p).toBeGreaterThan(0);
     expect(p).toBeLessThan(1);

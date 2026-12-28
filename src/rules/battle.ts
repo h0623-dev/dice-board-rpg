@@ -266,7 +266,9 @@ export function winChance(attacker: Combatant, defender: Combatant, map: Attribu
       if (x > y) win += px * py;
       else if (x === y) tie += px * py;
     }
-  return tie >= 1 ? 0.5 : Math.min(1, Math.max(0, win / (1 - tie)));
+  // 고정값끼리 같으면 고정 없이 주사위로 겨룸
+  if (tie >= 1) return winChance({ ...attacker, fixedTotal: null }, { ...defender, fixedTotal: null }, map);
+  return Math.min(1, Math.max(0, win / (1 - tie)));
 }
 
 /** 전투 계산 [제안 2026-12-17]: 규칙 안내에서 주사위 수·지력만으로 공격 쪽이 이길 확률 (속성·카드·어빌리티 빼고) */
