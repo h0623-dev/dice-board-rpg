@@ -1,4 +1,4 @@
-import type { Scene } from 'phaser';
+import type { GameObjects, Scene } from 'phaser';
 import { FormationSearch, SLOT_ORDER, TRIAL_GAMES, chessman, formationKey, mapById, roomRule, trialGrade, trialRate, type RoomSettings, type UnitConfig } from '../rules';
 import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, personalName, text } from './theme';
@@ -6,13 +6,30 @@ import { GRADE, compareWord, rememberTrial, runSliced, trialOf } from './trialPa
 
 /** 한 장면에서 겨루기에 쓰는 시간 (밀리초). 시험보다 판이 많아 조금 더 씀 */
 const SLICE = 24;
-const ROW = 86;
+/** 팀 한 줄 높이 */
+export const TEAM_ROW = 86;
+const ROW = TEAM_ROW;
 
 /** 팀이 전투에서 쓰는 수치 한 줄 (공격·방어는 그 자리 체스맨, 지력은 3명일 때만) */
 function teamLine(u: UnitConfig): string {
   const at = (slot: string) => chessman((u.members.find((m) => m.slot === slot) ?? u.members[0]).chessman);
   const quick = u.members.every((m) => chessman(m.chessman).move === 2);
   return `공격 ${at('attack').attack} · 방어 ${at('defense').defense}${u.members.length === 3 ? ` · 지력 +${at('intellect').intellect}` : ''} · 이동 ${quick ? '4면체 2개' : '6면체 1개'}`;
+}
+
+/** 팀 한 줄: 얼굴 · 이름 · 쓰는 수치. missing에 든 카드는 어둡게 「없음」 */
+export function teamRow(scene: Scene, u: UnitConfig, left: number, y: number, inner: number, missing?: ReadonlySet<string>): GameObjects.GameObject[] {
+  const members = [...u.members].sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
+  const out: GameObjects.GameObject[] = [scene.add.rectangle(left, y, inner, ROW - 8, 0x000000, 0.28).setOrigin(0)];
+  members.forEach((m, k) => {
+    const x = left + 8 + k * 68;
+    out.push(...chessmanFace(scene, m.chessman, x, y + 8, 62, COLOR.goldN));
+    if (missing?.has(m.chessman)) out.push(scene.add.rectangle(x, y + 8, 62, 62, 0x000000, 0.62).setOrigin(0), text(scene, x + 31, y + 39, '없음', 18, '#ff9a8a', { fontStyle: 'bold' }).setOrigin(0.5));
+  });
+  const tx = left + 222;
+  out.push(fitText(text(scene, tx, y + 26, members.map((m) => personalName(chessman(m.chessman).name)).join(' · '), 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), inner - 232));
+  out.push(fitText(text(scene, tx, y + 54, teamLine(u), 17, COLOR.muted).setOrigin(0, 0.5), inner - 232));
+  return out;
 }
 
 /**
@@ -70,15 +87,7 @@ export function searchPanel(scene: Scene, room: RoomSettings, o: { allowed?: Rea
       team.destroy();
       team = scene.add.container(0, 0);
       body.add(team);
-      units.forEach((u, i) => {
-        const y = top + 196 + i * ROW;
-        team.add(scene.add.rectangle(left, y, inner, ROW - 8, 0x000000, 0.28).setOrigin(0));
-        const members = [...u.members].sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
-        members.forEach((m, k) => team.add(chessmanFace(scene, m.chessman, left + 8 + k * 68, y + 8, 62, COLOR.goldN)));
-        const tx = left + 222;
-        team.add(fitText(text(scene, tx, y + 26, members.map((m) => personalName(chessman(m.chessman).name)).join(' · '), 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), inner - 232));
-        team.add(fitText(text(scene, tx, y + 54, teamLine(u), 17, COLOR.muted).setOrigin(0, 0.5), inner - 232));
-      });
+      units.forEach((u, i) => team.add(teamRow(scene, u, left, top + 196 + i * ROW, inner)));
     };
 
     const foot = top + 196 + 4 * ROW;

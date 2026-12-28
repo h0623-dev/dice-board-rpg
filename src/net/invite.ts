@@ -20,13 +20,13 @@ export function parseInvite(search: string): Invite | null {
 }
 
 /** 게임 주소만 (쿼리·#·처리방침 파일 이름 없앰) */
-const home = (base: string): string => base.split(/[?#]/)[0].replace(/\/privacy(\.html)?$/, '/');
+export const homeUrl = (base: string): string => base.split(/[?#]/)[0].replace(/\/privacy(\.html)?$/, '/');
 
 /** 초대 주소: 게임 주소(쿼리·# 없앰) + ?room=…(&pw=…) */
 export function inviteUrl(base: string, inv: Invite): string {
   const q = new URLSearchParams({ room: inv.roomId });
   if (inv.password) q.set('pw', inv.password);
-  return `${home(base)}?${q.toString()}`;
+  return `${homeUrl(base)}?${q.toString()}`;
 }
 
 /** 판 다시보기 주소 (?watch=번호) [제안]. 모양이 틀리면 null */
@@ -37,15 +37,16 @@ export function parseWatch(search: string): string | null {
 
 /** 다시보기 주소: 게임 주소(쿼리·# 없앰) + ?watch=… */
 export function watchUrl(base: string, id: string): string {
-  return `${home(base)}?watch=${encodeURIComponent(id)}`;
+  return `${homeUrl(base)}?watch=${encodeURIComponent(id)}`;
 }
 
-/** 초대·다시보기를 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
+/** 초대·다시보기·편성을 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
 export function withoutInvite(search: string): string {
   const q = new URLSearchParams(search);
   q.delete('room');
   q.delete('pw');
   q.delete('watch');
+  q.delete('team');
   const s = q.toString();
   return s ? `?${s}` : '';
 }

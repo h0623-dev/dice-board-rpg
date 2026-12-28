@@ -3,11 +3,12 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { MAPS, STORY_MAPS, dailyConfig, dayKey, prevDay, resumeState, weekKey } from '../rules';
+import { DEFAULT_ROOM, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, resumeState, weekKey, type UnitConfig } from '../rules';
 import { loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
-import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeWatch } from './net';
+import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
+import { receivedPanel } from './formationShare';
 import { showDailyBoard } from './dailyBoard';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
@@ -41,6 +42,9 @@ function pill(scene: Scene, x: number, y: number, w: number, h: number, base: nu
 
 /** 타이틀: 모드 고르기, 체스맨 도감 (대기실·대기방은 M4) */
 export class TitleScene extends Scene {
+  /** 주소로 받은 편성 (그림을 다 받은 뒤 보여 줌) */
+  private received: UnitConfig[] | null = null;
+
   constructor() {
     super('title');
   }
@@ -166,6 +170,20 @@ export class TitleScene extends Scene {
         online.room = new RoomSession(invite.roomId, loadSave().name || '손님', invite.password);
         this.scene.start('online-room');
       });
+    // 편성 주소(?team=…)로 열었으면 받은 편성을 보여 줌 [제안 2026-12-28] (서버 없이도 됨)
+    const team = takeTeam();
+    if (team === 'bad') {
+      const note = text(this, width / 2, height - 40, '편성 주소가 잘못됐어요. 다시 받아 주세요', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5, 1).setDepth(60);
+      this.time.delayedCall(4000, () => note.destroy());
+    } else if (team) {
+      // 그림을 받는 동안 덮은 화면을 걷으려고 처음 화면을 새로 그린 뒤 창을 엶
+      this.received = team;
+      this.afterAssets(() => this.scene.restart());
+    } else if (this.received) {
+      const got = this.received;
+      this.received = null;
+      receivedPanel(this, got, { owned: ownedIds(loadSave()), room: DEFAULT_ROOM, onClose: () => undefined });
+    }
     const colors: [number, number][] = [
       [0x2f6fd6, 0x5aa0ff],
       [0x7b4bb5, 0xa98ae0],

@@ -1,7 +1,7 @@
 import { Display, GameObjects, Scene } from 'phaser';
 import { GUIDE_SECTIONS, ITEMS, TILE_HELP, TILE_KINDS, TILE_NAMES, plainWinChance } from '../rules';
 import { assetId } from './assets';
-import { COLOR, button, fitText, text } from './theme';
+import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
 type Tab = 'rules' | 'tiles' | 'cards' | 'calc';
@@ -158,7 +158,7 @@ export class GuideScene extends Scene {
         const fill = Display.Color.GetColor(col.r, col.g, col.b);
         const box = add(this.add.rectangle(x0 + (d - 1) * cell + 2, y + 2, cell - 4, 48, fill, 0.85).setOrigin(0));
         if (a === c.a && d === c.d) box.setStrokeStyle(4, COLOR.goldN);
-        box.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        onPress(box.setInteractive({ useHandCursor: true }), () => {
           if (this.drag && Math.abs(this.drag.start - this.scrollY) > 10) return;
           c.a = a;
           c.d = d;

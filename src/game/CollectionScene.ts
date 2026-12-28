@@ -6,7 +6,7 @@ import { TIER_NAMES, abilityText, chessmanPoses, costOf, moveDiceText, rankLabel
 import { chessmanPortrait } from './portrait';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { findBar, findChessmen, foundNote, type FindBar } from './findBar';
-import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 import { sfx } from './sfx';
 
@@ -177,7 +177,7 @@ export class CollectionScene extends Scene {
     parts.push(fitText(note ? text(this, 10, 210, note, 17, '#8fd3ff', { fontStyle: 'bold' }) : text(this, 10, 210, `${rankLabel(c)} · 이${c.move} 공${c.attack} 방${c.defense} 지${c.intellect}`, 15, COLOR.muted), CARD_W - 16));
     const frame = this.add.rectangle(0, 0, CARD_W, CARD_H).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
     // 밀어서 넘기는 중이면 열지 않음
-    frame.on('pointerup', () => !this.drag?.moved && this.pick(c));
+    onPress(frame, () => !this.drag?.moved && this.pick(c));
     parts.push(frame);
     return this.add.container(x, y, parts);
   }
@@ -259,7 +259,7 @@ export class CollectionScene extends Scene {
         const img = this.add.image(cx + tw / 2, y + th / 2, ps.key);
         img.setCrop(img.width * 0.07, img.height * 0.07, img.width * 0.86, img.height * 0.86);
         img.setScale(Math.min(tw / (img.width * 0.86), th / (img.height * 0.86)) * 0.96);
-        frame.setInteractive({ useHandCursor: true }).on('pointerup', () => this.playPose(img, ps.key));
+        onPress(frame.setInteractive({ useHandCursor: true }), () => this.playPose(img, ps.key));
         parts.push(frame, img, text(this, cx + tw / 2, y + th + 6, ps.label, 17, COLOR.muted).setOrigin(0.5, 0));
       });
     }

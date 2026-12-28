@@ -1,4 +1,4 @@
-import { GameObjects, Scene, type Types } from 'phaser';
+import { GameObjects, Scene, type Input, type Types } from 'phaser';
 import type { Attribute, Slot, Stat, TileKind } from '../rules';
 import { FONT_FAMILY } from './fonts';
 
@@ -119,6 +119,22 @@ function buttonBase(color: number): number {
 }
 
 /**
+ * 누름: 이 위에서 누르기 시작해 이 위에서 뗐을 때만. pointerup만 들으면, 위에 덮인 창이 누르는 순간 닫힐 때
+ * 손을 떼는 순간 뒤에 있던 것이 눌림. 목록을 민 것인지는 부르는 쪽이 따로 봄.
+ */
+export function onPress<T extends GameObjects.GameObject>(o: T, fn: (p: Input.Pointer) => void): T {
+  let pressed = false;
+  o.on('pointerdown', () => (pressed = true));
+  o.on('pointerout', () => (pressed = false));
+  o.on('pointerup', (p: Input.Pointer) => {
+    if (!pressed) return;
+    pressed = false;
+    fn(p);
+  });
+  return o;
+}
+
+/**
  * 모바일 게임풍 둥근 단추 (타이틀 화면과 같은 모양, 컨테이너 기준 왼쪽 위):
  * 진한 테두리 + 아래 그림자 + 위쪽 밝은 띠, 흰 굵은 글자. 누르면 살짝 눌려 들어감 (마우스 올리기에 기대지 않음).
  * 컨테이너 안 순서: [바탕 그림, 글자, 누름 영역] — 글자는 getAt(1)
@@ -153,7 +169,7 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
     scene.time.delayedCall(110, up);
     if (!o.onRelease) onClick();
   });
-  if (o.onRelease) hit.on('pointerup', onClick);
+  if (o.onRelease) onPress(hit, () => onClick());
   hit.on('pointerout', up);
   return c;
 }

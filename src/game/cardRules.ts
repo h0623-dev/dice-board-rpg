@@ -2,7 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { CUSTOM_HANDS, ITEMS, ITEM_IDS, MANNER_BANNED, roomRule, toggleCustomItem, type RoomSettings } from '../rules';
 import { leather } from './chrome';
 import { assetId } from './assets';
-import { COLOR, button, fitText, text } from './theme';
+import { COLOR, button, fitText, text, onPress } from './theme';
 
 const BAD = '#ff8a7a';
 
@@ -34,7 +34,7 @@ export function cardRulesPanel(scene: Scene, room: RoomSettings, close: () => vo
     const y = top + Math.floor(k / cols) * (ch + gap);
     const lit = on.has(it.id);
     const bg = scene.add.rectangle(x, y, cw, ch, lit ? 0x3a2a14 : 0x1a1410, lit ? 0.95 : 0.7).setOrigin(0).setStrokeStyle(lit ? 3 : 1, lit ? 0xf2c14e : COLOR.line);
-    if (change) bg.setInteractive({ useHandCursor: true }).on('pointerup', () => change(toggleCustomItem(room, it.id)));
+    if (change) onPress(bg.setInteractive({ useHandCursor: true }), () => change(toggleCustomItem(room, it.id)));
     parts.push(bg);
     const key = assetId.item(it.id);
     const pic = ch - 44;

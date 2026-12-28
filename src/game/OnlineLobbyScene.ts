@@ -7,7 +7,7 @@ import { LobbySession, RoomSession, online, serverUrl } from './net';
 import { loadSave } from './save';
 import { textInput, type TextField } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
-import { COLOR, button, fitText, text } from './theme';
+import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
 const LIST_TOP = 198;
@@ -232,7 +232,7 @@ export class OnlineLobbyScene extends Scene {
       const inRoom = (r.names ?? []).filter((n) => friends.has(n));
       const playing = r.status === 'playing';
       const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x2a1c12 : COLOR.panelDark).setOrigin(0).setStrokeStyle(inRoom.length ? 3 : 1, inRoom.length ? COLOR.goldN : COLOR.line);
-      bg.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.drag?.moved && this.pickRoom(r));
+      onPress(bg.setInteractive({ useHandCursor: true }), () => !this.drag?.moved && this.pickRoom(r));
       this.list.add(bg);
       this.list.add(text(this, 28, y + 14, `${r.number}`, 30, COLOR.gold, { fontStyle: '900' }));
       this.list.add(fitText(text(this, 100, y + 14, `${r.title}${r.locked ? '  (비밀방)' : ''}`, 21, COLOR.ink, { fontStyle: 'bold' }), W - 300));

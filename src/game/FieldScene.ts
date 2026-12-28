@@ -104,7 +104,7 @@ import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSessio
 import { showDailyBoard } from './dailyBoard';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
-import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text } from './theme';
+import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
 import { advice } from './advice';
 import { onBack } from './backKey';
@@ -415,7 +415,7 @@ export class FieldScene extends Scene {
       this.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => (c.destroy(), done()) });
     };
     c.add(button(this, w / 2 - 120, cy + 300, '시작', close, { w: 240, h: 60, align: 'center', size: 24 }));
-    shade.on('pointerup', close);
+    onPress(shade, close);
   }
 
   /** 규칙 안내를 판 위에 띄움 (판과 턴 시계는 멈춤) */
@@ -743,7 +743,7 @@ export class FieldScene extends Scene {
     const label = pillLabel(this, 0, 52, '굴리기', 18);
     const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
     this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
-    disc.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+    onPress(disc.setInteractive({ useHandCursor: true }), () => {
       const a = this.rollAction;
       if (!a || this.busy) return;
       this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
@@ -868,12 +868,8 @@ export class FieldScene extends Scene {
   private drawTicker(): void {
     // 가죽 띠 위에 연대기 한 줄
     // 띠를 누르면 진행 기록 창
-    this.add
-      .rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9)
-      .setOrigin(0)
-      .setDepth(400)
-      .setInteractive({ useHandCursor: true })
-      .on('pointerup', () => this.showLog());
+    const strip = this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9).setOrigin(0).setDepth(400);
+    onPress(strip.setInteractive({ useHandCursor: true }), () => this.showLog());
     text(this, this.BOARD.x + this.BOARD.w - 12, this.BOARD.y + this.BOARD.h - 19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(401);
     this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 2, COLOR.brass).setOrigin(0).setDepth(400);
     this.ticker = text(this, this.BOARD.x + 14, this.BOARD.y + this.BOARD.h - 19, '', 19).setOrigin(0, 0.5).setDepth(401);

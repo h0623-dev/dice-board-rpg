@@ -10,7 +10,7 @@ import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
-import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
 import { assetId } from './assets';
 import { onBack } from './backKey';
 
@@ -100,7 +100,7 @@ export class ChronicleScene extends Scene {
       add(bannerChip(this, x + bw / 2 - 22, y + 10, 44, 58, o.color, on, i));
       add(fitText(text(this, x + bw / 2, y + 88, o.name, 17, on ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 8));
       const hit = add(this.add.rectangle(x, y, bw, 112, 0xffffff, 0.001).setOrigin(0));
-      hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      onPress(hit.setInteractive({ useHandCursor: true }), () => {
         if (this.dragMoved) return;
         storeSave(withOrder(loadSave(), on ? null : i));
         this.scene.restart();
@@ -121,7 +121,7 @@ export class ChronicleScene extends Scene {
       const tile = this.add.rectangle(x, fy, fw, 104, worn ? 0x5a3a10 : done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(worn ? 4 : done ? 2 : 1, done ? COLOR.goldN : COLOR.line);
       add(tile);
       // 이룬 칭호를 누르면 대표 칭호로 달기·떼기 [제안 2026-12-16]
-      tile.setInteractive().on('pointerup', () => {
+      onPress(tile.setInteractive(), () => {
         if (this.dragMoved) return;
         if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
         storeSave(withBadge(loadSave(), worn ? null : f.id, STORY_MAPS.map((m) => m.id)));
@@ -148,7 +148,7 @@ export class ChronicleScene extends Scene {
       const record = v ? `${v.games}판 ${v.wins}승${v.best ? ` · 최단 ${v.best}턴` : ''}` : '아직 없음';
       // 줄을 누르면 맵 미리보기 + 내 기록 [제안]
       const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
-      hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+      onPress(hit.setInteractive({ useHandCursor: true }), () => {
         if (!this.dragMoved) mapPreview(this, m, `내 기록 · ${record}`);
       });
       add(fitText(text(this, 32, y + 24, `${m.name} ▸`, 19, COLOR.ink).setOrigin(0, 0.5), W - 330));
@@ -172,7 +172,7 @@ export class ChronicleScene extends Scene {
         const def = chessman(id);
         add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
         const hit = add(this.add.rectangle(16, y, W - 32, 56, 0xffffff, 0.001).setOrigin(0));
-        hit.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
+        onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
         for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
         add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
         const rate = Math.round((stat.wins / stat.games) * 100);
@@ -193,7 +193,7 @@ export class ChronicleScene extends Scene {
         const friend = friends.has(name);
         // 줄을 누르면 친구 넣기·빼기
         const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
-        hit.setInteractive({ useHandCursor: true }).on('pointerup', () => {
+        onPress(hit.setInteractive({ useHandCursor: true }), () => {
           if (this.dragMoved) return;
           const added = toggleFriend(name);
           this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scrollY });
@@ -282,7 +282,7 @@ export class ChronicleScene extends Scene {
     const boxH = 168;
     add(this.add.rectangle(16, y, W - 32, boxH, 0x2a1c10, 0.95).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[def.attribute]));
     const hit = add(this.add.rectangle(16, y, W - 32, boxH, 0xffffff, 0.001).setOrigin(0));
-    hit.setInteractive({ useHandCursor: true }).on('pointerup', () => !this.dragMoved && this.scene.start('collection', { open: p.id, back: 'chronicle' }));
+    onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: p.id, back: 'chronicle' }));
     // 왼쪽: 뛰어오르기 동작 그림 (없으면 말 그림, 그것도 없으면 얼굴)
     const key = [`chessman-pose-${p.id}-jump`, assetId.piece(p.id)].find((k) => this.textures.exists(k));
     const cx = 16 + 120;

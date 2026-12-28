@@ -5,7 +5,7 @@ import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { haptics } from '../device';
 import { drum, ribbon, waxSeal } from '../chrome';
-import { COLOR, fitText, pillLabel, text } from '../theme';
+import { COLOR, fitText, pillLabel, text, onPress } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
 import { BattleFx, FX, signature, type Word } from './BattleFx';
@@ -131,7 +131,7 @@ export class BattleStage {
     this.root.add(dim);
     // 전투 빨리 보기: 굴리기 단추가 아닌 곳을 누르면 켜고, 다시 누르면 끔
     this.boosted = false;
-    dim.on('pointerup', () => this.setBoost(!this.boosted));
+    onPress(dim, () => this.setBoost(!this.boosted));
     // 위 제목줄: 붉은 군기 띠 위 연대기 문장
     this.root.add(ribbon(this.scene, Math.min(this.board.area.w - 20, 640), 46, 0x8c2f24).setPosition(0, -262));
     this.root.add(fitText(text(this.scene, 0, -262, title, 19, '#fff3d6', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5), Math.min(this.board.area.w - 20, 640) - 90));

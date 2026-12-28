@@ -1,6 +1,7 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import { checkTransfer, type TransferData } from '../net/transfer';
-import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord } from '../rules';
+import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord, type UnitConfig } from '../rules';
+import { readFormationCode } from '../net/formation-code';
 import { notify } from './notify';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
@@ -43,11 +44,13 @@ export function storeRejoin(v: Rejoin | null): void {
 /** 주소창에 온 방 초대 (?room=…). 한 번 읽으면 주소창에서 지워 새로 고침해도 다시 들어가지 않음 */
 let invite: Invite | null | undefined;
 let watch: string | null = null;
+let team: string | null = null;
 function readLink(): void {
   if (invite !== undefined) return;
   invite = parseInvite(location.search);
   watch = parseWatch(location.search);
-  if (invite || watch) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
+  team = new URLSearchParams(location.search).get('team');
+  if (invite || watch || team !== null) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
 }
 export function takeInvite(): Invite | null {
   readLink();
@@ -62,6 +65,14 @@ export function takeWatch(): string | null {
   const v = watch;
   watch = null;
   return v;
+}
+
+/** 주소창에 온 편성 (?team=…) [제안]. 한 번 읽으면 지움. 코드가 틀렸으면 'bad' */
+export function takeTeam(): UnitConfig[] | 'bad' | null {
+  readLink();
+  const v = team;
+  team = null;
+  return v === null ? null : (readFormationCode(v) ?? 'bad');
 }
 
 /** 판 기록을 서버에 맡기고 다시보기 주소를 받음 [제안]. 안 되면 까닭 글 */

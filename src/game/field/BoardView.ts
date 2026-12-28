@@ -7,7 +7,7 @@ import { DieView } from './Dice';
 import { bannerChip } from '../chrome';
 import { sfx } from '../sfx';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
-import { COLOR, playerColor, TILE_STYLE, button, personalName, text } from '../theme';
+import { COLOR, playerColor, TILE_STYLE, button, personalName, text, onPress } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
@@ -328,7 +328,7 @@ export class BoardView {
       const zone = this.scene.add.zone(p.x, p.y, u * 0.92, u * this.layout.squash * 0.92 + 10).setInteractive({ useHandCursor: false });
       zone.on('pointerover', (ptr: Input.Pointer) => this.inView(ptr) && this.onTileHover?.(t.id, this.pos(t.id).x, this.pos(t.id).y));
       zone.on('pointerout', () => this.onTileHover?.(null, 0, 0));
-      zone.on('pointerup', (ptr: Input.Pointer) => {
+      onPress(zone, (ptr) => {
         if (!this.drag.moved && this.inView(ptr)) this.onTileClick?.(t.id);
       });
       this.world.add(zone);

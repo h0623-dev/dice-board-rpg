@@ -3,7 +3,7 @@ import { NAME_MAX, PROLOGUE, SEAT_NAMES, cleanName, withName } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
 import { textInput, type TextField } from './textInput';
-import { COLOR, button, text } from './theme';
+import { COLOR, button, text, onPress } from './theme';
 
 /**
  * 프롤로그 [제안: 기획서 2-4절]: 처음 실행할 때 4장면(그림 + 글귀 2줄)을 누를 때마다 넘기고,
@@ -49,7 +49,7 @@ export class PrologueScene extends Scene {
     if (!last) {
       this.layer.add(button(this, W - 150, 10, '건너뛰기', () => this.goTo(PROLOGUE.length - 1), { w: 138, h: 50, size: 18, align: 'center', color: COLOR.subtle }));
       const hit = this.add.rectangle(0, 70, W, H - 70, 0x000000, 0).setOrigin(0).setInteractive();
-      hit.on('pointerup', () => this.goTo(this.page + 1));
+      onPress(hit, () => this.goTo(this.page + 1));
       this.layer.add(hit);
       this.layer.add(text(this, W / 2, H - 50, '누르면 다음', 18, COLOR.muted).setOrigin(0.5));
     } else {
