@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, assetId, preloadAssets } from './assets';
+import { isPrivacyPath } from './privacy';
 
 /**
  * 시작: 타이틀을 바로 띄우고, 그림은 이 장면이 뒤에서 받는다 (휴대폰 첫 로딩 대기 줄이기).
@@ -28,7 +29,8 @@ export class BootScene extends Scene {
     // 한꺼번에 요청: Phaser는 동시 요청 수(기본 32)를 넘는 파일을 화면이 그려질 때만 꺼내므로,
     // 그리기가 멈추면(앱 전환·가려진 창) 받기도 멈춤. 모두 바로 보내면 끝까지 이벤트로 진행 (GitHub Pages는 HTTP/2)
     this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, queued);
-    this.scene.launch('title');
+    // 처리방침 주소로 들어왔으면 그 화면부터
+    this.scene.launch(isPrivacyPath(location.pathname) ? 'privacy' : 'title');
     if (queued === 0) this.registry.set(ASSETS_READY, true);
     else this.load.start();
   }

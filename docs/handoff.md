@@ -154,6 +154,7 @@ window.rpump = async (n) => { for (let i = 0; i < n; i++) { const t = performanc
 | `src/net/`, `server/`, `src/game/net.ts`, `src/game/Online*Scene.ts` | 온라인 대전 (2026-12-14). 서버 논리·클라우드플레어 포장·브라우저 연결·대기실/방 화면. 설명과 배포 방법은 [online-server.md](online-server.md). 판 화면은 `FieldData.online`이면 행동을 서버로 보내고 받은 것만 돌림 |
 | `scripts/codex-art.ts` | Codex로 그림 그리기 (PC 전용) |
 | `tests/public-repo.test.ts` | 공개 저장소에 내 컴퓨터 경로가 들어가지 않았는지 검사 |
+| `tests/no-html-ui.test.ts` | 화면에 보이는 HTML(요소·파일·글)이 들어오지 않았는지 검사 |
 
 ## 7. 커밋·올리기 규칙
 

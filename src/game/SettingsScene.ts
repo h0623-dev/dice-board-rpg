@@ -13,6 +13,8 @@ import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, store
 import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 
+const TOP = 104;
+
 /** 날짜·시각 짧게: 12월 16일 21:30 */
 function when(at: number): string {
   const d = new Date(at);
@@ -31,6 +33,10 @@ export class SettingsScene extends Scene {
   private busy = false;
   /** 계정 저장 상태를 새로 쓰는 시계 (다시 그릴 때 지움) */
   private statusTimer: Phaser.Time.TimerEvent | null = null;
+  /** 작은 휴대폰에서는 목록이 화면보다 길어 위아래로 밀어 봄 */
+  private scrollY = 0;
+  private maxScroll = 0;
+  private drag: { y: number; start: number; moved: boolean } | null = null;
 
   constructor() {
     super('settings');
@@ -38,12 +44,41 @@ export class SettingsScene extends Scene {
 
   create(): void {
     const { width: W } = this.scale;
+    this.scrollY = 0;
+    this.drag = null;
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
-    onBack(this, () => this.scene.start('title'));
-    button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 });
-    text(this, 138, 42, '설정', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     this.panel = this.add.container(0, 0);
+    this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
+    onBack(this, () => this.scene.start('title'));
+    button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    text(this, 138, 42, '설정', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: GameObjects.GameObject[]) => {
+      // 위에 창이 떠 있으면 (누른 것이 목록 밖의 것이면) 밀지 않음
+      if (p.y > TOP - 10 && over.every((o) => this.inPanel(o))) this.drag = { y: p.y, start: this.scrollY, moved: false };
+    });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
+      if (this.drag.moved) this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => (this.drag = null));
+    this.input.on('wheel', (_p: unknown, over: GameObjects.GameObject[], _dx: number, dy: number) => over.every((o) => this.inPanel(o)) && this.setScroll(this.scrollY + dy));
     this.draw();
+  }
+
+  private inPanel(o: GameObjects.GameObject): boolean {
+    for (let c = o.parentContainer; c; c = c.parentContainer) if (c === this.panel) return true;
+    return false;
+  }
+
+  private setScroll(v: number): void {
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
+    this.panel.setY(-this.scrollY);
+  }
+
+  /** 목록 안 단추: 목록에서 누르기 시작해 밀지 않고 뗐을 때만 */
+  private listButton(x: number, y: number, label: string, onTap: () => void, o: Parameters<typeof button>[5]): GameObjects.Container {
+    return button(this, x, y, label, () => this.drag && !this.drag.moved && onTap(), { ...o, onRelease: true });
   }
 
   private draw(): void {
@@ -52,14 +87,14 @@ export class SettingsScene extends Scene {
     this.statusTimer = null;
     const W = this.scale.width;
     const c = this.panel;
-    let y = 104;
+    let y = TOP;
     // 구글 계정 [제안 2026-12-16]: 로그인하면 기록을 계정(서버)에 저장해 어느 기기에서나 이어 함
     if (cloudAvailable()) y = this.accountBlock(y);
     const row = (label: string, value: string, note: string, onTap: (() => void) | null) => {
       c.add(this.add.rectangle(16, y, W - 32, 86, 0x000000, 0.22).setOrigin(0).setStrokeStyle(1, COLOR.line));
       c.add(text(this, 34, y + 28, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
       c.add(fitText(text(this, 34, y + 60, note, 17, COLOR.muted).setOrigin(0, 0.5), W - 260));
-      if (onTap) c.add(button(this, W - 196, y + 17, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
+      if (onTap) c.add(this.listButton(W - 196, y + 17, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
       else c.add(text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5));
       y += 96;
     };
@@ -132,10 +167,11 @@ export class SettingsScene extends Scene {
       }),
     );
     y += 88;
-    // 작은 휴대폰(게임 높이 1280)에서도 맨 아래까지 보이게 두 단추를 한 줄에
     const half = (W - 44) / 2;
-    c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));
-    c.add(button(this, 28 + half, y, '개인정보 처리방침 ↗', () => window.open(new URL('privacy.html', location.href).href, '_blank'), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    c.add(this.listButton(16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));
+    c.add(this.listButton(28 + half, y, '개인정보 처리방침', () => this.scene.start('privacy', { back: 'settings' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    this.maxScroll = Math.max(0, y + 60 + 20 - this.scale.height);
+    this.setScroll(this.scrollY);
   }
 
   private toast(msg: string): void {
@@ -176,16 +212,16 @@ export class SettingsScene extends Scene {
       };
       paint();
       this.statusTimer = this.time.addEvent({ delay: 1000, loop: true, callback: paint });
-      c.add(button(this, 34, y0 + 94, '로그아웃', () => void logout().then(() => (this.toast('로그아웃했어요 (이 기기 기록은 그대로)'), this.draw())), { w: 180, h: 56, size: 19, align: 'center', color: COLOR.subtle }));
+      c.add(this.listButton(34, y0 + 94, '로그아웃', () => void logout().then(() => (this.toast('로그아웃했어요 (이 기기 기록은 그대로)'), this.draw())), { w: 180, h: 56, size: 19, align: 'center', color: COLOR.subtle }));
       c.add(
-        button(this, 226, y0 + 94, '지금 저장', () => {
+        this.listButton(226, y0 + 94, '지금 저장', () => {
           const st = cloudStatus();
           if (st?.kind === 'conflict') return this.toast('처음 화면에서 어느 기록을 쓸지 골라 주세요');
           void saveNow().then((r) => (this.toast(r === true ? '계정에 저장했어요' : `저장 못 함 — ${r}`), paint()));
           paint();
         }, { w: 180, h: 56, size: 19, align: 'center' }),
       );
-      c.add(button(this, 418, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 250, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
+      c.add(this.listButton(418, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 250, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
     } else if (inAndroidApp()) {
       // 앱 안 웹 화면에서는 구글이 로그인을 막음: 기록 옮기기 코드로 안내
       c.add(fitText(text(this, 34, y0 + 108, '앱에서는 구글 로그인을 쓸 수 없어요.', 18, '#e0b080', { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 68));
@@ -205,7 +241,7 @@ export class SettingsScene extends Scene {
         prepare();
       };
       c.add(note);
-      c.add(button(this, 34, y0 + 96, '구글 계정으로 로그인', login, { w: 322, h: 56, size: 20, align: 'center', color: 0x2f6fd6, onRelease: true }));
+      c.add(this.listButton(34, y0 + 96, '구글 계정으로 로그인', login, { w: 322, h: 56, size: 20, align: 'center', color: 0x2f6fd6 }));
       prepare();
     }
     return y0 + h + 12;
