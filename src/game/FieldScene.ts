@@ -110,6 +110,7 @@ import { sharePanel } from './sharePanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
+import { needsPick, picksFor, type TilePick } from './picks';
 import { practicePanel } from './practicePanel';
 import { reviewPanel } from './reviewPanel';
 import { lessonBox, lessonIntro, lessonOutro } from './lesson';
@@ -269,7 +270,9 @@ export class FieldScene extends Scene {
   /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
   private bubbles = new Map<number, GameObjects.Container>();
   private chatLines: GameObjects.Container | null = null;
-  private submenu: { title: string; groups: MenuGroup[] } | null = null;
+  private submenu: { title: string; groups: MenuGroup[]; picking?: { unit: string; tiles: Map<TileId, TilePick> } } | null = null;
+  /** 칸 고르기를 여느라 멀어졌으면 그 전 배율 (닫을 때 되돌림) */
+  private pickZoom: number | null = null;
   private tileChoice: ((id: TileId) => boolean) | null = null;
   private lastViewer = 0;
   /** 기기 건네기 가림막 (사람이 2명 이상일 때 다른 사람 차례가 되면) */
@@ -573,7 +576,7 @@ export class FieldScene extends Scene {
     leather(this, 0, 0, W, topH);
     this.add.rectangle(0, topH - 3, W, 3, COLOR.brass).setOrigin(0);
     this.add.rectangle(0, this.L.top.h - 1, W, 1, COLOR.outline, 0.6).setOrigin(0);
-    onBack(this, () => this.confirmLeave());
+    onBack(this, () => (this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
@@ -835,7 +838,7 @@ export class FieldScene extends Scene {
     if (this.netAt < n.actions.length) {
       const at = this.netAt++;
       this.netWait = false;
-      this.submenu = null;
+      this.closeSubmenu();
       this.closePopup();
       if (n.auto.has(at)) this.log({ type: 'setup', text: '⏳ 시간 초과 · 자동으로 진행' });
       void this.step(n.actions[at]);
@@ -941,6 +944,7 @@ export class FieldScene extends Scene {
     const { x, y } = this.board.besideZoom;
     this.reachOn = loadReachOn();
     this.reachZoom = null;
+    this.pickZoom = null;
     this.rollPick = null;
     this.nextBtn = null;
     this.reachBtn = button(this, x, y, '닿는 칸 보기', () => this.toggleReach(), { w: 136, h: 44, size: 16, align: 'center', color: 0x1f6f94 }).setDepth(300).setVisible(false);
@@ -989,6 +993,8 @@ export class FieldScene extends Scene {
         this.nextBtn = button(this, this.reachBtn.x + 144, this.reachBtn.y, `${this.shortUnit(unitById(this.state, next.unit))} 보기`, pick, { w: 136, h: 44, size: 16, align: 'center', color: COLOR.subtle }).setDepth(300);
       }
     }
+    const pick = this.submenu?.picking;
+    if (pick) return this.board.showReach([...pick.tiles].map(([tile, p]) => ({ tile, chance: 0.2, label: p.tiles.find((t) => t.tile === tile)!.label })), true);
     this.board.showReach(r && this.reachOn ? r.tiles.map((t) => ({ tile: t.tile, chance: t.chance, label: reachPercent(t.chance) })) : []);
   }
 
@@ -1711,6 +1717,14 @@ export class FieldScene extends Scene {
     if (p.kind === 'over' || p.kind === 'battle-card') return;
     // 발밑 빛 고리: 차례 시작이면 그 플레이어의 유닛 전부, 갈림길·공격 선택이면 그 유닛
     this.board.setActive(p.kind === 'turn' ? s.units.filter((u) => u.owner === p.player).map((u) => u.id) : [p.unit]);
+    const pick = this.submenu?.picking;
+    if (pick) {
+      const key = `고르기|${s.turn.number}|${pick.unit}|${[...pick.tiles.keys()].join(',')}`;
+      if (key === this.focusKey) return;
+      this.focusKey = key;
+      this.pickZoom ??= this.board.zoomLevel;
+      return this.board.fitTiles([unitById(s, pick.unit).tile, ...pick.tiles.keys()]);
+    }
     const r = this.reachOn ? this.reach() : null;
     const unitId = p.kind === 'turn' ? (r?.unit ?? s.units.find((u) => u.owner === p.player)?.id) : p.unit;
     // 닿는 칸이 보이면 그 칸들이 바뀔 때(켬·다른 말·카드로 주사위가 늘어남)도 다시 맞춤
@@ -1735,12 +1749,13 @@ export class FieldScene extends Scene {
       },
       onUnit: (id) => this.showUnit(id),
       markCard: view.markCard,
+      picking: view.picking,
     });
   }
 
   private act(a: Action): void {
     if (this.busy || this.netWait) return;
-    this.submenu = null;
+    this.closeSubmenu();
     this.closePopup();
     if (this.answering) return void this.answerPuzzle(a);
     // 배우기: 가리킨 것과 다른 것을 눌렀으면 두지 않고 다시 알려 줌
@@ -1906,9 +1921,16 @@ export class FieldScene extends Scene {
     const p = s.pending;
     const view: MenuView = { hint: '', groups: [], cards: new Map(), highlight: [], tileChoice: null };
     if (this.submenu) {
-      const cancel: MenuButton = { label: '취소', color: COLOR.subtle, onClick: () => ((this.submenu = null), this.refresh()) };
+      const cancel: MenuButton = { label: '취소', color: COLOR.subtle, onClick: () => this.cancelSubmenu() };
+      const pick = this.submenu.picking;
       view.hint = this.submenu.title;
-      view.groups = [...this.submenu.groups, { buttons: [cancel] }];
+      if (pick) {
+        // 말이 여럿이면 다른 말로 바꿔 보는 단추를 「취소」 옆에
+        const [grid, others] = this.submenu.groups;
+        view.groups = [grid, { pair: true, buttons: [cancel, ...(others?.buttons ?? [])] }];
+        view.picking = pick.unit;
+        view.tileChoice = (id) => pick.tiles.has(id) && (this.act(pick.tiles.get(id)!.action), true);
+      } else view.groups = [...this.submenu.groups, { buttons: [cancel] }];
       return view;
     }
     // 배우기: 차례 시작에는 지금 배우는 것만 보여 줌
@@ -1978,36 +2000,47 @@ export class FieldScene extends Scene {
 
   /** 카드·어빌리티: 설명을 보여 주고, 칸 수·대상·위치를 고르게 함 */
   private openSubmenu(title: string, list: Action[]): void {
+    if (needsPick(list)) return this.openPicks(title, list);
     const s = this.state;
-    const groups: MenuGroup[] = [];
-    const needsChoice = list.length > 1;
-    if (!needsChoice) {
-      groups.push({ buttons: [{ label: '사용하기', mark: !!this.lessonWant(), onClick: () => this.act(list[0]) }] });
-    } else {
-      for (const [unit, acts] of groupBy(list, (a) => ('unit' in a && a.unit) || '')) {
-        const pick = list.some((a) => 'steps' in a || 'tile' in a);
-        groups.push({
-          title: unit && pick ? this.shortUnit(unitById(s, unit)) : undefined,
-          compact: true,
-          buttons: acts.map((a) => ({ label: this.variantLabel(a), onClick: () => this.act(a) })),
-        });
-      }
-    }
-    this.submenu = { title, groups };
+    const buttons = list.map((a): MenuButton => {
+      if (list.length === 1) return { label: '사용하기', mark: !!this.lessonWant(), onClick: () => this.act(a) };
+      // 유닛만 고르는 카드 (그림자 표식): 어느 칸에 서 있는지 함께
+      const u = unitById(s, 'unit' in a ? a.unit! : '');
+      return { label: this.shortUnit(u), sub: `서 있는 칸: ${tileLabel(s, u.tile)}`, onClick: () => this.act(a) };
+    });
+    this.submenu = { title, groups: [{ buttons }] };
     this.refresh();
-    // 위치를 고르는 카드는 판의 칸을 눌러도 됨
-    const byTile = new Map(list.filter((a) => 'tile' in a && a.tile).map((a) => [(a as { tile: TileId }).tile, a]));
-    if (byTile.size) {
-      this.board.highlight([...byTile.keys()]);
-      this.tileChoice = (id) => byTile.has(id) && (this.act(byTile.get(id)!), true);
-    }
   }
 
-  private variantLabel(a: Action): string {
-    if ('steps' in a && a.steps !== undefined) return a.steps < 0 ? `뒤로${-a.steps}` : `${a.steps}칸`;
-    if ('tile' in a && a.tile) return a.tile;
-    if ('unit' in a && a.unit) return this.shortUnit(unitById(this.state, a.unit));
-    return '사용';
+  /** 칸 고르기 미리보기 [제안 2026-12-28]: 걸음마다 멈추는 칸, 놓는 자리마다 걸릴 확률. 판의 금빛 칸을 눌러도 됨 */
+  private openPicks(title: string, list: Action[], unit?: string): void {
+    const s = this.state;
+    const units = [...new Set(list.map((a) => ('unit' in a && a.unit) || ''))];
+    const first = this.rollPick && units.includes(this.rollPick) ? this.rollPick : units[0];
+    const at = unit ?? first;
+    const place = list.some((a) => 'tile' in a && a.tile);
+    const picks = picksFor(s, at, list.filter((a) => 'unit' in a && a.unit === at), (id) => this.board.worldPos(id));
+    const tiles = new Map(picks.flatMap((p) => p.tiles.map((t) => [t.tile, p] as const)));
+    const groups: MenuGroup[] = [{ grid: true, buttons: picks.map((p) => ({ label: p.label, sub: p.sub, color: p.action.type === 'ability' ? 0x6a4c93 : undefined, onClick: () => this.act(p.action) })) }];
+    if (units.length > 1) {
+      const next = units[(units.indexOf(at) + 1) % units.length];
+      groups.push({ buttons: [{ label: `${this.shortUnit(unitById(s, next))} 고르기`, color: 0x1f6f94, onClick: () => this.openPicks(title, list, next) }] });
+    }
+    const note = place ? '퍼센트는 다음에 굴려 걸릴 확률이에요.' : '판의 금빛 칸을 눌러도 돼요.';
+    this.submenu = { title: `${title}. ${note}`, groups, picking: { unit: at, tiles } };
+    this.refresh();
+  }
+
+  /** 「취소」와 휴대폰 뒤로 단추 */
+  private cancelSubmenu(): void {
+    this.closeSubmenu();
+    this.refresh();
+  }
+
+  private closeSubmenu(): void {
+    this.submenu = null;
+    if (this.pickZoom !== null && this.pickZoom !== this.board.zoomLevel) this.board.setZoom(this.pickZoom);
+    this.pickZoom = null;
   }
 
   private shortUnit(u: UnitState): string {
@@ -2435,6 +2468,8 @@ interface MenuView {
   markCard?: ItemId;
   highlight: TileId[];
   tileChoice: ((id: TileId) => boolean) | null;
+  /** 칸을 고르는 중인 유닛 */
+  picking?: string;
 }
 
 /** 플레이어에게 걸린 효과 이름 (아이템 카드 이름) */

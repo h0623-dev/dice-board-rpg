@@ -1,5 +1,5 @@
 import { GameObjects, Input, Scene } from 'phaser';
-import { TILE_NAMES, chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
+import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
@@ -755,22 +755,23 @@ export class BoardView {
     this.highlightTween = this.scene.tweens.add({ targets: g, alpha: 0.3, duration: 520, yoyo: true, repeat: -1 });
   }
 
-  /** 닿는 칸 [제안 2026-12-28]: 멈출 수 있는 칸마다 확률. 빈 목록이면 지움 */
-  showReach(tiles: readonly { tile: TileId; label: string; chance: number }[]): void {
+  /** 닿는 칸 [제안 2026-12-28]: 멈출 수 있는 칸마다 확률 (파랑). pick이면 눌러서 고르는 칸 (금빛). 빈 목록이면 지움 */
+  showReach(tiles: readonly { tile: TileId; label: string; chance: number }[], pick = false): void {
+    const [fill, dark, line, edge] = pick ? [0xffc21f, 0x4a2b08, 0xffdf6b, 0xffe9a8] : [0x36c3ff, 0x0b3550, 0x8fe3ff, 0xbdf0ff];
     this.reachLayer.removeAll(true);
     const u = this.layout.unit;
     const g = this.reachPads.clear();
     for (const t of tiles) {
       const p = this.layout.pos[t.tile];
       // 자주 멈추는 칸일수록 진하게
-      g.fillStyle(0x36c3ff, 0.08 + 0.3 * Math.min(1, t.chance * 2)).fillPoints(this.hexPoints(p.x, p.y, u * 0.56), true);
-      g.lineStyle(7, 0x0b3550, 0.9).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
-      g.lineStyle(4, 0x8fe3ff, 1).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
+      g.fillStyle(fill, 0.08 + 0.3 * Math.min(1, t.chance * 2)).fillPoints(this.hexPoints(p.x, p.y, u * 0.56), true);
+      g.lineStyle(7, dark, 0.9).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
+      g.lineStyle(4, line, 1).strokePoints(this.hexPoints(p.x, p.y, u * 0.55), true);
       const label = text(this.scene, 0, 0, t.label, 21, '#ffffff', { fontStyle: '900' }).setOrigin(0.5);
       const [w, h] = [label.width + 14, label.height + 4];
       const plate = this.scene.add.graphics();
-      plate.fillStyle(0x0b3550, 0.94).fillRoundedRect(-w / 2, -h / 2, w, h, 9);
-      plate.lineStyle(2, 0xbdf0ff, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 9);
+      plate.fillStyle(dark, 0.94).fillRoundedRect(-w / 2, -h / 2, w, h, 9);
+      plate.lineStyle(2, edge, 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 9);
       this.reachLayer.add(this.scene.add.container(p.x, p.y + u * this.layout.squash * 0.3, [plate, label]));
     }
     this.sizeReach();
@@ -785,10 +786,6 @@ export class BoardView {
   /** 「전체 보기」 단추 바로 오른쪽 자리 */
   get besideZoom(): { x: number; y: number } {
     return { x: this.mini.zoomBtn.x + 120, y: this.mini.zoomBtn.y };
-  }
-
-  tileName(s: GameState, id: TileId): string {
-    return `${id} ${TILE_NAMES[kindAt(s, id)]}`;
   }
 
   /** 관문 칸이면 도착 칸 id */

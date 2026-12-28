@@ -20,10 +20,12 @@ export interface MenuButton {
   mark?: boolean;
 }
 
-/** 버튼 묶음 (칸 수·대상 고르기는 작은 버튼 여러 개) */
+/** 버튼 묶음 */
 export interface MenuGroup {
-  title?: string;
-  compact?: boolean;
+  /** 칸 고르기: 이름과 작은 글이 붙은 단추를 네 칸씩 */
+  grid?: boolean;
+  /** 몇 개든 한 줄에 둘씩 */
+  pair?: boolean;
   buttons: MenuButton[];
 }
 
@@ -39,6 +41,8 @@ export interface DockModel {
   /** 「배우기」에서 눌러 볼 카드 */
   markCard?: ItemId;
   onUnit: (unitId: string) => void;
+  /** 칸을 고르는 중: 이 유닛만 보이고 손패 대신 단추에 자리를 줌 */
+  picking?: string;
 }
 
 /** 카드 때 색 (타이틀 단추처럼 밝게): 턴 초록, 전투 전 파랑, 전투 후 빨강 */
@@ -74,10 +78,18 @@ export class Dock {
     let y = 10;
 
     // 내 체스맨: 두 개씩 한 줄
-    const units = unitsOf(s, m.viewer);
+    const units = unitsOf(s, m.viewer).filter((u) => !m.picking || u.id === m.picking);
     const uw = (w - 24) / 2;
     units.forEach((u, i) => this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), y + Math.floor(i / 2) * 76, uw, () => m.onUnit(u.id)));
     y += Math.max(1, Math.ceil(units.length / 2)) * 76 + 2;
+
+    if (m.picking) {
+      // 안내는 유닛 오른쪽 빈자리에
+      const x = uw + 26;
+      const hint = text(this.scene, x, 12, m.hint, 18, COLOR.paperAccent, { wordWrap: { width: w - x - 10, useAdvancedWrap: true } });
+      this.add(hint);
+      return this.renderButtons(m.groups, Math.max(y + 4, 12 + hint.height + 8), null);
+    }
 
     // 손패 (최대 5장) + 오른쪽에 안내
     const viewer = s.players[m.viewer];
@@ -91,31 +103,31 @@ export class Dock {
     const hint = text(this.scene, hintX, y + 2, m.hint, 19, COLOR.paperAccent, { wordWrap: { width: hintW, useAdvancedWrap: true } });
     this.add(hint);
     y += Math.max(viewer.hand.length ? CARD.h : 30, hint.height) + 10;
+    this.renderButtons(m.groups, y, mark);
+  }
 
-    // 행동 단추
+  /** 행동 단추 */
+  private renderButtons(groups: readonly MenuGroup[], top: number, mark: Rect | null): void {
+    const w = this.rect.w;
+    let y = top;
     const bottom = this.rect.h - 10;
-    for (const g of m.groups) {
-      if (g.title) {
-        this.add(text(this.scene, 10, y, g.title, 18, COLOR.paperMuted, { fontStyle: 'bold' }));
-        y += 22;
-      }
-      if (g.compact) {
-        let x = 8;
-        for (const b of g.buttons) {
-          const bw = Math.max(72, b.label.length * 19 + 28);
-          if (x + bw > w - 8) {
-            x = 8;
-            y += 62;
-          }
-          this.add(button(this.scene, x, y, b.label, b.onClick, { w: bw, h: 56, color: b.color, align: 'center', size: 21 }));
-          if (b.mark) mark = { x, y, w: bw, h: 56 };
-          x += bw + 6;
-        }
-        y += 64;
+    for (const g of groups) {
+      if (g.grid) {
+        // 뒤에 올 단추 한 줄(취소)을 남기고 높이를 맞춤
+        const cols = g.buttons.length > 16 ? 5 : 4;
+        const rows = Math.ceil(g.buttons.length / cols);
+        const bw = (w - 16 - (cols - 1) * 6) / cols;
+        const h = Math.max(50, Math.min(72, Math.floor((bottom - 66 - y) / rows) - 6));
+        g.buttons.forEach((b, i) => {
+          const c = button(this.scene, 8 + (i % cols) * (bw + 6), y + Math.floor(i / cols) * (h + 6), b.label, b.onClick, { w: bw, h, color: b.color, align: 'center', size: 21, labelY: Math.round(h * 0.32) });
+          c.add(fitText(text(this.scene, bw / 2, Math.round(h * 0.72), b.sub ?? '', 17, '#ffffff', { fontStyle: '700', stroke: '#1a1009', strokeThickness: 3 }).setOrigin(0.5), bw - 12, 14));
+          this.add(c);
+        });
+        y += rows * (h + 6);
       } else {
         // 넓은 단추. 자리가 모자라거나 3개 이상이면 두 칸씩
         const room = Math.max(1, Math.floor((bottom - y + 6) / 66));
-        const cols = g.buttons.length > room || g.buttons.length >= 3 ? 2 : 1;
+        const cols = g.pair || g.buttons.length > room || g.buttons.length >= 3 ? 2 : 1;
         const bw = cols === 2 ? (w - 22) / 2 : w - 16;
         const rows = Array.from({ length: Math.ceil(g.buttons.length / cols) }, (_, r) => g.buttons.slice(r * cols, (r + 1) * cols));
         // 미리 셈이 붙은 줄은 단추를 높임. 다 넣을 자리가 없으면 모두 원래 높이로 (이름만)

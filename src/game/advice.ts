@@ -1,6 +1,6 @@
 // 봇에게 물어보기 [제안] (2026-12-17): 보통 실력 봇이라면 지금 무엇을 할지 한 줄로.
 // 판 메뉴에서 내 차례일 때만. 행동은 대신 내지 않음.
-import { TILE_NAMES, botAction, branchPreview, chessman, itemName, josa, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitLabel, type Action, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
+import { TILE_NAMES, allied, botAction, branchPreview, chessman, itemName, josa, keeperAt, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitById, unitLabel, unitsAt, type Action, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
 
 /** 행동 하나를 한국어 한 줄로 */
 export function actionText(s: GameState, a: Action): string {
@@ -55,6 +55,19 @@ export function postText(f: PostForecast, side: Side): string {
   if (win && f.keeper) return `${no}${mine} 대 ${foe} 이겨요 · 수문장을 쓰러뜨려요`;
   const who = win ? '상대' : '나';
   return `${no}${mine} 대 ${foe} ${win ? '이겨요' : '져요'} · ${who} ${f.back === 'start' ? '출발점으로' : `${f.back}칸 뒤로`}`;
+}
+
+/** 이 칸에 멈추면 무엇이 있나 (칸 고르기 단추) [제안 2026-12-28]. 차례는 엔진과 같게: 도착 → 수문장 → 화약 → 칸 효과·상대 */
+export function landText(s: GameState, unitId: string, tile: TileId): string {
+  const u = unitById(s, unitId);
+  const kind = kindAt(s, tile);
+  if (kind === 'goal') return '도착!';
+  if (keeperAt(s, tile)) return '수문장과 전투';
+  if (s.bombs.includes(tile)) return '화약! 출발점으로';
+  // 누가 밟아 정해진 수수께끼는 무엇인지 적음
+  const known = kind === 'mystery' ? s.mysteries[tile] : undefined;
+  const foe = tile !== s.map.start && !s.noBattle && unitsAt(s, tile).some((o) => o.id !== u.id && !allied(s, o.owner, u.owner));
+  return `${known ? `${TILE_NAMES[known]} (수수께끼)` : TILE_NAMES[kind]}${foe ? ' · 상대' : ''}`;
 }
 
 /** 갈림길 단추 글: 「보물상자 쪽 → 3칸째 행운에 멈춤 · 남은 9칸」 */
