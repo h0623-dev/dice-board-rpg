@@ -178,6 +178,25 @@ export function storeTipsSeen(seen: Set<string>): void {
   }
 }
 
+const LESSON_KEY = 'dbr-lesson';
+
+/** 「배우기」를 마쳤나 (이 기기에만) [제안 2026-12-28] */
+export function loadLessonDone(): boolean {
+  try {
+    return localStorage.getItem(LESSON_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function storeLessonDone(): void {
+  try {
+    localStorage.setItem(LESSON_KEY, '1');
+  } catch {
+    /* 저장이 막힌 브라우저 */
+  }
+}
+
 const PUZZLE_KEY = 'dbr-puzzles';
 
 /** 「한 수 문제」에서 처음 고른 수 (이 기기에만) [제안 2026-12-28] */

@@ -1,4 +1,4 @@
-import { GameObjects, Scene } from 'phaser';
+import { GameObjects, Geom, Scene, type Types } from 'phaser';
 import { COLOR, text } from './theme';
 
 /**
@@ -100,6 +100,11 @@ export function drum(scene: Scene, r: number): { parts: GameObjects.GameObject[]
   g.fillStyle(0xf1e4c4, 1).fillEllipse(0, -r * 0.12, r * 1.84, r * 1.06);
   const tassels = [-1, 1].map((s) => scene.add.rectangle(s * (r + 4), r * 0.35, 7, 22, 0xd2462f).setStrokeStyle(1, COLOR.outline));
   return { parts: [g, ...tassels, hit], hit };
+}
+
+/** 북 단추의 누르는 자리: 북 아래 걸친 「굴리기」 글자를 눌러도 듣게 북보다 넓은 동그라미 */
+export function drumPress(hit: GameObjects.Arc): Types.Input.InputConfiguration {
+  return { hitArea: new Geom.Circle(hit.width / 2, hit.height / 2, hit.radius * 1.4), hitAreaCallback: Geom.Circle.Contains, useHandCursor: true };
 }
 
 /** 밀랍 인장 + 가운데 글자 (승리·패배). color = 기사단 색 */

@@ -15,6 +15,7 @@
     "map-guide": "vite-node scripts/map-guide.ts",
     "font-chars": "vite-node scripts/font-chars.ts",
     "puzzles": "vite-node scripts/puzzles.ts",
+    "lesson": "vite-node scripts/lesson.ts",
     "server:dev": "wrangler dev -c server/wrangler.toml --port 8787",
     "server:deploy": "wrangler deploy -c server/wrangler.toml"
   },

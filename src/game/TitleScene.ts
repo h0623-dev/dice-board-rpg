@@ -4,12 +4,13 @@ import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
 import { DEFAULT_ROOM, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, resumeState, weekKey, type UnitConfig } from '../rules';
-import { loadOngoing, loadSave, storeOngoing } from './save';
+import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
 import { loadPuzzleItems, puzzleListPanel } from './puzzles';
+import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
@@ -50,7 +51,7 @@ export class TitleScene extends Scene {
     super('title');
   }
 
-  create(data?: { puzzles?: boolean }): void {
+  create(data?: { puzzles?: boolean; lesson?: boolean }): void {
     const { width, height } = this.scale;
     // 처음 실행: 프롤로그와 이름 적기부터
     if (!loadSave().prologueSeen) {
@@ -76,6 +77,10 @@ export class TitleScene extends Scene {
       if (data?.puzzles) {
         data.puzzles = false;
         void this.openPuzzles();
+      }
+      if (data?.lesson) {
+        data.lesson = false;
+        this.openLesson();
       }
     });
   }
@@ -148,6 +153,9 @@ export class TitleScene extends Scene {
         color: 0x8a5a1c,
       });
     }
+    // 배우기 [제안 2026-12-28]: 아직 배우지 않았고 판을 몇 번 안 한 사람에게만 (규칙 안내에서는 언제나)
+    else if (!loadLessonDone() && loadSave().games < 3)
+      button(this, 100, by - 160, '처음이세요? 배우기 · 3분', () => this.openLesson(), { w: 520, h: 64, size: 23, align: 'center', color: 0x2f8a4a });
     // 온라인 대전: 대기실 (방 목록·채팅)
     // 하던 온라인 판이 있으면 그 판으로 돌아가기 (자리는 판이 끝날 때까지 서버에 남음)
     const rejoin = serverUrl() ? loadRejoin() : null;
@@ -225,14 +233,22 @@ export class TitleScene extends Scene {
     this.tipLine(by - 268);
   }
 
+  private openLesson(): void {
+    this.afterAssets(() => void startLesson(this).catch(() => this.failNote('배우기를 받지 못했어요. 인터넷을 확인해 주세요')));
+  }
+
   private async openPuzzles(): Promise<void> {
     try {
       const list = await loadPuzzleItems();
       if (this.scene.isActive()) puzzleListPanel(this, list, () => undefined);
     } catch {
-      const note = text(this, this.scale.width / 2, this.scale.height - 90, '문제를 받지 못했어요. 인터넷을 확인해 주세요', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(60);
-      this.time.delayedCall(3000, () => note.destroy());
+      this.failNote('문제를 받지 못했어요. 인터넷을 확인해 주세요');
     }
+  }
+
+  private failNote(msg: string): void {
+    const note = text(this, this.scale.width / 2, this.scale.height - 90, msg, 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(60);
+    this.time.delayedCall(3000, () => note.destroy());
   }
 
   /** 알아 두면 좋은 것 [제안]: 들어올 때마다 다음 줄, 누르면 또 다음 줄 */

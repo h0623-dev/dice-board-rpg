@@ -4,7 +4,7 @@ import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { haptics } from '../device';
-import { drum, ribbon, waxSeal } from '../chrome';
+import { drum, drumPress, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, pillLabel, text, onPress } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
@@ -349,7 +349,7 @@ export class BattleStage {
       if (this.manual && !this.autoPress) {
         this.say('굴리기 단추를 누르세요');
         this.waitingPress = go;
-        btn.disc.setInteractive({ useHandCursor: true }).once('pointerup', go);
+        btn.disc.setInteractive(drumPress(btn.disc)).once('pointerup', go);
       } else this.scene.time.delayedCall(550 / speed, go);
     });
   }

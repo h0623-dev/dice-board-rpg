@@ -41,6 +41,8 @@ export class GuideScene extends Scene {
     onBack(this, () => this.close());
     button(this, 12, 12, this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 160, 38, '규칙 안내', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    // 배우기 [제안 2026-12-28]: 판 도중에 열었을 때는 빼고
+    if (!this.from) button(this, W - 172, 12, '배우기 ▶', () => this.scene.start('title', { lesson: true }), { w: 160, h: 52, color: 0x2f8a4a, align: 'center', size: 20 }).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
     this.drawTabs();
     this.draw();

@@ -103,11 +103,13 @@ import { sfx } from './sfx';
 import { haptics, keepScreenOn, shareText } from './device';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
-import { drum, leather, orderName, parchment, ribbon } from './chrome';
+import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
 import { practicePanel } from './practicePanel';
 import { reviewPanel } from './reviewPanel';
+import { lessonBox, lessonIntro, lessonOutro } from './lesson';
+import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
@@ -137,7 +139,7 @@ export interface FieldData {
   /** 다시보기를 열면서 이 자리의 되짚기 창도 엶 */
   replayReview?: number;
   /** 직접 해 보기 [제안 2026-12-28]: 이 기록의 at수 뒤부터 이어서 두는 연습 판 (등유·연대기·이어 하기에 남기지 않음) */
-  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome']; /** 「한 수 문제」: 첫 수를 두면 답을 보여 줌 */ puzzle?: { index: number; total: number }; /** 되짚기에서 왔으면 그때 보던 자리 (돌아가면 창을 다시 엶) */ review?: number };
+  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome']; /** 「한 수 문제」: 첫 수를 두면 답을 보여 줌 */ puzzle?: { index: number; total: number }; /** 되짚기에서 왔으면 그때 보던 자리 (돌아가면 창을 다시 엶) */ review?: number; /** 「배우기」: 기록에 담긴 데까지는 정해 둔 수를 하나씩 눌러 봄 */ lesson?: true };
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -149,6 +151,8 @@ export interface FieldData {
   /** 온라인 대전: 판 설정과 행동은 지금 방 연결(online.room)에서 받음 */
   online?: true;
 }
+
+const sameAction = (a: Action, b: Action): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 const SLOT_NAMES = { attack: '공격', defense: '방어', intellect: '지원' };
 
@@ -243,6 +247,9 @@ export class FieldScene extends Scene {
   private answering = false;
   private answerShown = false;
   private puzzleTag: GameObjects.Text | null = null;
+  /** 「배우기」에서 정해 둔 데까지 마침 */
+  private lessonOver = false;
+  private rollMark!: GameObjects.Container;
   /** 어려운 봇이 한 수를 셈하는 중 */
   private thinking = false;
   private autoQueued = false;
@@ -331,6 +338,7 @@ export class FieldScene extends Scene {
     this.lead = [];
     this.answering = !!data.practice?.puzzle;
     this.answerShown = false;
+    this.lessonOver = false;
   }
 
   create(): void {
@@ -365,7 +373,8 @@ export class FieldScene extends Scene {
       state = replayStateAt(practice.record, lead);
       this.actions = practice.record.actions.slice(0, lead);
       const seat = state.players[this.data0.humans[0]]?.name ?? '';
-      if (practice.puzzle) events.push({ type: 'setup', text: `문제 장면: ${state.turn.number}턴, ${seat} 자리에서 고릅니다` });
+      if (practice.lesson) events.push({ type: 'setup', text: '배우기 판을 시작합니다' });
+      else if (practice.puzzle) events.push({ type: 'setup', text: `문제 장면: ${state.turn.number}턴, ${seat} 자리에서 고릅니다` });
       else events.push({ type: 'setup', text: `연습 판: ${practice.at > 0 ? `${state.turn.number}턴 장면부터` : '처음부터'} ${seat} 자리로 둡니다` });
     }
     // 온라인: 이미 지난 행동을 소리 없이 돌려 지금 자리까지
@@ -422,7 +431,7 @@ export class FieldScene extends Scene {
 
     for (const e of events) this.log(e);
     this.board.sync(state);
-    if (practice) this.drawPracticeTag();
+    if (practice && !practice.lesson) this.drawPracticeTag();
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
@@ -431,6 +440,11 @@ export class FieldScene extends Scene {
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
       this.showChapter(() => this.refresh());
+    } else if (practice?.lesson) {
+      this.renderPanel({ ...this.waitingMenu(null), hint: '' });
+      this.drawTurnPill();
+      this.playerBar.render(state, this.humans, this.flagCuts());
+      lessonIntro(this, () => this.refresh());
     } else {
       this.refresh();
       // 이 맵 내 기록 [제안]: 사람이 있는 새 판이면 시작할 때 한 번
@@ -596,9 +610,9 @@ export class FieldScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, practice ? (practice.puzzle ? '연습을 그만두고 문제 목록으로 갈까요?' : '연습을 그만두고 다시보기로 돌아갈까요?') : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, practice ? (practice.lesson ? '배우기를 그만두고 처음 화면으로 갈까요?' : practice.puzzle ? '연습을 그만두고 문제 목록으로 갈까요?' : '연습을 그만두고 다시보기로 돌아갈까요?') : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? (practice.puzzle ? '문제 목록으로' : '다시보기로') : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? this.practiceHome() : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
   }
@@ -641,10 +655,53 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 연습 판을 떠나는 단추 글 */
+  private practiceHome(): string {
+    const p = this.data0.practice;
+    return p?.lesson ? '처음으로' : p?.puzzle ? '문제 목록으로' : '다시보기로';
+  }
+
+  /** 「배우기」에서 지금 내가 눌러 볼 수. 정해 둔 데까지 마쳤거나 내 차례가 아니면 null */
+  private lessonWant(): Action | null {
+    const p = this.data0.practice;
+    const who = this.pendingPlayer();
+    return p?.lesson && who !== null && this.humans.has(who) ? (p.record.actions[this.actions.length] ?? null) : null;
+  }
+
+  /** 「배우기」에서 정해 둔 데까지 아직 가는 중인가 */
+  private inLesson(): boolean {
+    const p = this.data0.practice;
+    return !!p?.lesson && this.actions.length < p.record.actions.length;
+  }
+
+  /** 「배우기」 단계 설명과 표시. 마쳤으면 한 번 알리고 마음대로 두게 함 */
+  private guideLesson(): void {
+    const want = this.lessonWant();
+    this.closeTip();
+    this.rollMark.setVisible(want?.type === 'roll');
+    if (want) {
+      // 지금까지 내가 둔 수가 몇 번째인지 = 단계
+      const { record } = this.data0.practice!;
+      let st = createGame(this.config).state;
+      let index = 0;
+      for (const a of record.actions.slice(0, this.actions.length)) {
+        if (st.pending.kind !== 'over' && this.humans.has(st.pending.player)) index += 1;
+        st = applyAction(st, a).state;
+      }
+      this.tipBox = lessonBox(this, this.BOARD.x + 12, this.BOARD.y + 12, this.BOARD.w - 24, index, !!this.submenu);
+    } else if (!this.lessonOver) {
+      this.lessonOver = true;
+      // 배우기에서 다룬 도움말은 첫 판에서 또 띄우지 않음
+      storeTipsSeen(new Set([...loadTipsSeen(), ...Object.keys(TIPS)]));
+      lessonOutro(this, playerDistance(this.state, this.data0.humans[0]), () => this.drawPracticeTag(), () => this.scene.start('title'));
+    }
+  }
+
   /** 연습 판에서 보던 다시보기로 (시작한 장면에 멈춘 채). 문제였으면 문제 목록으로 */
   private backToReplay(): void {
     const p = this.data0.practice;
-    if (p?.puzzle) this.scene.start('title', { puzzles: true });
+    if (p?.lesson) this.scene.start('title');
+    else if (p?.puzzle) this.scene.start('title', { puzzles: true });
     else if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home, replayReview: p.review } satisfies FieldData);
   }
 
@@ -798,7 +855,7 @@ export class FieldScene extends Scene {
       // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
       [this.overlay.alwaysFast ? '전투 보통으로 보기' : `전투 늘 빠르게 (×${BATTLE_BOOST})`, () => this.setAlwaysFast(!this.overlay.alwaysFast)],
       ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
-      ...(this.humans.size > 0 && !this.data0.replay && !this.answering ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
+      ...(this.humans.size > 0 && !this.data0.replay && !this.answering && !this.inLesson() ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
       ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
@@ -806,7 +863,7 @@ export class FieldScene extends Scene {
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내', () => this.openGuide()],
-      [this.data0.practice ? (this.data0.practice.puzzle ? '문제 목록으로' : '다시보기로') : '처음 화면으로', () => this.confirmLeave()],
+      [this.data0.practice ? this.practiceHome() : '처음 화면으로', () => this.confirmLeave()],
     ];
     const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
     items.forEach(([label, run], i) =>
@@ -847,7 +904,7 @@ export class FieldScene extends Scene {
     const label = pillLabel(this, 0, 52, '굴리기', 18);
     const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
     this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
-    onPress(disc.setInteractive({ useHandCursor: true }), () => {
+    onPress(disc.setInteractive(drumPress(disc)), () => {
       const a = this.rollAction;
       if (!a || this.busy) return;
       this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
@@ -856,11 +913,13 @@ export class FieldScene extends Scene {
       this.act(a);
     });
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
+    this.rollMark = pointer(this, x - 56, y - 56, 112, 112, 56).setDepth(311).setVisible(false);
   }
 
   private updateRollButton(a: Action | null, unitLabel: string): void {
     this.rollAction = a;
     this.rollBtn.setVisible(a !== null);
+    if (!a) this.rollMark.setVisible(false);
     (this.rollBtn.getAt(this.rollBtn.length - 1) as GameObjects.Text).setText(unitLabel).setVisible(unitLabel !== '');
   }
 
@@ -1180,7 +1239,9 @@ export class FieldScene extends Scene {
   }
 
   private toast(value: string, hold = 2200, color: string = COLOR.ink): void {
-    const t = text(this, this.BOARD.x + this.BOARD.w / 2, this.BOARD.y + 24, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
+    // 위쪽 설명 상자가 떠 있으면 그 아래에
+    const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : this.BOARD.y + 24;
+    const t = text(this, this.BOARD.x + this.BOARD.w / 2, y, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
     this.tweens.add({ targets: t, alpha: 0, delay: hold, duration: 300, onComplete: () => t.destroy() });
@@ -1243,6 +1304,8 @@ export class FieldScene extends Scene {
     }
     const ready = human && !this.busy && !this.handoff && !this.netWait;
     const view = ready ? this.humanMenu() : this.waitingMenu(who);
+    // 배우기에서는 위쪽 상자가 안내하므로 아래 글은 비움 (화살표에 가리지 않게)
+    if (ready && this.lessonWant()) view.hint = '';
     this.renderPanel(view);
     this.playerBar.render(s, this.humans, this.flagCuts());
     this.drawTurnPill();
@@ -1255,7 +1318,8 @@ export class FieldScene extends Scene {
     if (ready && this.auto) this.queueAuto();
     else if (ready) this.startClock();
     else this.stopClock();
-    if (ready && !this.auto) this.maybeTip();
+    if (ready && !this.auto && this.data0.practice?.lesson) this.guideLesson();
+    else if (ready && !this.auto) this.maybeTip();
     if (s.pending.kind === 'over') void this.endWithFlag();
     else if (this.net) this.pumpNet();
     else if (!human && !this.busy) this.time.delayedCall(450 / this.speed, () => {
@@ -1289,7 +1353,7 @@ export class FieldScene extends Scene {
   /** 봇에게 물어볼 수 있나: 사람이 두는 판의 내 차례 (다시보기·자동 진행 중 빼고) */
   private canAsk(): boolean {
     const pd = this.state.pending;
-    return !this.data0.replay && !this.answering && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
+    return !this.data0.replay && !this.answering && !this.inLesson() && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
   }
 
   /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
@@ -1322,7 +1386,7 @@ export class FieldScene extends Scene {
 
   /** 한 수 무르기 [제안]: 사람이 있고 오늘의 도전·다시보기가 아닌 판, 사람이 고른 적이 있을 때 */
   private canUndo(): boolean {
-    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy || this.net) return false;
+    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy || this.net || this.inLesson()) return false;
     if (this.state.pending.kind === 'over') return false;
     return this.lastHumanIndex() >= 0;
   }
@@ -1332,7 +1396,8 @@ export class FieldScene extends Scene {
     let st = createGame(this.config).state;
     let last = -1;
     // 연습 판은 시작한 장면보다 앞으로는 무르지 않음
-    const from = this.data0.practice?.at ?? 0;
+    const p0 = this.data0.practice;
+    const from = p0?.lesson ? p0.record.actions.length : (p0?.at ?? 0);
     this.actions.forEach((a, i) => {
       const p = st.pending;
       if (i >= from && p.kind !== 'over' && this.humans.has(p.player)) last = i;
@@ -1391,7 +1456,8 @@ export class FieldScene extends Scene {
   /** 봇 차례의 다음 행동. 다시보기면 기록에서 차례로 (기록이 끝나면 멈춤) */
   private nextAction(): Action | null {
     const r = this.data0.replay;
-    if (!r) return botActionFor(this.data0.botLevel)(this.state);
+    // 배우기는 상대 수도 정해 둔 대로
+    if (!r) return (this.data0.practice?.lesson && this.data0.practice.record.actions[this.actions.length]) || botActionFor(this.data0.botLevel)(this.state);
     // 끝으로 건너뛰기: 마지막 하나 앞까지는 연출 없이 바로, 마지막 행동만 보여 줌 (깃발·결과 창)
     if (this.skipReplay && this.replayAt < r.actions.length - 1) {
       let st = this.state;
@@ -1541,6 +1607,8 @@ export class FieldScene extends Scene {
   private syncRollButton(human: boolean): void {
     const s = this.state;
     if (!human || this.busy || this.submenu || s.pending.kind !== 'turn') return this.updateRollButton(null, '');
+    const want = this.lessonWant();
+    if (want && want.type !== 'roll') return this.updateRollButton(null, '');
     const rolls = legalActions(s).filter((a): a is Extract<Action, { type: 'roll' }> => a.type === 'roll');
     if (rolls.length === 0) return this.updateRollButton(null, '');
     const u = unitById(s, rolls[0].unit);
@@ -1575,6 +1643,7 @@ export class FieldScene extends Scene {
         else this.toast(`「${itemName(id)}」 ${item(id).summary}${item(id).timing === 'turn' ? '' : ' (전투 중에 사용)'}`);
       },
       onUnit: (id) => this.showUnit(id),
+      markCard: view.markCard,
     });
   }
 
@@ -1583,6 +1652,12 @@ export class FieldScene extends Scene {
     this.submenu = null;
     this.closePopup();
     if (this.answering) return void this.answerPuzzle(a);
+    // 배우기: 가리킨 것과 다른 것을 눌렀으면 두지 않고 다시 알려 줌
+    const want = this.lessonWant();
+    if (want && !sameAction(a, want)) {
+      this.refresh();
+      return this.toast('지금은 금빛으로 반짝이는 것을 눌러 보세요', 2200, COLOR.gold);
+    }
     // 온라인: 서버에 보내고, 서버가 돌려준 행동을 받아 돌림
     if (this.net) {
       this.netWait = true;
@@ -1744,7 +1819,10 @@ export class FieldScene extends Scene {
       view.groups = [...this.submenu.groups, { buttons: [cancel] }];
       return view;
     }
-    const acts = legalActions(s);
+    // 배우기: 차례 시작에는 지금 배우는 것만 보여 줌
+    const want = this.lessonWant();
+    const acts = want && p.kind === 'turn' ? [want] : legalActions(s);
+    if (want?.type === 'item') view.markCard = want.item;
     switch (p.kind) {
       case 'turn': {
         view.hint = '주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.';
@@ -1759,7 +1837,7 @@ export class FieldScene extends Scene {
           const def = chessman(a.chessman);
           const ab = abilityText(def);
           const label = `✦ ${personalName(def.name)} 「${ab.name}」`;
-          buttons.push({ label, color: 0x6a4c93, onClick: () => this.openSubmenu(`${personalName(def.name)} 어빌리티 「${ab.name}」 — ${ab.summary}`, list) });
+          buttons.push({ label, color: 0x6a4c93, mark: !!want, onClick: () => this.openSubmenu(`${personalName(def.name)} 어빌리티 「${ab.name}」 — ${ab.summary}`, list) });
         }
         for (const [, list] of groupBy(acts.filter((a) => a.type === 'merge'), (a) => `${a.unit}|${a.into}`)) {
           const a = list[0] as Extract<Action, { type: 'merge' }>;
@@ -1773,10 +1851,10 @@ export class FieldScene extends Scene {
       }
       case 'branch':
         view.hint = '갈림길 — 갈 길을 고르세요 (판의 노란 칸을 눌러도 돼요)';
-        view.highlight = p.options;
+        view.highlight = want?.type === 'branch' ? [want.tile] : p.options;
         view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
         // 갈림길 미리보기 [제안]: 남은 걸음으로 그 길을 가면 어디서 멈추나
-        view.groups = [{ buttons: p.options.map((tile) => ({ label: branchText(s, tile), onClick: () => this.act({ type: 'branch', tile }) })) }];
+        view.groups = [{ buttons: p.options.map((tile) => ({ label: branchText(s, tile), mark: want?.type === 'branch' && want.tile === tile, onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
         view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';
@@ -1784,7 +1862,7 @@ export class FieldScene extends Scene {
         view.groups = [
           {
             buttons: [
-              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}${this.chanceText(p.unit, target)}`, color: 0xb23a48, onClick: () => this.act({ type: 'attack', target }) })),
+              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}${this.chanceText(p.unit, target)}`, color: 0xb23a48, mark: want?.type === 'attack' && want.target?.id === target.id, onClick: () => this.act({ type: 'attack', target }) })),
               { label: '싸우지 않음', color: COLOR.subtle, onClick: () => this.act({ type: 'attack', target: null }) },
             ],
           },
@@ -1796,7 +1874,7 @@ export class FieldScene extends Scene {
         view.groups = [
           {
             buttons: [
-              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기`, color: 0x7a2e55, onClick: () => this.act({ type: 'card', item: id }) })),
+              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기`, color: 0x7a2e55, mark: want?.type === 'card' && want.item === id, onClick: () => this.act({ type: 'card', item: id }) })),
               { label: '카드 안 씀', color: COLOR.subtle, onClick: () => this.act({ type: 'card', item: null }) },
             ],
           },
@@ -1812,7 +1890,7 @@ export class FieldScene extends Scene {
     const groups: MenuGroup[] = [];
     const needsChoice = list.length > 1;
     if (!needsChoice) {
-      groups.push({ buttons: [{ label: '사용하기', onClick: () => this.act(list[0]) }] });
+      groups.push({ buttons: [{ label: '사용하기', mark: !!this.lessonWant(), onClick: () => this.act(list[0]) }] });
     } else {
       for (const [unit, acts] of groupBy(list, (a) => ('unit' in a && a.unit) || '')) {
         const pick = list.some((a) => 'steps' in a || 'tile' in a);
@@ -2107,7 +2185,8 @@ export class FieldScene extends Scene {
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH + (series ? 64 : 0));
     const got = this.recordGame();
     const practice = this.data0.practice;
-    const was = practice ? replayRanks(practice.record) : null;
+    const lesson = !!practice?.lesson;
+    const was = practice && !lesson ? replayRanks(practice.record) : null;
     sfx.horn(this, true);
     haptics.buzz([80, 60, 160]);
     const [left, top] = [-bw / 2, -boxH / 2];
@@ -2124,7 +2203,7 @@ export class FieldScene extends Scene {
     parts.push(text(this, col.name, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
     parts.push(text(this, col.dist, hy, '남은 거리', 17, COLOR.muted).setOrigin(0.5));
     parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
-    parts.push(text(this, col.gp, hy, was ? '그때' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
+    parts.push(text(this, col.gp, hy, was ? '그때' : lesson ? '' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
     parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
     // 온라인: 다른 사람 줄에 친구 단추 (☆ 넣기 / ★ 빼기) [제안]
     const otherHumans = new Set(this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? []);
@@ -2141,10 +2220,10 @@ export class FieldScene extends Scene {
       if (other) friendBtns.push([y, r.name]);
       parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
-      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : lesson ? '' : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || was ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));
@@ -2177,6 +2256,9 @@ export class FieldScene extends Scene {
       const home = this.data0.replayHome ?? 'chronicle';
       const homeName = { title: '처음으로', chronicle: '연대기로', lobby: '대기방으로', 'online-room': '대기방으로' }[home];
       this.gameOver.add(button(this, left + 36 + bwid, by, homeName, () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    } else if (lesson) {
+      this.gameOver.add(button(this, left + 24, by, '첫 판 하러 가기', () => this.scene.start('lobby'), { w: bwid, h: 56, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 36 + bwid, by, '처음으로', () => this.backToReplay(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else if (practice) {
       // 연습 판: 같은 장면에서 다시 · 보던 다시보기로
       this.gameOver.add(button(this, left + 24, by, '그 장면부터 다시', () => this.scene.restart({ humans: this.data0.humans, practice } satisfies FieldData), { w: bwid, h: 56, align: 'center', size: 19 }));
@@ -2245,6 +2327,8 @@ interface MenuView {
   groups: MenuGroup[];
   /** 지금 낼 수 있는 손패 → 눌렀을 때 */
   cards: Map<ItemId, () => void>;
+  /** 「배우기」에서 눌러 볼 카드 */
+  markCard?: ItemId;
   highlight: TileId[];
   tileChoice: ((id: TileId) => boolean) | null;
 }

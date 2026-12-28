@@ -3,6 +3,7 @@ import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type It
 import { assetId } from '../assets';
 import type { Rect } from '../layout';
 import { parchment } from '../chrome';
+import { pointer } from '../pointer';
 import { chessmanFace } from '../portrait';
 import { COLOR, playerColor, SLOT_SHORT, button, fitText, hex, mix, personalName, text } from '../theme';
 
@@ -10,6 +11,8 @@ export interface MenuButton {
   label: string;
   onClick: () => void;
   color?: number;
+  /** 「배우기」에서 눌러 볼 단추 */
+  mark?: boolean;
 }
 
 /** 버튼 묶음 (칸 수·대상 고르기는 작은 버튼 여러 개) */
@@ -28,6 +31,8 @@ export interface DockModel {
   /** 손패 카드를 눌렀을 때 (사용 확인 창 등). 없으면 설명만 */
   onCard: (id: ItemId, playable: boolean) => void;
   playable: ReadonlySet<ItemId>;
+  /** 「배우기」에서 눌러 볼 카드 */
+  markCard?: ItemId;
   onUnit: (unitId: string) => void;
 }
 
@@ -56,6 +61,8 @@ export class Dock {
   render(m: DockModel): void {
     this.root.removeAll(true);
     const s = m.state;
+    // 표시는 다른 것에 가리지 않게 마지막에 얹음
+    let mark: Rect | null = null;
     const w = this.rect.w;
     let y = 10;
 
@@ -68,6 +75,8 @@ export class Dock {
     // 손패 (최대 5장) + 오른쪽에 안내
     const viewer = s.players[m.viewer];
     viewer.hand.forEach((id, i) => this.renderCard(id, 8 + i * (CARD.w + 6), y, m.playable.has(id), () => m.onCard(id, m.playable.has(id))));
+    const at = m.markCard ? viewer.hand.indexOf(m.markCard) : -1;
+    if (at >= 0) mark = { x: 8 + at * (CARD.w + 6), y, w: CARD.w, h: CARD.h };
     const handW = viewer.hand.length ? viewer.hand.length * (CARD.w + 6) + 6 : 0;
     if (!viewer.hand.length) this.add(text(this.scene, 12, y + 4, '손패 없음', 18, COLOR.paperMuted));
     const hintX = Math.max(handW + 8, viewer.hand.length ? 0 : 110);
@@ -92,6 +101,7 @@ export class Dock {
             y += 62;
           }
           this.add(button(this.scene, x, y, b.label, b.onClick, { w: bw, h: 56, color: b.color, align: 'center', size: 21 }));
+          if (b.mark) mark = { x, y, w: bw, h: 56 };
           x += bw + 6;
         }
         y += 64;
@@ -103,10 +113,12 @@ export class Dock {
         g.buttons.forEach((b, i) => {
           const [col, row] = [i % cols, Math.floor(i / cols)];
           this.add(button(this.scene, 8 + col * (bw + 6), y + row * 66, b.label, b.onClick, { w: bw, h: 60, color: b.color, size: cols === 2 ? 20 : 22, align: cols === 2 ? 'center' : 'left' }));
+          if (b.mark) mark = { x: 8 + col * (bw + 6), y: y + row * 66, w: bw, h: 60 };
         });
         y += Math.ceil(g.buttons.length / cols) * 66;
       }
     }
+    if (mark) this.add(pointer(this.scene, mark.x, mark.y, mark.w, mark.h));
   }
 
   private renderUnit(s: GameState, u: UnitState, x: number, y: number, w: number, onTap: () => void): void {
