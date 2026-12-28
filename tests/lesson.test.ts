@@ -47,11 +47,16 @@ describe('배우기 판', () => {
 
   it('가르치는 수가 나쁜 수가 아니고, 다 배운 자리가 이기기 쉬운 자리임', () => {
     for (const { state, action } of mine) {
-      const rate = (a: Action) => winRate(state, a, 0, 60, 5);
-      const best = Math.max(...legalActions(state).map(rate));
-      expect(best - rate(action)).toBeLessThan(0.1);
+      const legal = legalActions(state);
+      // 고를 것이 하나뿐이면 견줄 것이 없음
+      if (legal.length < 2) continue;
+      const rates = legal.map((a) => winRate(state, a, 0, 60, 5));
+      const mineAt = legal.findIndex((a) => JSON.stringify(a) === JSON.stringify(action));
+      expect(mineAt).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...rates) - rates[mineAt]).toBeLessThan(0.1);
     }
     expect(end.pending).toEqual({ kind: 'turn', player: 0 });
     expect(winRate(end, botAction(end), 0, 100, 9)).toBeGreaterThan(0.75);
-  });
+    // 판을 수백 번 돌리므로 느린 컴퓨터에서도 넉넉하게
+  }, 40000);
 });
