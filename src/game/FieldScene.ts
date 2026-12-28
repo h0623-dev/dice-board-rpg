@@ -23,7 +23,12 @@ import {
   STORY_MAPS,
   ROUND_LIMIT,
   packReplay,
+  practiceAt,
+  practiceLead,
+  practiceLine,
   replayConfig,
+  replayRanks,
+  replayStateAt,
   type OngoingGame,
   type ReplayRecord,
   ORDERS,
@@ -102,6 +107,7 @@ import { sharePanel } from './sharePanel';
 import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
+import { practicePanel } from './practicePanel';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
@@ -125,6 +131,10 @@ export interface FieldData {
   replayHome?: 'title' | 'chronicle' | 'lobby' | 'online-room';
   /** 다시보기를 이 행동 번호부터 (명장면 보기) [제안] */
   replayFrom?: number;
+  /** 다시보기를 멈춘 채로 시작 (연습 판에서 돌아왔을 때) */
+  replayHold?: boolean;
+  /** 직접 해 보기 [제안 2026-12-28]: 이 기록의 at수 뒤부터 이어서 두는 연습 판 (등유·연대기·이어 하기에 남기지 않음) */
+  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome'] };
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -224,6 +234,8 @@ export class FieldScene extends Scene {
   /** 판 중 채팅 창 (온라인) */
   /** 자동 진행 [제안]: 켜면 내 차례를 봇(보통 실력)이 대신 둠 */
   private auto = false;
+  /** 연습 판을 넘겨받기 전에 기록대로 보여 줄 수 (전투 도중에 시작할 때) */
+  private lead: Action[] = [];
   /** 어려운 봇이 한 수를 셈하는 중 */
   private thinking = false;
   private autoQueued = false;
@@ -271,12 +283,13 @@ export class FieldScene extends Scene {
     this.netSynced = -1;
     this.netChat = this.net?.chat.length ?? 0;
     if (g) data = { humans: g.you === null ? [] : [g.you], seed: g.seed, config: g.config, turnTime: g.turnTime, botLevel: g.botLevel, series: g.series };
+    if (data.practice) data = { humans: data.humans, seed: data.practice.record.seed, config: replayConfig(data.practice.record), practice: data.practice };
     const r = data.resume;
     this.resumeFrom = r ?? null;
-    this.fromLobby = r ? r.lobby : !!data.config && !data.daily;
+    this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice;
     this.data0 = r
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series };
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -290,7 +303,7 @@ export class FieldScene extends Scene {
     this.replayTag = null;
     this.skipBtn = null;
     this.skipReplay = false;
-    this.replayPaused = false;
+    this.replayPaused = !!data.replay && !!data.replayHold;
     this.replayStepOnce = false;
     this.replayBar = null;
     this.replayJump = null;
@@ -301,6 +314,12 @@ export class FieldScene extends Scene {
     this.focusKey = '';
     this.clock = null;
     this.clockFor = null;
+    // 앞 판에서 켜 둔 자동 진행이 표시 없이 이어지지 않게, 앞 판 기록의 보관 단추가 뜨지 않게
+    this.auto = false;
+    this.autoQueued = false;
+    this.autoTag = null;
+    this.recordedAt = '';
+    this.lead = [];
   }
 
   create(): void {
@@ -325,6 +344,17 @@ export class FieldScene extends Scene {
       for (const a of this.resumeFrom.record.actions) state = applyAction(state, a).state;
       this.actions = [...this.resumeFrom.record.actions];
       events.push({ type: 'setup', text: `↻ 하다 만 판을 이어 합니다 (${state.turn.number}턴)` });
+    }
+    // 직접 해 보기: 다시보기의 그 장면까지 소리 없이
+    const practice = this.data0.practice;
+    if (practice) {
+      // 전투 도중이면 그 전투의 첫 장면부터 기록대로 보여 준 뒤 넘겨받음 (굴림 결과를 보고 카드를 고르게)
+      const lead = practiceLead(practice.record, practice.at);
+      this.lead = practice.record.actions.slice(lead, practice.at);
+      state = replayStateAt(practice.record, lead);
+      this.actions = practice.record.actions.slice(0, lead);
+      const seat = state.players[this.data0.humans[0]]?.name ?? '';
+      events.push({ type: 'setup', text: `연습 판: ${practice.at > 0 ? `${state.turn.number}턴 장면부터` : '처음부터'} ${seat} 자리로 둡니다` });
     }
     // 온라인: 이미 지난 행동을 소리 없이 돌려 지금 자리까지
     if (this.net) {
@@ -376,10 +406,11 @@ export class FieldScene extends Scene {
 
     for (const e of events) this.log(e);
     this.board.sync(state);
+    if (practice) text(this, this.BOARD.x + 10, this.BOARD.y + 10, '연습 판 · 기록에 남지 않아요', 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#2f7d5add', padding: { x: 10, y: 6 } }).setDepth(640);
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
-    if (chapter && this.humans.size > 0 && !this.resumeFrom && !this.net && !save.seenChapters.includes(state.map.id)) {
+    if (chapter && this.humans.size > 0 && !this.resumeFrom && !this.net && !practice && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
@@ -387,9 +418,11 @@ export class FieldScene extends Scene {
     } else {
       this.refresh();
       // 이 맵 내 기록 [제안]: 사람이 있는 새 판이면 시작할 때 한 번
-      const line = this.humans.size > 0 && !this.resumeFrom && !this.data0.replay ? mapRecordSummary(save, state.map.id) : null;
+      const line = this.humans.size > 0 && !this.resumeFrom && !this.data0.replay && !practice ? mapRecordSummary(save, state.map.id) : null;
       if (line) this.time.delayedCall(400, () => this.toast(line, 2600));
     }
+    // 멈춘 채 시작한 다시보기는 다음 수가 없어도 조작 줄을 바로 보여 줌
+    if (replay && this.replayPaused) this.drawReplayTag();
   }
 
   /** 장 첫머리: 맵 배경 위에 장 번호·제목·글귀 3줄 [제안: 기획서 2-4절] */
@@ -433,7 +466,7 @@ export class FieldScene extends Scene {
   }
 
   private saveOngoing(): void {
-    if (this.humans.size === 0 || this.data0.replay || this.net) return;
+    if (this.humans.size === 0 || this.data0.replay || this.data0.practice || this.net) return;
     if (this.state.pending.kind === 'over') return storeOngoing(null);
     storeOngoing({
       version: 1,
@@ -449,7 +482,7 @@ export class FieldScene extends Scene {
   }
 
   private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[]; near: string | null; record: string | null } | null {
-    if (this.humans.size === 0 || this.data0.replay) return null;
+    if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
     // 온라인: 다른 기기의 사람 상대 (상대 전적) [제안]
@@ -529,19 +562,27 @@ export class FieldScene extends Scene {
   /** 게임 중 처음으로 가기는 한 번 더 확인 (실수로 눌러 판이 날아가지 않게) */
   private confirmLeave(): void {
     if (this.net && this.state.pending.kind !== 'over') return this.confirmLeaveOnline();
+    const practice = this.data0.practice;
     if (this.state.pending.kind === 'over') {
-      this.scene.start(this.home());
+      if (practice) this.backToReplay();
+      else this.scene.start(this.home());
       return;
     }
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, practice ? '연습을 그만두고 다시보기로 돌아갈까요?' : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, this.fromLobby ? '대기방으로' : '처음으로', () => (storeOngoing(null), this.scene.start(this.home())), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? '다시보기로' : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
+  }
+
+  /** 연습 판에서 보던 다시보기로 (시작한 장면에 멈춘 채) */
+  private backToReplay(): void {
+    const p = this.data0.practice;
+    if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home } satisfies FieldData);
   }
 
   /** 온라인 판을 나가기: 방에서 나와 대기실로. 남은 내 차례는 서버가 자동으로 진행 */
@@ -702,7 +743,7 @@ export class FieldScene extends Scene {
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내', () => this.openGuide()],
-      ['처음 화면으로', () => this.confirmLeave()],
+      [this.data0.practice ? '다시보기로' : '처음 화면으로', () => this.confirmLeave()],
     ];
     const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
     items.forEach(([label, run], i) =>
@@ -1125,6 +1166,9 @@ export class FieldScene extends Scene {
       this.replayJump = null;
       return this.replayGo(at, `▶ 다시보기 ${at}번째 수로`);
     }
+    // 연습 판: 시작한 장면까지 남은 수는 기록대로
+    const led = this.busy ? undefined : this.lead.shift();
+    if (led) return void this.step(led);
     const s = this.state;
     const who = this.pendingPlayer();
     const human = who !== null && this.humans.has(who);
@@ -1224,9 +1268,11 @@ export class FieldScene extends Scene {
   private lastHumanIndex(): number {
     let st = createGame(this.config).state;
     let last = -1;
+    // 연습 판은 시작한 장면보다 앞으로는 무르지 않음
+    const from = this.data0.practice?.at ?? 0;
     this.actions.forEach((a, i) => {
       const p = st.pending;
-      if (p.kind !== 'over' && this.humans.has(p.player)) last = i;
+      if (i >= from && p.kind !== 'over' && this.humans.has(p.player)) last = i;
       st = applyAction(st, a).state;
     });
     return last;
@@ -1370,6 +1416,7 @@ export class FieldScene extends Scene {
       this.speed = speeds[(speeds.indexOf(this.speed) + 1) % speeds.length] ?? 1;
       this.drawReplayBar();
     }, opt));
+    parts.push(button(this, this.BOARD.x + this.BOARD.w - 170, y, '직접 해 보기', () => this.openPractice(), { ...opt, w: 160, color: 0x2f7d5a }));
     // 진행 막대: 누르면 멈추고 그 자리로 [제안]
     const bw = this.BOARD.w - 20;
     const by = y + 60;
@@ -1389,6 +1436,16 @@ export class FieldScene extends Scene {
     });
     parts.push(hit);
     this.replayBar = this.add.container(0, 0, parts).setDepth(930);
+  }
+
+  /** 직접 해 보기 [제안 2026-12-28]: 다시보기를 멈추고, 이 장면(또는 처음)부터 둘 자리를 고름 */
+  private openPractice(): void {
+    const r = this.data0.replay;
+    if (!r) return;
+    this.replayPaused = true;
+    this.replayStepOnce = false;
+    this.drawReplayBar();
+    practicePanel(this, r, practiceAt(r, this.replayAt), loadSave().name, (at, seat) => this.scene.start('field', { humans: [seat], practice: { record: r, at, home: this.data0.replayHome } } satisfies FieldData), () => undefined);
   }
 
   /** 사람 차례 시작이면 둥근 굴리기 단추에 굴릴 유닛을 정함 (카메라가 비추는 첫 유닛) */
@@ -1821,7 +1878,7 @@ export class FieldScene extends Scene {
   /** 명장면 보기: 이 판(또는 보고 있는 다시보기)을 그 행동 번호부터 다시보기 */
   private watchFrom(at: number): void {
     const rec = this.data0.replay ?? packReplay(this.config, this.actions, this.startedAt);
-    const home: NonNullable<FieldData['replayHome']> = this.data0.replay ? (this.data0.replayHome ?? 'chronicle') : this.net ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
+    const home: NonNullable<FieldData['replayHome']> = this.data0.replay || this.data0.practice ? (this.data0.replayHome ?? this.data0.practice?.home ?? 'chronicle') : this.net ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
     this.scene.start('field', { humans: [], replay: rec, replayFrom: at, replayHome: home } satisfies FieldData);
   }
 
@@ -1973,6 +2030,8 @@ export class FieldScene extends Scene {
     const series = this.data0.series ? addSeriesGame(this.data0.series, rows) : null;
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH + (series ? 64 : 0));
     const got = this.recordGame();
+    const practice = this.data0.practice;
+    const was = practice ? replayRanks(practice.record) : null;
     sfx.horn(this, true);
     haptics.buzz([80, 60, 160]);
     const [left, top] = [-bw / 2, -boxH / 2];
@@ -1981,7 +2040,7 @@ export class FieldScene extends Scene {
     const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
     // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
     parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * (this.data0.daily ? 250 : 230)));
-    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · 판당 등유 ${matchGp(s)}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
+    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${practice ? '연습 판' : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
     const hy = top + 116;
@@ -1989,7 +2048,7 @@ export class FieldScene extends Scene {
     parts.push(text(this, col.name, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
     parts.push(text(this, col.dist, hy, '남은 거리', 17, COLOR.muted).setOrigin(0.5));
     parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
-    parts.push(text(this, col.gp, hy, '등유', 17, COLOR.muted).setOrigin(1, 0.5));
+    parts.push(text(this, col.gp, hy, was ? '그때' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
     parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
     // 온라인: 다른 사람 줄에 친구 단추 (☆ 넣기 / ★ 빼기) [제안]
     const otherHumans = new Set(this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? []);
@@ -2006,10 +2065,10 @@ export class FieldScene extends Scene {
       if (other) friendBtns.push([y, r.name]);
       parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
-      parts.push(text(this, col.gp, y, `+${r.gp}`, 22, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || was ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));
@@ -2024,7 +2083,7 @@ export class FieldScene extends Scene {
         }).setOrigin(0.5),
       );
     }
-    parts.push(text(this, 0, boxH / 2 - 98, '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
+    parts.push(text(this, 0, boxH / 2 - 98, practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     this.championPose(rows[0]?.player, boxH);
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
@@ -2040,6 +2099,10 @@ export class FieldScene extends Scene {
       const home = this.data0.replayHome ?? 'chronicle';
       const homeName = { title: '처음으로', chronicle: '연대기로', lobby: '대기방으로', 'online-room': '대기방으로' }[home];
       this.gameOver.add(button(this, left + 36 + bwid, by, homeName, () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    } else if (practice) {
+      // 연습 판: 같은 장면에서 다시 · 보던 다시보기로
+      this.gameOver.add(button(this, left + 24, by, '그 장면부터 다시', () => this.scene.restart({ humans: this.data0.humans, practice } satisfies FieldData), { w: bwid, h: 56, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 36 + bwid, by, '다시보기로', () => this.backToReplay(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else {
       const again: [string, () => void] = series
         ? seriesDone(series)
@@ -2053,7 +2116,7 @@ export class FieldScene extends Scene {
     // 판 요약 (플레이어마다 전투·최고점·카드·어빌리티·이동)
     this.gameOver.add(button(this, left + 16, top + 14, '판 요약', () => this.showSummary(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     // 결과 자랑하기 [제안 2026-12-28]: 결과 그림 · 다시보기 주소
-    if (!this.data0.replay) {
+    if (!this.data0.replay && !practice) {
       this.gameOver.add(button(this, left + bw - 116, top + 14, '자랑 ↗', () => this.openShare(rows, winSide), { w: 100, h: 48, color: 0x1f5a6a, align: 'center', size: 18, onRelease: true }));
     }
     // 다시보기 보관 [제안]: 이 판(또는 보고 있는 다시보기)이 저장돼 있으면 ☆ 보관 / ★ 보관

@@ -24,3 +24,4 @@ export * from './shop';
 export * from './series';
 export * from './trial';
 export * from './search';
+export * from './practice';
