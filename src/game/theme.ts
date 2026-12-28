@@ -100,6 +100,8 @@ export interface ButtonOptions {
   size?: number;
   align?: 'left' | 'center';
   disabled?: boolean;
+  /** 글자 가운데 높이. 아래에 다른 것을 더 그릴 때 (기본은 단추 한가운데) */
+  labelY?: number;
   /** 손을 뗄 때 실행. 새 창·공유 창을 여는 단추용 (휴대폰 브라우저는 손을 뗄 때만 허용) */
   onRelease?: boolean;
 }
@@ -155,7 +157,8 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
   g.fillStyle(light, 1).fillRoundedRect(4, 4, w - 8, Math.round(h * 0.4), { tl: r - 3, tr: r - 3, bl: 6, br: 6 });
   g.lineStyle(2, 0xffffff, 0.3).strokeRoundedRect(3, 3, w - 6, h - 6, Math.max(2, r - 2));
   const center = o.align === 'center';
-  const t = text(scene, center ? w / 2 : 18, h / 2 + 1, label, o.size ?? 20, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 4 }).setOrigin(center ? 0.5 : 0, 0.5);
+  const ly = o.labelY ?? h / 2 + 1;
+  const t = text(scene, center ? w / 2 : 18, ly, label, o.size ?? 20, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 4 }).setOrigin(center ? 0.5 : 0, 0.5);
   fitText(t, w - (center ? 16 : 30));
   const hit = scene.add.rectangle(0, 0, w, h, 0x000000, 0).setOrigin(0);
   const c = scene.add.container(x, y, [g, t, hit]);
@@ -163,11 +166,11 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
   hit.setInteractive({ useHandCursor: true });
   const up = () => {
     g.y = 0;
-    t.y = h / 2 + 1;
+    t.y = ly;
   };
   hit.on('pointerdown', () => {
     g.y = 2;
-    t.y = h / 2 + 3;
+    t.y = ly + 2;
     scene.time.delayedCall(110, up);
     if (!o.onRelease) onClick();
   });

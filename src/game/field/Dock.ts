@@ -3,6 +3,7 @@ import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type It
 import { assetId } from '../assets';
 import type { Rect } from '../layout';
 import { parchment } from '../chrome';
+import { drawOdds, ODDS_H, type OddsBar } from '../oddsBar';
 import { pointer } from '../pointer';
 import { chessmanFace } from '../portrait';
 import { COLOR, playerColor, SLOT_SHORT, button, fitText, hex, mix, personalName, text } from '../theme';
@@ -11,6 +12,10 @@ export interface MenuButton {
   label: string;
   onClick: () => void;
   color?: number;
+  /** 싸움 미리 셈 막대 (자리가 있을 때만) */
+  odds?: OddsBar;
+  /** 단추 이름 아래 작은 글 (자리가 있을 때만) */
+  sub?: string;
   /** 「배우기」에서 눌러 볼 단추 */
   mark?: boolean;
 }
@@ -39,6 +44,8 @@ export interface DockModel {
 /** 카드 때 색 (타이틀 단추처럼 밝게): 턴 초록, 전투 전 파랑, 전투 후 빨강 */
 const TIMING_COLOR = { turn: 0x2f8a4a, 'pre-battle': 0x2f6fd6, 'post-battle': 0xc8373a };
 const CARD = { w: 80, h: 108 };
+/** 작은 글이 붙은 단추 높이 */
+const SUB_H = 74;
 const TIMING_NAME = { turn: '턴', 'pre-battle': '전투 전', 'post-battle': '전투 후' };
 
 /**
@@ -110,12 +117,26 @@ export class Dock {
         const room = Math.max(1, Math.floor((bottom - y + 6) / 66));
         const cols = g.buttons.length > room || g.buttons.length >= 3 ? 2 : 1;
         const bw = cols === 2 ? (w - 22) / 2 : w - 16;
-        g.buttons.forEach((b, i) => {
-          const [col, row] = [i % cols, Math.floor(i / cols)];
-          this.add(button(this.scene, 8 + col * (bw + 6), y + row * 66, b.label, b.onClick, { w: bw, h: 60, color: b.color, size: cols === 2 ? 20 : 22, align: cols === 2 ? 'center' : 'left' }));
-          if (b.mark) mark = { x: 8 + col * (bw + 6), y: y + row * 66, w: bw, h: 60 };
+        const rows = Array.from({ length: Math.ceil(g.buttons.length / cols) }, (_, r) => g.buttons.slice(r * cols, (r + 1) * cols));
+        // 미리 셈이 붙은 줄은 단추를 높임. 다 넣을 자리가 없으면 모두 원래 높이로 (이름만)
+        // (작은 글만 있으면 조금 낮춰서라도 넣음)
+        const each = Math.floor((bottom - y + 6) / rows.length) - 6;
+        const sub = Math.min(SUB_H, Math.max(64, each));
+        const tall = rows.map((r) => (r.some((b) => b.odds) ? ODDS_H : r.some((b) => b.sub) ? sub : 60));
+        const fits = tall.reduce((a, h) => a + h + 6, -6) <= bottom - y;
+        rows.forEach((r, k) => {
+          const h = fits ? tall[k] : 60;
+          r.forEach((b, col) => {
+            const x = 8 + col * (bw + 6);
+            const extra = h > 60 && (b.odds || b.sub);
+            const c = button(this.scene, x, y, b.label, b.onClick, { w: bw, h, color: b.color, size: cols === 2 ? 20 : 22, align: cols === 2 ? 'center' : 'left', labelY: extra ? (h < SUB_H ? 21 : 23) : undefined });
+            if (h > 60 && b.odds) c.add(drawOdds(this.scene, b.odds, 14, 42, bw - 28));
+            else if (h > 60 && b.sub) c.add(fitText(text(this.scene, cols === 2 ? bw / 2 : 18, h - 22, b.sub, 18, '#ffffff', { fontStyle: '700', stroke: '#1a1009', strokeThickness: 3 }).setOrigin(cols === 2 ? 0.5 : 0, 0.5), bw - 28, 15));
+            this.add(c);
+            if (b.mark) mark = { x, y, w: bw, h };
+          });
+          y += h + 6;
         });
-        y += Math.ceil(g.buttons.length / cols) * 66;
       }
     }
     if (mark) this.add(pointer(this.scene, mark.x, mark.y, mark.w, mark.h));

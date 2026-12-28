@@ -70,8 +70,6 @@ import {
   rollerOf,
   sampleConfig,
   unitById,
-  combatantForUnit,
-  winChance,
   unitLabel,
   tileLabel,
   tilePlace,
@@ -89,6 +87,9 @@ import {
   type Reach,
   rollReach,
   reachPercent,
+  fateFor,
+  forecastBattle,
+  forecastCard,
 } from '../rules';
 import { assetId } from './assets';
 import { abilityText } from './chessmanInfo';
@@ -118,7 +119,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
-import { advice, branchText, choiceText, reachText } from './advice';
+import { advice, branchText, choiceText, postText, reachText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -1948,25 +1949,25 @@ export class FieldScene extends Scene {
         view.groups = [{ buttons: p.options.map((tile) => ({ label: branchText(s, tile), mark: want?.type === 'branch' && want.tile === tile, onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
-        view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';
+        view.hint = '같은 칸에 상대가 있어요. 싸울까요? 막대의 초록은 이길 때, 주황·빨강은 질 때예요. (전투 카드는 빼고 셈)';
         view.highlight = [unitById(s, p.unit).tile];
         view.groups = [
           {
             buttons: [
-              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}${this.chanceText(p.unit, target)}`, color: 0xb23a48, mark: want?.type === 'attack' && want.target?.id === target.id, onClick: () => this.act({ type: 'attack', target }) })),
+              ...p.targets.map((target) => ({ label: `⚔ ${this.targetName(target)}${this.chanceText(p.unit, target)}`, odds: fateFor(forecastBattle(s, p.unit, target), 'attacker'), color: 0xb23a48, mark: want?.type === 'attack' && want.target?.id === target.id, onClick: () => this.act({ type: 'attack', target }) })),
               { label: '싸우지 않음', color: COLOR.subtle, onClick: () => this.act({ type: 'attack', target: null }) },
             ],
           },
         ];
         break;
       case 'battle-card':
-        view.hint = p.phase === 'pre' ? '전투 전 — 노획한 창을 쓸까요?' : '굴림 결과를 보고 카드를 쓸까요?';
+        view.hint = p.phase === 'pre' ? '전투 전 — 노획한 창을 쓸까요? 막대의 초록은 이길 때, 주황·빨강은 질 때예요.' : '굴림 결과를 보고 카드를 쓸까요?';
         for (const id of p.options) view.cards.set(id, () => this.act({ type: 'card', item: id }));
         view.groups = [
           {
             buttons: [
-              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기`, color: 0x7a2e55, mark: want?.type === 'card' && want.item === id, onClick: () => this.act({ type: 'card', item: id }) })),
-              { label: '카드 안 씀', color: COLOR.subtle, onClick: () => this.act({ type: 'card', item: null }) },
+              ...p.options.map((id) => ({ label: `「${itemName(id)}」 쓰기${this.preChance(id)}`, ...this.cardForecast(id), color: 0x7a2e55, mark: want?.type === 'card' && want.item === id, onClick: () => this.act({ type: 'card', item: id }) })),
+              { label: `카드 안 씀${this.preChance(null)}`, ...this.cardForecast(null), color: COLOR.subtle, onClick: () => this.act({ type: 'card', item: null }) },
             ],
           },
         ];
@@ -2046,13 +2047,25 @@ export class FieldScene extends Scene {
   }
 
   /** 공격 단추에 붙는 이길 확률 어림 (카드는 빼고 셈) [제안] */
+  /** 전투 전 카드 단추 이름 뒤 이길 확률 */
+  private preChance(id: ItemId | null): string {
+    const p = this.state.pending;
+    const f = forecastCard(this.state, id);
+    return f && 'pre' in f && p.kind === 'battle-card' ? ` (${reachPercent(fateFor(f.pre, p.side).win)})` : '';
+  }
+
+  /** 전투 카드 단추에 붙는 미리 셈: 굴리기 전이면 막대, 굴린 뒤면 바뀔 판정 한 줄 */
+  private cardForecast(id: ItemId | null): Pick<MenuButton, 'odds' | 'sub'> {
+    const p = this.state.pending;
+    const f = forecastCard(this.state, id);
+    if (!f || p.kind !== 'battle-card') return {};
+    return 'pre' in f ? { odds: fateFor(f.pre, p.side) } : { sub: postText(f.post, p.side) };
+  }
+
   private chanceText(unitId: string, target: Target): string {
     if (target.kind !== 'unit') return '';
     try {
-      const s = this.state;
-      const me = combatantForUnit(s, unitById(s, unitId), 'attacker', false, '');
-      const foe = combatantForUnit(s, unitById(s, target.id), 'defender', false, '');
-      return ` (${Math.round(winChance(me, foe, s.attribute) * 100)}%)`;
+      return ` (${reachPercent(forecastBattle(this.state, unitId, target).win)})`;
     } catch {
       return '';
     }

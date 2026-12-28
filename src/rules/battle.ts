@@ -244,31 +244,46 @@ function diceSumDist(n: number): Map<number, number> {
   return dist;
 }
 
-function totalDist(c: Combatant, side: Side, map: Attribute): Map<number, number> {
+function totalDist(c: Combatant, dice: number, side: Side, map: Attribute): Map<number, number> {
   const zero = buildBattleRoll(c, c, map, [], [])[side].total;
   if (c.fixedTotal !== null) return new Map([[c.fixedTotal, 1]]);
   const out = new Map<number, number>();
-  for (const [s, p] of diceSumDist(Math.max(1, c.dice + c.extraDice))) out.set(s + zero, p);
+  for (const [s, p] of diceSumDist(dice)) out.set(s + zero, p);
+  return out;
+}
+
+/**
+ * 마지막 판정의 차이(공격 - 방어)마다 확률. 0은 없음: 동점은 엔진과 같게 다시 굴림
+ * (노획한 창은 다시 굴릴 때 사라지고, 고정값끼리 같으면 고정 없이 주사위로 겨룸)
+ */
+export function battleDiffs(attacker: Combatant, defender: Combatant, map: Attribute): Map<number, number> {
+  const n = battleDiceCounts(attacker, defender);
+  const out = new Map<number, number>();
+  let tie = 0;
+  for (const [x, px] of totalDist(attacker, n.attacker, 'attacker', map))
+    for (const [y, py] of totalDist(defender, n.defender, 'defender', map)) {
+      if (x === y) tie += px * py;
+      else out.set(x - y, (out.get(x - y) ?? 0) + px * py);
+    }
+  if (tie === 0) return out;
+  const plain = attacker.fixedTotal !== null && defender.fixedTotal !== null;
+  if (plain || attacker.mirrorSpear || defender.mirrorSpear) {
+    const again = (c: Combatant): Combatant => ({ ...c, mirrorSpear: false, fixedTotal: plain ? null : c.fixedTotal });
+    for (const [d, p] of battleDiffs(again(attacker), again(defender), map)) out.set(d, (out.get(d) ?? 0) + p * tie);
+    return out;
+  }
+  for (const [d, p] of out) out.set(d, p / (1 - tie));
   return out;
 }
 
 /**
  * 공격 쪽이 이길 확률 어림 [제안: 화면 도움말용]. 굴림과 속성·지력·고정값만 보고,
- * 전투 카드·노획한 창 같은 판 도중 변수는 넣지 않음. 동점은 다시 굴리므로 빼고 셈.
+ * 앞으로 낼 전투 카드 같은 판 도중 변수는 넣지 않음. 동점은 다시 굴리므로 빼고 셈.
  */
 export function winChance(attacker: Combatant, defender: Combatant, map: Attribute): number {
-  const a = totalDist(attacker, 'attacker', map);
-  const d = totalDist(defender, 'defender', map);
   let win = 0;
-  let tie = 0;
-  for (const [x, px] of a)
-    for (const [y, py] of d) {
-      if (x > y) win += px * py;
-      else if (x === y) tie += px * py;
-    }
-  // 고정값끼리 같으면 고정 없이 주사위로 겨룸
-  if (tie >= 1) return winChance({ ...attacker, fixedTotal: null }, { ...defender, fixedTotal: null }, map);
-  return Math.min(1, Math.max(0, win / (1 - tie)));
+  for (const [d, p] of battleDiffs(attacker, defender, map)) if (d > 0) win += p;
+  return Math.min(1, win);
 }
 
 /** 전투 계산 [제안 2026-12-17]: 규칙 안내에서 주사위 수·지력만으로 공격 쪽이 이길 확률 (속성·카드·어빌리티 빼고) */

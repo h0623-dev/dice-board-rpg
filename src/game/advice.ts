@@ -1,6 +1,6 @@
 // 봇에게 물어보기 [제안] (2026-12-17): 보통 실력 봇이라면 지금 무엇을 할지 한 줄로.
 // 판 메뉴에서 내 차례일 때만. 행동은 대신 내지 않음.
-import { TILE_NAMES, botAction, branchPreview, chessman, itemName, josa, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitLabel, type Action, type GameState, type Reach, type TileId } from '../rules';
+import { TILE_NAMES, botAction, branchPreview, chessman, itemName, josa, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitLabel, type Action, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
 
 /** 행동 하나를 한국어 한 줄로 */
 export function actionText(s: GameState, a: Action): string {
@@ -40,6 +40,21 @@ export function reachText(s: GameState, r: Reach): string {
   parts.push('파란 칸의 숫자는 거기 멈출 확률이에요.');
   if (r.tiles.some((t) => t.choice)) parts.push('갈림길 뒤는 그 길을 고를 때예요.');
   return parts.join(' ');
+}
+
+/** 굴린 뒤 카드 단추 아래 글 [제안 2026-12-28]: 내면(안 내면) 판정이 어떻게 되나 */
+export function postText(f: PostForecast, side: Side): string {
+  const o = f.outcome;
+  const mine = side === 'attacker' ? f.roll.attacker.total : f.roll.defender.total;
+  const foe = side === 'attacker' ? f.roll.defender.total : f.roll.attacker.total;
+  const no = f.applied ? '' : '효과 없음 · ';
+  if (o.kind === 'void') return '전투 무효 · 아무도 안 물러나요';
+  if (o.kind === 'mutual-ruin') return f.keeper ? '나는 출발점으로, 수문장은 사라져요' : '둘 다 출발점으로 돌아가요';
+  if (o.kind === 'tie') return `${no}${mine} 대 ${foe} 동점 · 다시 굴려요`;
+  const win = o.winner === side;
+  if (win && f.keeper) return `${no}${mine} 대 ${foe} 이겨요 · 수문장을 쓰러뜨려요`;
+  const who = win ? '상대' : '나';
+  return `${no}${mine} 대 ${foe} ${win ? '이겨요' : '져요'} · ${who} ${f.back === 'start' ? '출발점으로' : `${f.back}칸 뒤로`}`;
 }
 
 /** 갈림길 단추 글: 「보물상자 쪽 → 3칸째 행운에 멈춤 · 남은 9칸」 */
