@@ -48,6 +48,7 @@ import {
 import { bannerChip, leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import { mapPreview } from './mapPreview';
+import { searchPanel } from './searchPanel';
 import { trialPanel, trialSummary } from './trialPanel';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { findBar, findChessmen, foundNote } from './findBar';
@@ -462,15 +463,30 @@ export class LobbyScene extends Scene {
     const by = rowY(4) + 4;
     parts.push(text(this, 18, by, `출전 ${count}/${MAX_DEPLOY}장 · 소환수치 합 ${formationCost(units)} · 상한 ${cap === null ? '무제한' : `1장당 ${cap}`}`, 19, COLOR.ink, { fontStyle: 'bold' }));
     const problems = formationProblems(units, cap);
+    const last = problems.length ? null : trialSummary(units, this.st.room);
     if (problems.length) {
-      parts.push(text(this, 18, by + 32, problems.slice(0, 3).map((p) => `⚠ ${p}`).join('\n'), 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
+      const more = problems.length > 2 ? ` (그 밖에 ${problems.length - 2}가지)` : '';
+      parts.push(text(this, 18, by + 32, problems.slice(0, 2).map((p) => `⚠ ${p}`).join('\n') + more, 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
     } else {
       parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
-      // 편성 시험 [제안 2026-12-27]: 봇에게 맡겨 100판 돌려 보기
-      const last = trialSummary(units, this.st.room);
-      parts.push(fitText(text(this, 18, by + 60, last ?? '얼마나 센지 궁금하면 봇끼리 100판을 돌려 봐요 ▸', 17, last ? COLOR.gold : COLOR.muted), W - 250));
-      parts.push(button(this, W - 212, by + 30, last ? '시험 결과' : '편성 시험', () => trialPanel(this, units, this.st.room, () => this.editor && this.drawEditor()), { w: 196, h: 56, size: 20, align: 'center', color: 0x2f7d5a }));
+      parts.push(fitText(text(this, 18, by + 60, last ?? '얼마나 센지 궁금하면 봇끼리 100판을 돌려 봐요', 17, last ? COLOR.gold : COLOR.muted), W - 36));
     }
+    // 편성 시험 [제안 2026-12-27]: 봇에게 맡겨 100판. 센 편성 찾기 [제안 2026-12-28]: 쓸 수 있는 카드로 편성을 여럿 만들어 겨룸
+    const half = Math.floor((W - 32 - 8) / 2);
+    const redraw = () => this.editor && this.drawEditor();
+    parts.push(button(this, 16, by + 92, last ? '시험 결과 보기' : '편성 시험', () => trialPanel(this, units, this.st.room, redraw), { w: half, h: 52, size: 20, align: 'center', color: 0x2f7d5a, disabled: problems.length > 0 }));
+    parts.push(
+      button(this, 24 + half, by + 92, '센 편성 찾기', () => {
+        searchPanel(this, this.st.room, { allowed: this.allowedFor(seat), current: units }, (found) => {
+          if (!this.editor) return;
+          if (found) {
+            this.grid = gridFromUnits(found);
+            this.commit();
+          }
+          this.drawEditor();
+        });
+      }, { w: half, h: 52, size: 20, align: 'center', color: 0x1f5a6a }),
+    );
 
     // 내 편성 저장 칸 3개 [제안]: 왼쪽 = 불러오기, 오른쪽 = 지금 편성 저장
     const slots = loadFormations();

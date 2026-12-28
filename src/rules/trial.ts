@@ -12,6 +12,7 @@ import { Rng } from './rng';
  */
 export const TRIAL_GAMES = 100;
 export const TRIAL_PLAYERS = 4;
+export const TRIAL_SEED = 1000;
 /** 끝나지 않는 판을 막는 턴 수 (넘으면 끝내지 못한 판으로 셈) */
 const MAX_TURNS = 400;
 
@@ -45,6 +46,8 @@ export class FormationTrial {
     private readonly units: readonly UnitConfig[],
     private readonly room: RoomSettings,
     readonly total: number = TRIAL_GAMES,
+    /** 상대·주사위를 정하는 첫 번호. 「센 편성 찾기」는 다른 번호로 골라, 고른 뒤의 시험이 새 상대와 겨루게 함 */
+    private readonly firstSeed: number = TRIAL_SEED,
   ) {
     if (units.length === 0) throw new Error('편성이 비어 있습니다');
     this.stats = { games: 0, ranks: Array.from({ length: TRIAL_PLAYERS }, () => 0), unfinished: 0, battles: 0, wins: 0, teams: units.map(() => ({ battles: 0, wins: 0, goals: 0 })) };
@@ -52,6 +55,11 @@ export class FormationTrial {
 
   get done(): boolean {
     return this.stats.games >= this.total;
+  }
+
+  /** 지금까지 치른 판 수 */
+  get games(): number {
+    return this.stats.games;
   }
 
   /** 행동 하나만 나아감 (화면이 멈추지 않게 조금씩 돌림) */
@@ -88,7 +96,7 @@ export class FormationTrial {
   }
 
   private start(game: number): GameState {
-    const seed = 1000 + game;
+    const seed = this.firstSeed + game;
     const rng = new Rng(seed * 7919);
     this.me = game % TRIAL_PLAYERS;
     this.fight = null;

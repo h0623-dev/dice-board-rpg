@@ -5,7 +5,26 @@ import { COLOR, button, fitText, text } from './theme';
 
 /** 한 장면에서 시험에 쓰는 시간 (밀리초). 나머지는 화면 그리기에 남겨 멈춘 것처럼 보이지 않게. 화면이 느린 기기는 조금 더 */
 const slice = (delta: number) => Math.min(30, Math.max(9, delta * 0.6));
-const GRADE: Record<TrialGrade, [string, string]> = {
+
+/** 창이 떠 있는 동안 조금씩 돌림. tick은 판이 하나 끝날 때마다 */
+export function runSliced(scene: Scene, owner: GameObjects.Container, task: { readonly done: boolean; readonly games: number; step(): void }, budget: (delta: number) => number, tick: () => void, finish: () => void): void {
+  let shown = task.games;
+  const run = (_time: number, delta: number) => {
+    const until = performance.now() + budget(delta);
+    while (!task.done && performance.now() < until) task.step();
+    if (task.done) {
+      scene.events.off('update', run);
+      finish();
+    } else if (task.games !== shown) {
+      shown = task.games;
+      tick();
+    }
+  };
+  scene.events.on('update', run);
+  owner.once('destroy', () => scene.events.off('update', run));
+}
+
+export const GRADE: Record<TrialGrade, [string, string]> = {
   strong: ['강한 편성이에요', '#9be37a'],
   normal: ['보통이에요', '#f6ecd6'],
   weak: ['약한 편성이에요', '#ff9a8a'],
@@ -21,9 +40,25 @@ function roomKey(room: RoomSettings): string {
   return JSON.stringify([room.randomMap ? 'random' : room.mapId, room.summonCap, roomRule(room), !!room.noBattle]);
 }
 
+/** 이미 시험한 편성의 결과 */
+export function trialOf(units: readonly UnitConfig[], room: RoomSettings): TrialStats | undefined {
+  return results.get(JSON.stringify(units) + roomKey(room));
+}
+
+/** 다른 곳(센 편성 찾기)에서 같은 방법으로 시험한 결과를 기억 */
+export function rememberTrial(units: readonly UnitConfig[], room: RoomSettings, t: TrialStats): void {
+  results.set(JSON.stringify(units) + roomKey(room), t);
+}
+
+/** 두 편성의 1위 % 견주기 (10% 안쪽은 운일 수 있음) */
+export function compareWord(now: TrialStats, was: TrialStats): { word: string; color: string } {
+  const d = trialRate(now.ranks[0], now.games) - trialRate(was.ranks[0], was.games);
+  return Math.abs(d) < 10 ? { word: '비슷해요', color: COLOR.ink } : d > 0 ? { word: '더 세요', color: GRADE.strong[1] } : { word: '더 약해요', color: GRADE.weak[1] };
+}
+
 /** 이미 시험한 편성이면 한 줄 요약 */
 export function trialSummary(units: readonly UnitConfig[], room: RoomSettings): string | null {
-  const t = results.get(JSON.stringify(units) + roomKey(room));
+  const t = trialOf(units, room);
   return t ? `편성 시험 · 1위 ${trialRate(t.ranks[0], t.games)}% — ${GRADE[trialGrade(t)][0]}` : null;
 }
 
@@ -108,10 +143,8 @@ export function trialPanel(scene: Scene, units: readonly UnitConfig[], room: Roo
       x.goal.setText(`먼저 도착해 이긴 판 ${m.goals}`);
     });
     if (!over || !before) return;
-    const [now, was] = [trialRate(t.ranks[0], g), trialRate(before.ranks[0], before.games)];
-    const d = now - was;
-    const word = Math.abs(d) < 10 ? '비슷해요' : d > 0 ? '더 세요' : '더 약해요';
-    fitText(compare.setText(`지난번에 시험한 편성(1위 ${was}%)과 견주면 ${word}`), inner).setColor(Math.abs(d) < 10 ? COLOR.ink : d > 0 ? GRADE.strong[1] : GRADE.weak[1]);
+    const { word, color: tone } = compareWord(t, before);
+    fitText(compare.setText(`지난번에 시험한 편성(1위 ${trialRate(before.ranks[0], before.games)}%)과 견주면 ${word}`), inner).setColor(tone);
   };
   const finish = (t: TrialStats) => {
     results.set(uKey + rKey, t);
@@ -126,19 +159,6 @@ export function trialPanel(scene: Scene, units: readonly UnitConfig[], room: Roo
   }
   const trial = new FormationTrial(units, room);
   show(trial.stats, false);
-  let shown = 0;
-  const run = (_time: number, delta: number) => {
-    const until = performance.now() + slice(delta);
-    while (!trial.done && performance.now() < until) trial.step();
-    if (trial.done) {
-      scene.events.off('update', run);
-      finish(trial.stats);
-    } else if (trial.stats.games !== shown) {
-      shown = trial.stats.games;
-      show(trial.stats, false);
-    }
-  };
-  scene.events.on('update', run);
-  c.once('destroy', () => scene.events.off('update', run));
+  runSliced(scene, c, trial, slice, () => show(trial.stats, false), () => finish(trial.stats));
   return c;
 }

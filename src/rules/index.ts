@@ -23,3 +23,4 @@ export * from './data/guide';
 export * from './shop';
 export * from './series';
 export * from './trial';
+export * from './search';
