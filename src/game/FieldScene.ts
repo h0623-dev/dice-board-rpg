@@ -48,9 +48,7 @@ import {
   matchGp,
   chessman,
   championChessman,
-  branchPreview,
   playerDistance,
-  kindAt,
   TILE_NAMES,
   TILE_HELP,
   tileLegend,
@@ -109,12 +107,13 @@ import { drum, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
 import { practicePanel } from './practicePanel';
+import { reviewPanel } from './reviewPanel';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
-import { actionText, advice } from './advice';
+import { advice, branchText, choiceText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -135,8 +134,10 @@ export interface FieldData {
   replayFrom?: number;
   /** 다시보기를 멈춘 채로 시작 (연습 판에서 돌아왔을 때) */
   replayHold?: boolean;
+  /** 다시보기를 열면서 이 자리의 되짚기 창도 엶 */
+  replayReview?: number;
   /** 직접 해 보기 [제안 2026-12-28]: 이 기록의 at수 뒤부터 이어서 두는 연습 판 (등유·연대기·이어 하기에 남기지 않음) */
-  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome']; /** 「한 수 문제」: 첫 수를 두면 답을 보여 줌 */ puzzle?: { index: number; total: number } };
+  practice?: { record: ReplayRecord; at: number; home?: FieldData['replayHome']; /** 「한 수 문제」: 첫 수를 두면 답을 보여 줌 */ puzzle?: { index: number; total: number }; /** 되짚기에서 왔으면 그때 보던 자리 (돌아가면 창을 다시 엶) */ review?: number };
   /** 봇 실력 [제안]. 비우면 보통 */
   botLevel?: BotLevel;
   /** 하다 만 판 이어 하기: 이 기록까지 바로 돌린 뒤 이어서 [제안] */
@@ -258,6 +259,7 @@ export class FieldScene extends Scene {
   private gameOver: GameObjects.Container | null = null;
   private replayTag: GameObjects.Text | null = null;
   private skipBtn: GameObjects.Container | null = null;
+  private reviewBtn: GameObjects.Container | null = null;
   /** 다시보기: 끝으로 건너뛰기를 눌렀나 */
   private skipReplay = false;
   /** 다시보기 조작 [제안]: 멈춤 · 한 수 · 빠르기 */
@@ -295,7 +297,7 @@ export class FieldScene extends Scene {
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice;
     this.data0 = r
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series, practice: data.practice };
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -308,6 +310,7 @@ export class FieldScene extends Scene {
     this.gameOver = null;
     this.replayTag = null;
     this.skipBtn = null;
+    this.reviewBtn = null;
     this.skipReplay = false;
     this.replayPaused = !!data.replay && !!data.replayHold;
     this.replayStepOnce = false;
@@ -436,6 +439,12 @@ export class FieldScene extends Scene {
     }
     // 멈춘 채 시작한 다시보기는 다음 수가 없어도 조작 줄을 바로 보여 줌
     if (replay && this.replayPaused) this.drawReplayTag();
+    if (replay && this.data0.replayReview !== undefined) {
+      const seat = this.data0.replayReview;
+      // 한 번만 (「처음부터 다시」로 또 열리지 않게)
+      this.data0.replayReview = undefined;
+      this.openReview(seat);
+    }
   }
 
   /** 장 첫머리: 맵 배경 위에 장 번호·제목·글귀 3줄 [제안: 기획서 2-4절] */
@@ -612,8 +621,7 @@ export class FieldScene extends Scene {
     storePuzzles(answerPuzzle(loadPuzzles(), item, pickIndex(this.state, a)));
     const c = puzzleAnswerPanel(this, item, this.state, a, {
       ...z,
-      // 갈림길은 칸 이름이 같을 수 있어 어디서 멈추는지까지, 칸에 놓는 카드는 놓을 자리까지 적음
-      label: (x) => (x.type === 'branch' ? this.branchLabel(this.state, x.tile) : `${actionText(this.state, x)}${'tile' in x && x.tile ? ` · ${tileLabel(this.state, x.tile)}` : ''}`),
+      label: (x) => choiceText(this.state, x),
       onAgain: () => {
         c.destroy();
         this.answerShown = false;
@@ -637,7 +645,7 @@ export class FieldScene extends Scene {
   private backToReplay(): void {
     const p = this.data0.practice;
     if (p?.puzzle) this.scene.start('title', { puzzles: true });
-    else if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home } satisfies FieldData);
+    else if (p) this.scene.start('field', { humans: [], replay: p.record, replayFrom: p.at, replayHold: true, replayHome: p.home, replayReview: p.review } satisfies FieldData);
   }
 
   /** 온라인 판을 나가기: 방에서 나와 대기실로. 남은 내 차례는 서버가 자동으로 진행 */
@@ -1409,15 +1417,39 @@ export class FieldScene extends Scene {
     if (!this.skipBtn && !this.skipReplay && this.replayAt < r.actions.length) {
       this.skipBtn = button(this, this.BOARD.x + this.BOARD.w - 196, this.BOARD.y + 8, '끝으로 건너뛰기', () => {
         this.skipReplay = true;
-        this.skipBtn?.destroy();
-        this.skipBtn = null;
+        this.dropSkip();
+        // 멈춰 둔 다시보기에서도 끝으로 감
+        this.replayPaused = false;
+        this.drawReplayBar();
+        if (!this.busy) this.refresh();
       }, { w: 186, h: 48, size: 18, align: 'center', color: COLOR.subtle }).setDepth(930);
+      this.reviewBtn = button(this, this.BOARD.x + this.BOARD.w - 304, this.BOARD.y + 8, '되짚기', () => this.openReview(), { w: 100, h: 48, size: 18, align: 'center', color: 0x1f5a6a }).setDepth(930);
     }
-    if (this.skipBtn && this.replayAt >= r.actions.length) {
-      this.skipBtn.destroy();
-      this.skipBtn = null;
-    }
+    if (this.replayAt >= r.actions.length) this.dropSkip();
     this.drawReplayBar();
+  }
+
+  private dropSkip(): void {
+    this.skipBtn?.destroy();
+    this.reviewBtn?.destroy();
+    this.skipBtn = this.reviewBtn = null;
+  }
+
+  /** 되짚기 [제안 2026-12-28]: 이 판(또는 보고 있는 다시보기)에서 가장 아쉬웠던 수. 다시보기는 멈춤 */
+  private openReview(seat?: number, canTry = true): void {
+    const replay = this.data0.replay;
+    if (replay && !this.gameOver) {
+      this.replayPaused = true;
+      this.replayStepOnce = false;
+      this.drawReplayBar();
+    }
+    const { record, home } = this.recordAndHome();
+    const myName = loadSave().name;
+    const named = record.players.findIndex((p) => !!myName && p.name === myName);
+    // 한 기기에서 여럿이 했거나 남의 판이면 누구의 수를 볼지 먼저 고름
+    const mine = replay ? (named >= 0 ? named : null) : this.humans.size === 1 ? [...this.humans][0] : null;
+    const onTry = canTry ? (at: number, who: number) => void this.scene.start('field', { humans: [who], practice: { record, at, home, review: who } } satisfies FieldData) : null;
+    reviewPanel(this, record, { seat: seat ?? mine, mine, onTry, onClose: () => undefined });
   }
 
   /** 다시보기 한 수 뒤로: 처음부터 하나 앞까지 다시 돌림 */
@@ -1744,7 +1776,7 @@ export class FieldScene extends Scene {
         view.highlight = p.options;
         view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
         // 갈림길 미리보기 [제안]: 남은 걸음으로 그 길을 가면 어디서 멈추나
-        view.groups = [{ buttons: p.options.map((tile) => ({ label: this.branchLabel(s, tile), onClick: () => this.act({ type: 'branch', tile }) })) }];
+        view.groups = [{ buttons: p.options.map((tile) => ({ label: branchText(s, tile), onClick: () => this.act({ type: 'branch', tile }) })) }];
         break;
       case 'attack':
         view.hint = '같은 칸에 상대가 있어요. 싸울까요? (괄호 = 이길 확률 어림, 전투 카드는 빼고 셈)';
@@ -1913,31 +1945,17 @@ export class FieldScene extends Scene {
     shade.on('pointerdown', () => c.destroy());
   }
 
-  /** 갈림길 단추 글: 「보물상자 쪽 → 3칸째 행운에 멈춤 · 남은 9칸」 */
-  private branchLabel(s: GameState, tile: TileId): string {
-    const first = `${TILE_NAMES[kindAt(s, tile)]} 쪽`;
-    const pv = branchPreview(s, tile);
-    if (!pv) return `${tileLabel(s, tile)} 쪽으로`;
-    const n = `${pv.steps}칸째`;
-    switch (pv.stop) {
-      case 'goal':
-        return `${first} → ${n} 도착!`;
-      case 'keeper':
-        return `${first} → ${n} 수문장과 전투`;
-      case 'fork':
-        return `${first} → ${n} 또 갈림길`;
-      case 'raid':
-        return `${first} → ${n} 상대를 만나 멈춤`;
-      default:
-        return `${first} → ${n} ${TILE_NAMES[kindAt(s, pv.tile)]}에 멈춤 · ${tilePlace(s, pv.tile)}`;
-    }
-  }
-
   /** 명장면 보기: 이 판(또는 보고 있는 다시보기)을 그 행동 번호부터 다시보기 */
   private watchFrom(at: number): void {
-    const rec = this.data0.replay ?? packReplay(this.config, this.actions, this.startedAt);
+    const { record, home } = this.recordAndHome();
+    this.scene.start('field', { humans: [], replay: record, replayFrom: at, replayHome: home } satisfies FieldData);
+  }
+
+  /** 이 판(또는 보고 있는 다시보기)의 기록과, 다시보기를 끝내면 돌아갈 화면 */
+  private recordAndHome(): { record: ReplayRecord; home: NonNullable<FieldData['replayHome']> } {
+    const record = this.data0.replay ?? packReplay(this.config, this.actions, this.startedAt);
     const home: NonNullable<FieldData['replayHome']> = this.data0.replay || this.data0.practice ? (this.data0.replayHome ?? this.data0.practice?.home ?? 'chronicle') : this.net ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
-    this.scene.start('field', { humans: [], replay: rec, replayFrom: at, replayHome: home } satisfies FieldData);
+    return { record, home };
   }
 
   /** 판 요약 아래 「남은 칸 흐름」: 바퀴마다 각자 도착까지 남은 칸을 선으로 [제안] */
@@ -2146,7 +2164,9 @@ export class FieldScene extends Scene {
     this.championPose(rows[0]?.player, boxH);
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
     const by = boxH / 2 - 72;
-    const bwid = (bw - 48 - 24) / 3;
+    // 되짚기 [제안 2026-12-28]: 사람이 있던 판과 다시보기에서
+    const review = !practice && !s.forfeit && (this.humans.size > 0 || !!this.data0.replay);
+    const bwid = review ? (bw - 48 - 36) / 4 : (bw - 48 - 24) / 3;
     if (this.net) {
       // 온라인: 같은 방 대기 화면으로 (다시 하기는 방장이 새로 시작)
       const label = series && !seriesDone(series) ? `대기방으로 (다음 ${series.ranks.length + 1}/${series.total}판)` : '대기방으로';
@@ -2170,7 +2190,9 @@ export class FieldScene extends Scene {
       this.gameOver.add(button(this, left + 24, by, again[0], again[1], { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
-    this.gameOver.add(button(this, left + 48 + bwid * 2, by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+    // 연전 도중에는 판을 떠나면 다음 판으로 이어 갈 수 없으니 보기만
+    if (review) this.gameOver.add(button(this, left + 48 + bwid * 2, by, '되짚기', () => this.openReview(undefined, !(series && !seriesDone(series))), { w: bwid, h: 56, color: 0x1f5a6a, align: 'center', size: 19 }));
+    this.gameOver.add(button(this, left + 24 + (bwid + 12) * (review ? 3 : 2), by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     // 판 요약 (플레이어마다 전투·최고점·카드·어빌리티·이동)
     this.gameOver.add(button(this, left + 16, top + 14, '판 요약', () => this.showSummary(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     // 결과 자랑하기 [제안 2026-12-28]: 결과 그림 · 다시보기 주소

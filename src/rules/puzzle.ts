@@ -21,20 +21,27 @@ export interface Puzzle {
 }
 
 /**
- * 이 수를 두었을 때 seat가 1위를 하는 비율(0~1).
+ * 이 수를 두었을 때 seat가 1위를 하는(팀전이면 우리 편이 이기는) 판 수. from번째 주사위부터 games판.
  * 앞으로 나올 주사위와 상대 손패는 모르는 것으로 치고, 돌릴 때마다 새로 뽑음 (손패 장 수는 그대로).
  * 같은 번호(seed)로 재면 모든 수가 같은 주사위로 겨룸.
  */
-export function winRate(s: GameState, a: Action, seat: number, games: number, seed: number): number {
+export function winCount(s: GameState, a: Action, seat: number, games: number, seed: number, from = 0): number {
   let wins = 0;
-  for (let k = 0; k < games; k++) {
+  const side = s.players[seat].alliance;
+  for (let k = from; k < from + games; k++) {
     const rng = new Rng((seed + k * 7919) >>> 0);
     const players = s.players.map((p) => (p.id === seat ? p : { ...p, hand: p.hand.map(() => drawItem(rng, s.itemPool)) }));
     let st = applyAction({ ...s, players, rng: rng.state, rigged: [] }, a).state;
     for (let guard = 0; guard < 4000 && st.pending.kind !== 'over'; guard++) st = applyAction(st, botAction(st)).state;
-    if (!st.forfeit && st.ranking?.[0] === seat) wins += 1;
+    const first = st.ranking?.[0];
+    if (!st.forfeit && first !== undefined && st.players[first].alliance === side) wins += 1;
   }
-  return wins / games;
+  return wins;
+}
+
+/** 이 수를 두었을 때 1위를 하는 비율(0~1) */
+export function winRate(s: GameState, a: Action, seat: number, games: number, seed: number): number {
+  return winCount(s, a, seat, games, seed) / games;
 }
 
 /** 고를 수 있는 수마다의 1위 확률 */
