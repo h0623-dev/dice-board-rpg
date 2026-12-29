@@ -2,7 +2,7 @@ import type { Scene } from 'phaser';
 import { mapById, type ReplayRecord } from '../rules';
 import { duelUrl } from '../net/invite';
 import { shareText } from './device';
-import { scoreText, type DuelScore } from './duel';
+import { scoreText, type DuelScore } from './challenge';
 import { LEFT, frame } from './formationFrame';
 import { TEAM_ROW, teamRow } from './searchPanel';
 import { COLOR, button, fitText, text } from './theme';
