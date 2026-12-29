@@ -134,6 +134,8 @@ import { shake } from './shake';
 import { haptics, keepScreenOn, shareText } from './device';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
+import { photoInfo } from './photo';
+import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
@@ -1066,6 +1068,7 @@ export class FieldScene extends Scene {
       ...(this.rival ? [[loadGhostOn() ? '지난 기록 잔상 끄기' : '지난 기록 잔상 켜기', () => (storeGhostOn(!loadGhostOn()), this.syncGhost())] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['이 맵의 칸 안내', () => this.showLegend()],
+      ['판 사진 찍기', () => this.takePhoto()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       [saverOn() ? '절전 끄기' : '절전 켜기', () => setSaver(!saverOn())],
       [loadThumbLeft() ? '굴리기 단추 오른쪽으로' : '굴리기 단추 왼쪽으로', () => this.swapThumb()],
@@ -1074,13 +1077,15 @@ export class FieldScene extends Scene {
       ['규칙 안내 · 찾기', () => this.openGuide()],
       [this.data0.practice ? this.practiceHome() : '처음 화면으로', () => this.confirmLeave()],
     ];
-    const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
+    // 항목이 많으면 화면 아래로 넘치지 않게 줄 간격을 줄임
+    const gap = Math.min(62, Math.floor((this.scale.height - y0 - 24) / items.length));
+    const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * gap + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
     items.forEach(([label, run], i) =>
       c.add(
-        button(this, x0 + 6, y0 + 6 + i * 62, label, () => {
+        button(this, x0 + 6, y0 + 6 + i * gap, label, () => {
           this.toggleMenu();
           run();
-        }, { w: mw - 12, h: 56, color: COLOR.subtle, size: 19 }),
+        }, { w: mw - 12, h: gap - 6, color: COLOR.subtle, size: 19 }),
       ),
     );
     this.menu = c;
@@ -2635,6 +2640,19 @@ export class FieldScene extends Scene {
   }
 
   /** 결과 자랑하기: 결과 그림을 미리 보고 보내거나, 이 판 다시보기 주소를 글과 함께 보냄 */
+  /** 판 사진 찍기 [제안 2026-12-29]: 지금 보이는 판을 단추 없이 담아 보내거나 저장 */
+  private takePhoto(): void {
+    const s = this.state;
+    sfx.clack(this, 0.8);
+    photoPanel(this, this.board, photoInfo(s, this.humans, new Date()), {
+      body: `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴\nhttps://h0623-dev.github.io/dice-board-rpg/`,
+      toast: (msg) => this.toast(msg, 3200),
+      // 저장했다는 알림(950)보다는 뒤에
+      depth: 945,
+      hide: this.overlay.open ? this.overlay.controls : [],
+    });
+  }
+
   private openShare(rows: ReturnType<typeof gameResult>, winSide: number | null): void {
     const s = this.state;
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];

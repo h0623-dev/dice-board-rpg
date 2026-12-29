@@ -80,6 +80,42 @@ function toBlob(rt: GameObjects.RenderTexture): Promise<Blob> {
   });
 }
 
+/**
+ * 「그림 보내기 ↗」(공유 창이 있을 때) 또는 「그림 저장」 단추. 파일이 다 만들어지면 눌리게 바뀜.
+ * 보내기는 손을 뗄 때 (휴대폰 브라우저는 손을 뗄 때만 공유 창을 허용). what = 그림 · 사진
+ */
+export function sendImageButton(
+  scene: Scene,
+  c: GameObjects.Container,
+  rt: GameObjects.RenderTexture,
+  o: { x: number; y: number; w: number; what: '그림' | '사진'; file: string; body: string; toast: (msg: string) => void; say: (msg: string) => void; ready: string },
+): void {
+  const { what } = o;
+  const opt = { w: o.w, h: 72, size: 21, align: 'center' as const };
+  let btn = button(scene, o.x, o.y, `${what} 만드는 중…`, () => undefined, { ...opt, disabled: true });
+  c.add(btn);
+  toBlob(rt)
+    .then((blob) => {
+      if (!c.active) return;
+      const image = shareImage(blob, o.file, '굴려라 기사단', o.body);
+      btn.destroy();
+      if (!image) {
+        btn = button(scene, o.x, o.y, `${what} 보내기`, () => undefined, { ...opt, disabled: true });
+        o.say('이 앱에서는 파일을 보낼 수 없어요. 화면을 찍어서 보내 주세요.');
+      } else {
+        btn = button(scene, o.x, o.y, image.how === 'share' ? `${what} 보내기 ↗` : `${what} 저장`, () => {
+          void image.run().then((how) => {
+            if (how === 'saved') o.toast(`${what}을 저장했어요 (내려받은 파일)`);
+            else if (how === 'failed') o.toast(`${what}을 보내지 못했어요`);
+          });
+        }, { ...opt, onRelease: true });
+        o.say(o.ready);
+      }
+      c.add(btn);
+    })
+    .catch(() => c.active && o.say(`${what}을 만들지 못했어요. 창을 닫고 다시 해 주세요.`));
+}
+
 export interface SharePanelOptions {
   card: ResultCard;
   mapId: string;
@@ -130,28 +166,16 @@ export function sharePanel(scene: Scene, o: SharePanelOptions): GameObjects.Cont
     const duel = o.duel;
     c.add(button(scene, 36, by + 84, '도전장 보내기 ↗ · 똑같은 판에서 겨루기', () => void duel(), { w: W - 72, h: 72, size: 21, align: 'center', color: 0x8a3a2a, onRelease: true }));
   }
-  let btn = button(scene, 36, by, '그림 만드는 중…', () => undefined, { w: bw, h: 72, size: 21, align: 'center', disabled: true });
-  c.add(btn);
-  const say = (msg: string) => note.active && fitText(note.setScale(1).setText(msg), W - 72);
-  toBlob(rt)
-    .then((blob) => {
-      if (!c.active) return;
-      const image = shareImage(blob, '굴려라-기사단-결과.jpg', '굴려라 기사단', o.body);
-      btn.destroy();
-      if (!image) {
-        btn = button(scene, 36, by, '그림 보내기', () => undefined, { w: bw, h: 72, size: 21, align: 'center', disabled: true });
-        say('이 앱에서는 파일을 보낼 수 없어요. 화면을 찍어서 보내 주세요.');
-      } else {
-        btn = button(scene, 36, by, image.how === 'share' ? '그림 보내기 ↗' : '그림 저장', () => {
-          void image.run().then((how) => {
-            if (how === 'saved') o.toast('그림을 저장했어요 (내려받은 파일)');
-            else if (how === 'failed') o.toast('그림을 보내지 못했어요');
-          });
-        }, { w: bw, h: 72, size: 21, align: 'center', onRelease: true });
-        say(o.link ? o.duel ? '다시보기 주소와 도전장은 7일 동안 열 수 있어요' : '다시보기 주소는 7일 동안 볼 수 있어요' : '');
-      }
-      c.add(btn);
-    })
-    .catch(() => say('그림을 만들지 못했어요. 창을 닫고 다시 해 주세요.'));
+  sendImageButton(scene, c, rt, {
+    x: 36,
+    y: by,
+    w: bw,
+    what: '그림',
+    file: '굴려라-기사단-결과.jpg',
+    body: o.body,
+    toast: o.toast,
+    say: (msg) => note.active && fitText(note.setScale(1).setText(msg), W - 72),
+    ready: o.link ? (o.duel ? '다시보기 주소와 도전장은 7일 동안 열 수 있어요' : '다시보기 주소는 7일 동안 볼 수 있어요') : '',
+  });
   return c;
 }

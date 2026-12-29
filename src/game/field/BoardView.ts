@@ -143,6 +143,29 @@ export class BoardView {
     return this.layout.pos[id];
   }
 
+  // ─── 사진 [제안 2026-12-29] ────────────────────────
+
+  /** 사진에 담기는 자리: 지금 보이는 판 (아래 한 줄 알림 빼고) */
+  get photoArea(): Rect {
+    return this.view;
+  }
+
+  /** 지금 보이는 판을 k배 촘촘하게 그림판 왼쪽 위에 그림. 닿는 칸 표시와 hide에 준 것(전투 무대의 단추·안내)은 빠짐 */
+  drawPhoto(rt: GameObjects.RenderTexture, k: number, hide: readonly (GameObjects.Text | GameObjects.Container)[] = []): void {
+    const w = this.world;
+    const { x, y, scale, mask } = w;
+    const extras = [this.reachPads, this.reachLayer, ...hide];
+    const seen = extras.map((o) => o.visible);
+    extras.forEach((o) => o.setVisible(false));
+    // 판 자리에만 보이게 하는 가림은 화면 자리 기준이라 잠깐 떼고, 바로 되돌림
+    w.mask = null as never;
+    w.setScale(this.zoom * k);
+    rt.fill(0x24170e).draw(w, -this.scroll.x * k, -this.scroll.y * k);
+    w.mask = mask;
+    w.setPosition(x, y).setScale(scale);
+    extras.forEach((o, i) => o.setVisible(seen[i]));
+  }
+
   // ─── 카메라 ───────────────────────────────────────
 
   private setScroll(s: { x: number; y: number }): void {

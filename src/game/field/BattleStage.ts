@@ -887,6 +887,11 @@ export class BattleStage {
     });
   }
 
+  /** 판 사진에서 뺄 것: 굴리기 단추와 「화면을 누르면 빠르게」 안내 */
+  get controls(): (GameObjects.Text | GameObjects.Container)[] {
+    return [...(this.boostTag ? [this.boostTag] : []), ...(this.rollBtn?.box.active ? [this.rollBtn.box] : [])];
+  }
+
   say(value: string): void {
     this.message.setText(value).setVisible(value !== '');
   }
