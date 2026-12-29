@@ -147,6 +147,7 @@ import { logText } from './logText';
 import { compareDuel, duelInvite, duelRecord, duelReply, duelScore, scoreText, sentScore, type Duel } from './challenge';
 import { sendDuel } from './challengePanel';
 import { RECAP_KEEP, headline, justArrived, recap, runSteps, type RecapLine, type RecapStep } from './recap';
+import { outlookPanel } from './outlookPanel';
 import { reviewPanel } from './reviewPanel';
 import { countUsed, type UsedCount } from './usedCards';
 import { usedPanel } from './usedPanel';
@@ -1067,6 +1068,7 @@ export class FieldScene extends Scene {
       { label: '진행 기록 보기', run: () => this.showLog() },
       { label: '쓴 카드 보기', run: () => this.showUsed(null) },
     ];
+    if (!this.answering && !this.inLesson()) acts.push({ label: '판세 보기', run: () => this.showOutlook(970) });
     // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
     if (mine && !this.answering && !this.inLesson()) {
       acts.push({ label: '봇에게 물어보기', off: !this.canAsk(), run: () => this.canAsk() && this.toast(advice(this.state) ?? '', 3600) });
@@ -1624,10 +1626,39 @@ export class FieldScene extends Scene {
     this.popup = null;
   }
 
+  /** 지금 보이는 장면까지의 행동 (다시보기는 본 데까지만) */
+  private doneActions(): readonly Action[] {
+    const r = this.data0.replay;
+    return r ? r.actions.slice(0, this.replayAt) : this.actions;
+  }
+
+  /** 판세 창 [제안 2026-12-29]. 다시보기는 멈추고, 끝난 판과 다시보기에서는 고른 장면으로 갈 수 있음 */
+  private showOutlook(depth: number): void {
+    const s = this.state;
+    const replay = !!this.data0.replay;
+    const over = s.pending.kind === 'over';
+    if (replay && !this.gameOver) {
+      this.replayPaused = true;
+      this.replayStepOnce = false;
+      this.drawReplayBar();
+    }
+    // 연전 도중에는 판 흐름이 끊기지 않게 다시보기로 넘어가지 않음
+    const series = this.data0.series;
+    const canWatch = replay || (over && (!series || seriesDone(addSeriesGame(series, gameResult(s)))));
+    outlookPanel(this, {
+      config: this.config,
+      actions: this.doneActions(),
+      keep: !replay && this.humans.size === 1 ? [...this.humans][0] : null,
+      people: s.players.map((p) => ({ id: p.id, name: p.name, alliance: p.alliance })),
+      over,
+      depth,
+      onWatch: canWatch ? (at) => this.watchFrom(at) : null,
+    });
+  }
+
   /** 쓴 카드 창 [제안 2026-12-29]. pid: 이 사람의 최근 카드를 먼저 (null이면 모두 가운데 가장 최근) */
   private showUsed(pid: number | null): void {
-    const r = this.data0.replay;
-    const done = r ? r.actions.slice(0, this.replayAt) : this.actions;
+    const done = this.doneActions();
     // 다시보기에서 뒤로 갔으면 처음부터 다시 셈
     if (!this.used || this.used.at > done.length) this.used = { at: 0, state: createGame(this.config).state, list: [] };
     this.used = countUsed(this.used, done);
@@ -2589,7 +2620,8 @@ export class FieldScene extends Scene {
     }
     this.drawTimeline(c, left + 20, by + 10, bw - 40, chartH - 20, actions);
     c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
-    c.add(button(this, W / 2 - 100, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
+    c.add(button(this, W / 2 - 210, top + bh - 60, '판세 흐름', () => this.showOutlook(992), { w: 200, h: 50, align: 'center', size: 19, color: 0x1f5a6a }));
+    c.add(button(this, W / 2 + 10, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
   }
 

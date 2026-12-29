@@ -1,5 +1,6 @@
-// 되짚기 셈 돌리기: 웹 작업자 몇이 일감을 나눠 하고, 작업자를 못 쓰면 여기서 조금씩
+// 되짚기 셈 돌리기
 import { GameReview, reviewSpots, runReviewJob, type ReplayRecord, type ReviewFinding, type ReviewJob } from '../rules';
+import { runCrew } from './crew';
 
 export interface ReviewResult {
   findings: readonly ReviewFinding[];
@@ -19,72 +20,20 @@ export function reviewed(r: ReplayRecord, seat: number): ReviewResult | undefine
 export function runReview(record: ReplayRecord, seat: number, onProgress: (p: number) => void, onDone: (r: ReviewResult) => void): () => void {
   const { spots, states } = reviewSpots(record, seat);
   const review = new GameReview(spots);
-  /** 작업자가 죽어 다시 할 일감 */
-  const again: ReviewJob[] = [];
-  const take = () => again.shift() ?? review.take();
-  let stopped = false;
-  let timer = 0;
-  const crew = new Map<Worker, ReviewJob | null>();
-  const stop = () => {
-    stopped = true;
-    window.clearTimeout(timer);
-    for (const w of crew.keys()) w.terminate();
-    crew.clear();
-  };
-  const finish = () => {
-    const r = { findings: review.findings, spots: spots.length };
-    results.set(keyOf(record, seat), r);
-    stop();
-    onDone(r);
-  };
-  const put = (j: ReviewJob, wins: number) => {
-    review.put(j, wins);
-    onProgress(review.progress);
-  };
-  const local = () => {
-    if (stopped) return;
-    if (review.done) return finish();
-    const j = take();
-    if (j) put(j, runReviewJob(states, seat, j));
-    timer = window.setTimeout(local, 12);
-  };
-  const pump = () => {
-    if (stopped) return;
-    if (review.done) return finish();
-    for (const [w, busy] of crew) {
-      if (busy) continue;
-      const j = take();
-      if (!j) break;
-      crew.set(w, j);
-      w.postMessage({ job: j });
-    }
-  };
-  try {
-    const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
-    for (let i = 0; i < n && !review.done; i++) {
-      const w = new Worker(new URL('./reviewWorker.ts', import.meta.url), { type: 'module' });
-      crew.set(w, null);
-      w.onmessage = (e: MessageEvent<number>) => {
-        const j = crew.get(w);
-        crew.set(w, null);
-        if (j) put(j, e.data);
-        pump();
-      };
-      w.onerror = () => {
-        const j = crew.get(w);
-        crew.delete(w);
-        w.terminate();
-        if (j) again.push(j);
-        if (stopped) return;
-        if (crew.size) pump();
-        else local();
-      };
-      w.postMessage({ record, seat });
-    }
-  } catch {
-    /* 작업자를 못 만드는 브라우저 */
-  }
-  // 부른 쪽이 그만두기 함수를 받은 뒤에 시작
-  timer = window.setTimeout(() => (crew.size || review.done ? pump() : local()), 0);
-  return stop;
+  return runCrew<ReviewJob>({
+    worker: () => new Worker(new URL('./reviewWorker.ts', import.meta.url), { type: 'module' }),
+    hello: { record, seat },
+    take: () => review.take(),
+    put: (j, wins) => {
+      review.put(j, wins as number);
+      onProgress(review.progress);
+    },
+    done: () => review.done,
+    local: (j) => runReviewJob(states, seat, j),
+    finish: () => {
+      const r = { findings: review.findings, spots: spots.length };
+      results.set(keyOf(record, seat), r);
+      onDone(r);
+    },
+  });
 }

@@ -10,7 +10,7 @@ const source = readFileSync('src/game/FieldScene.ts', 'utf8');
 describe('판 메뉴', () => {
   it('항목이 가장 많을 때도 화면 안에 들어가고, 서로 겹치지 않으며, 누를 만한 크기', () => {
     for (const H of [1280, 1440, 1600])
-      for (const [acts, switches] of [[4, 7], [7, 9], [8, 10], [9, 12]]) {
+      for (const [acts, switches] of [[4, 7], [7, 9], [8, 10], [10, 12]]) {
         const L = menuLayout(720, H, acts, switches);
         const all = [...L.acts, ...L.switches, L.leave, L.close];
         expect(all).toHaveLength(acts + switches + 2);
