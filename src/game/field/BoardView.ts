@@ -1,5 +1,5 @@
 import { GameObjects, Input, Scene } from 'phaser';
-import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
+import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type DiceSkin, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
@@ -668,7 +668,7 @@ export class BoardView {
    * 원작처럼 칸 수 글자는 따로 띄우지 않음 (주사위 눈과 아래 한 줄로 알 수 있음).
    * 끝나면 주사위는 천천히 사라지고(기다리지 않음) 말이 움직이기 시작 (docs/reference-analysis.md 2-2절)
    */
-  async rollMoveDice(unitId: string, dice: number[], sides: number, speed: number): Promise<void> {
+  async rollMoveDice(unitId: string, dice: number[], sides: number, speed: number, skin?: DiceSkin): Promise<void> {
     const tok = this.tokens.get(unitId);
     if (!tok || dice.length === 0) return;
     const u = this.layout.unit;
@@ -677,7 +677,7 @@ export class BoardView {
     const x0 = tok.c.x + u * 0.62 + S / 2;
     const y0 = tok.c.y - S * 0.35;
     const views = dice.map((_, i) => {
-      const d = new DieView(this.scene, x0 + i * gap, y0 + (i % 2) * S * 0.3, S, sides).setScale(0);
+      const d = new DieView(this.scene, x0 + i * gap, y0 + (i % 2) * S * 0.3, S, sides, skin).setScale(0);
       this.stageLayer.add(d);
       this.scene.tweens.add({ targets: d, scale: 1, duration: 160 / speed, delay: (i * 60) / speed, ease: 'Back.easeOut' });
       return d;

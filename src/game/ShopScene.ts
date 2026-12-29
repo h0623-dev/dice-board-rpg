@@ -25,6 +25,7 @@ import {
   wishCost,
   STORY_MAPS,
   newAchievements,
+  diceOfFeat,
   ownedKinds,
   type Attribute,
   type ChessmanDef,
@@ -256,7 +257,7 @@ export class ShopScene extends Scene {
     const fresh = !(before.cards[c.id] > 0);
     this.toast(`${c.name} 샀어요 (등유 −${r.price})${fresh ? ` · 새 체스맨! 모음 ${ownedKinds(r.save)}/${CHESSMEN.length}` : ''}`);
     const feats = newAchievements(before, r.save, STORY_MAPS.map((m) => m.id));
-    if (feats.length) this.time.delayedCall(2100, () => this.toast(`★ 칭호를 얻었어요: ${feats.map((f) => `「${f.name}」`).join(' ')}`, false, COLOR.gold));
+    if (feats.length) this.time.delayedCall(2100, () => this.toast(`★ 칭호를 얻었어요: ${feats.map((f) => `「${f.name}」`).join(' ')}${feats.map((f) => ` · 새 주사위 「${diceOfFeat(f.id)?.name}」`).join('')}`, false, COLOR.gold));
     this.draw(true);
   }
 

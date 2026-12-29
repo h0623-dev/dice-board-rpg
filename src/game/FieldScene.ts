@@ -41,6 +41,9 @@ import {
   luckFor,
   distanceTimeline,
   type DailyRecord,
+  type DiceSkin,
+  diceOfFeat,
+  diceSkin,
   chronicleEntry,
   minPlaySeconds,
   markChapterSeen,
@@ -222,6 +225,8 @@ export class FieldScene extends Scene {
   private replayAt = 0;
   /** 소환사가 고른 기사단 (내 연대기). 없으면 자리 번호대로 */
   private myOrder: { pid: number; order: number } | null = null;
+  /** 내가 고른 주사위 빛깔 (소환사 자리만) [제안 2026-12-29] */
+  private myDice: { pid: number; skin: DiceSkin } | null = null;
   private data0!: FieldData;
   private board!: BoardView;
   private dock!: Dock;
@@ -438,6 +443,7 @@ export class FieldScene extends Scene {
     const save0 = loadSave();
     const summoner = [...this.humans].find((i) => state.players[i]?.name === save0.name) ?? [...this.humans][0];
     this.myOrder = save0.order !== null && summoner !== undefined ? { pid: summoner, order: save0.order } : null;
+    this.myDice = summoner !== undefined ? { pid: summoner, skin: diceSkin(save0.die) } : null;
     this.state = state;
     this.lastViewer = this.data0.humans[0] ?? 0;
     this.handoff = null;
@@ -563,7 +569,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; wishes: string[]; near: string | null; record: string | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -588,13 +594,15 @@ export class FieldScene extends Scene {
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
     this.recordedAt = entry.at;
-    const feats = newAchievements(before, after, STORY_MAPS.map((m) => m.id)).map((a) => a.name);
+    const fresh = newAchievements(before, after, STORY_MAPS.map((m) => m.id));
+    const feats = fresh.map((a) => a.name);
+    const dice = fresh.flatMap((a) => (before.dice?.includes(diceOfFeat(a.id)?.id ?? '') ? [] : (diceOfFeat(a.id)?.name ?? [])));
     // 다음 칭호까지 [제안]: 이번 판으로 나아간 칭호 중 가장 가까운 것
     const n = nearestProgress(before, after, STORY_MAPS.map((m) => m.id));
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, wishes, near, record };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -987,7 +995,7 @@ export class FieldScene extends Scene {
     // 전쟁 북: 북 위에 흰 주사위, 아래에 「굴리기」
     const ring = this.add.circle(0, 0, 60, 0xffd166, 0.3);
     const { parts, hit: disc } = drum(this, 48);
-    const die = new DieView(this, 0, -14, 32, 6);
+    const die = new DieView(this, 0, -14, 32, 6, this.myDice?.skin);
     this.add.existing(die);
     const label = pillLabel(this, 0, 52, '굴리기', 18);
     const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
@@ -1985,13 +1993,13 @@ export class FieldScene extends Scene {
           break;
         case 'move-roll':
           if (mapDice) {
-            await this.board.rollMoveDice(e.unit!, e.dice!, e.sides ?? 6, this.speed);
+            await this.board.rollMoveDice(e.unit!, e.dice!, e.sides ?? 6, this.speed, this.diceOf(unitById(before, e.unit!).owner));
             this.log(e);
           } else await wait(420);
           break;
         case 'jail':
           if (mapDice) {
-            await this.board.rollMoveDice(e.unit!, e.dice!, 6, this.speed);
+            await this.board.rollMoveDice(e.unit!, e.dice!, 6, this.speed, this.diceOf(unitById(before, e.unit!).owner));
             this.log(e);
           } else await wait(110);
           break;
@@ -2063,7 +2071,12 @@ export class FieldScene extends Scene {
       attrColor: ATTR_COLORS[def.attribute],
       human: this.humans.has(u.owner),
       style: attackStyle(def),
+      dice: this.diceOf(u.owner),
     };
+  }
+
+  private diceOf(pid: number): DiceSkin | undefined {
+    return this.myDice?.pid === pid ? this.myDice.skin : undefined;
   }
 
   private fighterForTarget(before: GameState, after: GameState, t: Target): Fighter {
@@ -2633,6 +2646,7 @@ export class FieldScene extends Scene {
       const cmp = day ? dailyCompare(got.daily, day) : null;
       if (cmp) notes.push([cmp, COLOR.ink]);
       if (got.feats.length) notes.push([`★ 칭호를 얻었어요: ${got.feats.map((f) => `「${f}」`).join(' ')}`, COLOR.gold]);
+      if (got.dice.length) notes.push([`★ 새 주사위가 열렸어요: ${got.dice.map((d) => `「${d}」`).join(' ')} (내 연대기)`, COLOR.gold]);
       if (got.wishes.length) notes.push([`★ 찜한 카드를 이제 살 수 있어요: ${got.wishes.map((n) => `「${n}」`).join(' ')} (불씨 보관소)`, COLOR.gold]);
       if (got.near && !got.feats.length && !got.wishes.length) notes.push([got.near, COLOR.ink]);
       notes.forEach(([msg, color], i) => this.time.delayedCall((day ? 2600 : 500) + i * 4400, () => this.toast(msg, 4000, color)));

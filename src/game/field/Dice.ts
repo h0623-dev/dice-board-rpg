@@ -1,4 +1,5 @@
 import { GameObjects, type Scene } from 'phaser';
+import { DICE_SKINS, type DiceSkin } from '../../rules';
 import { sfx } from '../sfx';
 import { text } from '../theme';
 
@@ -20,10 +21,7 @@ const PIPS4: Record<number, [number, number][]> = {
   4: [[0, -0.18], [-0.25, 0.27], [0.25, 0.27], [0, 0.17]],
 };
 
-const WHITE = 0xfbf8f0;
-const SHADE = 0xd9d2c3;
-const EDGE = 0x2a2226;
-const INK = 0x1a1416;
+/** 빠진 주사위에 긋는 줄 */
 const RED = 0xd62839;
 
 const rand = (n: number) => 1 + Math.floor(Math.random() * n);
@@ -43,7 +41,7 @@ function mapTri(from: Tri, to: Tri, x: number, y: number): [number, number] {
 /**
  * 주사위 하나 (6면체 정육면체, 4면체 삼각뿔). 흰 바탕 검은 눈, 1은 크고 빨간 눈.
  * 멈춰 있을 때는 정면 한 면, 굴러갈 때는 두 면이 비스듬히 보이며 돌고 튀어 오르다 멈춤 (docs/reference-analysis.md 2-1절).
- * 모양은 코드로 그린 도형 (그림 파일 없음).
+ * 모양은 코드로 그린 도형 (그림 파일 없음). 내 주사위는 고른 빛깔로 (src/rules/data/dice-skins.ts).
  */
 export class DieView extends GameObjects.Container {
   private g: GameObjects.Graphics;
@@ -56,6 +54,8 @@ export class DieView extends GameObjects.Container {
     y: number,
     readonly size: number,
     readonly sides: number = 6,
+    /** 빛깔 (기본은 상아: 흰 바탕 검은 눈, 1은 빨간 눈) */
+    readonly skin: DiceSkin = DICE_SKINS[0],
   ) {
     super(scene, x, y);
     this.g = scene.add.graphics();
@@ -74,15 +74,18 @@ export class DieView extends GameObjects.Container {
     else {
       // 아래쪽 두께 + 그림자 → 정육면체가 놓인 느낌
       g.fillStyle(0x000000, 0.28).fillRoundedRect(-S / 2 + 3, -S / 2 + 6, S, S, S * 0.2);
-      g.fillStyle(SHADE, 1).fillRoundedRect(-S / 2, -S / 2 + S * 0.1, S, S, S * 0.2);
-      g.fillStyle(WHITE, 1).fillRoundedRect(-S / 2, -S / 2, S, S, S * 0.2);
-      g.lineStyle(2, EDGE, 1).strokeRoundedRect(-S / 2, -S / 2, S, S, S * 0.2);
+      g.fillStyle(this.skin.shade, 1).fillRoundedRect(-S / 2, -S / 2 + S * 0.1, S, S, S * 0.2);
+      g.fillStyle(this.skin.body, 1).fillRoundedRect(-S / 2, -S / 2, S, S, S * 0.2);
+      g.lineStyle(2, this.skin.edge, 1).strokeRoundedRect(-S / 2, -S / 2, S, S, S * 0.2);
+      if (this.skin.trim !== undefined) g.lineStyle(Math.max(1.5, S * 0.035), this.skin.trim, 0.9).strokeRoundedRect(-S * 0.42, -S * 0.42, S * 0.84, S * 0.84, S * 0.14);
       if (v >= 1 && v <= 6) this.pips6(g, 0, S, v, 1);
     }
     if (v > this.sides || v < 1) {
-      this.num = text(this.scene, 0, this.sides === 4 ? S * 0.08 : 0, String(v), Math.round(S * 0.46), '#1a1416', { fontStyle: 'bold' }).setOrigin(0.5);
+      this.num = text(this.scene, 0, this.sides === 4 ? S * 0.08 : 0, String(v), Math.round(S * 0.46), `#${this.skin.ink.toString(16).padStart(6, '0')}`, { fontStyle: 'bold' }).setOrigin(0.5);
       this.add(this.num);
     }
+    // 빛깔 있는 주사위에서도 빨간 줄이 묻히지 않게 흰 줄을 밑에
+    if (dim && this.skin.feat) g.lineStyle(7, 0xffffff, 1).lineBetween(-S / 2, S / 2, S / 2, -S / 2);
     if (dim) g.lineStyle(3, RED, 1).lineBetween(-S / 2, S / 2, S / 2, -S / 2);
     this.setAlpha(dim ? 0.35 : 1);
     return this;
@@ -93,7 +96,7 @@ export class DieView extends GameObjects.Container {
     const S = this.size;
     for (const [px, py] of PIPS6[v]) {
       const r = v === 1 ? S * 0.16 : S * 0.095;
-      g.fillStyle(v === 1 ? RED : INK, 1).fillEllipse(cx + px * w * 0.27, py * S * 0.27, r * 2 * sx, r * 2);
+      g.fillStyle(v === 1 ? this.skin.one : this.skin.ink, 1).fillEllipse(cx + px * w * 0.27, py * S * 0.27, r * 2 * sx, r * 2);
     }
   }
 
@@ -103,18 +106,18 @@ export class DieView extends GameObjects.Container {
     const [l, r, top, bot] = [-S * 0.56, S * 0.56, -S * 0.52, S * 0.42];
     const ax = Math.sin(phase * Math.PI) * S * 0.4 * dir;
     g.fillStyle(0x000000, 0.28).fillTriangle(l + 3, bot + 6, r + 3, bot + 6, ax + 3, top + 6);
-    g.fillStyle(SHADE, 1).fillTriangle(l, bot + S * 0.1, r, bot + S * 0.1, ax, top + S * 0.1);
+    g.fillStyle(this.skin.shade, 1).fillTriangle(l, bot + S * 0.1, r, bot + S * 0.1, ax, top + S * 0.1);
     if (phase === 0) {
-      g.fillStyle(WHITE, 1).fillTriangle(l, bot, r, bot, 0, top);
-      g.lineStyle(2, EDGE, 1).strokeTriangle(l, bot, r, bot, 0, top);
-      if (fa >= 1 && fa <= 4) for (const [px, py] of PIPS4[fa]) this.dot(g, px * S, py * S, fa === 1 ? S * 0.15 : S * 0.085, fa === 1 ? RED : INK, 1);
+      g.fillStyle(this.skin.body, 1).fillTriangle(l, bot, r, bot, 0, top);
+      g.lineStyle(2, this.skin.edge, 1).strokeTriangle(l, bot, r, bot, 0, top);
+      if (fa >= 1 && fa <= 4) for (const [px, py] of PIPS4[fa]) this.dot(g, px * S, py * S, fa === 1 ? S * 0.15 : S * 0.085, fa === 1 ? this.skin.one : this.skin.ink, 1);
       return;
     }
     // 앞 꼭짓점(ex)을 기준으로 왼쪽 면(밝음)·오른쪽 면(그늘)
     const ex = ax * 0.4;
-    g.fillStyle(WHITE, 1).fillTriangle(l, bot, ex, bot, ax, top);
-    g.fillStyle(SHADE, 1).fillTriangle(ex, bot, r, bot, ax, top);
-    g.lineStyle(2, EDGE, 1).strokeTriangle(l, bot, r, bot, ax, top).lineBetween(ex, bot, ax, top);
+    g.fillStyle(this.skin.body, 1).fillTriangle(l, bot, ex, bot, ax, top);
+    g.fillStyle(this.skin.shade, 1).fillTriangle(ex, bot, r, bot, ax, top);
+    g.lineStyle(2, this.skin.edge, 1).strokeTriangle(l, bot, r, bot, ax, top).lineBetween(ex, bot, ax, top);
     const full = r - l;
     const front: Tri = [[l, bot], [r, bot], [0, top]];
     const faces: [Tri, number][] = [
@@ -127,7 +130,7 @@ export class DieView extends GameObjects.Container {
       // 정면 삼각형 위 눈 자리를 기울어진 면으로 그대로 옮김 (무게중심 좌표)
       for (const [px, py] of PIPS4[v]) {
         const [x, y] = mapTri(front, tri, px * S, py * S);
-        this.dot(g, x, y, v === 1 ? S * 0.12 : S * 0.075, v === 1 ? RED : INK, k);
+        this.dot(g, x, y, v === 1 ? S * 0.12 : S * 0.075, v === 1 ? this.skin.one : this.skin.ink, k);
       }
     }
   }
@@ -146,7 +149,7 @@ export class DieView extends GameObjects.Container {
     const top = S * 0.16;
     g.fillStyle(0x000000, 0.25).fillRect(x0 + 4, -S / 2 + 8, wa + wb, S);
     // 윗면 띠 (밝은 회색)
-    g.fillStyle(0xece6d8, 1).fillPoints(
+    g.fillStyle(this.skin.top, 1).fillPoints(
       [
         { x: x0 + top * 0.6, y: -S / 2 - top },
         { x: x0 + wa + wb + top * 0.6, y: -S / 2 - top },
@@ -155,9 +158,9 @@ export class DieView extends GameObjects.Container {
       ],
       true,
     );
-    g.fillStyle(WHITE, 1).fillRect(x0, -S / 2, wa, S);
-    g.fillStyle(SHADE, 1).fillRect(x0 + wa, -S / 2, wb, S);
-    g.lineStyle(2, EDGE, 1).strokeRect(x0, -S / 2, wa + wb, S).lineBetween(x0 + wa, -S / 2, x0 + wa, S / 2);
+    g.fillStyle(this.skin.body, 1).fillRect(x0, -S / 2, wa, S);
+    g.fillStyle(this.skin.shade, 1).fillRect(x0 + wa, -S / 2, wb, S);
+    g.lineStyle(2, this.skin.edge, 1).strokeRect(x0, -S / 2, wa + wb, S).lineBetween(x0 + wa, -S / 2, x0 + wa, S / 2);
     if (wa > S * 0.18) this.pips6(g, x0 + wa / 2, wa, fa, wa / S);
     if (wb > S * 0.18) this.pips6(g, x0 + wa + wb / 2, wb, fb, wb / S);
   }

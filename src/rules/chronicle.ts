@@ -1,5 +1,6 @@
 // 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
+import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
 import { parseCards, parseMarket, parseWish, starterCards, weekKey, type Market } from './shop';
@@ -77,6 +78,9 @@ export interface ChronicleSave {
   market: Market | null;
   /** 대표 칭호 (칭호 id, 온라인에서 이름 옆에 보임) [제안] */
   badge?: string;
+  /** 고른 주사위 (없으면 상아) · 지금까지 열린 주사위 [제안 2026-12-29] */
+  die?: string;
+  dice?: string[];
   /** 온라인 상대 전적 (이름 → 만난 판·이긴 판, 기록이 잘려도 셈) [제안] */
   rivals?: Record<string, RivalStat>;
   /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
@@ -156,6 +160,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       cards: parseCards(v.cards),
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
+      ...parseDice(v.die, v.dice),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
@@ -163,6 +168,12 @@ export function parseSave(raw: string | null): ChronicleSave {
   } catch {
     return emptySave();
   }
+}
+
+function parseDice(die: unknown, dice: unknown): Pick<ChronicleSave, 'die' | 'dice'> {
+  const known = (id: unknown): id is string => DICE_SKINS.some((d) => d.feat !== null && d.id === id);
+  const open = Array.isArray(dice) ? [...new Set(dice.filter(known))] : [];
+  return { ...(open.length ? { dice: open } : {}), ...(known(die) && open.includes(die) ? { die } : {}) };
 }
 
 function parseRivals(v: unknown): Record<string, RivalStat> | null {
@@ -473,6 +484,30 @@ export function currentBadge(save: ChronicleSave, mapIds: readonly string[]): st
   if (!save.badge) return '';
   const a = achievements(save, mapIds).find((x) => x.id === save.badge);
   return a && a.now >= a.goal ? a.name : '';
+}
+
+/** 열린 주사위 id: 처음부터 쓰는 상아 + 이룬 칭호의 주사위 + 예전에 열린 것 [제안 2026-12-29] */
+export function openDice(save: ChronicleSave, mapIds: readonly string[]): string[] {
+  const done = new Set(achievements(save, mapIds).filter((a) => a.now >= a.goal).map((a) => a.id));
+  return DICE_SKINS.filter((d) => d.feat === null || done.has(d.feat) || save.dice?.includes(d.id)).map((d) => d.id);
+}
+
+/** 열린 주사위를 기록에 남김: 최근 기록으로 세는 칭호는 나중에 풀릴 수 있어도 주사위는 계속 쓰게 */
+export function keepDice(save: ChronicleSave, mapIds: readonly string[]): ChronicleSave {
+  const open = openDice(save, mapIds).filter((id) => diceSkin(id).feat !== null);
+  return open.length === (save.dice?.length ?? 0) ? save : { ...save, dice: open };
+}
+
+/** 주사위 고르기. 아직 열리지 않은 것은 고를 수 없음 */
+export function withDie(save: ChronicleSave, id: string, mapIds: readonly string[]): ChronicleSave {
+  if (!openDice(save, mapIds).includes(id)) return save;
+  const { die: _old, ...rest } = keepDice(save, mapIds);
+  return diceSkin(id).feat === null ? rest : { ...rest, die: id };
+}
+
+/** 이 칭호를 이루면 열리는 주사위 */
+export function diceOfFeat(feat: string): DiceSkin | undefined {
+  return DICE_SKINS.find((d) => d.feat === feat);
 }
 
 /** 이번 판으로 새로 이룬 칭호 (결과 화면 알림) */

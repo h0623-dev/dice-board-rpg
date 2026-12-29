@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { judgeBattle, type BattleRoll, type SideRoll } from '../../rules';
+import { judgeBattle, type BattleRoll, type DiceSkin, type SideRoll } from '../../rules';
 import { assetId } from '../assets';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
@@ -30,6 +30,8 @@ export interface Fighter {
   human: boolean;
   /** 휘두르는 동작 (주사위를 굴리는 체스맨의 속성에서 정함) */
   style: AttackStyle;
+  /** 내가 고른 주사위 빛깔 (없으면 상아) */
+  dice?: DiceSkin;
 }
 
 /**
@@ -270,7 +272,7 @@ export class BattleStage {
     this.setScore(0, 0, false);
     this.setScore(1, 0, false);
     const sides = [r.attacker, r.defender] as const;
-    const views = sides.map((side, i) => this.layDice(side, i === 0 ? -SIDE_X : SIDE_X));
+    const views = sides.map((side, i) => this.layDice(side, i as 0 | 1));
     await this.wait(300 / speed);
     await this.pressRoll(speed);
     // 공격 쪽: 컷인 → 대표 캐릭터가 휘두름 → 주사위 → (지력 자리가 점수를 보탬)
@@ -296,7 +298,7 @@ export class BattleStage {
     this.clearDice();
     this.lastRoll = r;
     [r.attacker, r.defender].forEach((side, i) => {
-      this.layDice(side, i === 0 ? -SIDE_X : SIDE_X).forEach((d, k) => d.face(side.dice[k], side.removed.includes(k)));
+      this.layDice(side, i as 0 | 1).forEach((d, k) => d.face(side.dice[k], side.removed.includes(k)));
       this.setScore(i, side.total, true);
     });
     this.drawDetails(r);
@@ -314,7 +316,7 @@ export class BattleStage {
     // 전쟁 북 위에 흰 주사위 (테마 A안)
     const ring = this.scene.add.circle(0, 0, 46, 0xffd166, 0.3);
     const { parts, hit: disc } = drum(this.scene, 36);
-    const die = new DieView(this.scene, 0, -11, 24, 6);
+    const die = new DieView(this.scene, 0, -11, 24, 6, this.fightersNow?.[0].dice);
     const label = pillLabel(this.scene, 0, 40, '굴리기', 16);
     const box = this.scene.add.container(0, ROLL_Y, [ring, ...parts, die, ...label]).setVisible(false);
     this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
@@ -829,13 +831,14 @@ export class BattleStage {
   }
 
   /** 발판 아래에 주사위를 1로 놓음 (한 줄 3개) */
-  private layDice(side: SideRoll, cx: number): DieView[] {
+  private layDice(side: SideRoll, at: 0 | 1): DieView[] {
+    const cx = at === 0 ? -SIDE_X : SIDE_X;
     const gap = 10;
     const out = side.dice.map((_, i) => {
       const row = Math.floor(i / PER_ROW);
       const inRow = Math.min(PER_ROW, side.dice.length - row * PER_ROW);
       const x = cx + ((i % PER_ROW) - (inRow - 1) / 2) * (DIE + gap);
-      const d = new DieView(this.scene, x, DICE_Y + row * (DIE + gap + 4), DIE, 6);
+      const d = new DieView(this.scene, x, DICE_Y + row * (DIE + gap + 4), DIE, 6, this.fightersNow?.[at].dice);
       this.root.add(d);
       return d;
     });

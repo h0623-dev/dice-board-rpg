@@ -14,16 +14,20 @@ import {
   type Seat,
   type FormationSlot,
   parsePuzzles,
+  STORY_MAPS,
+  keepDice,
   type PuzzleSave,
 } from '../rules';
 import { markDirty } from './cloud';
 
 /** 내 연대기·등유 지갑을 이 기기(브라우저)에 저장 */
 const KEY = 'dbr-chronicle';
+const mapIds = STORY_MAPS.map((m) => m.id);
 
 export function loadSave(): ChronicleSave {
   try {
-    return parseSave(localStorage.getItem(KEY));
+    // 지금 이룬 칭호의 주사위를 읽을 때 적어 둠: 다음 판에서 「최근 기록」이 밀려 칭호가 풀려도 다시 잠기지 않게
+    return keepDice(parseSave(localStorage.getItem(KEY)), mapIds);
   } catch {
     return emptySave();
   }
@@ -31,7 +35,8 @@ export function loadSave(): ChronicleSave {
 
 export function storeSave(save: ChronicleSave): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(save));
+    // 새로 열린 주사위를 함께 남김 (칭호 조건이 나중에 풀려도 쓸 수 있게)
+    localStorage.setItem(KEY, JSON.stringify(keepDice(save, mapIds)));
     markDirty();
   } catch {
     // 저장 공간이 없거나 막힌 브라우저: 이번 판 기록만 잃음

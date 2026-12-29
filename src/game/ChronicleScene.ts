@@ -9,6 +9,7 @@ import { chessmanFace } from './portrait';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
 import { duelInvite, duelScore } from './challenge';
+import { diceLine, dicePanel } from './dicePanel';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
@@ -109,6 +110,12 @@ export class ChronicleScene extends Scene {
       });
     });
     y += 128;
+
+    // 주사위 꾸미기 [제안 2026-12-29]: 칭호를 이루면 하나씩 열림
+    add(button(this, 16, y, `${diceLine()} · 바꾸기`, () => {
+      if (!this.dragMoved && !this.panel?.active) this.panel = dicePanel(this, () => this.scene.restart({ scroll: this.scrollY }));
+    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
+    y += 76;
 
     // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
     const feats = achievements(save, STORY_MAPS.map((m) => m.id));
