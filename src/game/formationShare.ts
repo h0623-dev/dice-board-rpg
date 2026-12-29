@@ -1,35 +1,13 @@
-import { GameObjects, Scene } from 'phaser';
+import type { Scene } from 'phaser';
 import { formationCost, formationProblems, chessman, unownedInFormation, type RoomSettings, type UnitConfig } from '../rules';
 import { formationCode, formationUrl, readFormationCode, showFormationCode } from '../net/formation-code';
 import { shareText } from './device';
+import { BAD, GOOD, LEFT, count, frame, slotName } from './formationFrame';
 import { loadFormations, storeFormations } from './save';
 import { TEAM_ROW, teamRow } from './searchPanel';
 import { textInput } from './textInput';
 import { COLOR, button, fitText, personalName, text } from './theme';
 import { trialPanel, trialSummary } from './trialPanel';
-
-const LEFT = 40;
-/** 시험 창(300)보다 아래, 편성 화면(100)보다 위 */
-const DEPTH = 290;
-const BAD = '#ff9a8a';
-const GOOD = '#9be37a';
-const count = (units: readonly UnitConfig[]): number => units.reduce((n, u) => n + u.members.length, 0);
-
-/** 덮개 + 가운데 상자 + 제목 + 닫기 */
-function frame(scene: Scene, h: number, title: string, onClose: () => void): { c: GameObjects.Container; top: number; close: () => void } {
-  const { width: W, height: H } = scene.scale;
-  const top = Math.max(16, (H - h) / 2);
-  const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(DEPTH);
-  const close = () => {
-    c.destroy();
-    onClose();
-  };
-  shade.on('pointerdown', close);
-  c.add(text(scene, LEFT, top + 36, title, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
-  c.add(button(scene, W - 136, top + 12, '닫기', close, { w: 100, h: 48, size: 19, align: 'center', color: COLOR.subtle }));
-  return { c, top, close };
-}
 
 export interface ReceivedOptions {
   /** 가진 카드 (없으면 모든 카드를 쓸 수 있는 봇 자리) */
@@ -84,16 +62,16 @@ export function receivedPanel(scene: Scene, units: UnitConfig[], o: ReceivedOpti
     row = scene.add.container(0, 0);
     c.add(row);
     loadFormations().forEach((f, k) => {
-      const label = k === saved ? '넣었어요 ✔' : k === asked ? '덮어쓸까요?' : `칸 ${k + 1} · ${f ? `${count(f)}장` : '비어 있음'}`;
+      const label = k === saved ? '넣었어요 ✔' : k === asked ? '덮어쓸까요?' : `${k + 1} · ${f ? slotName(f) : '비어 있음'}`;
       row.add(button(scene, LEFT + k * (sw + 8), y, label, () => {
         if (k === saved) return;
         if (f && asked !== k) {
           asked = k;
-          fitText(note.setScale(1).setText(`칸 ${k + 1}에 있던 편성은 지워져요. 바꾸려면 한 번 더 누르세요`).setColor(BAD), inner);
+          fitText(note.setScale(1).setText(`「${slotName(f)}」 위에 덮어써요. 바꾸려면 한 번 더 누르세요`).setColor(BAD), inner);
           return drawSlots();
         }
         const next = loadFormations();
-        next[k] = structuredClone(units);
+        next[k] = { name: '', units: structuredClone(units) };
         storeFormations(next);
         asked = -1;
         fitText(note.setScale(1).setText(`저장 칸 ${k + 1}에 넣었어요. 대기방의 편성 화면에서 불러오세요`).setColor(GOOD), inner);

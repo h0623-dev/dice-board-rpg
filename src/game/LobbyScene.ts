@@ -27,6 +27,7 @@ import {
   chessman,
   defaultSeats,
   formationCost,
+  formationKey,
   formationProblems,
   gridFromUnits,
   mapById,
@@ -52,6 +53,8 @@ import { searchPanel } from './searchPanel';
 import { trialPanel, trialSummary } from './trialPanel';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { findBar, findChessmen, foundNote } from './findBar';
+import { count as countOf, slotName } from './formationFrame';
+import { slotPanel } from './formationSlots';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
@@ -121,6 +124,9 @@ export class LobbyScene extends Scene {
   private owned: ReadonlySet<string> = new Set();
   private editOnly: EditFor | null = null;
   private grid: FormationGrid = [];
+  /** 되돌리기 [제안 2026-12-29]: 마지막으로 저장한 칸들과 그 전 모습들 (편성 화면을 닫으면 지움) */
+  private kept = '';
+  private past: string[] = [];
   private scrollY = 0;
   private maxScroll = 0;
   private drag: { y: number; start: number; moved: boolean } | null = null;
@@ -147,6 +153,8 @@ export class LobbyScene extends Scene {
     this.pickList = null;
     leather(this, 0, 0, this.scale.width, this.scale.height);
     this.main = this.add.container(0, 0);
+    // 「뒤로」: 체스맨 고르기 → 편성 화면 → 대기방 → 처음 화면 순서로 하나씩
+    onBack(this, () => (this.picker ? this.closePicker() : this.editor ? this.closeEditor() : this.scene.start('title')));
     if (this.editOnly) this.openEditor(0);
     else this.drawMain();
 
@@ -182,7 +190,6 @@ export class LobbyScene extends Scene {
     const limit = room.mode === 'solo' ? MAX_PLAYERS : MODE_SIZE[room.mode];
 
     c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
-    onBack(this, () => this.scene.start('title'));
     c.add(button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     c.add(text(this, 136, 32, '대기방', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(text(this, W - 16, 32, `인원 ${active.length}/${limit}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
@@ -394,12 +401,27 @@ export class LobbyScene extends Scene {
   private openEditor(i: number): void {
     this.editing = i;
     this.grid = gridFromUnits(this.st.seats[i].units);
+    this.kept = JSON.stringify(this.grid);
+    this.past = [];
     this.drawEditor();
   }
 
+  /** 지금 칸들을 자리에 적고, 바뀌었으면 전 모습을 되돌리기에 남김 (30번까지) */
   private commit(): void {
+    const now = JSON.stringify(this.grid);
+    if (now !== this.kept) this.past = [...this.past.slice(-29), this.kept];
+    this.kept = now;
     this.st.seats[this.editing].units = unitsFromGrid(this.grid);
     this.save();
+  }
+
+  private stepBack(): void {
+    const last = this.past.pop();
+    if (last === undefined) return;
+    this.kept = last;
+    this.grid = JSON.parse(last) as FormationGrid;
+    this.commit();
+    this.drawEditor();
   }
 
   private closeEditor(): void {
@@ -504,62 +526,42 @@ export class LobbyScene extends Scene {
       }, { w: third, h: 52, size: 20, align: 'center', color: 0x6a4a18 }),
     );
 
-    // 내 편성 저장 칸 3개 [제안]: 왼쪽 = 불러오기, 오른쪽 = 지금 편성 저장
-    const slots = loadFormations();
+    // 내 편성 저장 칸 3개 [제안]: 칸 = 불러오기, 오른쪽 = 빈 칸이면 저장, 찬 칸이면 관리 (보기·이름·바꾸기·비우기, 2026-12-29)
+    const load = (got: UnitConfig[]) => {
+      this.grid = gridFromUnits(structuredClone(got));
+      this.commit();
+      this.drawEditor();
+    };
     const sw = Math.floor((W - 32 - 2 * 8) / 3);
     const sy = H - 92 - 72;
-    parts.push(text(this, 18, sy - 28, '내 편성 저장 칸 — 칸을 누르면 불러오기, 「저장」은 지금 편성을 그 칸에', 17, COLOR.muted));
-    slots.forEach((f, k) => {
+    const key = formationKey(units);
+    parts.push(text(this, 18, sy - 28, '내 편성 저장 칸 — 누르면 불러오기 · 「관리」에서 이름 붙이기', 17, COLOR.muted));
+    loadFormations().forEach((f, k) => {
       const x = 16 + k * (sw + 8);
-      const info = f ? `${f.reduce((n, u) => n + u.members.length, 0)}장 · 합 ${formationCost(f)}` : '비어 있음';
-      parts.push(
-        button(this, x, sy, `칸 ${k + 1} · ${info}`, () => {
-          if (!f) return;
-          this.grid = gridFromUnits(structuredClone(f));
-          this.commit();
-          this.drawEditor();
-        }, { w: sw - 68, h: 60, size: 17, align: 'center', color: f ? 0x6a4a18 : COLOR.subtle, disabled: !f }),
-      );
-      parts.push(
-        button(this, x + sw - 64, sy, '저장', () => {
-          const units = unitsFromGrid(this.grid);
-          if (units.length === 0) return;
+      const bw = sw - 68;
+      const now = !!f && formationKey(f.units) === key;
+      parts.push(button(this, x, sy, f ? slotName(f) : `칸 ${k + 1}`, () => f && load(f.units), { w: bw, h: 60, size: 19, align: 'center', labelY: 21, color: now ? 0x2f7d5a : f ? 0x6a4a18 : COLOR.subtle, disabled: !f }));
+      const info = !f ? '비어 있음' : now ? '✔ 지금 편성' : `${countOf(f.units)}장 · 합 ${formationCost(f.units)}`;
+      parts.push(fitText(text(this, x + bw / 2, sy + 44, info, 17, '#fff3d8', { stroke: '#2a1808', strokeThickness: 3 }).setOrigin(0.5).setAlpha(f ? 1 : 0.4), bw - 14));
+      const side = { w: 64, h: 60, size: 17, align: 'center' as const, color: COLOR.subtle };
+      if (f) parts.push(button(this, x + sw - 64, sy, '관리', () => slotPanel(this, k, { current: units, owned: this.allowedFor(seat), onLoad: load, onClose: redraw }), side));
+      else {
+        const save = () => {
           const next = loadFormations();
-          next[k] = structuredClone(units);
+          next[k] = { name: '', units: structuredClone(units) };
           storeFormations(next);
           this.drawEditor();
-        }, { w: 64, h: 60, size: 17, align: 'center', color: COLOR.subtle }),
-      );
+        };
+        parts.push(button(this, x + sw - 64, sy, '저장', save, { ...side, disabled: units.length === 0 }));
+      }
     });
-    parts.push(
-      button(
-        this,
-        16,
-        H - 92,
-        '자동 편성',
-        () => {
-          this.grid = gridFromUnits(autoFormation(new Rng(Date.now() % 1_000_000_000), cap, this.allowedFor(seat)));
-          this.commit();
-          this.drawEditor();
-        },
-        { w: 220, h: 72, size: 22, align: 'center', color: 0x2f6fd6 },
-      ),
-    );
-    parts.push(
-      button(
-        this,
-        250,
-        H - 92,
-        '모두 비우기',
-        () => {
-          this.grid = gridFromUnits([]);
-          this.commit();
-          this.drawEditor();
-        },
-        { w: 200, h: 72, size: 22, align: 'center', color: COLOR.subtle },
-      ),
-    );
-    parts.push(button(this, 464, H - 92, '완료', () => this.closeEditor(), { w: W - 480, h: 72, size: 24, align: 'center' }));
+    // 아래 단추 넷
+    const fw = Math.floor((W - 32 - 3 * 8) / 4);
+    const foot = (n: number, label: string, go: () => void, color?: number, disabled = false) => parts.push(button(this, 16 + n * (fw + 8), H - 92, label, go, { w: fw, h: 72, size: 21, align: 'center', color, disabled }));
+    foot(0, '자동 편성', () => load(autoFormation(new Rng(Date.now() % 1_000_000_000), cap, this.allowedFor(seat))), 0x2f6fd6);
+    foot(1, '모두 비우기', () => load([]), COLOR.subtle, units.length === 0);
+    foot(2, '↶ 되돌리기', () => this.stepBack(), COLOR.subtle, this.past.length === 0);
+    foot(3, '완료', () => this.closeEditor());
     this.editor = this.add.container(0, 0, parts).setDepth(100);
   }
 

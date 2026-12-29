@@ -174,8 +174,23 @@ describe('대기방·편성 저장', () => {
     const { parseFormationSlots, defaultSeats: seats0, FORMATION_SLOTS } = await import('../src/rules');
     const u = seats0(3)[0].units;
     expect(parseFormationSlots(null)).toEqual(Array(FORMATION_SLOTS).fill(null));
-    expect(parseFormationSlots(JSON.stringify([u, null, [{ members: [] }]]))).toEqual([u, null, null]);
+    // 이름이 없던 때의 저장 글도 그대로 읽음
+    expect(parseFormationSlots(JSON.stringify([u, null, [{ members: [] }]]))).toEqual([{ name: '', units: u }, null, null]);
     expect(parseFormationSlots('x')).toEqual([null, null, null]);
+  });
+
+  it('저장 칸 이름: 적고 읽어도 그대로, 예전 판이 읽는 앞 세 칸은 편성 그대로', async () => {
+    const { parseFormationSlots, packFormationSlots, cleanSlotName, defaultSeats: seats0, SLOT_NAME_MAX } = await import('../src/rules');
+    const [a, b] = [seats0(3)[0].units, seats0(4)[1].units];
+    const slots = [{ name: '달리기용', units: a }, null, { name: '', units: b }];
+    const raw = packFormationSlots(slots);
+    expect(parseFormationSlots(raw)).toEqual(slots);
+    expect((JSON.parse(raw) as unknown[]).slice(0, 3)).toEqual([a, null, b]);
+    // 이름 자리가 깨져도 편성은 읽음
+    for (const bad of [5, null, { names: 3 }, { names: [7, null] }]) expect(parseFormationSlots(JSON.stringify([a, null, b, bad]))).toEqual([{ name: '', units: a }, null, { name: '', units: b }]);
+    expect(cleanSlotName('  싸움\n 센   편성 ')).toBe('싸움 센 편성');
+    expect([...cleanSlotName('가나다라마바사아자차카타')]).toHaveLength(SLOT_NAME_MAX);
+    expect(cleanSlotName(undefined)).toBe('');
   });
 });
 

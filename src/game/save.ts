@@ -1,6 +1,7 @@
 import {
   emptyReplays,
   emptySave,
+  packFormationSlots,
   parseFormationSlots,
   parseLobbyState,
   parseOngoing,
@@ -11,7 +12,7 @@ import {
   type ReplaySave,
   type RoomSettings,
   type Seat,
-  type UnitConfig,
+  type FormationSlot,
   parsePuzzles,
   type PuzzleSave,
 } from '../rules';
@@ -159,7 +160,7 @@ export function storeLobby(st: { room: RoomSettings; seats: Seat[] }): void {
 /** 내 편성 저장 칸 */
 const FORMATIONS_KEY = 'dbr-formations';
 
-export function loadFormations(): (UnitConfig[] | null)[] {
+export function loadFormations(): (FormationSlot | null)[] {
   try {
     return parseFormationSlots(localStorage.getItem(FORMATIONS_KEY));
   } catch {
@@ -167,9 +168,9 @@ export function loadFormations(): (UnitConfig[] | null)[] {
   }
 }
 
-export function storeFormations(slots: (UnitConfig[] | null)[]): void {
+export function storeFormations(slots: readonly (FormationSlot | null)[]): void {
   try {
-    localStorage.setItem(FORMATIONS_KEY, JSON.stringify(slots));
+    localStorage.setItem(FORMATIONS_KEY, packFormationSlots(slots));
     markDirty();
   } catch {
     /* 저장 못 함 */

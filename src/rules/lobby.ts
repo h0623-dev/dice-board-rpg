@@ -316,19 +316,41 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
 /** 내 편성 저장 칸 수 */
 export const FORMATION_SLOTS = 3;
 
+/** 저장 칸 이름 글자 수 */
+export const SLOT_NAME_MAX = 10;
+
+/** 저장 칸 하나. name이 비었으면 화면에서 첫 체스맨으로 이름을 지음 */
+export interface FormationSlot {
+  name: string;
+  units: UnitConfig[];
+}
+
+/** 저장 칸 이름 다듬기: 줄바꿈·이어진 빈칸은 한 칸으로, 10자까지 */
+export function cleanSlotName(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const flat = raw.replace(/[\u0000-\u001f\u007f\s]+/g, ' ').trim();
+  return [...flat].slice(0, SLOT_NAME_MAX).join('').trim();
+}
+
 /** 저장 칸들을 읽음. 빈 칸·깨진 칸은 null */
-export function parseFormationSlots(raw: string | null): (UnitConfig[] | null)[] {
-  const out: (UnitConfig[] | null)[] = Array.from({ length: FORMATION_SLOTS }, () => null);
+export function parseFormationSlots(raw: string | null): (FormationSlot | null)[] {
+  const out: (FormationSlot | null)[] = Array.from({ length: FORMATION_SLOTS }, () => null);
   if (!raw) return out;
   try {
     const v = JSON.parse(raw) as unknown[];
     if (!Array.isArray(v)) return out;
+    const names = (v[FORMATION_SLOTS] as { names?: unknown } | null | undefined)?.names;
     for (let i = 0; i < FORMATION_SLOTS; i++) {
       const u = parseUnits(v[i]);
-      out[i] = u && u.length > 0 ? u : null;
+      out[i] = u && u.length > 0 ? { name: cleanSlotName(Array.isArray(names) ? names[i] : ''), units: u } : null;
     }
   } catch {
     /* 빈 칸들 */
   }
   return out;
+}
+
+/** 저장 칸들을 적음. 이름은 편성들 뒤에 따로 붙임: 이름을 모르는 예전 판도 편성은 그대로 읽게 */
+export function packFormationSlots(slots: readonly (FormationSlot | null)[]): string {
+  return JSON.stringify([...Array.from({ length: FORMATION_SLOTS }, (_, i) => slots[i]?.units ?? null), { names: Array.from({ length: FORMATION_SLOTS }, (_, i) => slots[i]?.name ?? '') }]);
 }
