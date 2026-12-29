@@ -135,8 +135,9 @@ import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTips
 import { sfx } from './sfx';
 import { shake } from './shake';
 import { haptics, keepScreenOn, shareText } from './device';
-import { resultCard } from './resultView';
+import { dayText, resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
+import { talePanel } from './talePanel';
 import { photoInfo } from './photo';
 import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
@@ -1723,9 +1724,6 @@ export class FieldScene extends Scene {
     const replay = !!this.data0.replay;
     const over = s.pending.kind === 'over';
     this.pauseReplay();
-    // 연전 도중에는 판 흐름이 끊기지 않게 다시보기로 넘어가지 않음
-    const series = this.data0.series;
-    const canWatch = replay || (over && (!series || seriesDone(addSeriesGame(series, gameResult(s)))));
     outlookPanel(this, {
       config: this.config,
       actions: this.doneActions(),
@@ -1733,8 +1731,21 @@ export class FieldScene extends Scene {
       people: s.players.map((p) => ({ id: p.id, name: p.name, alliance: p.alliance })),
       over,
       depth,
-      onWatch: canWatch ? (at) => this.watchFrom(at) : null,
+      onWatch: this.canWatch() ? (at) => this.watchFrom(at) : null,
     });
+  }
+
+  /** 장면을 골라 다시보기로 갈 수 있나: 다시보기와 끝난 판. 연전 도중에는 판 흐름이 끊기지 않게 막음 */
+  private canWatch(): boolean {
+    const series = this.data0.series;
+    return !!this.data0.replay || (this.state.pending.kind === 'over' && (!series || seriesDone(addSeriesGame(series, gameResult(this.state)))));
+  }
+
+  /** 판 이야기 [제안 2026-12-29]: 끝난 판을 연대기 한 쪽 분량의 글로 */
+  private showTale(): void {
+    const { record } = this.recordAndHome();
+    // 알림(950)보다는 뒤에
+    talePanel(this, { config: this.config, actions: record.actions, date: dayText(record.at), depth: 945, onWatch: this.canWatch() ? (at) => this.watchFrom(at) : null, toast: (msg) => this.toast(msg, 3200) });
   }
 
   /** 쓴 카드 창 [제안 2026-12-29]. pid: 이 사람의 최근 카드를 먼저 (null이면 모두 가운데 가장 최근) */
@@ -2714,8 +2725,7 @@ export class FieldScene extends Scene {
       c.add(text(this, left + 20, by, '이 판의 명장면', 18, COLOR.gold, { fontStyle: 'bold' }));
       by += 34;
       // 장면이 있는 줄은 「▶ 보기」로 그 턴부터 다시보기 (연전 도중에는 판 흐름이 끊기지 않게 빼 둠)
-      const series = this.data0.series;
-      const canWatch = !series || seriesDone(addSeriesGame(series, rows));
+      const canWatch = this.canWatch();
       for (const line of best) {
         const watch = canWatch && line.at !== null;
         c.add(fitText(text(this, left + 32, by, `★ ${line.text}`, 18, COLOR.ink), bw - (watch ? 160 : 64)));
@@ -2726,8 +2736,13 @@ export class FieldScene extends Scene {
     }
     this.drawTimeline(c, left + 20, by + 10, bw - 40, chartH - 20, actions);
     c.add(text(this, W / 2, top + bh - 82, '최고점 = 한 전투에서 낸 가장 높은 최종값 · 이동 = 주사위로 나아간 칸\n운 = 굴린 주사위 눈이 얼마나 높았나 (50 보통, 100이면 늘 가장 높은 눈)', 16, COLOR.muted, { align: 'center', lineSpacing: 4 }).setOrigin(0.5, 1));
-    c.add(button(this, W / 2 - 210, top + bh - 60, '판세 흐름', () => this.showOutlook(992), { w: 200, h: 50, align: 'center', size: 19, color: 0x1f5a6a }));
-    c.add(button(this, W / 2 + 10, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
+    const tale = () => {
+      c.destroy();
+      this.showTale();
+    };
+    c.add(button(this, W / 2 - 314, top + bh - 60, '판 이야기', tale, { w: 200, h: 50, align: 'center', size: 19, color: 0x7a4a1c }));
+    c.add(button(this, W / 2 - 100, top + bh - 60, '판세 흐름', () => this.showOutlook(992), { w: 200, h: 50, align: 'center', size: 19, color: 0x1f5a6a }));
+    c.add(button(this, W / 2 + 114, top + bh - 60, '닫기', () => c.destroy(), { w: 200, h: 50, align: 'center', size: 19 }));
     shade.on('pointerdown', () => c.destroy());
   }
 
@@ -3056,6 +3071,8 @@ export class FieldScene extends Scene {
     this.gameOver.add(button(this, left + 24 + (bwid + 12) * (four ? 3 : 2), by, '기록 보기', () => this.showLog(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     // 판 요약 (플레이어마다 전투·최고점·카드·어빌리티·이동)
     this.gameOver.add(button(this, left + 16, top + 14, '판 요약', () => this.showSummary(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    // 판 이야기 [제안 2026-12-29]. 오늘의 도전은 그 자리에 순위표가 있음 (판 요약에서 열기)
+    if (!this.data0.daily || !serverUrl()) this.gameOver.add(button(this, left + 136, top + 14, '이야기', () => this.showTale(), { w: 100, h: 48, color: 0x7a4a1c, align: 'center', size: 18 }));
     // 결과 자랑하기 [제안 2026-12-28]: 결과 그림 · 다시보기 주소
     if (!this.data0.replay && !practice) {
       this.gameOver.add(button(this, left + bw - 116, top + 14, '자랑 ↗', () => this.openShare(rows, winSide), { w: 100, h: 48, color: 0x1f5a6a, align: 'center', size: 18, onRelease: true }));

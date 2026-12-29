@@ -31,6 +31,12 @@ export interface ResultCard {
   rows: ResultCardRow[];
 }
 
+/** 2026년 12월 28일. 알 수 없으면 빈 글 */
+export function dayText(at: string): string {
+  const d = new Date(at);
+  return Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
 /** humans: 이 기기의 사람. 여럿이면 가장 앞선 사람이 주인공, 없으면(구경) 1위 */
 export function resultCard(s: GameState, humans: ReadonlySet<number>, at: string, order: string | null = null): ResultCard {
   const rows = gameResult(s);
@@ -49,7 +55,6 @@ export function resultCard(s: GameState, humans: ReadonlySet<number>, at: string
       : won
         ? `${turns}턴 만에 첫 등불을 밝혔다`
         : `${turns}턴의 싸움 끝에 ${rows[0].name}의 등불이 켜졌다`;
-  const d = new Date(at);
   return {
     big: s.forfeit ? '시간 초과' : team ? (won ? '승리' : '패배') : `${hero.rank}위`,
     name: order && humans.has(hero.player) ? `${order} ${hero.name}` : hero.name,
@@ -58,7 +63,7 @@ export function resultCard(s: GameState, humans: ReadonlySet<number>, at: string
     won,
     line,
     place: `${s.map.name} · ${team ? '팀전' : `${rows.length}명 개인전`}`,
-    date: Number.isNaN(d.getTime()) ? '' : `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`,
+    date: dayText(at),
     rows: rows.map((r) => ({
       player: r.player,
       rank: r.rank,

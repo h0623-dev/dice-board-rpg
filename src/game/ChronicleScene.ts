@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
 import { calm } from './calm';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
@@ -7,8 +7,9 @@ import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
 import { loadReplays, loadSave, storeReplays, storeSave } from './save';
 import { chessmanFace } from './portrait';
-import { resultCard } from './resultView';
+import { dayText, resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
+import { talePanel } from './talePanel';
 import { duelInvite, duelScore } from './challenge';
 import { bondLine, bondPanel } from './bondPanel';
 import { diceLine, dicePanel } from './dicePanel';
@@ -389,10 +390,15 @@ export class ChronicleScene extends Scene {
     const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     this.list.add(fitText(text(this, 32, y + 24, `${when}${e.online ? ' · 온라인' : ''} · ${e.mapName}${e.team ? ' · 팀전' : ''}${e.bot === 'hard' ? ' · 봇 어려움' : e.bot === 'easy' ? ' · 봇 쉬움' : ''}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 180));
     this.list.add(text(this, W - 32, y + 24, won ? '승리' : '패배', 19, won ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 64));
+    this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - (findReplay(this.replays, e.at) ? 176 : 64)));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
     this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 450 : W - 64));
+    // 연대기 글귀 줄을 누르면 판 이야기 [제안 2026-12-29]
+    if (rec) {
+      this.list.add(text(this, W - 32, y + 58, '이야기 ▶', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      this.list.add(onPress(this.add.rectangle(18, y + 36, W - 36, 42, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.openTale(e, rec)));
+    }
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
       const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
@@ -428,6 +434,15 @@ export class ChronicleScene extends Scene {
     this.list.add(this.keepButton(r, W - 296, y + 24));
     this.list.add(button(this, W - 200, y + 24, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: r }), { w: 172, h: 48, size: 18, align: 'center' }));
     return y + h;
+  }
+
+  private openTale(e: ChronicleEntry, rec: ReplayRecord): void {
+    try {
+      const c = talePanel(this, { config: replayConfig(rec), actions: rec.actions, date: dayText(e.at), depth: 40, onWatch: (at) => this.scene.start('field', { humans: [], replay: rec, replayFrom: at }), toast: (msg) => this.toast(msg) });
+      if (c) this.panel = c;
+    } catch {
+      this.toast('이 판의 기록을 읽지 못했어요');
+    }
   }
 
   /** 결과 자랑하기: 기록을 끝까지 다시 돌려 결과 그림을 만듦 (서버가 있으면 다시보기 주소도) */
