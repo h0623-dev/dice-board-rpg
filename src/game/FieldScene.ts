@@ -124,7 +124,8 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
-import { lensSide, setLensSide } from './lens';
+import { fieldMenuPanel, type FieldMenu, type MenuAct, type MenuSwitch } from './fieldMenu';
+import { LENS_NAMES, lensSide, nextLensSide, setLensSide } from './lens';
 import { portraitLayout, thumbLayout, type PortraitLayout, type Rect } from './layout';
 import { loadThumbLeft, storeThumbLeft } from './thumb';
 import { chessmanFace } from './portrait';
@@ -390,6 +391,7 @@ export class FieldScene extends Scene {
     this.humans = new Set(this.data0.humans);
     this.busy = false;
     this.submenu = null;
+    this.menu = null;
     this.gameOver = null;
     this.replayTag = null;
     this.skipBtn = null;
@@ -1041,54 +1043,56 @@ export class FieldScene extends Scene {
     }
   }
 
-  /** ☰ 메뉴: 오른쪽 위에서 내려오는 단추 묶음 */
+  /** ☰ 메뉴: 화면 아래에서 할 일과 켜고 끌 것을 나눠 보여 줌 (fieldMenu.ts) */
   private toggleMenu(): void {
     if (this.menu) {
       this.menu.destroy();
       this.menu = null;
       return;
     }
-    const W = this.scale.width;
-    const shade = this.add.rectangle(0, 0, W, this.scale.height, 0x000000, 0.35).setOrigin(0).setInteractive();
-    shade.on('pointerdown', () => this.toggleMenu());
-    const [mw, x0, y0] = [260, W - 268, this.L.top.h + 4];
-    const items: [string, () => string | void][] = [
-      [sfx.enabled ? '소리 끄기' : '소리 켜기', () => void sfx.toggle()],
-      // 배경 음악 [제안 2026-12-17]: 끄기 · 켜기 (켜면 예전 크기, 처음이면 작게)
-      [music.level > 0 ? '음악 끄기' : '음악 켜기', () => music.toggle()],
-      ...(haptics.supported ? [[haptics.enabled ? '진동 끄기' : '진동 켜기', () => void haptics.toggle()] as [string, () => void]] : []),
-      [this.speed === 1 ? '빠르게 (×3)' : '보통 속도 (×1)', () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1))],
-      // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
-      [this.overlay.alwaysFast ? '전투 보통으로 보기' : `전투 늘 빠르게 (×${BATTLE_BOOST})`, () => this.setAlwaysFast(!this.overlay.alwaysFast)],
-      ...(this.net ? [['채팅', () => this.openChat()] as [string, () => void]] : []),
-      ...(this.humans.size > 0 && !this.data0.replay && !this.answering && !this.inLesson() ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
-      // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
-      ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
-      ...(this.botTalk ? [[loadBotTalk() ? '봇 말 끄기' : '봇 말 켜기', () => storeBotTalk(!loadBotTalk())] as [string, () => void]] : []),
-      ...(this.rival ? [[loadGhostOn() ? '지난 기록 잔상 끄기' : '지난 기록 잔상 켜기', () => (storeGhostOn(!loadGhostOn()), this.syncGhost())] as [string, () => void]] : []),
-      ['진행 기록 보기', () => this.showLog()],
-      ['이 맵의 칸 안내', () => this.showLegend()],
-      ['판 사진 찍기', () => this.takePhoto()],
-      ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
-      [saverOn() ? '절전 끄기' : '절전 켜기', () => setSaver(!saverOn())],
-      [loadThumbLeft() ? '굴리기 단추 오른쪽으로' : '굴리기 단추 왼쪽으로', () => this.swapThumb()],
-      [lensSide() === 'off' ? '돋보기 켜기' : '돋보기 끄기', () => setLensSide(lensSide() === 'off' ? 'right' : 'off')],
-      ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
-      ['규칙 안내 · 찾기', () => this.openGuide()],
-      [this.data0.practice ? this.practiceHome() : '처음 화면으로', () => this.confirmLeave()],
+    this.menu = fieldMenuPanel(this, () => this.menuItems(), () => this.menu && this.toggleMenu());
+  }
+
+  /** 이 판에서 할 수 있는 일은 지금 못 해도 자리를 지켜 흐리게, 아예 없는 것(다시보기의 무르기 등)은 뺌 */
+  private menuItems(): FieldMenu {
+    const mine = this.humans.size > 0 && !this.data0.replay;
+    const acts: MenuAct[] = [
+      { label: '규칙 안내 · 찾기', run: () => this.openGuide() },
+      { label: '이 맵의 칸 안내', run: () => this.showLegend() },
+      { label: '진행 기록 보기', run: () => this.showLog() },
     ];
-    // 항목이 많으면 화면 아래로 넘치지 않게 줄 간격을 줄임
-    const gap = Math.min(62, Math.floor((this.scale.height - y0 - 24) / items.length));
-    const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * gap + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);
-    items.forEach(([label, run], i) =>
-      c.add(
-        button(this, x0 + 6, y0 + 6 + i * gap, label, () => {
-          this.toggleMenu();
-          run();
-        }, { w: mw - 12, h: gap - 6, color: COLOR.subtle, size: 19 }),
-      ),
-    );
-    this.menu = c;
+    // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
+    if (mine && !this.answering && !this.inLesson()) {
+      acts.push({ label: '봇에게 물어보기', off: !this.canAsk(), run: () => this.canAsk() && this.toast(advice(this.state) ?? '', 3600) });
+      acts.push({ label: this.auto ? '자동 진행 끄기' : '자동 진행', run: () => this.setAuto(!this.auto) });
+    }
+    if (this.undoable()) acts.push({ label: '한 수 무르기', off: !this.canUndo(), run: () => this.undo() });
+    if (this.net) acts.push({ label: '채팅', run: () => this.openChat() });
+    acts.push({ label: '판 사진 찍기', run: () => this.takePhoto() });
+    acts.push({
+      label: '도움말 다시 켜기',
+      run: () => {
+        storeTipsSeen(new Set());
+        this.toast('처음 하는 사람 도움말을 다시 보여 줘요');
+      },
+    });
+
+    const flag = (label: string, on: boolean, flip: () => void): MenuSwitch => ({ label, state: on ? '켬' : '끔', on, flip });
+    const switches: MenuSwitch[] = [
+      flag('효과음', sfx.enabled, () => sfx.toggle()),
+      // 배경 음악 [제안 2026-12-17]: 끄기 · 켜기 (켜면 예전 크기, 처음이면 작게)
+      flag('배경 음악', music.level > 0, () => music.toggle()),
+      ...(haptics.supported ? [flag('진동', haptics.enabled, () => haptics.toggle())] : []),
+      { label: '판 속도', state: this.speed === 1 ? '보통 ×1' : '빠르게 ×3', on: this.speed !== 1, flip: () => storeSpeed((this.speed = this.speed === 1 ? 3 : 1)) },
+      // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
+      flag('전투 늘 빠르게', this.overlay.alwaysFast, () => this.setAlwaysFast(!this.overlay.alwaysFast)),
+      flag('절전', saverOn(), () => setSaver(!saverOn())),
+      { label: '굴리기 단추', state: loadThumbLeft() ? '왼쪽' : '오른쪽', flip: () => this.swapThumb() },
+      { label: '돋보기', state: LENS_NAMES[lensSide()], on: lensSide() !== 'off', flip: () => setLensSide(nextLensSide(lensSide())) },
+      ...(this.botTalk ? [flag('봇의 한마디', loadBotTalk(), () => storeBotTalk(!loadBotTalk()))] : []),
+      ...(this.rival ? [flag('지난 기록 잔상', loadGhostOn(), () => (storeGhostOn(!loadGhostOn()), this.syncGhost()))] : []),
+    ];
+    return { acts, switches, leave: { label: this.data0.practice ? this.practiceHome() : this.net ? (this.state.pending.kind === 'over' ? '방으로' : '판에서 나가기') : this.homeName(), run: () => this.confirmLeave() } };
   }
 
   private drawTurnPill(): void {
@@ -1493,16 +1497,25 @@ export class FieldScene extends Scene {
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     shade.on('pointerdown', () => c.destroy());
     c.add(shade);
-    const body: GameObjects.GameObject[] = [];
-    let y = 24;
-    body.push(text(this, W / 2, y + 14, `${this.state.map.name} · 칸 안내`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
-    y += 50;
-    for (const r of rows) {
-      body.push(text(this, 36, y, `${TILE_NAMES[r.kind]} ×${r.count}`, 19, COLOR.ink, { fontStyle: 'bold' }));
-      const help = text(this, 36, y + 26, TILE_HELP[r.kind], 17, COLOR.muted, { wordWrap: { width: W - 88, useAdvancedWrap: true } });
-      body.push(help);
-      y += 34 + help.height;
+    const body: GameObjects.GameObject[] = [text(this, W / 2, 38, `${this.state.map.name} · 칸 안내`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5)];
+    // 칸 종류가 많으면 두 줄로 나눔 (한 줄로는 화면 아래로 넘쳐 「닫기」가 안 보임)
+    const cols = rows.length > 12 ? 2 : 1;
+    const cw = (W - 72 - 24 * (cols - 1)) / cols;
+    const cells = rows.map((r) => {
+      const name = text(this, 0, 0, `${TILE_NAMES[r.kind]} ×${r.count}`, 19, COLOR.ink, { fontStyle: 'bold' });
+      const help = text(this, 0, 0, TILE_HELP[r.kind], 17, COLOR.muted, { wordWrap: { width: cw, useAdvancedWrap: true } });
+      return { name, help, h: 34 + help.height };
+    });
+    const half = cells.reduce((n, r) => n + r.h, 0) / cols;
+    const at = Array.from({ length: cols }, () => 74);
+    let col = 0;
+    for (const r of cells) {
+      if (col < cols - 1 && at[col] - 74 + r.h / 2 > half) col++;
+      const x = 36 + col * (cw + 24);
+      body.push(r.name.setPosition(x, at[col]), r.help.setPosition(x, at[col] + 26));
+      at[col] += r.h;
     }
+    let y = Math.max(...at);
     body.push(text(this, W / 2, y + 4, '빈 칸·장식 칸은 효과가 없어 뺐어요 · 칸을 누르면 그 칸 설명', 16, COLOR.muted).setOrigin(0.5, 0));
     y += 40;
     const top = Math.max(12, (H - (y + 70)) / 2);
@@ -1825,10 +1838,14 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 무르기가 있는 판인지 (지금 무를 수가 있는지는 canUndo) */
+  private undoable(): boolean {
+    return this.humans.size > 0 && !this.data0.replay && !this.data0.daily && !this.net && !this.inLesson() && !this.data0.practice?.duel;
+  }
+
   /** 한 수 무르기 [제안]: 사람이 있고 오늘의 도전·다시보기가 아닌 판, 사람이 고른 적이 있을 때 */
   private canUndo(): boolean {
-    if (this.humans.size === 0 || this.data0.replay || this.data0.daily || this.busy || this.net || this.inLesson() || this.data0.practice?.duel) return false;
-    if (this.state.pending.kind === 'over') return false;
+    if (!this.undoable() || this.busy || this.state.pending.kind === 'over') return false;
     return this.lastHumanIndex() >= 0;
   }
 
