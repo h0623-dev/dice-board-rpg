@@ -148,6 +148,8 @@ import { compareDuel, duelInvite, duelRecord, duelReply, duelScore, scoreText, s
 import { sendDuel } from './challengePanel';
 import { RECAP_KEEP, headline, justArrived, recap, runSteps, type RecapLine, type RecapStep } from './recap';
 import { reviewPanel } from './reviewPanel';
+import { countUsed, type UsedCount } from './usedCards';
+import { usedPanel } from './usedPanel';
 import { lessonBox, lessonIntro, lessonOutro } from './lesson';
 import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
@@ -265,6 +267,8 @@ export class FieldScene extends Scene {
   private L!: PortraitLayout;
   private BOARD!: Rect;
   private menu: GameObjects.Container | null = null;
+  /** 쓴 카드를 어디까지 세었는지 (창을 열 때만 셈) */
+  private used: UsedCount | null = null;
   private overlay!: BattleStage;
   /** 카메라를 마지막으로 맞춘 차례 (턴·플레이어·대기 종류가 바뀌면 그 유닛으로) */
   private focusKey = '';
@@ -405,6 +409,7 @@ export class FieldScene extends Scene {
     this.popup = null;
     this.tipBox = null;
     this.logLines = [];
+    this.used = null;
     this.steps = [];
     this.caught = [];
     this.rerun = false;
@@ -1060,6 +1065,7 @@ export class FieldScene extends Scene {
       { label: '규칙 안내 · 찾기', run: () => this.openGuide() },
       { label: '이 맵의 칸 안내', run: () => this.showLegend() },
       { label: '진행 기록 보기', run: () => this.showLog() },
+      { label: '쓴 카드 보기', run: () => this.showUsed(null) },
     ];
     // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
     if (mine && !this.answering && !this.inLesson()) {
@@ -1618,6 +1624,17 @@ export class FieldScene extends Scene {
     this.popup = null;
   }
 
+  /** 쓴 카드 창 [제안 2026-12-29]. pid: 이 사람의 최근 카드를 먼저 (null이면 모두 가운데 가장 최근) */
+  private showUsed(pid: number | null): void {
+    const r = this.data0.replay;
+    const done = r ? r.actions.slice(0, this.replayAt) : this.actions;
+    // 다시보기에서 뒤로 갔으면 처음부터 다시 셈
+    if (!this.used || this.used.at > done.length) this.used = { at: 0, state: createGame(this.config).state, list: [] };
+    this.used = countUsed(this.used, done);
+    const s = this.state;
+    usedPanel(this, this.used.list, s.players.map((p) => ({ id: p.id, name: p.name, hand: p.hand.length })), pid);
+  }
+
   /** 플레이어 칩을 누르면 [제안]: 지금 순위·남은 칸·전투 승·걸린 효과·손패(내 것만 이름)·유닛 목록 (누르면 유닛 정보) */
   private showPlayer(pid: number): void {
     const s = this.state;
@@ -1639,9 +1656,14 @@ export class FieldScene extends Scene {
     parts.push(fitText(text(this, 48, 22, `${p.name}${this.humans.has(pid) && this.humans.size < s.players.length ? ' (나)' : ''} · 지금 ${rank}위`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 70));
     parts.push(text(this, 20, 52, `남은 ${playerDistance(s, pid)}칸 · 전투 승 ${p.battleWins} · 손패 ${p.hand.length}장`, 18, COLOR.gold, { fontStyle: 'bold' }));
     const eff = p.effects.map((e) => `${PLAYER_EFFECT_NAMES[e.type] ?? e.type} ${e.turns}턴`).join(', ');
-    parts.push(fitText(text(this, 20, 84, eff ? `걸린 효과: ${eff}` : '걸린 효과 없음', 17, COLOR.muted), w - 40));
+    parts.push(fitText(text(this, 20, 84, eff ? `걸린 효과: ${eff}` : '걸린 효과 없음', 17, COLOR.muted), w - 180));
     const hand = mine ? (p.hand.length ? p.hand.map((id) => `「${itemName(id)}」`).join(' ') : '없음') : '상대 손패는 장 수만 보여요';
     parts.push(fitText(text(this, 20, 114, `손패: ${hand}`, 17, mine ? COLOR.ink : COLOR.muted), w - 40));
+    const used = () => {
+      this.closePopup();
+      this.showUsed(pid);
+    };
+    parts.push(button(this, w - 146, 48, '쓴 카드', () => this.time.delayedCall(0, used), { w: 130, h: 50, size: 18, align: 'center', color: COLOR.subtle }));
     parts.push(text(this, 20, 150, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
     units.forEach((u, i) => {
       const y = 178 + i * 76;
@@ -1880,6 +1902,7 @@ export class FieldScene extends Scene {
     if (!this.canUndo()) return;
     const cut = this.lastHumanIndex();
     this.actions = this.actions.slice(0, cut);
+    this.used = null;
     const { state: st, steps } = runSteps(createGame(this.config).state, this.actions);
     this.steps = steps;
     this.state = st;
