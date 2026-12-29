@@ -39,14 +39,19 @@ export const PLAYER_COLORS = [0xc8373a, 0x2f6fd6, 0x3c9a4a, 0xd8a531, 0x7b4bb5, 
  * 개인전은 사람마다 번호가 달라 모두 다른 색, 팀전은 같은 편이면 같은 색 (붉은 편 = 진홍, 푸른 편 = 파랑).
  * 필드 화면이 게임을 시작할 때 usePlayerColors로 정해 둠.
  */
-let playerColorMap: number[] = [...PLAYER_COLORS];
+let playerSeats: number[] = PLAYER_COLORS.map((_, i) => i);
 
 export function usePlayerColors(alliances: readonly number[]): void {
-  playerColorMap = alliances.map((a) => PLAYER_COLORS[a % PLAYER_COLORS.length]);
+  playerSeats = alliances.map((a) => a % PLAYER_COLORS.length);
+}
+
+/** 판 위 플레이어의 색·무늬 번호 (무늬는 seatMark.ts) */
+export function playerSeat(pid: number): number {
+  return playerSeats[pid] ?? pid % PLAYER_COLORS.length;
 }
 
 export function playerColor(pid: number): number {
-  return playerColorMap[pid] ?? PLAYER_COLORS[pid % PLAYER_COLORS.length];
+  return PLAYER_COLORS[playerSeat(pid)];
 }
 
 /** art/STYLE_GUIDE.md 3절 속성 색 */

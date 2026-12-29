@@ -2,7 +2,8 @@ import { GameObjects, Scene } from 'phaser';
 import { currentPlayer, distanceToGoal, playerDistance, type GameState } from '../../rules';
 import type { Rect } from '../layout';
 import { bannerChip } from '../chrome';
-import { playerColor, fitText, text } from '../theme';
+import { drawSeatShape } from '../seatMark';
+import { playerColor, playerSeat, fitText, text } from '../theme';
 
 /** 플레이어에게 걸린 효과 (아이템 카드 이름에서 따옴: 전령의 군화, 정전 나팔, 보급로 차단) */
 const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '군화', truce: '정전', collapse: '차단' };
@@ -49,7 +50,11 @@ export class PlayerBar {
       if (!active && now !== null) this.root.add(sc.add.rectangle(x, y, w, h, 0x000000, 0.18).setOrigin(0));
       const me = humans.size > 0 && humans.size < s.players.length && humans.has(p.id) ? ' (나)' : '';
       const style = { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 };
-      this.root.add(fitText(text(sc, x + w / 2, y + drop + 7, `${p.name}${me}`, 18, '#ffffff', style).setOrigin(0.5, 0), w - 14, 15));
+      // 자리 무늬는 이름 바로 왼쪽에 (둘을 함께 가운데로)
+      const name = fitText(text(sc, x + w / 2 + 11, y + drop + 7, `${p.name}${me}`, 18, '#ffffff', style).setOrigin(0.5, 0), w - 36, 15);
+      const mark = sc.add.graphics();
+      drawSeatShape(mark, playerSeat(p.id), name.x - name.width / 2 - 12, y + drop + 19, 8, 0xffffff);
+      this.root.add([mark, name]);
       // 걸린 효과는 이름에 붙이지 않고 깃발 위쪽 모서리에 작은 표로 (이름이 뭉개지지 않게)
       p.effects.forEach((e, k) => {
         const label = text(sc, 0, 0, `${EFFECT_NAMES[e.type] ?? e.type} ${e.turns}`, 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5);

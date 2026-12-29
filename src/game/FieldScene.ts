@@ -110,6 +110,7 @@ import { sharePanel } from './sharePanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
 import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
+import { drawSeatShape, seatBadge } from './seatMark';
 import { needsPick, picksFor, type TilePick } from './picks';
 import { practicePanel } from './practicePanel';
 import { reviewPanel } from './reviewPanel';
@@ -118,7 +119,7 @@ import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { textInput } from './textInput';
-import { ATTR_COLORS, COLOR, playerColor, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
+import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
 import { advice, branchText, choiceText, postText, reachText } from './advice';
 import { onBack } from './backKey';
@@ -900,9 +901,13 @@ export class FieldScene extends Scene {
     const color = now === null ? COLOR.brass : playerColor(now);
     // 양피지 이름판 + 왼쪽에 그 플레이어 깃발 색
     const t = fitText(text(this, 10, 24, label, 20, COLOR.paperInk, { fontStyle: 'bold' }).setOrigin(0.5), this.scale.width - 230);
-    const w = t.width + 56;
+    const w = t.width + 72;
     const plate = parchment(this, -w / 2, 2, w, 44);
-    this.turnPill.add([plate, this.add.rectangle(-w / 2, 2, w, 44).setOrigin(0).setStrokeStyle(2, COLOR.brass), this.add.rectangle(-w / 2 + 6, 8, 14, 32, color).setOrigin(0).setStrokeStyle(1, COLOR.outline), t]);
+    this.turnPill.add([plate, this.add.rectangle(-w / 2, 2, w, 44).setOrigin(0).setStrokeStyle(2, COLOR.brass), this.add.rectangle(-w / 2 + 6, 8, 22, 32, color).setOrigin(0).setStrokeStyle(1, COLOR.outline), t]);
+    if (now === null) return;
+    const mark = this.add.graphics();
+    drawSeatShape(mark, playerSeat(now), -w / 2 + 17, 24, 7, 0xffffff);
+    this.turnPill.add(mark);
   }
 
   /**
@@ -1260,7 +1265,7 @@ export class FieldScene extends Scene {
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
     const box = this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color);
     const parts: GameObjects.GameObject[] = [shade, box];
-    parts.push(this.add.rectangle(20, 22, 18, 18, color).setOrigin(0, 0.5));
+    parts.push(seatBadge(this, 18, 22, 22, pid));
     parts.push(fitText(text(this, 48, 22, `${p.name}${this.humans.has(pid) && this.humans.size < s.players.length ? ' (나)' : ''} · 지금 ${rank}위`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 70));
     parts.push(text(this, 20, 52, `남은 ${playerDistance(s, pid)}칸 · 전투 승 ${p.battleWins} · 손패 ${p.hand.length}장`, 18, COLOR.gold, { fontStyle: 'bold' }));
     const eff = p.effects.map((e) => `${PLAYER_EFFECT_NAMES[e.type] ?? e.type} ${e.turns}턴`).join(', ');
@@ -2131,7 +2136,7 @@ export class FieldScene extends Scene {
     rows.forEach((r, i) => {
       const y = hy + 34 + i * rowH;
       const v = sum[r.player];
-      c.add(this.add.rectangle(left + 20, y, 16, 16, playerColor(r.player)).setOrigin(0, 0.5));
+      c.add(seatBadge(this, left + 16, y, 22, r.player));
       c.add(fitText(text(this, left + 44, y, `${r.rank}위 ${r.name}`, 19, COLOR.ink, { fontStyle: this.humans.has(r.player) ? 'bold' : 'normal' }).setOrigin(0, 0.5), cols[0][1] - left - 90));
       [v.battles, v.bestTotal, v.cards, v.abilities, v.steps].forEach((n, k) => c.add(text(this, cols[k][1], y, `${n}`, 20, COLOR.ink).setOrigin(0.5)));
       // 주사위 운: 60 이상 초록(좋았음), 40 이하 빨강(나빴음)
@@ -2177,7 +2182,7 @@ export class FieldScene extends Scene {
   private drawTimeline(c: GameObjects.Container, x: number, y: number, w: number, h: number, actions: readonly Action[]): void {
     const t = distanceTimeline(this.config, actions);
     c.add(text(this, x, y + 4, '남은 칸 흐름 (바퀴마다)', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-    if (t.battles.length) c.add(text(this, x + w, y + 4, `▮ 전투 ${t.battles.length}번 (이긴 쪽 색)`, 16, COLOR.muted).setOrigin(1, 0.5));
+    if (t.battles.length) c.add(text(this, x + w, y + 4, `전투 ${t.battles.length}번 (이긴 쪽 무늬)`, 16, COLOR.muted).setOrigin(1, 0.5));
     const gx = x + 44;
     const gy = y + 30;
     const gw = w - 56;
@@ -2197,14 +2202,15 @@ export class FieldScene extends Scene {
     c.add(text(this, gx - 8, gy + gh, '0', 16, COLOR.muted).setOrigin(1, 0.5));
     c.add(text(this, gx, gy + gh + 16, '시작', 16, COLOR.muted).setOrigin(0, 0.5));
     c.add(text(this, gx + gw, gy + gh + 16, `${last}바퀴`, 16, COLOR.muted).setOrigin(1, 0.5));
-    // 전투 눈금 [제안]: 그 바퀴 자리 바닥에 이긴 쪽 색 막대, 같은 바퀴는 위로 쌓음 (수문장 승리·결사 돌격은 회색)
+    // 전투 눈금 [제안]: 그 바퀴 자리 바닥에 이긴 쪽 무늬, 같은 바퀴는 위로 쌓음 (수문장 승리·결사 돌격은 회색 막대)
     const stack = new Map<number, number>();
     for (const b of t.battles) {
       const k = stack.get(b.round) ?? 0;
       stack.set(b.round, k + 1);
       const bx = px(Math.max(0, Math.min(last, b.round - 0.5)));
-      g.fillStyle(b.winner === null ? 0x9a8f80 : playerColor(b.winner), 0.95);
-      g.fillRect(bx - 4, gy + gh - 12 - k * 13, 8, 11);
+      const by = gy + gh - 8 - k * 15;
+      if (b.winner === null) g.fillStyle(0x9a8f80, 0.95).fillRect(bx - 6, by - 2, 12, 4);
+      else drawSeatShape(g, playerSeat(b.winner), bx, by, 6, playerColor(b.winner), 1);
     }
     // 사람은 굵게, 같은 자리에 겹치면 조금씩 비켜 그림
     t.dist.forEach((d, p) => {
@@ -2213,8 +2219,7 @@ export class FieldScene extends Scene {
       g.beginPath();
       d.forEach((v, i) => (i ? g.lineTo(px(t.rounds[i]), py(v) + off) : g.moveTo(px(t.rounds[i]), py(v) + off)));
       g.strokePath();
-      g.fillStyle(playerColor(p), 1);
-      g.fillCircle(px(t.rounds[d.length - 1]), py(d[d.length - 1]) + off, 5);
+      drawSeatShape(g, playerSeat(p), px(t.rounds[d.length - 1]), py(d[d.length - 1]) + off, 8, playerColor(p));
     });
   }
 
@@ -2350,7 +2355,7 @@ export class FieldScene extends Scene {
       const mine = this.humans.has(r.player);
       if (i === 0 || (winSide !== null && r.alliance === winSide)) parts.push(this.add.rectangle(left + 16, y - rowH / 2 + 3, bw - 32, rowH - 6, COLOR.goldN, 0.14).setOrigin(0));
       parts.push(text(this, col.rank, y, `${r.rank}위`, 22, i === 0 ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-      parts.push(this.add.rectangle(col.name - 28, y, 18, 18, playerColor(r.player)).setOrigin(0, 0.5).setStrokeStyle(1, COLOR.outline));
+      parts.push(seatBadge(this, col.name - 30, y, 22, r.player));
       const side = winSide === null ? '' : `${SIDE_NAMES[r.alliance]} · `;
       const other = otherHumans.has(r.player);
       parts.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? (this.net ? ' (나)' : ' (사람)') : other ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - (other ? 84 : 64)));

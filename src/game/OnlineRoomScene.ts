@@ -38,6 +38,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
 import { loadFriends } from './friends';
 import { textInput, type TextField } from './textInput';
+import { seatStrip } from './seatMark';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 
@@ -234,9 +235,8 @@ export class OnlineRoomScene extends Scene {
     const save = loadSave();
     v.seats.slice(0, limit).forEach((seat, i) => {
       const y = top + i * (rowH + 6);
-      const color = team ? PLAYER_COLORS[seat.side] : PLAYER_COLORS[i];
       this.body.add(this.add.rectangle(12, y, W - 24, rowH, seat.you ? 0x3a2a14 : COLOR.panelDark).setOrigin(0).setStrokeStyle(seat.you ? 2 : 1, seat.you ? COLOR.goldN : COLOR.line));
-      this.body.add(this.add.rectangle(12, y, 12, rowH, color).setOrigin(0));
+      this.body.add(seatStrip(this, 12, y, 22, rowH, team ? seat.side : i));
       if (seat.kind === 'empty') {
         this.body.add(text(this, 40, y + rowH / 2, '빈 자리', 19, COLOR.muted).setOrigin(0, 0.5));
         if (host && !team) this.body.add(button(this, W - 156, y + 11, '봇 넣기', () => this.session.send({ t: 'seat-kind', seat: i, kind: 'bot' }), { w: 136, h: 48, size: 18, align: 'center', color: COLOR.subtle }));

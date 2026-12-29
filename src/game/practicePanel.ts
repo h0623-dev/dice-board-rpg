@@ -1,7 +1,8 @@
 import type { GameObjects, Scene } from 'phaser';
 import { SIDE_NAMES, gameResult, practiceSeat, replayRanks, replayStateAt, type ReplayRecord } from '../rules';
 import { chessmanFace } from './portrait';
-import { COLOR, button, fitText, onPress, playerColor, text } from './theme';
+import { seatStrip } from './seatMark';
+import { COLOR, button, fitText, onPress, playerColor, playerSeat, text } from './theme';
 
 const ROW = 88;
 const LEFT = 40;
@@ -20,7 +21,7 @@ export function practicePanel(scene: Scene, r: ReplayRecord, at: number, myName:
   const team = new Set(r.players.map((p, i) => p.alliance ?? i)).size < n;
   const mine = practiceSeat(r, myName);
   // 얼굴이 가장 많은 자리에 맞춰 이름을 한 줄로
-  const textX = 26 + Math.min(4, Math.max(...r.players.map((p) => p.units.length))) * 60;
+  const textX = 36 + Math.min(4, Math.max(...r.players.map((p) => p.units.length))) * 60;
   const isMine = r.players[mine]?.name === myName;
 
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
@@ -51,10 +52,10 @@ export function practicePanel(scene: Scene, r: ReplayRecord, at: number, myName:
       const y = top + 212 + i * ROW;
       const row = scene.add.rectangle(LEFT, y, inner, ROW - 8, 0x000000, 0.3).setOrigin(0).setStrokeStyle(isMine && i === mine ? 3 : 1, isMine && i === mine ? COLOR.goldN : COLOR.line);
       body.add(row);
-      body.add(scene.add.rectangle(LEFT, y, 8, ROW - 8, playerColor(i)).setOrigin(0));
+      body.add(seatStrip(scene, LEFT, y, 20, ROW - 8, playerSeat(i)));
       p.units.slice(0, 4).forEach((u, k) => {
         const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
-        if (lead) body.add(chessmanFace(scene, lead.chessman, LEFT + 16 + k * 60, y + 13, 54, playerColor(i)));
+        if (lead) body.add(chessmanFace(scene, lead.chessman, LEFT + 26 + k * 60, y + 13, 54, playerColor(i)));
       });
       const tx = LEFT + textX;
       const w = now.get(i);

@@ -7,7 +7,8 @@ import { DieView } from './Dice';
 import { bannerChip } from '../chrome';
 import { sfx } from '../sfx';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
-import { COLOR, playerColor, TILE_STYLE, button, personalName, text, onPress } from '../theme';
+import { drawSeatShape } from '../seatMark';
+import { COLOR, playerColor, playerSeat, TILE_STYLE, button, personalName, text, onPress } from '../theme';
 
 interface Token {
   c: GameObjects.Container;
@@ -403,7 +404,7 @@ export class BoardView {
     m.dots.clear();
     for (const u of s.units) {
       const p = this.layout.pos[u.tile];
-      m.dots.fillStyle(playerColor(u.owner), 1).fillCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5).lineStyle(1, 0x1a1009, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 3.5);
+      drawSeatShape(m.dots, playerSeat(u.owner), m.x + p.x * m.s, m.y + p.y * m.s, 5, playerColor(u.owner), 1);
     }
   }
 
@@ -576,6 +577,10 @@ export class BoardView {
     if (u.members.length > 1) {
       parts.push(text(this.scene, unit * 0.24, unit * 0.04, `+${u.members.length - 1}`, 14, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 3, y: 0 } }).setOrigin(0, 0.5));
     }
+    // 자리 무늬: 「+n」의 맞은편, 받침 왼쪽 앞
+    const mark = this.scene.add.graphics();
+    drawSeatShape(mark, playerSeat(u.owner), -unit * 0.27, unit * 0.06, unit * 0.075, 0xffffff);
+    parts.push(mark);
     if (u.jail > 0) {
       parts.push(text(this.scene, 0, unit * 0.22, `감옥 ${u.jail}`, 14, '#ffffff', { backgroundColor: '#5c5470', padding: { x: 3, y: 0 } }).setOrigin(0.5, 0));
     }

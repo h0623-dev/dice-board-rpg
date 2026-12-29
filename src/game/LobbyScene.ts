@@ -57,6 +57,7 @@ import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
 import { ONLINE_UNITS_KEY } from './net';
 import { chessmanFace, chessmanPortrait } from './portrait';
+import { drawSeatShape, seatStrip } from './seatMark';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text, onPress } from './theme';
 import { onBack } from './backKey';
 
@@ -233,9 +234,9 @@ export class LobbyScene extends Scene {
     c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
   }
 
-  /** 팀전이면 편 색, 개인전이면 자리 색 (판 위 말 색과 같음) */
-  private seatColor(s: Seat, i: number): number {
-    return this.st.room.mode === 'solo' ? PLAYER_COLORS[i] : PLAYER_COLORS[s.side];
+  /** 팀전이면 편, 개인전이면 자리 번호 (판 위 말의 색·무늬와 같음) */
+  private seatNo(s: Seat, i: number): number {
+    return this.st.room.mode === 'solo' ? i : s.side;
   }
 
   private seatRow(s: Seat, i: number, y: number, team: boolean): void {
@@ -244,7 +245,10 @@ export class LobbyScene extends Scene {
     const empty = s.kind === 'empty';
     const row: GameObjects.GameObject[] = [];
     row.push(this.add.rectangle(12, y, W - 24, 84, COLOR.panelDark, empty ? 0.5 : 0.92).setOrigin(0).setStrokeStyle(1, COLOR.line));
-    row.push(bannerChip(this, 20, y + 8, 40, 68, this.seatColor(s, i), false).setAlpha(empty ? 0.4 : 1));
+    const seat = this.seatNo(s, i);
+    const flag = bannerChip(this, 20, y + 8, 40, 68, PLAYER_COLORS[seat], false).setAlpha(empty ? 0.4 : 1);
+    drawSeatShape(flag, seat, 40, y + 40, 11, 0xffffff);
+    row.push(flag);
     row.push(text(this, 72, y + 6, s.name, 20, empty ? COLOR.muted : COLOR.ink, { fontStyle: 'bold' }));
     row.push(button(this, 72, y + 34, KIND_NAMES[s.kind], () => this.cycleKind(i), { w: 112, h: 44, size: 18, align: 'center', color: KIND_COLORS[s.kind] }));
     if (!empty) {
@@ -419,7 +423,7 @@ export class LobbyScene extends Scene {
     parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive());
     parts.push(leather(this, 0, 0, W, H));
     parts.push(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
-    parts.push(this.add.rectangle(14, 10, 14, 44, this.seatColor(seat, this.editing)).setOrigin(0));
+    parts.push(seatStrip(this, 10, 10, 22, 44, this.seatNo(seat, this.editing)));
     parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
     parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
     if (seat.kind === 'human' && !this.editOnly) {

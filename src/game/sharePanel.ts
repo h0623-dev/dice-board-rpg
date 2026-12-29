@@ -4,7 +4,8 @@ import { assetId } from './assets';
 import { shareImage } from './device';
 import { chessmanFace, chessmanPortrait, coverImage } from './portrait';
 import type { ResultCard } from './resultView';
-import { ATTR_COLORS, COLOR, button, fitText, playerColor, text } from './theme';
+import { seatBadge } from './seatMark';
+import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
 
 /** 그림 크기 (그리는 자리). 보내는 파일은 1.5배인 1080×1350 — 메신저·사회관계망에서 잘리지 않는 4:5 */
 const CW = 720;
@@ -54,7 +55,7 @@ function drawCard(scene: Scene, card: ResultCard, mapId: string): GameObjects.Co
     add(scene.add.rectangle(48, y, CW - 96, rh, r.won ? 0x5a4210 : 0x000000, r.won ? 0.75 : 0.5).setOrigin(0).setStrokeStyle(r.mine ? 3 : 1, r.mine ? COLOR.goldN : COLOR.line));
     const cy = y + rh / 2;
     add(text(scene, 62, cy, `${r.rank}위`, 24, r.won ? COLOR.gold : COLOR.ink, { fontStyle: '900' }).setOrigin(0, 0.5));
-    add(scene.add.rectangle(116, cy, 16, 16, playerColor(r.player)).setOrigin(0, 0.5).setStrokeStyle(1, COLOR.outline));
+    add(seatBadge(scene, 112, cy, 22, r.player));
     add(fitText(text(scene, 142, cy, r.name, 21, COLOR.ink, { fontStyle: r.mine ? '900' : 'normal' }).setOrigin(0, 0.5), 148));
     r.chessmen.slice(0, 4).forEach((id, k) => add(...chessmanFace(scene, id, 298 + k * (face + 5), cy - face / 2, face, COLOR.line)));
     add(fitText(text(scene, 576, cy, `전투 ${r.battleWins}승`, 18, COLOR.ink).setOrigin(1, 0.5), 74));
