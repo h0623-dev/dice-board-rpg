@@ -1,5 +1,6 @@
 // 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
+import { parseBonds, type BondLog } from './bonds';
 import { JOURNEY } from './data/journey';
 import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
@@ -83,6 +84,8 @@ export interface ChronicleSave {
   /** 고른 주사위 (없으면 상아) · 지금까지 열린 주사위 [제안 2026-12-29] */
   die?: string;
   dice?: string[];
+  /** 열린 인연 이야기 (인연 id → 0 새 이야기, 1 읽음) [제안 2026-12-29] */
+  bonds?: BondLog;
   /** 원정길 구간 기록 (구간 id → 별·가장 짧은 턴·해 본 판) [제안 2026-12-29] */
   journey?: JourneyLog;
   /** 온라인 상대 전적 (이름 → 만난 판·이긴 판, 기록이 잘려도 셈) [제안] */
@@ -165,6 +168,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
       ...parseDice(v.die, v.dice),
+      ...(parseBonds(v.bonds) ? { bonds: parseBonds(v.bonds)! } : {}),
       ...(parseJourney(v.journey) ? { journey: parseJourney(v.journey)! } : {}),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),

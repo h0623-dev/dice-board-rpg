@@ -14,7 +14,9 @@ import {
   type BotLevel,
   timeoutAction,
   CHAPTERS,
-  rivalryTitle,
+  addBonds,
+  bondBetween,
+  bondsMet,
   addReplay,
   newAchievements,
   nearestProgress,
@@ -389,6 +391,7 @@ export class FieldScene extends Scene {
     this.clockFor = null;
     // 앞 판에서 켜 둔 자동 진행이 표시 없이 이어지지 않게, 앞 판 기록의 보관 단추가 뜨지 않게
     this.auto = false;
+    this.talked.clear();
     this.autoQueued = false;
     this.autoTag = null;
     this.recordedAt = '';
@@ -584,7 +587,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -616,6 +619,19 @@ export class FieldScene extends Scene {
       const opened = openStages(after.journey) > openStages(before.journey) ? JOURNEY[openStages(after.journey) - 1] : null;
       trail = { stars, line: fresh ? `★ 원정길 새 별 ${fresh}개 · 모두 ${totalStars(after.journey)}/${JOURNEY.length * 3}${opened ? ` · 다음 구간 「${opened.title}」 열림` : ''}` : null };
     }
+    // 인연 이야기: 이 판에서 만난 짝
+    let bond: string | null = null;
+    let met: string[] = [];
+    try {
+      met = bondsMet(this.config, this.actions, [...this.humans]);
+    } catch {
+      // 기록을 다시 돌리지 못해도 판 결과는 남김
+    }
+    const { log, fresh: tales } = addBonds(after.bonds, met);
+    if (tales.length) {
+      after = { ...after, bonds: log };
+      bond = `새 인연 이야기 「${tales[0].title}」${tales.length > 1 ? ` 외 ${tales.length - 1}개` : ''} · 내 연대기에서 읽어요`;
+    }
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
     this.recordedAt = entry.at;
@@ -627,7 +643,7 @@ export class FieldScene extends Scene {
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail, bond };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -674,6 +690,9 @@ export class FieldScene extends Scene {
     if (this.net) return 'online-room';
     return this.fromLobby ? 'lobby' : this.data0.journey ? 'journey' : 'title';
   }
+
+  /** 이 판에서 이미 말을 주고받은 인연 (전투마다 되풀이하지 않게) */
+  private talked = new Set<string>();
 
   private homeName(): string {
     return this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : '처음으로';
@@ -2050,13 +2069,19 @@ export class FieldScene extends Scene {
           if (e.target && e.unit) {
             const atk = this.fighterForUnit(before, after, e.unit, 'attacker');
             const def = this.fighterForTarget(before, after, e.target);
-            const rival = e.target.kind === 'unit' ? rivalryTitle(atk.members.map((m) => m.chessman), def.members.map((m) => m.chessman)) : null;
+            const bond = e.target.kind === 'unit' ? bondBetween(atk.members.map((m) => m.chessman), def.members.map((m) => m.chessman)) : null;
+            const rival = bond?.bond.title;
             const line = battleLine(before.turn.number, atk.name, def.name, e.text?.includes('무조건'));
             // 관계 짝이면 제목줄이 길어지지 않게 「제목」 · 등불 전쟁 ○년 (이름은 양쪽 이름표에 있음)
             this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.battleSpot(before, e.target));
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김
             this.board.hideUnits(e.target.kind === 'unit' ? [e.unit, e.target.id] : [e.unit]);
             await wait(500);
+            // 인연 이야기: 한 판에 처음 맞붙을 때만 첫 두 마디를 주고받음
+            if (bond && !this.talked.has(bond.bond.id)) {
+              this.talked.add(bond.bond.id);
+              await this.overlay.talk(bond.bond.lines.slice(0, 2).map(([who, say]) => ({ side: who === bond.aSide ? 0 : 1, say })), this.speed);
+            }
           }
           break;
         case 'battle-roll':
@@ -2700,6 +2725,7 @@ export class FieldScene extends Scene {
     if (got) {
       const notes: [string, string][] = [];
       if (got.trail?.line) notes.push([got.trail.line, COLOR.gold]);
+      if (got.bond) notes.push([got.bond, COLOR.gold]);
       if (got.record) notes.push([got.record, COLOR.gold]);
       // 오늘의 도전: 어제와 비교 [제안]
       const cmp = day ? dailyCompare(got.daily, day) : null;

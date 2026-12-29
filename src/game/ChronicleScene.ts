@@ -9,6 +9,7 @@ import { chessmanFace } from './portrait';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
 import { duelInvite, duelScore } from './challenge';
+import { bondLine, bondPanel } from './bondPanel';
 import { diceLine, dicePanel } from './dicePanel';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
@@ -115,6 +116,11 @@ export class ChronicleScene extends Scene {
     add(button(this, 16, y, `${diceLine()} · 바꾸기`, () => {
       if (!this.dragMoved && !this.panel?.active) this.panel = dicePanel(this, () => this.scene.restart({ scroll: this.scrollY }));
     }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
+    y += 68;
+    // 인연 이야기 [제안 2026-12-29]: 사연 있는 둘이 판에서 만나면 열림
+    add(button(this, 16, y, bondLine(), () => {
+      if (!this.dragMoved && !this.panel?.active) this.panel = bondPanel(this, () => this.scene.restart({ scroll: this.scrollY }));
+    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
     y += 76;
 
     // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛

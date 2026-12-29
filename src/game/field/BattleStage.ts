@@ -179,6 +179,31 @@ export class BattleStage {
     if (this.alwaysFast) this.setBoost(true, false);
   }
 
+  /**
+   * 인연 이야기 [제안 2026-12-29]: 사연 있는 두 사람이 맞붙으면 굴리기 전에 한마디씩.
+   * 주사위가 놓일 자리(이름표 아래)에 말풍선으로 띄우고, 읽을 만큼 기다렸다 사라짐
+   */
+  async talk(lines: readonly { side: 0 | 1; say: string }[], speed: number): Promise<void> {
+    const bubbles: GameObjects.Container[] = [];
+    for (const { side, say } of lines) {
+      const w = Math.min(276, this.board.area.w / 2 - 20);
+      const t = text(this.scene, 0, 0, say, 19, '#2a1a0c', { fontStyle: 'bold', align: 'center', lineSpacing: 4, wordWrap: { width: w - 28, useAdvancedWrap: true } }).setOrigin(0.5);
+      const h = t.height + 24;
+      const g = this.scene.add.graphics();
+      g.fillStyle(0xfff3d6, 0.97).fillRoundedRect(-w / 2, -h / 2, w, h, 14).fillTriangle(-12, -h / 2 + 1, 12, -h / 2 + 1, 0, -h / 2 - 14);
+      g.lineStyle(3, this.sideColors[side], 1).strokeRoundedRect(-w / 2, -h / 2, w, h, 14);
+      const x = (side ? 1 : -1) * Math.min(SIDE_X, this.board.area.w / 2 - w / 2 - 8);
+      const b = this.scene.add.container(x, DICE_Y + h / 2 - 8, [g, t]).setAlpha(0).setScale(0.8);
+      this.root.add(b);
+      bubbles.push(b);
+      this.scene.tweens.add({ targets: b, alpha: 1, scale: 1, duration: 200 / speed, ease: 'Back.easeOut' });
+      await this.wait(1100 / speed);
+    }
+    await this.wait(900 / speed);
+    this.scene.tweens.add({ targets: bubbles, alpha: 0, duration: 180 / speed, onComplete: () => bubbles.forEach((b) => b.destroy()) });
+    await this.wait(200 / speed);
+  }
+
   /** 전투 빨리 보기 켜기·끄기 [제안 2026-12-19]. sound = 눌러서 켤 때 휙 소리 */
   setBoost(on: boolean, sound = true): void {
     if (this.boosted === on) return;

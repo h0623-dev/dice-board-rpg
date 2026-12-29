@@ -58,23 +58,3 @@ export const PROLOGUE: { art: string; lines: [string, string] }[] = [
   { art: 'prologue-3', lines: ['이제 다시 긴 밤이 오고 있다.', '「등불 전쟁 연대기」의 마지막 장은 아직 비어 있다.'] },
   { art: 'prologue-4', lines: ['첫 등불 탑에 먼저 닿는 소환사가 다음 시대를 이끈다.', '연대기에 당신의 이름을 쓰십시오.'] },
 ];
-
-/**
- * 인물 관계 전투 제목줄 [제안: 기획서 2-4절 「둘이 맞붙으면 전투 제목줄이 「백 년 만의 재회」 — 글귀만」].
- * 규칙에는 영향 없음. 순서 상관없이 두 체스맨이 서로 다른 쪽에 있으면.
- */
-export const RIVALRIES: { pair: [string, string]; title: string }[] = [
-  { pair: ['rokan', 'bardos'], title: '백 년 만의 재회' },
-  { pair: ['ragen', 'vivian'], title: '사라진 결투가를 쫓아서' },
-  { pair: ['serin', 'luciel'], title: '긴 밤을 본 자, 끝낸 자' },
-  { pair: ['nia', 'bardos'], title: '꿈의 주인과 꿈의 소녀' },
-];
-
-/** 양쪽 체스맨 목록에 관계가 있는 짝이 있으면 그 제목 */
-export function rivalryTitle(a: readonly string[], b: readonly string[]): string | null {
-  for (const r of RIVALRIES) {
-    const [x, y] = r.pair;
-    if ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x))) return r.title;
-  }
-  return null;
-}

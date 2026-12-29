@@ -1,12 +1,13 @@
 import { GameObjects, Scene } from 'phaser';
-import { ATTRIBUTE_NAMES, CHESSMEN, MAX_COPIES, duelChance, chessmanBestMap, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
+import { ATTRIBUTE_NAMES, CHESSMEN, INTROS, bondsOf, chessman, MAX_COPIES, duelChance, chessmanBestMap, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
 import { assetId } from './assets';
 import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, chessmanPoses, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
 import { SORTS, attrLabel, filterCards, nextAttr } from './cardFilter';
 import { findBar, findChessmen, foundNote, type FindBar } from './findBar';
-import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
+import { bondPanel } from './bondPanel';
+import { ATTR_COLORS, COLOR, button, fitText, personalName, text, onPress } from './theme';
 import { onBack } from './backKey';
 import { sfx } from './sfx';
 
@@ -222,8 +223,10 @@ export class CollectionScene extends Scene {
       parts.push(img);
     } else parts.push(text(this, rx, py + 304, '말 그림 준비 중', 16, '#6f7f94'));
 
-    let y = py + ah + 50;
     const x = px + 24;
+    // 소개 한 줄 [제안 2026-12-29]
+    parts.push(fitText(text(this, x, py + ah + 32, `「${INTROS[c.id]}」`, 19, COLOR.gold, { fontStyle: 'bold' }), pw - 48));
+    let y = py + ah + 76;
     const stats: [string, number, string][] = [
       ['이동', c.move, `주사위 ${moveDiceText(c)}`],
       ['공격', c.attack, `공격할 때 6면체 ${c.attack}개`],
@@ -248,7 +251,7 @@ export class CollectionScene extends Scene {
     y += sum.height + 28;
     const gap = 12;
     const tw = (pw - 48 - gap * 2) / 3;
-    const th = Math.min((tw * 2) / 3, py + ph - 110 - (y + 34) - 30);
+    const th = Math.min((tw * 2) / 3, py + ph - 110 - (bondsOf(c.id).length ? 68 : 0) - (y + 34) - 30);
     if (poses.length && th >= 80) {
       parts.push(text(this, x, y, '전투 동작 · 누르면 움직여요', 20, '#8fd3ff', { fontStyle: 'bold' }));
       y += 34;
@@ -262,6 +265,12 @@ export class CollectionScene extends Scene {
         onPress(frame.setInteractive({ useHandCursor: true }), () => this.playPose(img, ps.key));
         parts.push(frame, img, text(this, cx + tw / 2, y + th + 6, ps.label, 17, COLOR.muted).setOrigin(0.5, 0));
       });
+    }
+    // 인연 이야기 [제안 2026-12-29]: 이 체스맨이 나오는 이야기
+    const tales = bondsOf(c.id);
+    if (tales.length) {
+      const names = tales.map((b) => personalName(chessman(b.pair[b.pair[0] === c.id ? 1 : 0]).name)).join(' · ');
+      parts.push(button(this, px + 20, py + ph - 152, `인연 이야기 · ${names}`, () => bondPanel(this, () => undefined, c.id), { w: pw - 40, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
     }
     // 찜 단추 [제안]: 불씨 보관소에서 파는 카드만 (찜 · 비교 · 닫기)
     const wished = (save.wish ?? []).includes(c.id);
