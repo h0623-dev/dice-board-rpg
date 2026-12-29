@@ -113,6 +113,8 @@ import { showDailyBoard } from './dailyBoard';
 import { drawSeatShape, seatBadge } from './seatMark';
 import { needsPick, picksFor, type TilePick } from './picks';
 import { practicePanel } from './practicePanel';
+import { logText } from './logText';
+import { RECAP_KEEP, headline, justArrived, recap, runSteps, type RecapLine, type RecapStep } from './recap';
 import { reviewPanel } from './reviewPanel';
 import { lessonBox, lessonIntro, lessonOutro } from './lesson';
 import { pointer } from './pointer';
@@ -176,6 +178,9 @@ function logKind(t: GameEvent['type']): LogKind {
   return 'other';
 }
 
+/** 그동안 있었던 일 글자색 */
+const RECAP_INK: Record<RecapLine['tone'], string> = { bad: '#ff9a8a', good: '#9be37a', plain: COLOR.ink };
+
 const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
   turn: '#e9c46a',
   'battle-start': '#ff9f80',
@@ -223,11 +228,16 @@ export class FieldScene extends Scene {
   /** 카메라를 마지막으로 맞춘 차례 (턴·플레이어·대기 종류가 바뀌면 그 유닛으로) */
   private focusKey = '';
   /** 진행 기록 줄: kind = 거르기용 (전투·카드·그 밖), mine = 사람 차례이거나 사람이 한 일 */
+  /** 그동안 있었던 일 [제안 2026-12-29]: 지나온 걸음들, 지금 보이는 줄들, 하다 만 판에 돌아온 참인지 */
+  private steps: RecapStep[] = [];
+  private caught: RecapLine[] = [];
+  private returned = false;
   private logLines: { text: string; color: string; turn: boolean; kind: LogKind; mine: boolean }[] = [];
   private logTurnHuman = false;
   /** 진행 기록 거르기 [제안] */
   private logFilter: LogFilter = 'all';
   private ticker!: GameObjects.Text;
+  private tickerMore!: GameObjects.Text;
   private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
   private popup: GameObjects.Container | null = null;
@@ -342,6 +352,9 @@ export class FieldScene extends Scene {
     this.popup = null;
     this.tipBox = null;
     this.logLines = [];
+    this.steps = [];
+    this.caught = [];
+    this.returned = false;
     this.focusKey = '';
     this.clock = null;
     this.clockFor = null;
@@ -375,7 +388,9 @@ export class FieldScene extends Scene {
     }
     // 이어 하기: 저장된 행동을 소리 없이 다시 돌려 그 자리까지
     if (this.resumeFrom) {
-      for (const a of this.resumeFrom.record.actions) state = applyAction(state, a).state;
+      ({ state, steps: this.steps } = runSteps(state, this.resumeFrom.record.actions));
+      this.returned = true;
+      for (const x of this.steps) events.push(...x.events);
       this.actions = [...this.resumeFrom.record.actions];
       events.push({ type: 'setup', text: `↻ 하다 만 판을 이어 합니다 (${state.turn.number}턴)` });
     }
@@ -394,7 +409,9 @@ export class FieldScene extends Scene {
     }
     // 온라인: 이미 지난 행동을 소리 없이 돌려 지금 자리까지
     if (this.net) {
-      for (const a of this.net.actions) state = applyAction(state, a).state;
+      ({ state, steps: this.steps } = runSteps(state, this.net.actions));
+      this.returned = this.net.actions.length > 0;
+      for (const x of this.steps) events.push(...x.events);
       this.actions = [...this.net.actions];
       this.netAt = this.actions.length;
       if (this.netAt > 0) events.push({ type: 'setup', text: `↻ 진행 중인 판에 들어왔습니다 (${state.turn.number}턴)` });
@@ -1112,19 +1129,82 @@ export class FieldScene extends Scene {
     // 가죽 띠 위에 연대기 한 줄
     // 띠를 누르면 진행 기록 창
     const strip = this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9).setOrigin(0).setDepth(400);
-    onPress(strip.setInteractive({ useHandCursor: true }), () => this.showLog());
-    text(this, this.BOARD.x + this.BOARD.w - 12, this.BOARD.y + this.BOARD.h - 19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(401);
+    onPress(strip.setInteractive({ useHandCursor: true }), () => (this.caught.length ? this.showRecap() : this.showLog()));
+    this.tickerMore = text(this, this.BOARD.x + this.BOARD.w - 12, this.BOARD.y + this.BOARD.h - 19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(401);
     this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 2, COLOR.brass).setOrigin(0).setDepth(400);
     this.ticker = text(this, this.BOARD.x + 14, this.BOARD.y + this.BOARD.h - 19, '', 19).setOrigin(0, 0.5).setDepth(401);
+  }
+
+  /** 내 차례가 막 왔으면 판 아래 한 줄에 그동안 있었던 가장 큰 일을, 누르면 모두. 자리를 비웠다 돌아온 참이면 저절로 펼침 */
+  private syncRecap(ready: boolean): void {
+    const p = this.state.pending;
+    const on = ready && p.kind === 'turn' && !this.auto && !this.answering && !this.inLesson() && justArrived(this.steps);
+    this.caught = on ? recap(this.steps, p.player, (u) => this.shortUnit(u), (id) => personalName(chessman(id).name)) : [];
+    const top = headline(this.caught);
+    this.tickerMore.setText(top ? `${this.caught.length}가지 ▸` : '기록 ▸');
+    if (!top) return;
+    const who = top.mine || top.player === null ? '' : `${this.state.players[top.player].name}: `;
+    this.ticker.setText(`그동안 · ${who}${top.text}`).setColor(RECAP_INK[top.tone]).setFontSize(19);
+    fitText(this.ticker, this.BOARD.w - 40 - this.tickerMore.width, 15);
+    if (this.returned) {
+      this.returned = false;
+      this.time.delayedCall(350, () => this.caught.length && !this.popup && this.showRecap());
+    }
+  }
+
+  /** 그동안 있었던 일 창: 나와 얽힌 일이 먼저, 그다음 사람마다 한 줄 */
+  private showRecap(): void {
+    const { width: W, height: H } = this.scale;
+    const c = this.add.container(0, 0).setDepth(970);
+    const close = () => (this.popup === c ? this.closePopup() : c.destroy());
+    const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
+    shade.on('pointerdown', close);
+    const rows = this.add.container(0, 0);
+    let y = 70;
+    for (const [i, l] of this.caught.entries()) {
+      // 나와 얽힌 일과 다른 사람 일 사이에 금
+      if (i > 0 && this.caught[i - 1].mine && !l.mine) {
+        rows.add(this.add.rectangle(36, y + 2, W - 72, 2, COLOR.brass, 0.7).setOrigin(0));
+        y += 16;
+      }
+      if (l.player !== null) rows.add(seatBadge(this, 36, y + 13, 26, l.player));
+      const name = l.mine ? '나' : l.player === null ? '판' : this.state.players[l.player].name;
+      const who = fitText(text(this, 72, y, name, 19, COLOR.gold, { fontStyle: 'bold' }), 104);
+      const body = text(this, 184, y, l.text, 19, RECAP_INK[l.tone], { wordWrap: { width: W - 184 - 36, useAdvancedWrap: true }, lineSpacing: 4, fontStyle: l.mine ? 'bold' : 'normal' });
+      rows.add([who, body]);
+      y += body.height + 14;
+    }
+    const h = y + 84;
+    const top = Math.max(12, (H - h) / 2);
+    rows.y = top;
+    c.add([shade, this.add.rectangle(16, top, W - 32, h, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line).setInteractive()]);
+    c.add(text(this, 36, top + 34, '그동안 있었던 일', 25, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    c.add(text(this, W - 36, top + 36, '내 지난 차례 뒤부터', 17, COLOR.muted).setOrigin(1, 0.5));
+    c.add(rows);
+    const bw = (W - 72 - 12) / 2;
+    c.add(button(this, 36, top + y + 8, '전체 기록 보기', () => this.showLog(), { w: bw, h: 60, size: 20, align: 'center', color: COLOR.subtle }));
+    c.add(button(this, 48 + bw, top + y + 8, '닫기', close, { w: bw, h: 60, size: 20, align: 'center' }));
+    this.popup?.destroy();
+    this.popup = c;
+  }
+
+  /** 진행 기록에 이 사람이 받은 카드 이름을 적어도 되는지. 기록은 남으므로 한 기기에서 여럿이 하면 아무 것도 적지 않음 */
+  private seesHand(pid: number): boolean {
+    if (this.data0.replay) return true;
+    if (this.humans.size === 0) return !this.net;
+    return this.humans.size === 1 && this.humans.has(pid);
   }
 
   private log(e: GameEvent): void {
     const color = EVENT_COLOR[e.type] ?? COLOR.ink;
     if (e.type === 'turn') this.logTurnHuman = e.player !== undefined && this.humans.has(e.player);
     const mine = this.logTurnHuman || (e.player !== undefined && this.humans.has(e.player));
-    this.logLines.push({ text: e.text, color, turn: e.type === 'turn', kind: logKind(e.type), mine });
+    const line = logText(e, this.state, (pid) => this.seesHand(pid));
+    this.logLines.push({ text: line, color, turn: e.type === 'turn', kind: logKind(e.type), mine });
     if (this.logLines.length > 300) this.logLines.shift();
-    this.ticker?.setText(e.text).setColor(color).setFontSize(19);
+    this.caught = [];
+    this.tickerMore?.setText('기록 ▸');
+    this.ticker?.setText(line).setColor(color).setFontSize(19);
     if (this.ticker) fitText(this.ticker, this.BOARD.w - 100, 15);
   }
 
@@ -1393,6 +1473,7 @@ export class FieldScene extends Scene {
     this.board.highlight(view.highlight);
     this.tileChoice = view.tileChoice;
     this.focusPending();
+    this.syncRecap(ready);
     if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (아래)');
 
     if (ready && this.auto) this.queueAuto();
@@ -1491,8 +1572,8 @@ export class FieldScene extends Scene {
     if (!this.canUndo()) return;
     const cut = this.lastHumanIndex();
     this.actions = this.actions.slice(0, cut);
-    let st = createGame(this.config).state;
-    for (const a of this.actions) st = applyAction(st, a).state;
+    const { state: st, steps } = runSteps(createGame(this.config).state, this.actions);
+    this.steps = steps;
     this.state = st;
     if (this.overlay.open) this.overlay.close();
     this.closeTip();
@@ -1799,6 +1880,7 @@ export class FieldScene extends Scene {
       return;
     }
     this.state = result.state;
+    this.steps = [...this.steps.slice(1 - RECAP_KEEP), { before, action: a, after: result.state, events: result.events }];
     if (!this.data0.replay) {
       this.actions.push(a);
       this.saveOngoing();
