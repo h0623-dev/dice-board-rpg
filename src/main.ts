@@ -18,6 +18,7 @@ import { ShopScene } from './game/ShopScene';
 import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { installBackKey } from './game/backKey';
+import { installSaver } from './game/calm';
 import { startUpdateCheck } from './game/update';
 import { startMusic } from './game/music';
 import { GAME_W, gameHeight } from './game/layout';
@@ -48,6 +49,9 @@ game.events.once('ready', () => document.getElementById('boot')?.remove());
 
 // 휴대폰 「뒤로」 단추·Esc: 창 닫기 → 이전 화면 → 처음 화면에서는 두 번 눌러 나가기
 installBackKey(game);
+
+// 절전 설정: 1초에 그리는 횟수를 줄임
+installSaver(game);
 
 // 새 버전이 배포됐는지 가끔 확인 (처음 화면에 「새 버전」 단추)
 startUpdateCheck();

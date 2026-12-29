@@ -1,4 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
+import { calm } from '../calm';
 import { text } from '../theme';
 
 /**
@@ -181,6 +182,7 @@ export class BattleFx {
    * 맞는 한순간(임팩트 프레임): 화면 전체 흰 번쩍임 + 맞은 자리를 향한 검은 만화 집중선. power가 크면 더 길고 진함
    */
   impactFrame(x: number, y: number, power: number, speed: number): void {
+    if (calm()) return;
     const w = 1400;
     const flash = this.scene.add.rectangle(0, 0, w, w * 1.6, 0xffffff, Math.min(0.32, 0.12 + power * 0.1));
     const g = this.scene.add.graphics({ x, y });
@@ -210,6 +212,7 @@ export class BattleFx {
 
   /** 화면이 맞은 쪽으로 살짝 당겨졌다 돌아옴 */
   punch(power: number, speed: number): void {
+    if (calm()) return;
     const base = this.root.scaleX;
     this.scene.tweens.add({ targets: this.root, scale: base * (1 + 0.035 * power), duration: 60 / speed, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.root.setScale(base) });
   }
@@ -230,7 +233,7 @@ export class BattleFx {
     this.root.add(o);
     const tw = this.scene.tweens;
     tw.add({ targets: o, scale: s, alpha: 1, duration: 120 / speed, ease: 'Back.easeOut' });
-    tw.add({ targets: o, x: x + 4, duration: 40 / speed, delay: 120 / speed, yoyo: true, repeat: 2 });
+    if (!calm()) tw.add({ targets: o, x: x + 4, duration: 40 / speed, delay: 120 / speed, yoyo: true, repeat: 2 });
     tw.add({ targets: o, y: y - 26, alpha: 0, scale: s * 1.12, delay: 520 / speed, duration: 260 / speed, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
   }
 }

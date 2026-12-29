@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { calm } from './calm';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -304,7 +305,7 @@ export class ChronicleScene extends Scene {
     if (key) {
       const img = add(this.add.image(cx, y + boxH - 4, key).setOrigin(0.5, 1));
       img.setScale(Math.min(232 / img.width, (boxH + 10) / img.height));
-      this.tweens.add({ targets: img, y: img.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (!calm()) this.tweens.add({ targets: img, y: img.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     } else for (const o of chessmanFace(this, p.id, cx - 60, y + 24, 120, ATTR_COLORS[def.attribute])) add(o);
     // 오른쪽: 단계 · 이름 · 함께한 판 · 다음 단계
     const tx = 16 + 250;

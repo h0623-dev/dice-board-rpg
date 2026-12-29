@@ -1,6 +1,7 @@
 import { GameObjects, Input, Scene } from 'phaser';
 import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type DiceSkin, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
+import { calm } from '../calm';
 import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
@@ -107,7 +108,8 @@ export class BoardView {
     this.reachPads = scene.add.graphics();
     this.reachLayer = scene.add.container();
     this.stageLayer = scene.add.container();
-    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.pieceLayer, lightMotes(scene, this.layout.width, this.layout.height), this.reachLayer, this.stageLayer]);
+    const motes = calm() ? [] : [lightMotes(scene, this.layout.width, this.layout.height)];
+    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
     this.drawHitZones();
     // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
     this.world.bringToTop(this.stageLayer);
@@ -206,6 +208,12 @@ export class BoardView {
     if (!target) return;
     const want = this.centerScroll(target.x, target.y);
     const [dx, dy] = [want.x - this.scroll.x, want.y - this.scroll.y];
+    // 움직임 줄이기: 판이 미끄러지지 않게, 말이 화면 가장자리에 가까워졌을 때만 한 번에 옮김
+    if (calm()) {
+      if (!this.follow) this.camTarget = null;
+      if (!this.follow || Math.abs(dx) > this.view.w * 0.3 || Math.abs(dy) > this.view.h * 0.3) this.setScroll(want);
+      return;
+    }
     if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
       if (!this.follow) this.camTarget = null;
       return;
@@ -216,6 +224,7 @@ export class BoardView {
 
   /** 구름이 흐르고, 관문이 돌고, 서 있는 말이 숨쉬고, 차례인 팀 발밑 고리가 맥박침 */
   private animate(time: number, delta: number): void {
+    if (calm()) return;
     this.clouds.update(delta);
     for (const sw of this.swirls) sw.rotation += delta * 0.0024;
     const pulse = 0.5 + 0.5 * Math.sin(time * 0.006);

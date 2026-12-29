@@ -1,4 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
+import { calm } from '../calm';
 import { sfx } from '../sfx';
 import { text } from '../theme';
 
@@ -144,7 +145,8 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
     lines.lineStyle(k % 3 ? 2 : 4, 0xffffff, 0.7).lineBetween(lx, ly, lx + 90 + (k % 4) * 40, ly);
   }
   band.add(lines);
-  const flash = scene.add.rectangle(0, 0, bw, bh, 0xffffff, 1).setAlpha(0);
+  // 움직임 줄이기: 흰 번쩍임 없이
+  const flash = scene.add.rectangle(0, 0, bw, bh, 0xffffff, 1).setAlpha(0).setVisible(!calm());
   band.add(flash);
 
   const dim = scene.add.rectangle(0, 0, W * 3, W * 4, 0x000000, 0).setOrigin(0.5);

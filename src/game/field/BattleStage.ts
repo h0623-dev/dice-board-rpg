@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { judgeBattle, type BattleRoll, type DiceSkin, type SideRoll } from '../../rules';
 import { assetId } from '../assets';
+import { calm } from '../calm';
 import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { haptics } from '../device';
@@ -344,7 +345,7 @@ export class BattleStage {
     const die = new DieView(this.scene, 0, -11, 24, 6, this.fightersNow?.[0].dice);
     const label = pillLabel(this.scene, 0, 40, '굴리기', 16);
     const box = this.scene.add.container(0, ROLL_Y, [ring, ...parts, die, ...label]).setVisible(false);
-    this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
+    if (!calm()) this.scene.tweens.add({ targets: ring, scale: 1.2, alpha: 0, duration: 900, repeat: -1 });
     this.root.add(box);
     return { box, disc };
   }
@@ -631,7 +632,7 @@ export class BattleStage {
       case 'smash':
         if (!fx.sprite(FX.shockwave, tx, PLATFORM_Y + 4, { width: 340 * k, hold: 260 }, speed)) this.ring(tx, PLATFORM_Y + 8, 0x9be37a, 1.4 * k, speed);
         sfx.clack(this.scene, 1.3);
-        this.scene.cameras.main.shake(ms(finish ? 220 : 140), finish ? 0.009 : 0.005);
+        if (!calm()) this.scene.cameras.main.shake(ms(finish ? 220 : 140), finish ? 0.009 : 0.005);
         break;
       case 'rush':
         if (!fx.sprite(FX.cross, tx, hy, { width: 280 * k, flipX: flip, hold: 200 }, speed)) this.streak(tx - d * 80, hy, tx + d * 80, hy, 0xffe08a, speed);

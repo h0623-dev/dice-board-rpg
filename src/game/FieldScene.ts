@@ -143,6 +143,7 @@ import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './pu
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
 import { BotTalk, loadBotTalk, storeBotTalk } from './botTalk';
+import { calm, saverOn, setSaver, stayAwake } from './calm';
 import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress, onTop } from './theme';
@@ -576,8 +577,17 @@ export class FieldScene extends Scene {
   /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
   /** 진행 시간: 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만) */
   update(_time: number, delta: number): void {
+    // 절전: 사람이 고르기를 기다릴 때와 판이 끝난 뒤에만 쉼
+    if (this.state && !this.gameOver && !this.waitingForTouch()) stayAwake();
     if (!this.state || this.data0.replay || this.state.pending.kind === 'over') return;
     this.playedMs += Math.min(delta, 1000);
+  }
+
+  /** 사람이 무언가 누르기를 기다리는 중인가 (저절로 진행되는 것이 없음) */
+  private waitingForTouch(): boolean {
+    if (this.data0.replay) return this.replayPaused && !this.busy;
+    const who = this.pendingPlayer();
+    return !this.busy && !this.netWait && !this.auto && who !== null && this.humans.has(who);
   }
 
   private saveOngoing(): void {
@@ -1026,6 +1036,7 @@ export class FieldScene extends Scene {
       ['진행 기록 보기', () => this.showLog()],
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
+      [saverOn() ? '절전 끄기' : '절전 켜기', () => setSaver(!saverOn())],
       [lensSide() === 'off' ? '돋보기 켜기' : '돋보기 끄기', () => setLensSide(lensSide() === 'off' ? 'right' : 'off')],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내 · 찾기', () => this.openGuide()],
@@ -1076,7 +1087,7 @@ export class FieldScene extends Scene {
     this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
     this.rollDisc = disc.setInteractive(drumPress(disc));
     onPress(disc, () => this.pressDrum());
-    this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
+    if (!calm()) this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
     this.rollMark = pointer(this, x - 56, y - 56, 112, 112, 56).setDepth(311).setVisible(false);
   }
 
@@ -2584,7 +2595,7 @@ export class FieldScene extends Scene {
     img.setScale(scale * 0.7).setAlpha(0).setY(y + 40);
     this.gameOver.addAt(img, 0);
     this.tweens.add({ targets: img, y, alpha: 1, scale, duration: 420, delay: 250, ease: 'Back.easeOut' });
-    this.tweens.add({ targets: img, y: y - 10, duration: 900, delay: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    if (!calm()) this.tweens.add({ targets: img, y: y - 10, duration: 900, delay: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   /** 원정길 결과 창의 첫 단추: 이겼으면 다음 구간, 아니면 같은 구간을 다시 */

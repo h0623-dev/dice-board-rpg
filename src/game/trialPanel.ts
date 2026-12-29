@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { FormationTrial, TRIAL_GAMES, TRIAL_PLAYERS, mapById, roomRule, trialGrade, trialRate, type RoomSettings, type TrialGrade, type TrialStats, type UnitConfig } from '../rules';
+import { stayAwake } from './calm';
 import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, text } from './theme';
 
@@ -10,6 +11,7 @@ const slice = (delta: number) => Math.min(30, Math.max(9, delta * 0.6));
 export function runSliced(scene: Scene, owner: GameObjects.Container, task: { readonly done: boolean; readonly games: number; step(): void }, budget: (delta: number) => number, tick: () => void, finish: () => void): void {
   let shown = task.games;
   const run = (_time: number, delta: number) => {
+    stayAwake();
     const until = performance.now() + budget(delta);
     while (!task.done && performance.now() < until) task.step();
     if (task.done) {
