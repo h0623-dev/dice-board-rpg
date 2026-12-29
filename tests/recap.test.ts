@@ -81,4 +81,36 @@ describe('그동안 있었던 일', () => {
     expect(recap([], 0, short, nick)).toEqual([]);
     expect(headline([])).toBeNull();
   });
+
+  it('싸움 다시 보기: 싸움이 적힌 줄에만 그 싸움의 걸음이 있고, 다가옴 → 싸움 → 결과 → 밀려남만 남음', () => {
+    let [clips, arrived, pushed] = [0, 0, 0];
+    for (let seed = 1; seed <= 20; seed++)
+      eachArrival(seed, seed % 2 ? 4 : 3, (steps, _s, me) => {
+        for (const l of recap(steps, me, short, nick)) {
+          const fought = /막아 냈어요|져서|함께 출발점|무효|에게 이김|에게 짐|쓰러뜨림|결사 돌격/.test(l.text);
+          expect(l.clips.length > 0, l.text).toBe(fought);
+          if (l.mine) expect(l.clips.length).toBeLessThanOrEqual(1);
+          for (const clip of l.clips) {
+            clips++;
+            const events = clip.flatMap((x) => x.events);
+            const start = events.findIndex((e) => e.type === 'battle-start');
+            const end = events.findIndex((e) => e.type === 'battle-result');
+            expect(events.filter((e) => e.type === 'battle-start')).toHaveLength(1);
+            expect(end).toBeGreaterThan(start);
+            for (const e of events.slice(0, start)) expect([e.type === 'move' || e.type === 'warp', e.unit]).toEqual([true, events[start].unit]);
+            for (const e of events.slice(start + 1, end)) expect(['battle-roll', 'card', 'gauge', 'retreat', 'ability', 'item', 'setup']).toContain(e.type);
+            for (const e of events.slice(end + 1)) expect(['retreat', 'gauge', 'merge']).toContain(e.type);
+            if (start > 0) arrived++;
+            if (events.slice(end + 1).some((e) => e.type === 'retreat')) pushed++;
+            // 걸음은 판에서 있던 그대로 이어짐, 원래 걸음은 바뀌지 않음
+            const at = steps.findIndex((x) => x.before === clip[0].before);
+            clip.forEach((x, k) => expect([x.before, x.after]).toEqual([steps[at + k].before, steps[at + k].after]));
+            expect(steps[at].events.length).toBeGreaterThanOrEqual(clip[0].events.length);
+          }
+        }
+      });
+    expect(clips).toBeGreaterThan(50);
+    expect(arrived).toBeGreaterThan(0);
+    expect(pushed).toBeGreaterThan(10);
+  });
 });

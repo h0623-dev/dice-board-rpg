@@ -268,6 +268,8 @@ export class FieldScene extends Scene {
   /** 그동안 있었던 일 [제안 2026-12-29]: 지나온 걸음들, 지금 보이는 줄들, 하다 만 판에 돌아온 참인지 */
   private steps: RecapStep[] = [];
   private caught: RecapLine[] = [];
+  /** 지난 싸움을 다시 보여 주는 중 (진행 기록에 또 적지 않음) [제안 2026-12-29] */
+  private rerun = false;
   private returned = false;
   /** from: 채팅 줄이면 말한 사람 */
   private logLines: { text: string; color: string; turn: boolean; kind: LogKind; mine: boolean; from?: string }[] = [];
@@ -400,6 +402,7 @@ export class FieldScene extends Scene {
     this.logLines = [];
     this.steps = [];
     this.caught = [];
+    this.rerun = false;
     this.returned = false;
     this.focusKey = '';
     this.clock = null;
@@ -1347,6 +1350,56 @@ export class FieldScene extends Scene {
   }
 
   /** 그동안 있었던 일 창: 나와 얽힌 일이 먼저, 그다음 사람마다 한 줄 */
+  /** 싸움 다시 보기 [제안 2026-12-29]: 그때의 판으로 잠깐 돌아가 싸움만 보통 빠르기로 보여 주고, 지금 판으로 돌아옴 */
+  private async rewatch(clips: readonly RecapStep[][]): Promise<void> {
+    if (this.busy || !clips.length) return;
+    this.closePopup();
+    this.closeTip();
+    this.closeSubmenu();
+    this.busy = true;
+    this.rerun = true;
+    const left = this.clock ? this.clockLeft : null;
+    this.stopClock();
+    this.updateRollButton(null, '');
+    this.tileChoice = null;
+    this.board.highlight([]);
+    this.board.showReach([]);
+    this.renderPanel({ ...this.waitingMenu(null), hint: '싸움을 다시 보는 중…' });
+    const speed = this.speed;
+    this.speed = 1;
+    this.overlay.alwaysFast = false;
+    let skip = false;
+    // 누르면 보던 싸움을 얼른 끝내고 지금 판으로
+    const tag = button(this, this.BOARD.x + 10, this.BOARD.y + 10, '싸움 다시 보는 중 · 넘기기 ▶▶', () => {
+      skip = true;
+      this.speed = 8;
+      this.time.timeScale = this.tweens.timeScale = 12;
+    }, { w: 310, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(420);
+    for (const clip of clips) {
+      if (skip) break;
+      const first = clip[0].before;
+      const start = clip[0].events.find((e) => e.type === 'battle-start');
+      this.board.sync(first);
+      if (start?.unit) this.board.focusTile(unitById(first, start.unit).tile);
+      await new Promise<void>((r) => this.time.delayedCall(450 / this.speed, r));
+      for (const x of clip) await this.present(x.before, x.after, [...x.events]);
+    }
+    tag.destroy();
+    this.time.timeScale = this.tweens.timeScale = 1;
+    this.speed = speed;
+    this.overlay.alwaysFast = loadBattleFast();
+    this.board.sync(this.state);
+    this.focusKey = '';
+    this.rerun = false;
+    this.busy = false;
+    this.refresh();
+    // 다시 보기로 제한 시간을 벌지 못하게 남은 시간부터 이어서
+    if (left !== null && this.clock) {
+      this.clockLeft = left;
+      this.showClock();
+    }
+  }
+
   private showRecap(): void {
     const { width: W, height: H } = this.scale;
     const c = this.add.container(0, 0).setDepth(970);
@@ -1364,9 +1417,12 @@ export class FieldScene extends Scene {
       if (l.player !== null) rows.add(seatBadge(this, 36, y + 13, 26, l.player));
       const name = l.mine ? '나' : l.player === null ? '판' : this.state.players[l.player].name;
       const who = fitText(text(this, 72, y, name, 19, COLOR.gold, { fontStyle: 'bold' }), 104);
-      const body = text(this, 184, y, l.text, 19, RECAP_INK[l.tone], { wordWrap: { width: W - 184 - 36, useAdvancedWrap: true }, lineSpacing: 4, fontStyle: l.mine ? 'bold' : 'normal' });
+      // 싸움이 있던 줄: 오른쪽에 「▶ 보기」 (온라인은 제한 시간이 흘러가므로 빼고)
+      const watch = l.clips.length > 0 && !this.net;
+      const body = text(this, 184, y, l.text, 19, RECAP_INK[l.tone], { wordWrap: { width: W - 184 - 36 - (watch ? 116 : 0), useAdvancedWrap: true }, lineSpacing: 4, fontStyle: l.mine ? 'bold' : 'normal' });
       rows.add([who, body]);
-      y += body.height + 14;
+      if (watch) rows.add(button(this, W - 36 - 104, y - 6, '▶ 보기', () => void this.rewatch(l.clips), { w: 104, h: 50, size: 18, align: 'center', color: 0x2f6fd6 }));
+      y += Math.max(body.height, watch ? 44 : 0) + 14;
     }
     const h = y + 84;
     const top = Math.max(12, (H - h) / 2);
@@ -1390,6 +1446,7 @@ export class FieldScene extends Scene {
   }
 
   private log(e: GameEvent, from?: string): void {
+    if (this.rerun && from === undefined) return;
     const color = EVENT_COLOR[e.type] ?? COLOR.ink;
     if (e.type === 'turn') this.logTurnHuman = e.player !== undefined && this.humans.has(e.player);
     const mine = this.logTurnHuman || (e.player !== undefined && this.humans.has(e.player));
@@ -2133,7 +2190,9 @@ export class FieldScene extends Scene {
           break;
         case 'battle-start':
           if (e.target && e.unit) {
-            const atk = this.fighterForUnit(before, after, e.unit, 'attacker');
+            const unit = this.fighterForUnit(before, after, e.unit, 'attacker');
+            // 다시 볼 때는 사람이 굴린 싸움도 저절로 굴러감
+            const atk = this.rerun ? { ...unit, human: false } : unit;
             const def = this.fighterForTarget(before, after, e.target);
             const bond = e.target.kind === 'unit' ? bondBetween(atk.members.map((m) => m.chessman), def.members.map((m) => m.chessman)) : null;
             const rival = bond?.bond.title;
