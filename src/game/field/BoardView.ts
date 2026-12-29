@@ -195,8 +195,8 @@ export class BoardView {
     this.mini?.zoomBtn && ((this.mini.zoomBtn.getAt(1) as GameObjects.Text).setText(z > 1.05 ? '전체 보기' : '가까이'));
   }
 
-  /** 이 칸들이 모두 보일 만큼만 멀어지고 그 가운데를 비춤 (이미 다 들어오면 배율은 그대로) */
-  fitTiles(ids: readonly TileId[]): void {
+  /** 이 칸들이 모두 보일 만큼만 멀어지고 그 가운데를 비춤 (이미 다 들어오면 배율은 그대로). top = 위쪽에서 가려진 높이 */
+  fitTiles(ids: readonly TileId[], top = 0): void {
     if (ids.length === 0) return;
     const u = this.layout.unit;
     const at = ids.map((id) => this.layout.pos[id]);
@@ -205,9 +205,9 @@ export class BoardView {
     const [y0, y1] = [Math.min(...at.map((p) => p.y)) - u * 1.4, Math.max(...at.map((p) => p.y)) + u * 0.8];
     // 아래쪽 단추 줄과 전체 지도에 가리는 만큼은 비움
     const covered = this.view.y + this.view.h - this.mini.zoomBtn.y;
-    const z = Math.max(MIN_ZOOM, Math.min(this.zoom, this.view.w / (x1 - x0), (this.view.h - covered) / (y1 - y0)));
+    const z = Math.max(MIN_ZOOM, Math.min(this.zoom, this.view.w / (x1 - x0), (this.view.h - covered - top) / (y1 - y0)));
     if (z < this.zoom) this.setZoom(z);
-    this.focusWorld((x0 + x1) / 2, (y0 + y1) / 2 + covered / 2 / this.zoom);
+    this.focusWorld((x0 + x1) / 2, (y0 + y1) / 2 + (covered - top) / 2 / this.zoom);
   }
 
   /** 월드 점을 화면 가운데로 (부드럽게). instant면 바로 */
@@ -845,8 +845,12 @@ export class BoardView {
   }
 
   /** 닿는 칸 [제안 2026-12-28]: 멈출 수 있는 칸마다 확률 (파랑). pick이면 눌러서 고르는 칸 (금빛). 빈 목록이면 지움 */
-  showReach(tiles: readonly { tile: TileId; label: string; chance: number }[], pick = false): void {
-    const [fill, dark, line, edge] = pick ? [0xffc21f, 0x4a2b08, 0xffdf6b, 0xffe9a8] : [0x36c3ff, 0x0b3550, 0x8fe3ff, 0xbdf0ff];
+  showReach(tiles: readonly { tile: TileId; label: string; chance: number }[], tone: 'reach' | 'pick' | 'foe' = 'reach'): void {
+    const [fill, dark, line, edge] = {
+      reach: [0x36c3ff, 0x0b3550, 0x8fe3ff, 0xbdf0ff],
+      pick: [0xffc21f, 0x4a2b08, 0xffdf6b, 0xffe9a8],
+      foe: [0xff4a3d, 0x4d0f0b, 0xff9c8f, 0xffd0c8],
+    }[tone];
     this.reachLayer.removeAll(true);
     const u = this.layout.unit;
     const g = this.reachPads.clear();

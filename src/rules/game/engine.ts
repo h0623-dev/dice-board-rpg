@@ -35,10 +35,11 @@ import {
   tilePlace,
   unitById,
   unitLabel,
+  strikes,
   unitsAt,
 } from './query';
 import type { Action, GameEvent, GameState, PlayerEffect, Target, Tick, UnitEffect, UnitState } from './state';
-import { GameRng, combatantForUnit, effectiveTeam, hasPlayerEffect, hasUnitEffect, moveOptionsForUnit } from './stats';
+import { GameRng, combatantForUnit, effectiveTeam, hasUnitEffect, moveOptionsForUnit } from './stats';
 
 export interface Ctx {
   s: GameState;
@@ -719,20 +720,8 @@ function applyTileEffect(ctx: Ctx, u: UnitState, kind: TileKind): boolean {
 
 function encounter(ctx: Ctx, u: UnitState): void {
   const s = ctx.s;
-  // [제안] 출발 칸에서는 전투 없음
-  if (u.tile === s.map.start) return afterResolution(ctx);
-  // 전투 없음 방: 상대 유닛과는 결투장·약탈자라도 싸우지 않음
-  if (s.noBattle) return afterResolution(ctx);
-  const others = unitsAt(s, u.tile).filter((o) => o.id !== u.id && !allied(s, o.owner, u.owner));
-  if (others.length === 0) return afterResolution(ctx);
-  const truce = (pid: number) => hasPlayerEffect(s.players[pid], 'truce');
-  const myTruce = truce(u.owner);
-  const raider = hasUnitEffect(u, 'raider');
-  const arena = kindAt(s, u.tile) === 'arena';
-  // 무조건 전투: 약탈자·문지기(휴전 무시) / 결투장(휴전이면 무시) [원작]
-  const forced = others.filter((o) => raider || hasUnitEffect(o, 'gatekeeper') || (arena && !myTruce && !truce(o.owner)));
-  if (forced.length > 0) return startBattle(ctx, u, { kind: 'unit', id: forced[0].id }, true);
-  const optional = others.filter((o) => !myTruce && !truce(o.owner));
+  const { forced, optional } = strikes(s, u, u.tile);
+  if (forced) return startBattle(ctx, u, { kind: 'unit', id: forced.id }, true);
   if (optional.length === 0) return afterResolution(ctx);
   s.pending = { kind: 'attack', player: u.owner, unit: u.id, targets: optional.map((o) => ({ kind: 'unit', id: o.id })) };
 }

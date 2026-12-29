@@ -35,5 +35,6 @@ export * from './practice';
 export * from './puzzle';
 export * from './review';
 export * from './reach';
+export * from './threat';
 export * from './forecast';
 export * from './outlook';

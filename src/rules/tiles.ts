@@ -99,6 +99,9 @@ export function crossroadsEffect(diff: number): CrossroadsEffect {
   return { kind: 'none' };
 }
 
+/** 두 주사위가 같아 아무 일도 없을 확률 */
+export const CROSSROADS_SAFE = [1, 2, 3, 4, 5, 6].reduce((a, first) => a + 1 / first, 0) / 6;
+
 /** [원작] 주사위 2개, 두 번째는 첫 번째를 넘지 않음 */
 export function rollCrossroads(rng: Rng): { dice: [number, number]; diff: number; effect: CrossroadsEffect } {
   const first = rng.die(6);

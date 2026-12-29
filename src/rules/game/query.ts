@@ -5,7 +5,7 @@ import { distanceToGoal, isGate, tile, tilesAhead, type TileId } from '../map';
 import { TILE_NAMES, type TileKind } from '../tiles';
 import type { ItemId } from '../types';
 import type { GameState, KeeperOnBoard, MemberState, UnitState } from './state';
-import { hasUnitEffect } from './stats';
+import { hasPlayerEffect, hasUnitEffect } from './stats';
 
 /** 그림자 표식으로 바뀐 칸은 바뀐 종류로 */
 export function kindAt(s: GameState, id: TileId): TileKind {
@@ -34,6 +34,20 @@ export function unitsAt(s: GameState, id: TileId): UnitState[] {
 
 export function unitsOf(s: GameState, player: number): UnitState[] {
   return s.units.filter((u) => u.owner === player);
+}
+
+/** u가 at 칸에 멈추면 싸우게 되는 상대: 무조건 싸울 상대(있으면 그 하나) 아니면 골라서 싸울 수 있는 상대들 */
+export function strikes(s: GameState, u: UnitState, at: TileId): { forced: UnitState | null; optional: UnitState[] } {
+  // [제안] 출발 칸에서는 전투 없음. 전투 없음 방: 상대 유닛과는 결투장·약탈자라도 싸우지 않음
+  if (at === s.map.start || s.noBattle) return { forced: null, optional: [] };
+  const others = unitsAt(s, at).filter((o) => o.id !== u.id && !allied(s, o.owner, u.owner));
+  const truce = (pid: number) => hasPlayerEffect(s.players[pid], 'truce');
+  const myTruce = truce(u.owner);
+  const raider = hasUnitEffect(u, 'raider');
+  const arena = kindAt(s, at) === 'arena';
+  // 무조건 전투: 약탈자·문지기(휴전 무시) / 결투장(휴전이면 무시) [원작]
+  const forced = others.find((o) => raider || hasUnitEffect(o, 'gatekeeper') || (arena && !myTruce && !truce(o.owner)));
+  return { forced: forced ?? null, optional: forced ? [] : others.filter((o) => !myTruce && !truce(o.owner)) };
 }
 
 export function currentPlayer(s: GameState): number {

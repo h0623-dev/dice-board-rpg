@@ -1,4 +1,4 @@
-import { GameObjects, Scene, type Input } from 'phaser';
+import { GameObjects, Scene, type Input, type Time } from 'phaser';
 import {
   GAUGE_FULL,
   applyAction,
@@ -110,6 +110,8 @@ import {
   type UnitState,
   type Reach,
   rollReach,
+  allied,
+  unitDanger,
   reachPercent,
   fateFor,
   forecastBattle,
@@ -163,7 +165,7 @@ import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress, onTop } from './theme';
 import { hardMove } from './hardBot';
-import { advice, branchText, choiceText, postText, reachText } from './advice';
+import { advice, branchText, choiceText, dangerLevel, dangerLines, peekText, postText, reachText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 
@@ -318,6 +320,9 @@ export class FieldScene extends Scene {
   /** 닿는 칸 보기: 켬끔 단추와, 켜면서 멀어졌으면 끌 때 되돌릴 배율 */
   private reachBtn!: GameObjects.Container;
   private reachOn = false;
+  /** 닿는 칸을 엿보는 말 (내 말도 상대 말도) [제안 2026-12-29] */
+  private peek: { unit: string; state: GameState; zoom: number; box: GameObjects.Container } | null = null;
+  private tipTimer: Time.TimerEvent | null = null;
   private reachZoom: number | null = null;
   /** 내 말이 여럿일 때 닿는 칸을 볼 (둥근 단추가 굴릴) 말과, 다음 말로 바꾸는 단추 */
   private rollPick: string | null = null;
@@ -525,7 +530,10 @@ export class FieldScene extends Scene {
     this.listenShake();
     // 장면을 다시 열어도 앞 판의 빨리 보기 배율이 남지 않게 (시계 배율은 장면이 바뀌어도 그대로라서)
     this.setBoost(false);
-    this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
+    this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false).setInteractive({ useHandCursor: true });
+    onPress(this.tip, (p) => this.pressTip(p));
+    this.tip.input!.enabled = false;
+    this.tipTimer = null;
 
     for (const e of events) this.log(e);
     this.board.sync(state);
@@ -717,7 +725,7 @@ export class FieldScene extends Scene {
     this.add.rectangle(0, topH - 3, W, 3, COLOR.brass).setOrigin(0);
     this.add.rectangle(0, this.L.top.h - 1, W, 1, COLOR.outline, 0.6).setOrigin(0);
     // 판만 덮는 창(진행 기록·플레이어·체스맨 정보)은 화면 전체 덮개가 아니라 여기서 닫음
-    onBack(this, () => (this.popup ? this.closePopup() : this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
+    onBack(this, () => (this.popup ? this.closePopup() : this.peek ? this.endPeek() : this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
@@ -1197,6 +1205,7 @@ export class FieldScene extends Scene {
     this.reachOn = loadReachOn();
     this.reachZoom = null;
     this.pickZoom = null;
+    this.peek = null;
     this.rollPick = null;
     this.nextBtn = null;
     this.reachBtn = button(this, x, y, '닿는 칸 보기', () => this.toggleReach(), { w, h, size: 16, align: 'center', color: 0x1f6f94 }).setDepth(300).setVisible(false);
@@ -1229,7 +1238,7 @@ export class FieldScene extends Scene {
   }
 
   private syncReach(): void {
-    const r = this.reach();
+    const r = this.peek ? null : this.reach();
     this.reachBtn.setVisible(r !== null);
     (this.reachBtn.getAt(1) as GameObjects.Text).setText(this.reachOn ? '닿는 칸 끄기' : '닿는 칸 보기');
     this.nextBtn?.destroy();
@@ -1247,8 +1256,51 @@ export class FieldScene extends Scene {
       }
     }
     const pick = this.submenu?.picking;
-    if (pick) return this.board.showReach([...pick.tiles].map(([tile, p]) => ({ tile, chance: 0.2, label: p.tiles.find((t) => t.tile === tile)!.label })), true);
+    if (pick) return this.board.showReach([...pick.tiles].map(([tile, p]) => ({ tile, chance: 0.2, label: p.tiles.find((t) => t.tile === tile)!.label })), 'pick');
+    if (this.peek) {
+      const u = unitById(this.state, this.peek.unit);
+      // 구경과 다시보기는 편이 없으니 모두 파랑
+      const mine = this.humans.size === 0 || [...this.humans].some((i) => allied(this.state, i, u.owner));
+      return this.board.showReach(rollReach(this.state, u.id).tiles.map((t) => ({ tile: t.tile, chance: t.chance, label: reachPercent(t.chance) })), mine ? 'reach' : 'foe');
+    }
     this.board.showReach(r && this.reachOn ? r.tiles.map((t) => ({ tile: t.tile, chance: t.chance, label: reachPercent(t.chance) })) : []);
+  }
+
+  /** 말 창의 「이 말이 닿는 칸」 [제안 2026-12-29]: 판에 그 말이 다음에 멈출 수 있는 칸을 비춤. 판이 움직이면 저절로 끝남 */
+  private startPeek(unitId: string): void {
+    this.closePopup();
+    this.closeTip();
+    this.hideTip();
+    if (this.busy) return;
+    this.pauseReplay();
+    this.endPeek();
+    const s = this.state;
+    const r = rollReach(s, unitId);
+    const w = this.BOARD.w - 16;
+    // 다시보기에서는 위쪽 단추 두 줄을 다 덮게
+    const h = this.data0.replay ? 104 : 78;
+    const box = this.add.container(this.BOARD.x + 8, this.BOARD.y + 8).setDepth(935);
+    box.add([
+      this.add.rectangle(0, 0, w, h, 0x24170e, 0.97).setOrigin(0).setStrokeStyle(2, playerColor(unitById(s, unitId).owner)).setInteractive(),
+      fitText(text(this, 16, h / 2 - 14, peekText(s, unitId, r), 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 166),
+      fitText(text(this, 16, h / 2 + 16, `칸의 숫자는 거기 멈출 확률이에요${r.tiles.some((t) => t.choice) ? ' (갈림길 뒤는 그 길을 고를 때)' : ''}`, 17, COLOR.muted).setOrigin(0, 0.5), w - 166),
+      button(this, w - 134, h / 2 - 26, '그만 보기', () => this.endPeek(), { w: 120, h: 52, size: 18, align: 'center' }),
+    ]);
+    this.peek = { unit: unitId, state: s, zoom: this.board.zoomLevel, box };
+    this.board.fitTiles([unitById(s, unitId).tile, ...r.tiles.map((t) => t.tile)], h + 8);
+    this.syncReach();
+  }
+
+  private endPeek(): void {
+    const p = this.peek;
+    if (!p) return;
+    this.peek = null;
+    p.box.destroy();
+    this.board.setZoom(p.zoom);
+    if (this.busy) return this.board.showReach([]);
+    this.syncReach();
+    this.focusKey = '';
+    this.focusPending();
   }
 
   /** 깃발 끝 모양: 소환사만 고른 기사단 모양, 나머지는 기본 (제비 꼬리) */
@@ -1389,6 +1441,7 @@ export class FieldScene extends Scene {
     if (this.busy || !clips.length) return;
     this.closePopup();
     this.closeTip();
+    this.endPeek();
     this.closeSubmenu();
     this.busy = true;
     this.rerun = true;
@@ -1603,15 +1656,47 @@ export class FieldScene extends Scene {
     }
     const s = this.state;
     const lines = [tileLabel(s, id)];
+    const units = unitsAt(s, id);
     const warp = this.board.warpOf(id);
     if (warp) lines.push(`→ ${tilePlace(s, warp)} 자리로 이동`);
     const k = keeperAt(s, id);
     if (k) lines.push(keeperLabel(k));
     if (s.bombs.includes(id)) lines.push('매설 화약');
-    for (const u of unitsAt(s, id)) lines.push(`${unitLabel(s, u)}${u.jail ? ` (감옥 ${u.jail})` : ''}`);
+    for (const u of units) lines.push(`${unitLabel(s, u)}${u.jail ? ` (감옥 ${u.jail})` : ''}${sticky ? this.dangerNote(u.id) : ''}`);
+    if (sticky && units.length) lines.push(units.length > 1 ? '이름을 누르면 말 정보 ▶' : '누르면 말 정보 ▶');
     this.tip.setText(lines.join('\n')).setVisible(true).setData('sticky', sticky);
+    // 말이 있으면 설명을 눌러 말 창으로. 여럿이면 누른 줄의 말
+    this.tip.setData('units', sticky ? units.map((u) => u.id) : []);
+    this.tip.input!.enabled = sticky && units.length > 0;
     this.tip.setPosition(Math.min(x + 20, this.BOARD.x + this.BOARD.w - this.tip.width - 4), Math.max(this.BOARD.y + 4, y - this.tip.height - 22));
-    if (sticky) this.time.delayedCall(2500, () => this.tip.getData('sticky') && this.tip.setVisible(false).setData('sticky', false));
+    this.tipTimer?.remove();
+    this.tipTimer = sticky ? this.time.delayedCall(units.length ? 4500 : 2500, () => this.hideTip()) : null;
+  }
+
+  private hideTip(): void {
+    this.tip.setVisible(false).setData('sticky', false);
+  }
+
+  /** 칸 설명을 누르면 말 창. 말 이름은 마지막 안내 줄 바로 위에 한 줄씩이라, 여럿이면 누른 줄의 말 */
+  private pressTip(p: Input.Pointer): void {
+    const ids = this.tip.getData('units') as string[];
+    if (!ids?.length) return;
+    const row = this.tip.height / (this.tip.text.split('\n').length || 1);
+    const fromEnd = Math.floor((this.tip.y + this.tip.height - p.y) / row) - 1;
+    this.hideTip();
+    this.showUnit(ids[Math.max(0, Math.min(ids.length - 1, ids.length - 1 - fromEnd))]);
+  }
+
+  /** 칸 설명에 붙는 위험 한 마디 [제안 2026-12-29] */
+  private dangerNote(unitId: string): string {
+    if (!this.showsDanger()) return '';
+    const { total } = unitDanger(this.state, unitId);
+    return total > 0 ? ` · 노려질 위험 ${reachPercent(total)}` : '';
+  }
+
+  /** 배우기와 끝난 판에서는 위험을 내지 않음 */
+  private showsDanger(): boolean {
+    return !this.inLesson() && this.state.pending.kind !== 'over';
   }
 
   /** 판 위에 뜨는 창 하나 (기록, 체스맨 상세). 배경을 누르면 닫힘 */
@@ -1637,11 +1722,7 @@ export class FieldScene extends Scene {
     const s = this.state;
     const replay = !!this.data0.replay;
     const over = s.pending.kind === 'over';
-    if (replay && !this.gameOver) {
-      this.replayPaused = true;
-      this.replayStepOnce = false;
-      this.drawReplayBar();
-    }
+    this.pauseReplay();
     // 연전 도중에는 판 흐름이 끊기지 않게 다시보기로 넘어가지 않음
     const series = this.data0.series;
     const canWatch = replay || (over && (!series || seriesDone(addSeriesGame(series, gameResult(s)))));
@@ -1717,7 +1798,10 @@ export class FieldScene extends Scene {
     const u = s.units.find((x) => x.id === unitId);
     if (!u) return;
     const color = playerColor(u.owner);
-    const h = 120 + u.members.length * 96;
+    const danger = this.showsDanger() ? unitDanger(s, u.id) : null;
+    const foes = danger ? dangerLines(s, danger, 3) : [];
+    const dy = 86 + u.members.length * 96;
+    const h = danger ? dy + 72 + Math.max(1, foes.length) * 30 + 74 : 120 + u.members.length * 96;
     const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + (this.BOARD.h - h) / 2];
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
     const parts: GameObjects.GameObject[] = [shade, this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color)];
@@ -1736,6 +1820,21 @@ export class FieldScene extends Scene {
       const full = m.gauge >= GAUGE_FULL;
       parts.push(fitText(text(this, 116, y + 56, `어빌리티 「${ab.name}」 ${m.gauge}%${full ? ' 준비됨' : ''} — ${ab.summary}`, 16, full ? COLOR.gold : '#8fd3ff'), w - 136));
     });
+    if (danger) {
+      const tone = { 없음: '#8fdc9c', 낮음: '#8fdc9c', 보통: '#ffd76b', 높음: '#ff9c8f' }[dangerLevel(danger.total)];
+      parts.push(this.add.rectangle(20, dy, w - 40, 2, COLOR.goldN, 0.5).setOrigin(0));
+      parts.push(text(this, 20, dy + 26, '노려질 위험', 20, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      parts.push(text(this, w - 20, dy + 26, danger.total > 0 ? `${dangerLevel(danger.total)} · ${reachPercent(danger.total)}` : '없음', 22, tone, { fontStyle: '900' }).setOrigin(1, 0.5));
+      parts.push(text(this, 20, dy + 54, s.noBattle ? '전투 없음 방이라 상대와 싸우지 않아요' : '상대가 저마다 한 번씩 굴릴 때 이 말이 전투에 걸릴 확률이에요', 17, COLOR.muted).setOrigin(0, 0.5));
+      if (!foes.length && !s.noBattle) parts.push(text(this, 20, dy + 86, '지금 바로 닿을 수 있는 상대가 없어요', 17, COLOR.ink).setOrigin(0, 0.5));
+      foes.forEach((f, i) => {
+        const y = dy + 86 + i * 30;
+        if (f.player !== null) parts.push(seatBadge(this, 20, y, 20, f.player));
+        const odds = text(this, w - 20, y, f.odds, 17, COLOR.ink).setOrigin(1, 0.5);
+        parts.push(odds, fitText(text(this, f.player !== null ? 46 : 20, y, f.name, 17, COLOR.ink).setOrigin(0, 0.5), w - 76 - odds.width));
+      });
+      if (!this.busy) parts.push(button(this, 20, h - 66, '이 말이 닿는 칸 보기', () => this.time.delayedCall(0, () => this.startPeek(u.id)), { w: 260, h: 52, size: 18, align: 'center', color: 0x1f6f94 }));
+    }
     parts.push(text(this, w - 16, h - 14, '누르면 닫힘', 14, COLOR.muted).setOrigin(1, 1));
     this.openPopup(this.add.container(x0, y0, parts), shade);
     (parts[1] as GameObjects.Rectangle).setInteractive().on('pointerdown', () => this.closePopup());
@@ -1796,6 +1895,8 @@ export class FieldScene extends Scene {
     // 연습 판: 시작한 장면까지 남은 수는 기록대로
     const led = this.busy ? undefined : this.lead.shift();
     if (led) return void this.step(led);
+    // 판이 움직였으면 엿보던 칸은 옛것
+    if (this.peek && this.peek.state !== this.state) this.endPeek();
     const s = this.state;
     const who = this.pendingPlayer();
     const human = who !== null && this.humans.has(who);
@@ -2024,14 +2125,18 @@ export class FieldScene extends Scene {
     this.skipBtn = this.reviewBtn = null;
   }
 
+  /** 다시보기 중이면 멈춤 (창을 여는 동안 판이 움직이지 않게) */
+  private pauseReplay(): void {
+    if (!this.data0.replay || this.gameOver) return;
+    this.replayPaused = true;
+    this.replayStepOnce = false;
+    this.drawReplayBar();
+  }
+
   /** 되짚기 [제안 2026-12-28]: 이 판(또는 보고 있는 다시보기)에서 가장 아쉬웠던 수. 다시보기는 멈춤 */
   private openReview(seat?: number, canTry = true): void {
     const replay = this.data0.replay;
-    if (replay && !this.gameOver) {
-      this.replayPaused = true;
-      this.replayStepOnce = false;
-      this.drawReplayBar();
-    }
+    this.pauseReplay();
     const { record, home } = this.recordAndHome();
     const myName = loadSave().name;
     const named = record.players.findIndex((p) => !!myName && p.name === myName);
@@ -2203,6 +2308,7 @@ export class FieldScene extends Scene {
 
   private act(a: Action): void {
     if (this.busy || this.netWait) return;
+    this.endPeek();
     this.closeSubmenu();
     this.closePopup();
     if (this.answering) return void this.answerPuzzle(a);

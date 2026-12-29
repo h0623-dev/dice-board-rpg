@@ -1,6 +1,6 @@
 // 봇에게 물어보기 [제안] (2026-12-17): 보통 실력 봇이라면 지금 무엇을 할지 한 줄로.
 // 판 메뉴에서 내 차례일 때만. 행동은 대신 내지 않음.
-import { TILE_NAMES, allied, botAction, branchPreview, chessman, itemName, josa, keeperAt, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitById, unitLabel, unitsAt, type Action, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
+import { TILE_NAMES, allied, botAction, branchPreview, chessman, itemName, josa, keeperAt, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitById, unitLabel, unitsAt, type Action, type Danger, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
 
 /** 행동 하나를 한국어 한 줄로 */
 export function actionText(s: GameState, a: Action): string {
@@ -40,6 +40,24 @@ export function reachText(s: GameState, r: Reach): string {
   parts.push('파란 칸의 숫자는 거기 멈출 확률이에요.');
   if (r.tiles.some((t) => t.choice)) parts.push('갈림길 뒤는 그 길을 고를 때예요.');
   return parts.join(' ');
+}
+
+/** 다른 말이 닿는 칸을 볼 때 위쪽 글 [제안 2026-12-29] */
+export function peekText(s: GameState, unitId: string, r: Reach): string {
+  const steps = r.min === r.max ? `${r.min}칸` : `${r.min}~${r.max}칸`;
+  return `${josa(unitLabel(s, unitById(s, unitId)), '이', '가')} 다음에 굴리면 ${steps}${r.stuck > 0 ? ` (감옥에서 나올 확률 ${reachPercent(1 - r.stuck)})` : ''}`;
+}
+
+/** 노려질 위험을 말로: 색만으로 구별하지 않게 [제안 2026-12-29] */
+export function dangerLevel(total: number): '없음' | '낮음' | '보통' | '높음' {
+  return total <= 0 ? '없음' : total < 0.12 ? '낮음' : total < 0.3 ? '보통' : '높음';
+}
+
+/** 말 창의 위험 줄. 자리가 모자라 다 못 적은 상대는 몇인지만 */
+export function dangerLines(s: GameState, d: Danger, max: number): { player: number | null; name: string; odds: string }[] {
+  const line = (t: Danger['threats'][number]) => ({ player: t.player, name: unitLabel(s, unitById(s, t.unit)), odds: `닿을 확률 ${reachPercent(t.hit)} · 그쪽 승률 ${reachPercent(t.lose)}` });
+  if (d.threats.length <= max) return d.threats.map(line);
+  return [...d.threats.slice(0, max - 1).map(line), { player: null, name: `그 밖에 ${d.threats.length - max + 1}팀이 더 닿을 수 있어요`, odds: '' }];
 }
 
 /** 굴린 뒤 카드 단추 아래 글 [제안 2026-12-28]: 내면(안 내면) 판정이 어떻게 되나 */

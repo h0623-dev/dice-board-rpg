@@ -31,6 +31,21 @@ export function sumOdds(faces: readonly number[], count: number): Map<number, nu
   return odds;
 }
 
+/** 이 유닛이 지금 이동 주사위를 굴리면 몇 칸을 얼마나 자주 가나 (감옥은 빼고) */
+export function stepOdds(s: GameState, u: UnitState): Map<number, number> {
+  const team = effectiveTeam(s, u);
+  const opts = moveOptionsForUnit(s, u);
+  const { count, sides } = moveDiceFor(team, opts.extraDice ?? 0);
+  const half = sides / 2;
+  const faces = Array.from({ length: sides }, (_, i) => i + 1).filter((f) => !opts.luck || (opts.luck === 'high' ? f > half : f <= half));
+  const steps = new Map<number, number>();
+  for (const [sum, p] of sumOdds(faces, count)) {
+    const total = movementFromDice(team, [sum], sides, opts).total;
+    steps.set(total, (steps.get(total) ?? 0) + p);
+  }
+  return steps;
+}
+
 interface Step {
   /** 정확히 이만큼 걸으면 와 있을 칸 → 갈림길을 지났나 (둘 다면 안 지난 쪽) */
   next: Map<TileId, boolean>;
@@ -100,16 +115,7 @@ export function trapOdds(s: GameState, player: number, at: TileId, blocks: boole
  */
 export function rollReach(s: GameState, unitId: string): Reach {
   const u = unitById(s, unitId);
-  const team = effectiveTeam(s, u);
-  const opts = moveOptionsForUnit(s, u);
-  const { count, sides } = moveDiceFor(team, opts.extraDice ?? 0);
-  const half = sides / 2;
-  const faces = Array.from({ length: sides }, (_, i) => i + 1).filter((f) => !opts.luck || (opts.luck === 'high' ? f > half : f <= half));
-  const steps = new Map<number, number>();
-  for (const [sum, p] of sumOdds(faces, count)) {
-    const total = movementFromDice(team, [sum], sides, opts).total;
-    steps.set(total, (steps.get(total) ?? 0) + p);
-  }
+  const steps = stepOdds(s, u);
   const max = Math.max(...steps.keys());
   // 감옥 [원작]: 주사위 두 개가 같은 눈이어야 나와서 움직임
   const out = u.jail > 0 ? 1 / 6 : 1;
