@@ -27,7 +27,7 @@ export const LESSON_STEPS: readonly LessonStep[] = [
   {
     type: 'roll',
     title: '굴리기',
-    body: '이제 판 오른쪽 아래의 둥근 「굴리기」를 누르세요. 나온 눈만큼 앞으로 가고, 앞으로 간 만큼 게이지도 차요.',
+    body: '이제 판 아래 구석의 둥근 「굴리기」를 누르세요. 나온 눈만큼 앞으로 가고, 앞으로 간 만큼 게이지도 차요.',
   },
   {
     type: 'attack',

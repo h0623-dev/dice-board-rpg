@@ -17,6 +17,7 @@ import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
 import { loadGhostOn, storeGhostOn } from './ghost';
 import { calm, readCalm, saverOn, setCalm, setSaver } from './calm';
+import { loadThumbLeft, storeThumbLeft } from './thumb';
 
 const TOP = 104;
 
@@ -27,7 +28,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dbr-thumb', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -125,6 +126,8 @@ export class SettingsScene extends Scene {
     // 흔들어 굴리기 [제안 2026-12-29]: 처음에는 꺼져 있음
     row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴림 · 단추도 그대로 씀', shake.supported ? () => void this.toggleShake() : null);
     // 돋보기 [제안 2026-12-29]: 끔 → 오른쪽 → 왼쪽
+    const left = loadThumbLeft();
+    row('굴리기 단추 자리', left ? '왼쪽 아래' : '오른쪽 아래', '왼손으로 쥐면 왼쪽이 편함 · 전체 지도와 자리를 맞바꿈', () => (storeThumbLeft(!left), this.draw()));
     row('돋보기', LENS_NAMES[lensSide()], '화면 옆 손잡이를 누른 채 끌면 두 배로 보임 · 어느 화면에서나', () => {
       setLensSide(nextLensSide(lensSide()));
       this.draw();

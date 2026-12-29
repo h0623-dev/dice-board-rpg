@@ -125,7 +125,8 @@ import { PlayerBar } from './field/PlayerBar';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { lensSide, setLensSide } from './lens';
-import { portraitLayout, type PortraitLayout, type Rect } from './layout';
+import { portraitLayout, thumbLayout, type PortraitLayout, type Rect } from './layout';
+import { loadThumbLeft, storeThumbLeft } from './thumb';
 import { chessmanFace } from './portrait';
 import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReachOn, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
@@ -1067,6 +1068,7 @@ export class FieldScene extends Scene {
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       [saverOn() ? '절전 끄기' : '절전 켜기', () => setSaver(!saverOn())],
+      [loadThumbLeft() ? '굴리기 단추 오른쪽으로' : '굴리기 단추 왼쪽으로', () => this.swapThumb()],
       [lensSide() === 'off' ? '돋보기 켜기' : '돋보기 끄기', () => setLensSide(lensSide() === 'off' ? 'right' : 'off')],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내 · 찾기', () => this.openGuide()],
@@ -1102,11 +1104,12 @@ export class FieldScene extends Scene {
   }
 
   /**
-   * 판 오른쪽 아래 둥근 굴리기 단추 (판 안에서 바로 굴림, 세로 화면에서는 오른손 엄지 자리). 누르면 지금 카메라가 비추는 유닛을 굴림.
+   * 판 아래 구석(처음에는 오른쪽, 설정에서 왼쪽으로) 둥근 굴리기 단추 (판 안에서 바로 굴림, 세로 화면에서는 엄지 자리). 누르면 지금 카메라가 비추는 유닛을 굴림.
    * 유닛이 여럿이면 아래 단추 목록에서 고를 수도 있음
    */
   private drawRollButton(): void {
-    const [x, y] = [this.BOARD.x + this.BOARD.w - 74, this.BOARD.y + this.BOARD.h - 40 - 70];
+    const spot = thumbLayout(this.BOARD, loadThumbLeft()).drum;
+    const [x, y] = [spot.x + spot.w / 2, spot.y + spot.h / 2];
     // 전쟁 북: 북 위에 흰 주사위, 아래에 「굴리기」
     const ring = this.add.circle(0, 0, 60, 0xffd166, 0.3);
     const { parts, hit: disc } = drum(this, 48);
@@ -1119,6 +1122,19 @@ export class FieldScene extends Scene {
     onPress(disc, () => this.pressDrum());
     if (!calm()) this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
     this.rollMark = pointer(this, x - 56, y - 56, 112, 112, 56).setDepth(311).setVisible(false);
+  }
+
+  /** 굴리기 자리 바꾸기 [제안 2026-12-29]: 북과 전체 지도·보기 단추가 좌우를 맞바꿈 (판 도중에도 바로) */
+  private swapThumb(): void {
+    storeThumbLeft(!loadThumbLeft());
+    const { drum: d, reach } = thumbLayout(this.BOARD, loadThumbLeft());
+    this.rollBtn.setPosition(d.x + d.w / 2, d.y + d.h / 2);
+    this.rollMark.setPosition(this.rollBtn.x, this.rollBtn.y);
+    this.reachBtn.setPosition(reach.x, reach.y);
+    this.board.redrawMinimap(this.state, !this.overlay.open);
+    this.syncGhost();
+    if (!this.busy) this.syncReach();
+    this.toast(loadThumbLeft() ? '굴리기 단추를 왼쪽으로 옮겼어요' : '굴리기 단추를 오른쪽으로 옮겼어요');
   }
 
   private readonly pressDrum = (): void => {
@@ -1160,13 +1176,13 @@ export class FieldScene extends Scene {
 
   /** 「전체 보기」 옆 단추: 굴리기 전에 멈출 수 있는 칸과 확률을 켜고 끔 [제안 2026-12-28] */
   private drawReachButton(): void {
-    const { x, y } = this.board.besideZoom;
+    const { x, y, w, h } = thumbLayout(this.BOARD, loadThumbLeft()).reach;
     this.reachOn = loadReachOn();
     this.reachZoom = null;
     this.pickZoom = null;
     this.rollPick = null;
     this.nextBtn = null;
-    this.reachBtn = button(this, x, y, '닿는 칸 보기', () => this.toggleReach(), { w: 136, h: 44, size: 16, align: 'center', color: 0x1f6f94 }).setDepth(300).setVisible(false);
+    this.reachBtn = button(this, x, y, '닿는 칸 보기', () => this.toggleReach(), { w, h, size: 16, align: 'center', color: 0x1f6f94 }).setDepth(300).setVisible(false);
   }
 
   private toggleReach(): void {
@@ -1209,7 +1225,8 @@ export class FieldScene extends Scene {
           this.rollPick = next.unit;
           this.refresh();
         };
-        this.nextBtn = button(this, this.reachBtn.x + 144, this.reachBtn.y, `${this.shortUnit(unitById(this.state, next.unit))} 보기`, pick, { w: 136, h: 44, size: 16, align: 'center', color: COLOR.subtle }).setDepth(300);
+        const at = thumbLayout(this.BOARD, loadThumbLeft()).next;
+        this.nextBtn = button(this, at.x, at.y, `${this.shortUnit(unitById(this.state, next.unit))} 보기`, pick, { w: at.w, h: at.h, size: 16, align: 'center', color: COLOR.subtle }).setDepth(300);
       }
     }
     const pick = this.submenu?.picking;
@@ -2886,7 +2903,7 @@ export class FieldScene extends Scene {
 
 /** 처음 하는 사람 도움말 (상황 → 글) */
 const TIPS: Record<string, string> = {
-  turn: '내 차례예요. 판 오른쪽 아래 둥근 「굴리기」나 맨 아래 굴리기 단추를 누르면 주사위만큼 말이 움직여요. 손패 카드와 어빌리티는 굴리기 전에 쓸 수 있어요.',
+  turn: '내 차례예요. 판 아래 구석의 둥근 「굴리기」나 맨 아래 굴리기 단추를 누르면 주사위만큼 말이 움직여요. 손패 카드와 어빌리티는 굴리기 전에 쓸 수 있어요.',
   branch: '갈림길이에요. 판 위에서 빛나는 칸을 눌러 갈 길을 고르세요. 길마다 도착까지 남은 칸 수와 칸 효과가 달라요.',
   attack: '같은 칸에 상대가 있어요. 아래에서 공격할 상대를 고르거나 「싸우지 않음」을 누르세요. 공격·방어 주사위 합에 지력과 속성 보정을 더해 큰 쪽이 이겨요.',
   'battle-card': '전투 카드를 낼 때예요. 아래 손패에서 이번 전투에 쓸 카드를 고르거나 「카드 안 씀」을 누르세요.',

@@ -2,7 +2,8 @@ import { GameObjects, Input, Scene } from 'phaser';
 import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type DiceSkin, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { calm } from '../calm';
-import { clampScroll, coverFit, fitWorldToImage, worldLayout, type Rect, type WorldLayout } from '../layout';
+import { clampScroll, coverFit, fitWorldToImage, MINI_H, MINI_W, thumbLayout, TICKER_H, worldLayout, type Rect, type WorldLayout } from '../layout';
+import { loadThumbLeft } from '../thumb';
 import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
 import { bannerChip } from '../chrome';
@@ -21,8 +22,7 @@ interface Token {
 }
 
 /** 아래쪽 한 줄 알림 띠 높이 (FieldScene이 그림) */
-const TICKER_H = 40;
-const MINI = { w: 184, h: 116, pad: 9 };
+const MINI = { w: MINI_W, h: MINI_H, pad: 9 };
 /** 판을 가까이 보는 배율 (원작·팬 리메이크처럼 발판 하나가 판 화면 너비의 약 1/7). 1 = 맵 전체를 멀리서 */
 export const NEAR_ZOOM = 1.45;
 /** 두 손가락으로 줄이고 키울 수 있는 범위 */
@@ -373,7 +373,8 @@ export class BoardView {
   private drawMinimap(): void {
     const { width, height } = this.layout;
     const s = Math.min((MINI.w - MINI.pad * 2) / width, (MINI.h - MINI.pad * 2) / height);
-    const [bx, by] = [this.view.x + 8, this.view.y + this.view.h - MINI.h - 8];
+    const { mini, zoom } = thumbLayout(this.area, loadThumbLeft());
+    const [bx, by] = [mini.x, mini.y];
     const x = bx + MINI.pad + (MINI.w - MINI.pad * 2 - width * s) / 2;
     const y = by + MINI.pad + (MINI.h - MINI.pad * 2 - height * s) / 2;
     const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(300).setInteractive();
@@ -397,15 +398,24 @@ export class BoardView {
       .setStrokeStyle(2, 0xffffff, 0.9)
       .setDepth(302);
     // 가까이 ↔ 전체 보기 (전체 지도 바로 위)
-    const zoomBtn = button(this.scene, bx, by - 52, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1.05 ? 1 : NEAR_ZOOM), {
-      w: 112,
-      h: 44,
+    const zoomBtn = button(this.scene, zoom.x, zoom.y, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1.05 ? 1 : NEAR_ZOOM), {
+      w: zoom.w,
+      h: zoom.h,
       size: 16,
       align: 'center',
       color: COLOR.subtle,
     }).setDepth(300);
     this.mini = { dots, ghost, frame, parts: [bg, g, ghost, dots, frame, zoomBtn], s, x, y, zoomBtn };
     bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - y) / s));
+  }
+
+  /** 굴리기 자리를 바꾼 뒤 전체 지도와 보기 단추를 반대쪽에 다시 그림 (잔상 점은 setGhost가 다시) */
+  redrawMinimap(s: GameState, visible: boolean): void {
+    for (const p of this.mini.parts) p.destroy();
+    this.drawMinimap();
+    this.setScroll(this.scroll);
+    this.drawMiniUnits(s);
+    this.setMinimapVisible(visible);
   }
 
   /** 전투 무대가 열려 있는 동안은 전체 지도를 숨김 (주사위를 가리지 않게) */
@@ -837,11 +847,6 @@ export class BoardView {
   private sizeReach(): void {
     const k = Math.min(1, 0.55 + this.zoom * 0.45) / this.zoom;
     for (const o of this.reachLayer.list) if (o instanceof GameObjects.Container) o.setScale(k);
-  }
-
-  /** 「전체 보기」 단추 바로 오른쪽 자리 */
-  get besideZoom(): { x: number; y: number } {
-    return { x: this.mini.zoomBtn.x + 120, y: this.mini.zoomBtn.y };
   }
 
   /** 관문 칸이면 도착 칸 id */

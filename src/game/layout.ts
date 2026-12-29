@@ -119,3 +119,34 @@ export function portraitLayout(height: number, players: number, width = GAME_W):
   const board: Rect = { x: 0, y: boardY, w: width, h: dock.y - boardY };
   return { top, players: pl, board, dock, playerCols };
 }
+
+/** 판 맨 아래 한 줄 알림 높이 */
+export const TICKER_H = 40;
+/** 전체 지도 상자 크기 */
+export const MINI_W = 184;
+export const MINI_H = 116;
+
+export interface ThumbLayout {
+  /** 둥근 굴리기 북 (가운데가 북 한가운데) */
+  drum: Rect;
+  /** 전체 지도 */
+  mini: Rect;
+  /** 전체 지도 위 단추 줄: 전체 보기 · 닿는 칸 보기 · 다른 말 보기 */
+  zoom: Rect;
+  reach: Rect;
+  next: Rect;
+}
+
+/** 판 아래 양쪽 구석: 굴리기 북은 엄지 쪽(처음에는 오른쪽), 전체 지도와 보기 단추는 반대쪽. left면 통째로 좌우를 바꿈 */
+export function thumbLayout(board: Rect, left: boolean): ThumbLayout {
+  const bottom = board.y + board.h - TICKER_H;
+  const at = (x: number, y: number, w: number, h: number): Rect => ({ x: left ? board.x + board.w - x - w : board.x + x, y, w, h });
+  const miniY = bottom - MINI_H - 8;
+  return {
+    drum: at(board.w - 74 - 60, bottom - 70 - 60, 120, 120),
+    mini: at(8, miniY, MINI_W, MINI_H),
+    zoom: at(8, miniY - 52, 112, 44),
+    reach: at(128, miniY - 52, 136, 44),
+    next: at(272, miniY - 52, 136, 44),
+  };
+}
