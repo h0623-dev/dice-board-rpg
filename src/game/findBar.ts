@@ -32,12 +32,12 @@ const BTN_W = 176;
  * 카드 찾기 줄 [제안 2026-12-27]: 글자 칸 + 오른쪽 「찾기」/「지우기 · n명」.
  * onChange는 글자를 멈칫할 때(0.12초) 부름. covered()가 참이면(위에 창이 떠 있으면) 칸이 눌리지 않게 함.
  */
-export function findBar(scene: Scene, x: number, y: number, w: number, o: { value?: string; onChange: (text: string) => void; covered?: () => boolean }): FindBar {
+export function findBar(scene: Scene, x: number, y: number, w: number, o: { value?: string; placeholder?: string; label?: string; unit?: string; onChange: (text: string) => void; covered?: () => boolean }): FindBar {
   const H = 50;
   const box = scene.add.container(x, y);
   const field = textInput(scene, 0, 0, w - BTN_W - 8, H, {
-    placeholder: '이름 · 첫소리(ㄹㄱ) · 어빌리티',
-    label: '체스맨 찾기',
+    placeholder: o.placeholder ?? '이름 · 첫소리(ㄹㄱ) · 어빌리티',
+    label: o.label ?? '체스맨 찾기',
     value: o.value,
     max: 20,
     size: 20,
@@ -64,7 +64,7 @@ export function findBar(scene: Scene, x: number, y: number, w: number, o: { valu
       bar.clear();
       o.onChange('');
     };
-    btn = button(scene, w - BTN_W, 0, on ? `지우기 · ${n}명` : '찾기', on ? wipe : () => el.focus(), { w: BTN_W, h: H, size: 18, align: 'center', color: on ? 0x6a4a18 : COLOR.subtle, onRelease: true });
+    btn = button(scene, w - BTN_W, 0, on ? `지우기 · ${n}${o.unit ?? '명'}` : '찾기', on ? wipe : () => el.focus(), { w: BTN_W, h: H, size: 18, align: 'center', color: on ? 0x6a4a18 : COLOR.subtle, onRelease: true });
     box.add(btn);
   };
 

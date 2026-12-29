@@ -939,7 +939,7 @@ export class FieldScene extends Scene {
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
-      ['규칙 안내', () => this.openGuide()],
+      ['규칙 안내 · 찾기', () => this.openGuide()],
       [this.data0.practice ? this.practiceHome() : '처음 화면으로', () => this.confirmLeave()],
     ];
     const c = this.add.container(0, 0, [shade, this.add.rectangle(x0, y0, mw, items.length * 62 + 12, COLOR.panel).setOrigin(0).setStrokeStyle(2, COLOR.line)]).setDepth(960);

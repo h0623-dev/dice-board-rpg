@@ -1,18 +1,20 @@
 import { Display, GameObjects, Scene } from 'phaser';
-import { GUIDE_SECTIONS, ITEMS, TILE_HELP, TILE_KINDS, TILE_NAMES, plainWinChance } from '../rules';
-import { assetId } from './assets';
+import { GUIDE_SECTIONS, plainWinChance } from '../rules';
+import { findBar, type FindBar } from './findBar';
+import { ABILITY_ENTRIES, CARD_ENTRIES, GUIDE_KIND_NAMES, TILE_ENTRIES, searchGuide, whoText, type GuideEntry } from './guideSearch';
+import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
-type Tab = 'rules' | 'tiles' | 'cards' | 'calc';
-const TOP = 150;
+type Tab = 'rules' | 'tiles' | 'cards' | 'abilities' | 'calc';
+const TOP = 210;
 
 export interface GuideData {
   /** 판 도중에 열었으면 그 장면 이름 (닫으면 그 장면으로 돌아감) */
   from?: string;
 }
 
-/** 규칙 안내: 규칙 요약 · 칸 25종 · 아이템 카드 21종. 위아래로 밀어 봄 */
+/** 규칙 안내: 규칙 요약 · 칸 · 아이템 카드 · 어빌리티 · 전투 계산과 찾기. 위아래로 밀어 봄 */
 export class GuideScene extends Scene {
   private tab: Tab = 'rules';
   private list!: GameObjects.Container;
@@ -21,6 +23,7 @@ export class GuideScene extends Scene {
   private maxScroll = 0;
   private drag: { y: number; start: number } | null = null;
   private from: string | undefined;
+  private bar!: FindBar;
   /** 전투 계산 탭 값: 공격 주사위·지력, 방어 주사위·지력 */
   private calc = { a: 3, ai: 0, d: 2, di: 0 };
 
@@ -44,6 +47,9 @@ export class GuideScene extends Scene {
     // 배우기 [제안 2026-12-28]: 판 도중에 열었을 때는 빼고
     if (!this.from) button(this, W - 172, 12, '배우기 ▶', () => this.scene.start('title', { lesson: true }), { w: 160, h: 52, color: 0x2f8a4a, align: 'center', size: 20 }).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
+    // 찾기 [제안 2026-12-29]: 적는 동안은 고른 갈래 대신 찾은 것을 보여 줌
+    this.bar = findBar(this, 12, 142, W - 24, { placeholder: '감옥 · 연막 · 지력 · 첫소리(ㄱㅇ)', label: '규칙 찾기', unit: '개', onChange: () => (this.drawTabs(), this.draw()) });
+    this.bar.box.setDepth(11);
     this.drawTabs();
     this.draw();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.y > TOP && (this.drag = { y: p.y, start: this.scrollY }));
@@ -68,13 +74,15 @@ export class GuideScene extends Scene {
     this.tabs.removeAll(true);
     const tabs: [Tab, string][] = [
       ['rules', '규칙'],
-      ['tiles', `칸 ${TILE_KINDS.length}`],
-      ['cards', `카드 ${ITEMS.length}`],
+      ['tiles', `칸 ${TILE_ENTRIES.length}`],
+      ['cards', `카드 ${CARD_ENTRIES.length}`],
+      ['abilities', '어빌리티'],
       ['calc', '전투 계산'],
     ];
-    const w = (this.scale.width - 24 - 24) / 4;
+    const w = (this.scale.width - 24 - 32) / 5;
+    const finding = this.bar.text() !== '';
     tabs.forEach(([t, label], i) =>
-      this.tabs.add(button(this, 12 + i * (w + 8), 80, label, () => ((this.tab = t), this.drawTabs(), this.draw()), { w, h: 52, size: 19, align: 'center', color: this.tab === t ? COLOR.button : COLOR.subtle })),
+      this.tabs.add(button(this, 12 + i * (w + 8), 80, label, () => ((this.tab = t), this.bar.clear(), this.drawTabs(), this.draw()), { w, h: 52, size: 19, align: 'center', color: this.tab === t && !finding ? COLOR.button : COLOR.subtle })),
     );
   }
 
@@ -83,7 +91,13 @@ export class GuideScene extends Scene {
     this.list.removeAll(true);
     const W = this.scale.width;
     let y = TOP;
-    if (this.tab === 'rules') {
+    const query = this.bar.text();
+    const found = searchGuide(query);
+    this.bar.setCount(found.length);
+    if (query) {
+      if (!found.length) this.list.add(text(this, W / 2, y + 60, `「${query}」을(를) 찾지 못했어요\n「감옥」, 「연막」, 「지력」처럼 짧게 적어 보세요`, 20, COLOR.muted, { align: 'center', lineSpacing: 10, wordWrap: { width: W - 60, useAdvancedWrap: true } }).setOrigin(0.5, 0));
+      for (const e of found) y = this.row(y, e, true);
+    } else if (this.tab === 'rules') {
       for (const sec of GUIDE_SECTIONS) {
         this.list.add(text(this, 20, y, sec.title, 22, COLOR.gold, { fontStyle: 'bold' }));
         y += 38;
@@ -95,11 +109,13 @@ export class GuideScene extends Scene {
         y += 16;
       }
     } else if (this.tab === 'tiles') {
-      for (const k of TILE_KINDS) y = this.row(y, assetId.tile(k), TILE_NAMES[k], TILE_HELP[k]);
+      for (const e of TILE_ENTRIES) y = this.row(y, e);
+    } else if (this.tab === 'abilities') {
+      for (const e of ABILITY_ENTRIES) y = this.row(y, e);
     } else if (this.tab === 'calc') {
       y = this.drawCalc(y);
     } else {
-      for (const it of ITEMS) y = this.row(y, assetId.item(it.id), it.name, `${it.summary}${it.timing === 'turn' ? '' : it.timing === 'pre-battle' ? ' (전투 전)' : ' (전투 결과 후)'}`);
+      for (const e of CARD_ENTRIES) y = this.row(y, e);
     }
     this.maxScroll = Math.max(0, y + 24 - this.scale.height);
     this.setScroll(keepScroll ? keep : 0);
@@ -175,19 +191,23 @@ export class GuideScene extends Scene {
     return y + note.height + 20;
   }
 
-  /** 그림 + 이름 + 설명 한 줄 (그림이 없으면 빈 네모) */
-  private row(y: number, key: string, name: string, help: string): number {
+  /** 그림(칸·카드) 또는 쓰는 체스맨 얼굴 + 이름 + 설명. 찾은 것이면 오른쪽 위에 갈래 이름 */
+  private row(y: number, e: GuideEntry, tag = false): number {
     const W = this.scale.width;
-    const desc = text(this, 112, y + 44, help, 17, COLOR.muted, { wordWrap: { width: W - 140 } });
-    const h = Math.max(92, 52 + desc.height);
+    const x = e.kind === 'rule' ? 32 : 112;
+    const desc = text(this, x, y + 44, e.help, e.kind === 'rule' ? 18 : 17, e.kind === 'rule' ? COLOR.ink : COLOR.muted, { wordWrap: { width: W - x - 28 }, lineSpacing: 4 });
+    const who = e.who ? text(this, x, y + 50 + desc.height, whoText(e.who), 17, '#8fd3ff', { wordWrap: { width: W - x - 28 } }) : null;
+    const h = Math.max(92, 62 + desc.height + (who ? who.height + 6 : 0));
     this.list.add(this.add.rectangle(16, y, W - 32, h - 8, COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line));
-    if (this.textures.exists(key)) {
-      const img = this.add.image(60, y + (h - 8) / 2, key);
+    if (e.image && this.textures.exists(e.image)) {
+      const img = this.add.image(60, y + (h - 8) / 2, e.image);
       img.setScale(Math.min(72 / img.width, 72 / img.height));
       this.list.add(img);
-    } else this.list.add(this.add.rectangle(60, y + (h - 8) / 2, 64, 64, 0x000000, 0.25));
-    this.list.add(fitText(text(this, 112, y + 22, name, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 140));
-    this.list.add(desc);
+    } else if (e.who) this.list.add(chessmanFace(this, e.who[0].id, 28, y + (h - 8) / 2 - 32, 64, COLOR.line));
+    else if (e.kind !== 'rule') this.list.add(this.add.rectangle(60, y + (h - 8) / 2, 64, 64, 0x000000, 0.25));
+    this.list.add(fitText(text(this, x, y + 22, e.name, 20, e.kind === 'rule' ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - x - 28 - (tag ? 90 : 0)));
+    if (tag) this.list.add(text(this, W - 30, y + 22, GUIDE_KIND_NAMES[e.kind], 16, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    this.list.add(who ? [desc, who] : desc);
     return y + h;
   }
 }
