@@ -7,6 +7,8 @@ import { LobbySession, RoomSession, online, serverUrl } from './net';
 import { loadSave } from './save';
 import { textInput, type TextField } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
+import { heard, loadMutes, talkers } from './mutes';
+import { mutePanel } from './talkPanel';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
@@ -179,7 +181,7 @@ export class OnlineLobbyScene extends Scene {
     if (s.invite) {
       const inv = s.invite;
       s.invite = null;
-      this.inviteDialog(inv);
+      if (!loadMutes().includes(inv.from)) this.inviteDialog(inv);
     }
   }
 
@@ -268,7 +270,8 @@ export class OnlineLobbyScene extends Scene {
     const lineH = 28;
     const area = H - 86 - (top + 50);
     const fit = Math.max(1, Math.floor(area / lineH));
-    s.chat.slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 50 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
+    const muted = loadMutes();
+    s.chat.filter((l) => heard(l, s.name, muted)).slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 50 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
   }
 
   // ─── 방 ────────────────────────────────────────────
@@ -327,6 +330,8 @@ export class OnlineLobbyScene extends Scene {
     c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
     c.add(text(this, 40, y0 + 34, `접속자 ${s.users.length}명 · 친구 ${friends.length}명`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(button(this, W - 132, y0 + 10, '닫기', () => this.closeDialog(), { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    c.add(button(this, W - 272, y0 + 10, '말 가리기', () => this.muteDialog(), { w: 132, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    const muted = loadMutes();
     if (!rows.length) c.add(text(this, 40, y0 + 90, '아무도 없습니다', 19, COLOR.muted));
     rows.forEach((r, i) => {
       const y = y0 + 76 + i * 62;
@@ -334,7 +339,7 @@ export class OnlineLobbyScene extends Scene {
       const me = r.name === s.name;
       const badge = r.on ? s.badges[r.name] : undefined;
       const where = s.rooms.find((x) => x.names?.includes(r.name));
-      const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${where ? ` · ${where.number}번 방에 있음` : r.on ? '' : ' · 접속 안 함'}`;
+      const label = `${isFriend ? '★ ' : ''}${r.name}${badge ? ` 「${badge}」` : ''}${me ? ' (나)' : ''}${!me && muted.includes(r.name) ? ' · 말 가림' : ''}${where ? ` · ${where.number}번 방에 있음` : r.on ? '' : ' · 접속 안 함'}`;
       // 온라인 상대 전적이 있으면 이름 아래 한 줄 [제안]
       const record = me ? null : rivalLine(save, r.name);
       c.add(fitText(text(this, 40, y + (record ? 15 : 26), label, 20, r.on ? COLOR.ink : COLOR.muted, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 380));
@@ -356,6 +361,15 @@ export class OnlineLobbyScene extends Scene {
       }, { w: 160, h: 52, size: 18, align: 'center', color: isFriend ? COLOR.subtle : 0x2f6fd6 }));
     });
     this.openDialog(c);
+  }
+
+  /** 말 가리기 창: 닫으면 접속자 창으로 돌아감 */
+  private muteDialog(): void {
+    const s = this.session;
+    if (!s) return;
+    this.closeDialog();
+    const people = talkers(s.chat, s.users, s.name, loadMutes());
+    this.openDialog(mutePanel(this, people, { change: () => this.session && this.drawChat(this.session), close: () => this.usersDialog() }).setDepth(100));
   }
 
   private passwordDialog(r: RoomSummary): void {

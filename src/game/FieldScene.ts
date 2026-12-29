@@ -120,6 +120,8 @@ import { lessonBox, lessonIntro, lessonOutro } from './lesson';
 import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
+import { heard, loadMutes, talkers } from './mutes';
+import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
 import { hardMove } from './hardBot';
@@ -232,7 +234,8 @@ export class FieldScene extends Scene {
   private steps: RecapStep[] = [];
   private caught: RecapLine[] = [];
   private returned = false;
-  private logLines: { text: string; color: string; turn: boolean; kind: LogKind; mine: boolean }[] = [];
+  /** from: 채팅 줄이면 말한 사람 */
+  private logLines: { text: string; color: string; turn: boolean; kind: LogKind; mine: boolean; from?: string }[] = [];
   private logTurnHuman = false;
   /** 진행 기록 거르기 [제안] */
   private logFilter: LogFilter = 'all';
@@ -447,6 +450,7 @@ export class FieldScene extends Scene {
     this.drawTicker();
     this.drawRollButton();
     this.drawReachButton();
+    this.drawTalkButton();
     this.drawClock();
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
     this.playerBar.onPick = (pid) => this.showPlayer(pid);
@@ -594,7 +598,8 @@ export class FieldScene extends Scene {
     leather(this, 0, 0, W, topH);
     this.add.rectangle(0, topH - 3, W, 3, COLOR.brass).setOrigin(0);
     this.add.rectangle(0, this.L.top.h - 1, W, 1, COLOR.outline, 0.6).setOrigin(0);
-    onBack(this, () => (this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
+    // 판만 덮는 창(진행 기록·플레이어·체스맨 정보)은 화면 전체 덮개가 아니라 여기서 닫음
+    onBack(this, () => (this.popup ? this.closePopup() : this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
@@ -776,10 +781,15 @@ export class FieldScene extends Scene {
     };
     shade.on('pointerdown', close);
     c.add(button(this, W - 112, top + 8, '닫기', close, { w: 100, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
+    const mute = () => {
+      close();
+      this.openMutes(() => this.openChat());
+    };
+    c.add(button(this, W - 252, top + 8, '말 가리기', mute, { w: 132, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     this.chatLines = this.add.container(0, 0);
     c.add(this.chatLines);
     // 짧은 말 단추 (휴대폰에서 치기 번거로울 때)
-    const quick = ['잘 부탁해요', '좋은 수!', '아깝다', '수고했어요'];
+    const quick = QUICK_WORDS.slice(0, 4);
     const qw = (W - 24 - 8 * 3) / 4;
     quick.forEach((q, i) => c.add(button(this, 12 + i * (qw + 8), H - 150, q, () => this.sendChat(q), { w: qw, h: 52, size: 17, align: 'center', color: COLOR.subtle })));
     const input = textInput(this, 12, H - 82, W - 148, 64, { placeholder: '할 말', max: 120, onEnter: (v) => (this.sendChat(v), (input.field.value = '')) });
@@ -789,14 +799,41 @@ export class FieldScene extends Scene {
     this.drawChatLines();
   }
 
+  /** 온라인에서 내가 쓰는 이름 (구경 중이면 들어올 때 쓴 이름) */
+  private talkName(): string {
+    return this.net?.view?.seats.find((x) => x.you)?.name ?? this.net?.name ?? '';
+  }
+
+  /** 온라인 판 왼쪽 위 「말하기」 [제안 2026-12-29]: 누르면 빠른 말이 펼쳐지고, 하나 더 누르면 바로 보냄 */
+  private drawTalkButton(): void {
+    if (!this.net) return;
+    const [x, y] = [this.BOARD.x + 10, this.BOARD.y + 12];
+    button(this, x, y, '말하기', () => talkMenu(this, x, y + 54, { say: (v) => this.sendChat(v), write: () => this.openChat(), mute: () => this.openMutes() }).setDepth(985), { w: 104, h: 48, size: 18, align: 'center', color: 0x1f6f94 }).setDepth(300);
+  }
+
+  /** 말 가리기 창: 이 방에서 말한 사람부터 */
+  private openMutes(back?: () => void): void {
+    const n = this.net;
+    if (!n) return;
+    const here = [...(n.view?.seats ?? []).filter((x) => x.kind === 'human').map((x) => x.name), ...(n.view?.spectators ?? [])];
+    const change = (name: string, muted: boolean): void => {
+      if (!muted) return;
+      const i = this.state?.players.findIndex((p) => p.name === name) ?? -1;
+      this.bubbles.get(i)?.destroy();
+      if (this.ticker?.text.startsWith(`💬 ${name}:`)) this.ticker.setText('');
+    };
+    mutePanel(this, talkers(n.chat, here, this.talkName(), loadMutes()), { change, close: () => back?.() }).setDepth(985);
+  }
+
   private drawChatLines(): void {
     const box = this.chatLines;
     if (!box || !this.net) return;
     box.removeAll(true);
     const W = this.scale.width;
     const top = this.scale.height - 560 + 60;
-    const me = this.net.view?.seats.find((x) => x.you)?.name ?? '';
-    const lines = this.net.chat.slice(-9);
+    const me = this.talkName();
+    const muted = loadMutes();
+    const lines = this.net.chat.filter((l) => heard(l, me, muted)).slice(-9);
     lines.forEach((l, i) => box.add(fitText(text(this, 18, top + i * 36, chatText(l), 18, chatColor(l, me)), W - 36)));
     if (!lines.length) box.add(text(this, 18, top, '아직 채팅이 없습니다', 18, COLOR.muted));
   }
@@ -824,8 +861,10 @@ export class FieldScene extends Scene {
     if (!n || !this.state) return;
     // 판 중 채팅은 진행 기록 한 줄로
     if (n.chat.length < this.netChat) this.netChat = 0;
+    const muted = loadMutes();
     for (const l of n.chat.slice(this.netChat)) {
-      this.log({ type: 'setup', text: `💬 ${chatText(l)}` });
+      if (!heard(l, this.talkName(), muted)) continue;
+      this.log({ type: 'setup', text: `💬 ${chatText(l)}` }, l.system ? undefined : l.from);
       if (!l.system && !l.to) this.bubble(l.from, l.text);
     }
     this.netChat = n.chat.length;
@@ -1195,13 +1234,15 @@ export class FieldScene extends Scene {
     return this.humans.size === 1 && this.humans.has(pid);
   }
 
-  private log(e: GameEvent): void {
+  private log(e: GameEvent, from?: string): void {
     const color = EVENT_COLOR[e.type] ?? COLOR.ink;
     if (e.type === 'turn') this.logTurnHuman = e.player !== undefined && this.humans.has(e.player);
     const mine = this.logTurnHuman || (e.player !== undefined && this.humans.has(e.player));
     const line = logText(e, this.state, (pid) => this.seesHand(pid));
-    this.logLines.push({ text: line, color, turn: e.type === 'turn', kind: logKind(e.type), mine });
+    this.logLines.push({ text: line, color, turn: e.type === 'turn', kind: logKind(e.type), mine, from });
     if (this.logLines.length > 300) this.logLines.shift();
+    // 채팅은 말풍선으로도 보이므로 「그동안」 줄을 밀어내지 않음
+    if (from !== undefined && this.caught.length) return;
     this.caught = [];
     this.tickerMore?.setText('기록 ▸');
     this.ticker?.setText(line).setColor(color).setFontSize(19);
@@ -1255,7 +1296,9 @@ export class FieldScene extends Scene {
     const keep = (l: (typeof this.logLines)[number]) => f === 'all' || (f === 'mine' ? l.mine : l.kind === f);
     const shown: typeof this.logLines = [];
     let header: (typeof this.logLines)[number] | null = null;
+    const muted = loadMutes();
     for (const l of this.logLines) {
+      if (l.from !== undefined && l.from !== this.talkName() && muted.includes(l.from)) continue;
       if (l.turn) {
         header = l;
         if (f === 'all' || (f === 'mine' && l.mine)) (shown.push(l), (header = null));

@@ -37,6 +37,8 @@ import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
 import { loadFriends } from './friends';
+import { heard, loadMutes, talkers } from './mutes';
+import { mutePanel } from './talkPanel';
 import { textInput, type TextField } from './textInput';
 import { seatStrip } from './seatMark';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
@@ -318,7 +320,12 @@ export class OnlineRoomScene extends Scene {
     if (watchers.length) this.body.add(fitText(text(this, 18, top + seriesH, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
     const fit = Math.max(1, Math.floor((H - 172 - chatTop) / lineH));
     const me = s.view?.seats.find((x) => x.you);
-    s.chat.slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, chatTop + i * lineH, chatText(l), 17, chatColor(l, me?.name ?? '')), W - 36)));
+    const name = me?.name ?? s.name;
+    // 다른 사람이 말했으면 채팅 오른쪽 위에 「말 가리기」 (겹치는 줄은 그만큼 좁게)
+    const talked = s.chat.some((l) => !l.system && l.from !== name);
+    const muted = loadMutes();
+    s.chat.filter((l) => heard(l, name, muted)).slice(-fit).forEach((l, i) => this.body.add(fitText(text(this, 18, chatTop + i * lineH, chatText(l), 17, chatColor(l, name)), W - 36 - (talked && i * lineH < 50 ? 136 : 0))));
+    if (talked) this.body.add(button(this, W - 138, chatTop, '말 가리기', () => this.openMutes(name), { w: 126, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
     // 맨 아래: 방장은 시작, 나머지는 준비
     const mine = me && !me.host ? me : null;
     const myProblems = me ? [...formationProblems(me.units, v.settings.summonCap), ...unownedInFormation(me.units, this.owned).map((n) => `가지지 않은 카드 ${n}`)] : [];
@@ -340,6 +347,14 @@ export class OnlineRoomScene extends Scene {
         }),
       );
     }
+  }
+
+  private openMutes(me: string): void {
+    const v = this.session.view;
+    this.closeCards();
+    this.chatInput?.setVisible(false);
+    const here = [...(v?.seats ?? []).filter((x) => x.kind === 'human').map((x) => x.name), ...(v?.spectators ?? [])];
+    mutePanel(this, talkers(this.session.chat, here, me, loadMutes()), { change: () => this.draw(), close: () => this.chatInput?.setVisible(true) }).setDepth(70);
   }
 
   /** 편성은 혼자 하기 대기방의 편성 창을 빌려 씀 (가진 카드만, 저장 칸도 함께) */
