@@ -142,6 +142,7 @@ import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
+import { BotTalk, loadBotTalk, storeBotTalk } from './botTalk';
 import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress, onTop } from './theme';
@@ -306,6 +307,8 @@ export class FieldScene extends Scene {
   private autoQueued = false;
   private autoTag: GameObjects.Container | null = null;
   private chatPanel: GameObjects.Container | null = null;
+  /** 봇의 한마디 (온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
+  private botTalk: BotTalk | null = null;
   /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
   private bubbles = new Map<number, GameObjects.Container>();
   private chatLines: GameObjects.Container | null = null;
@@ -501,6 +504,13 @@ export class FieldScene extends Scene {
     for (const e of events) this.log(e);
     this.board.sync(state);
     if (practice && !practice.lesson) this.drawPracticeTag();
+    // 봇의 한마디: 목소리는 판을 시작할 때의 편성으로. 새 판이면 봇 하나가 인사
+    this.botTalk = this.net || replay || practice || this.humans.size === state.players.length ? null : new BotTalk(created.state, this.humans);
+    if (this.botTalk && !this.resumeFrom && loadBotTalk())
+      this.time.delayedCall(1200, () => {
+        const hi = this.gameOver ? null : this.botTalk?.hello(created.state);
+        if (hi) this.bubbleAt(hi.player, hi.say);
+      });
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     const chapter = CHAPTERS[state.map.id];
@@ -919,10 +929,13 @@ export class FieldScene extends Scene {
 
   /** 말한 사람 깃발 칩 아래 말풍선 (같은 사람이 또 말하면 바꿈) [제안] */
   private bubble(from: string, msg: string): void {
+    const i = this.state?.players.findIndex((p) => p.name === from) ?? -1;
+    if (i >= 0) this.bubbleAt(i, msg);
+  }
+
+  /** 자리 번호로 (봇 이름은 겹칠 수 있음) */
+  private bubbleAt(i: number, msg: string): void {
     const s = this.state;
-    if (!s) return;
-    const i = s.players.findIndex((p) => p.name === from);
-    if (i < 0) return;
     this.bubbles.get(i)?.destroy();
     const c = chatBubble(this, this.playerBar.chipRect(s.players.length, i), msg, 960);
     this.bubbles.set(i, c);
@@ -1009,6 +1022,7 @@ export class FieldScene extends Scene {
       ...(this.humans.size > 0 && !this.data0.replay && !this.answering && !this.inLesson() ? [[this.auto ? '자동 진행 끄기' : '자동 진행 (봇에게 맡기기)', () => this.setAuto(!this.auto)] as [string, () => void]] : []),
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
       ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
+      ...(this.botTalk ? [[loadBotTalk() ? '봇 말 끄기' : '봇 말 켜기', () => storeBotTalk(!loadBotTalk())] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
@@ -2036,6 +2050,8 @@ export class FieldScene extends Scene {
     this.renderPanel({ ...this.waitingMenu(null), hint: '진행 중…' }, before);
     await this.present(before, result.state, result.events);
     this.busy = false;
+    const word = this.botTalk && loadBotTalk() ? this.botTalk.hear(this.steps) : null;
+    if (word) this.bubbleAt(word.player, word.say);
     this.refresh();
   }
 
@@ -2578,6 +2594,20 @@ export class FieldScene extends Scene {
     return ['다시 도전', () => this.scene.restart({ ...this.data0, seed: undefined })];
   }
 
+  /** 결과 창 아래 「이름 — 말」 한 줄 */
+  private byeLine(player: number, say: string, y: number): GameObjects.Container {
+    const name = text(this, 0, 0, this.state.players[player].name, 18, '#7a3a10', { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    const line = text(this, 0, 0, say, 20, '#2a1a0c', { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    const w = name.width + line.width + 48;
+    const g = this.add.graphics();
+    g.fillStyle(0xfff3d6, 0.97).fillRoundedRect(-w / 2, -21, w, 42, 14);
+    g.lineStyle(3, playerColor(player), 1).strokeRoundedRect(-w / 2, -21, w, 42, 14);
+    name.setX(-w / 2 + 16);
+    line.setX(name.x + name.width + 16);
+    const c = this.add.container(0, y, [g, name, line]);
+    return c.setScale(Math.min(1, (this.BOARD.w - 24) / w));
+  }
+
   private showGameOver(): void {
     if (this.gameOver) return;
     const s = this.state;
@@ -2654,6 +2684,9 @@ export class FieldScene extends Scene {
     else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     this.championPose(rows[0]?.player, boxH);
+    // 봇의 한마디: 결과 창 아래 빈자리에 (좁으면 생략)
+    const bye = this.botTalk && loadBotTalk() ? this.botTalk.farewell(s) : null;
+    if (bye && (this.BOARD.h - boxH) / 2 >= 58) this.gameOver.add(this.byeLine(bye.player, bye.say, boxH / 2 + 32));
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
     const by = boxH / 2 - 72;
     // 되짚기 [제안 2026-12-28]: 사람이 있던 판과 다시보기에서

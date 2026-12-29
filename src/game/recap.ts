@@ -51,7 +51,7 @@ interface Fight {
   step: RecapStep;
 }
 
-function fightsIn(steps: readonly RecapStep[]): Fight[] {
+export function fightsIn(steps: readonly RecapStep[]): Fight[] {
   const out: Fight[] = [];
   let open: { attacker: string; target: Target } | null = null;
   for (const step of steps)
