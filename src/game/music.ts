@@ -1,4 +1,5 @@
 import type { Game } from 'phaser';
+import { ALWAYS_ON } from './lens';
 
 /**
  * 배경 음악 [제안 2026-12-17]: 녹음 파일 없이 Web Audio로 그 자리에서 연주 (효과음과 같은 방식, 받을 파일 없음).
@@ -400,7 +401,7 @@ export function startMusic(game: Game): void {
     // 판 위에서 규칙 안내를 열면 판 화면은 멈춤 상태 → 판 곡을 그대로 이어 감
     const field = game.scene.getScene('field') as unknown as ({ sys: { isActive(): boolean; isPaused(): boolean }; bgmMood?: () => Track | null } | null);
     const onField = !!field && (field.sys.isActive() || field.sys.isPaused());
-    wanted = onField && field?.bgmMood ? field.bgmMood() : scenes.some((s) => s.scene.key !== 'boot' && s.scene.key !== 'rotate') ? 'title' : null;
+    wanted = onField && field?.bgmMood ? field.bgmMood() : scenes.some((s) => s.scene.key !== 'boot' && !ALWAYS_ON.has(s.scene.key)) ? 'title' : null;
     tick();
   }, 120);
 }

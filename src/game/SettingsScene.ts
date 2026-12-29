@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { music, MUSIC_VOLUMES } from './music';
 import { appInstall, haptics, inAndroidApp, shareText } from './device';
+import { LENS_NAMES, lensSide, nextLensSide, setLensSide } from './lens';
 import { notify } from './notify';
 import { shake } from './shake';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
@@ -23,7 +24,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -120,6 +121,11 @@ export class SettingsScene extends Scene {
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
     // 흔들어 굴리기 [제안 2026-12-29]: 처음에는 꺼져 있음
     row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴림 · 단추도 그대로 씀', shake.supported ? () => void this.toggleShake() : null);
+    // 돋보기 [제안 2026-12-29]: 끔 → 오른쪽 → 왼쪽
+    row('돋보기', LENS_NAMES[lensSide()], '화면 옆 손잡이를 누른 채 끌면 두 배로 보임 · 어느 화면에서나', () => {
+      setLensSide(nextLensSide(lensSide()));
+      this.draw();
+    });
     // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
     row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {
       if (notify.enabled) {

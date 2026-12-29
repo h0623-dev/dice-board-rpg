@@ -100,6 +100,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
+import { lensSide, setLensSide } from './lens';
 import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReachOn, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
@@ -943,6 +944,7 @@ export class FieldScene extends Scene {
       ['진행 기록 보기', () => this.showLog()],
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
+      [lensSide() === 'off' ? '돋보기 켜기' : '돋보기 끄기', () => setLensSide(lensSide() === 'off' ? 'right' : 'off')],
       ...(this.canUndo() ? [['한 수 무르기', () => this.undo()] as [string, () => void]] : []),
       ['규칙 안내 · 찾기', () => this.openGuide()],
       [this.data0.practice ? this.practiceHome() : '처음 화면으로', () => this.confirmLeave()],
