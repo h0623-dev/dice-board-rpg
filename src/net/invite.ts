@@ -40,12 +40,24 @@ export function watchUrl(base: string, id: string): string {
   return `${homeUrl(base)}?watch=${encodeURIComponent(id)}`;
 }
 
+/** 도전장 주소 [제안 2026-12-29]: 다시보기 주소 + &duel=자리. 모르는 옛 버전에서는 그냥 다시보기로 열림 */
+export function duelUrl(watch: string, seat: number): string {
+  return `${watch}&duel=${seat}`;
+}
+
+/** 도전장이면 겨룰 자리 (0~7), 아니면 null */
+export function parseDuel(search: string): number | null {
+  const v = new URLSearchParams(search).get('duel') ?? '';
+  return parseWatch(search) && /^[0-7]$/.test(v) ? Number(v) : null;
+}
+
 /** 초대·다시보기·편성을 읽은 뒤 주소창에서 지울 때 남길 주소 (다른 쿼리는 그대로) */
 export function withoutInvite(search: string): string {
   const q = new URLSearchParams(search);
   q.delete('room');
   q.delete('pw');
   q.delete('watch');
+  q.delete('duel');
   q.delete('team');
   const s = q.toString();
   return s ? `?${s}` : '';

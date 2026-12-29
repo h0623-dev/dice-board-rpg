@@ -4,7 +4,7 @@ import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parse
 import { readFormationCode } from '../net/formation-code';
 import { notify } from './notify';
 import type { BoardView } from '../net/daily-board';
-import { inviteUrl, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
+import { inviteUrl, parseDuel, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
 import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
 const CLIENT_KEY = 'dbr-client';
@@ -43,12 +43,13 @@ export function storeRejoin(v: Rejoin | null): void {
 }
 /** 주소창에 온 방 초대 (?room=…). 한 번 읽으면 주소창에서 지워 새로 고침해도 다시 들어가지 않음 */
 let invite: Invite | null | undefined;
-let watch: string | null = null;
+let watch: { id: string; duel: number | null } | null = null;
 let team: string | null = null;
 function readLink(): void {
   if (invite !== undefined) return;
   invite = parseInvite(location.search);
-  watch = parseWatch(location.search);
+  const id = parseWatch(location.search);
+  watch = id ? { id, duel: parseDuel(location.search) } : null;
   team = new URLSearchParams(location.search).get('team');
   if (invite || watch || team !== null) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
 }
@@ -59,8 +60,8 @@ export function takeInvite(): Invite | null {
   return v;
 }
 
-/** 주소창에 온 판 다시보기 번호 (?watch=…). 한 번 읽으면 지움 */
-export function takeWatch(): string | null {
+/** 주소창에 온 판 다시보기 번호 (?watch=…)와, 도전장이면 겨룰 자리(&duel=…). 한 번 읽으면 지움 */
+export function takeWatch(): { id: string; duel: number | null } | null {
   readLink();
   const v = watch;
   watch = null;

@@ -87,6 +87,8 @@ export interface SharePanelOptions {
   body: string;
   /** 다시보기 주소 보내기 (서버가 없거나 기록이 없으면 null) */
   link: (() => Promise<void>) | null;
+  /** 도전장 보내기 (이 기기 사람이 둔 판이고 서버가 있을 때만) */
+  duel?: (() => Promise<void>) | null;
   toast: (msg: string) => void;
   depth?: number;
 }
@@ -98,9 +100,10 @@ export interface SharePanelOptions {
 export function sharePanel(scene: Scene, o: SharePanelOptions): GameObjects.Container {
   const { width: W, height: H } = scene.scale;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0).setInteractive();
-  const view = Math.min(1, (H - 330) / CH, (W - 90) / CW);
+  const extra = o.duel ? 84 : 0;
+  const view = Math.min(1, (H - 330 - extra) / CH, (W - 90) / CW);
   const [vw, vh] = [CW * view, CH * view];
-  const h = vh + 250;
+  const h = vh + 250 + extra;
   const top = (H - h) / 2;
   const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth ?? 700);
   const close = () => c.destroy();
@@ -117,11 +120,15 @@ export function sharePanel(scene: Scene, o: SharePanelOptions): GameObjects.Cont
 
   const by = top + 72 + vh + 22;
   const bw = o.link ? (W - 72 - 12) / 2 : W - 72;
-  const note = fitText(text(scene, W / 2, by + 104, '', 17, COLOR.muted).setOrigin(0.5), W - 72);
+  const note = fitText(text(scene, W / 2, by + 104 + extra, '', 17, COLOR.muted).setOrigin(0.5), W - 72);
   c.add(note);
   if (o.link) {
     const send = o.link;
     c.add(button(scene, 36 + bw + 12, by, '다시보기 주소 보내기', () => void send(), { w: bw, h: 72, size: 20, align: 'center', color: 0x1f5a6a, onRelease: true }));
+  }
+  if (o.duel) {
+    const duel = o.duel;
+    c.add(button(scene, 36, by + 84, '도전장 보내기 ↗ · 똑같은 판에서 겨루기', () => void duel(), { w: W - 72, h: 72, size: 21, align: 'center', color: 0x8a3a2a, onRelease: true }));
   }
   let btn = button(scene, 36, by, '그림 만드는 중…', () => undefined, { w: bw, h: 72, size: 21, align: 'center', disabled: true });
   c.add(btn);
@@ -141,7 +148,7 @@ export function sharePanel(scene: Scene, o: SharePanelOptions): GameObjects.Cont
             else if (how === 'failed') o.toast('그림을 보내지 못했어요');
           });
         }, { w: bw, h: 72, size: 21, align: 'center', onRelease: true });
-        say(o.link ? '다시보기 주소는 7일 동안 볼 수 있어요' : '');
+        say(o.link ? o.duel ? '다시보기 주소와 도전장은 7일 동안 열 수 있어요' : '다시보기 주소는 7일 동안 볼 수 있어요' : '');
       }
       c.add(btn);
     })

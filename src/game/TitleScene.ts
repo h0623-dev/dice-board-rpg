@@ -3,12 +3,14 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { DEFAULT_ROOM, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, resumeState, weekKey, type UnitConfig } from '../rules';
+import { DEFAULT_ROOM, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
+import { duelRecord, sentScore, type DuelScore } from './duel';
+import { duelPanel } from './duelPanel';
 import { loadPuzzleItems, puzzleListPanel } from './puzzles';
 import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
@@ -46,6 +48,8 @@ function pill(scene: Scene, x: number, y: number, w: number, h: number, base: nu
 export class TitleScene extends Scene {
   /** 주소로 받은 편성 (그림을 다 받은 뒤 보여 줌) */
   private received: UnitConfig[] | null = null;
+  /** 받은 도전장 (그림을 다 받은 뒤 보여 줌) */
+  private duel: { record: ReplayRecord; seat: number; sent: DuelScore } | null = null;
 
   constructor() {
     super('title');
@@ -170,11 +174,25 @@ export class TitleScene extends Scene {
     const watch = serverUrl() ? takeWatch() : null;
     if (watch) {
       const note = text(this, width / 2, height - 40, '공유받은 판을 받는 중…', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5, 1).setDepth(60);
-      void getSharedReplay(watch).then((r) => {
+      void getSharedReplay(watch.id).then((r) => {
         if (!this.scene.isActive()) return;
         if (typeof r === 'string') return void note.setText(r);
         note.destroy();
+        // 도전장(&duel=자리)이면 바로 보여 주지 않고 도전장 창부터 [제안 2026-12-29]
+        const sent = watch.duel === null ? null : sentScore(r, watch.duel);
+        if (sent) {
+          this.duel = { record: r, seat: watch.duel!, sent };
+          return this.afterAssets(() => this.scene.restart());
+        }
         this.afterAssets(() => this.scene.start('field', { humans: [], replay: r, replayHome: 'title' } satisfies FieldData));
+      });
+    }
+    if (this.duel) {
+      const { record, seat, sent } = this.duel;
+      this.duel = null;
+      duelPanel(this, record, seat, sent, {
+        start: () => this.scene.start('field', { humans: [seat], practice: { record: duelRecord(record, seat, loadSave().name || '도전자'), at: 0, home: 'title', duel: { from: record.players[seat].name, seat, tries: 1 } } } satisfies FieldData),
+        watch: () => this.scene.start('field', { humans: [], replay: record, replayHome: 'title' } satisfies FieldData),
       });
     }
     // 초대 주소(?room=…)로 열었으면 그 방으로 바로 [제안]

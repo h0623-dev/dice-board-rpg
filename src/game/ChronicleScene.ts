@@ -8,6 +8,8 @@ import { loadReplays, loadSave, storeReplays, storeSave } from './save';
 import { chessmanFace } from './portrait';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
+import { duelInvite, duelScore } from './duel';
+import { sendDuel } from './duelPanel';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
@@ -431,9 +433,23 @@ export class ChronicleScene extends Scene {
       mapId: rec.mapId,
       body: `${body}\nhttps://h0623-dev.github.io/dice-board-rpg/`,
       link: serverUrl() ? () => this.shareLink(e.at, rec, body) : null,
+      duel: this.duelSender(e.at, rec, state, humans),
       toast: (msg) => this.toast(msg),
       depth: 40,
     });
+  }
+
+  /** 도전장 보내기: 이 기기 사람 중 가장 앞선 자리로 겨루게 함. 서버가 없거나 몰수 판이면 null */
+  private duelSender(at: string, rec: ReplayRecord, state: GameState, humans: ReadonlySet<number>): (() => Promise<void>) | null {
+    const seat = state.ranking?.find((p) => humans.has(p));
+    const sent = seat === undefined || state.forfeit ? null : duelScore(state, seat);
+    if (!serverUrl() || seat === undefined || !sent) return null;
+    const watch = async (): Promise<string> => {
+      const url = this.shared.get(at) ?? (await shareReplay(rec));
+      this.shared.set(at, url);
+      return url;
+    };
+    return () => sendDuel(watch, seat, duelInvite(state.map.name, state.players.length, sent), (msg) => this.toast(msg));
   }
 
   /** 지난 판 기록을 서버에 맡기고 다시보기 주소를 공유 */
