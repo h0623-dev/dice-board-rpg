@@ -8,7 +8,7 @@ export interface PrivacySection {
   blocks: PrivacyBlock[];
 }
 
-export const PRIVACY_DATE = '2026년 12월 16일';
+export const PRIVACY_DATE = '2026년 12월 29일';
 export const PRIVACY_ISSUES = 'https://github.com/h0623-dev/dice-board-rpg/issues';
 
 /** 이 이름의 주소로 들어오면 처리방침 화면부터 엶 (구글 로그인 설정에 등록한 주소라 바꾸지 않음) */
@@ -27,6 +27,7 @@ export const PRIVACY: readonly PrivacySection[] = [
     title: '1. 로그인하지 않을 때',
     blocks: [
       '연대기·등유·가진 카드·다시보기·편성·설정은 내 기기(브라우저 저장소)에만 저장됩니다. 게임 운영자는 이 기록을 볼 수 없습니다.',
+      '설정에서 「흔들어 굴리기」를 켜면 판을 하는 동안과 설정 화면에서 휴대폰의 움직임을 읽습니다. 이 기기 안에서 흔들었는지 알아보는 데만 쓰고, 저장하거나 보내지 않습니다.',
       '설정의 「기록 모두 지우기」나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.',
     ],
   },

@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { music, MUSIC_VOLUMES } from './music';
 import { appInstall, haptics, inAndroidApp, shareText } from './device';
 import { notify } from './notify';
+import { shake } from './shake';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
 import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, openGoogleLogin, prepareGoogle, saveNow, signedIn } from './cloud';
 import { askWhichRecord } from './cloudDialog';
@@ -22,7 +23,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -31,6 +32,9 @@ const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', '
 export class SettingsScene extends Scene {
   private panel!: GameObjects.Container;
   private busy = false;
+  private toastText: GameObjects.Text | null = null;
+  /** 흔들어 굴리기를 켜 두었으면 여기서도 흔들어 볼 수 있음 */
+  private shakeOff: () => void = () => undefined;
   /** 계정 저장 상태를 새로 쓰는 시계 (다시 그릴 때 지움) */
   private statusTimer: Phaser.Time.TimerEvent | null = null;
   /** 작은 휴대폰에서는 목록이 화면보다 길어 위아래로 밀어 봄 */
@@ -48,6 +52,9 @@ export class SettingsScene extends Scene {
     this.drag = null;
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
     this.panel = this.add.container(0, 0);
+    this.toastText = null;
+    this.tryShake();
+    this.events.once('shutdown', () => this.shakeOff());
     this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
     onBack(this, () => this.scene.start('title'));
     button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
@@ -111,6 +118,8 @@ export class SettingsScene extends Scene {
     // 배경 음악 [제안 2026-12-17]: 끔 → 작게 → 보통
     row('배경 음악', MUSIC_VOLUMES[music.level].name, '처음 화면·판·전투마다 다른 곡 · 누를 때마다 크기가 바뀜', () => (music.nextLevel(), this.draw()));
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
+    // 흔들어 굴리기 [제안 2026-12-29]: 처음에는 꺼져 있음
+    row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴림 · 단추도 그대로 씀', shake.supported ? () => void this.toggleShake() : null);
     // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
     row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {
       if (notify.enabled) {
@@ -174,10 +183,34 @@ export class SettingsScene extends Scene {
     this.setScroll(this.scrollY);
   }
 
+  private async toggleShake(): Promise<void> {
+    if (this.busy) return;
+    if (shake.enabled) shake.disable();
+    else {
+      this.busy = true;
+      const r = await shake.enable();
+      this.busy = false;
+      if (!this.scene.isActive()) return;
+      this.toast({ on: '켰어요. 지금 휴대폰을 흔들어 보세요!', denied: '움직임을 읽도록 허락해야 쓸 수 있어요. 게임을 다시 열고 켜면 또 물어봐요', none: '이 기기는 흔드는 것을 알려 주지 않아요' }[r]);
+    }
+    this.tryShake();
+    this.draw();
+  }
+
+  private tryShake(): void {
+    this.shakeOff();
+    this.shakeOff = shake.listen({
+      rattle: () => sfx.clack(this, 0.6),
+      toss: () => (haptics.buzz(15), this.toast('좋아요! 판에서도 이렇게 흔들다 멈추면 굴러가요')),
+    });
+  }
+
   private toast(msg: string): void {
     const W = this.scale.width;
-    const t = text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(50);
-    this.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 400, onComplete: () => t.destroy() });
+    this.toastText?.destroy();
+    const t = text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 }, align: 'center', wordWrap: { width: W - 60, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(50);
+    this.toastText = t;
+    this.tweens.add({ targets: t, alpha: 0, delay: 1400 + Math.max(0, msg.length - 16) * 50, duration: 400, onComplete: () => t.destroy() });
   }
 
   /** 구글 계정 칸: 로그인 전이면 구글 단추, 로그인했으면 로그아웃·서버 기록 지우기 */

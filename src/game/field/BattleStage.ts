@@ -5,7 +5,7 @@ import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { haptics } from '../device';
 import { drum, drumPress, ribbon, waxSeal } from '../chrome';
-import { COLOR, fitText, pillLabel, text, onPress } from '../theme';
+import { COLOR, fitText, onTop, pillLabel, text, onPress } from '../theme';
 import type { BoardView } from './BoardView';
 import { DieView } from './Dice';
 import { BattleFx, FX, signature, type Word } from './BattleFx';
@@ -101,6 +101,8 @@ export class BattleStage {
   onBoost: ((on: boolean) => void) | null = null;
   /** 전투 늘 빠르게 [제안 2026-12-19]: 켜져 있으면 전투 창이 처음부터 빨리 보기로 열림 (설정·판 메뉴) */
   alwaysFast = false;
+  /** 흔들어 굴리기를 켜 두었으면 안내 글에 함께 적음 */
+  shakeHint = false;
   open = false;
 
   constructor(
@@ -326,6 +328,12 @@ export class BattleStage {
     if (on) this.waitingPress?.();
   }
 
+  /** 흔들어 굴리기 [제안 2026-12-29]: 지금 사람이 굴릴 차례이고 단추가 눌리는 자리면 그 단추와 누름 */
+  shakeTarget(): { box: GameObjects.Container; press: () => void } | null {
+    const go = this.waitingPress;
+    return go && this.rollBtn && onTop(this.scene, this.rollBtn.disc) ? { box: this.rollBtn.box, press: go } : null;
+  }
+
   /**
    * 굴리기 단추: 공격 쪽이 사람이면 누를 때까지 기다리고 (자동 진행 중이면 저절로), 아니면 잠깐 뒤 저절로 눌림 (원작은 이 단추를 눌러 굴림).
    * 동점으로 다시 굴릴 때도 다시 누름
@@ -347,7 +355,7 @@ export class BattleStage {
         this.scene.tweens.add({ targets: btn.box, scale: 0.85, duration: 80, yoyo: true, onComplete: () => (btn.box.setVisible(false), resolve()) });
       };
       if (this.manual && !this.autoPress) {
-        this.say('굴리기 단추를 누르세요');
+        this.say(this.shakeHint ? '굴리기 단추를 누르거나 흔드세요' : '굴리기 단추를 누르세요');
         this.waitingPress = go;
         btn.disc.setInteractive(drumPress(btn.disc)).once('pointerup', go);
       } else this.scene.time.delayedCall(550 / speed, go);

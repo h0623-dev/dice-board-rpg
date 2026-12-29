@@ -104,6 +104,7 @@ import { portraitLayout, type PortraitLayout, type Rect } from './layout';
 import { chessmanFace } from './portrait';
 import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReachOn, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
 import { sfx } from './sfx';
+import { shake } from './shake';
 import { haptics, keepScreenOn, shareText } from './device';
 import { resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
@@ -125,7 +126,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
 import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
-import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress } from './theme';
+import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress, onTop } from './theme';
 import { hardMove } from './hardBot';
 import { advice, branchText, choiceText, postText, reachText } from './advice';
 import { onBack } from './backKey';
@@ -309,6 +310,9 @@ export class FieldScene extends Scene {
   private ending = false;
   /** 판 오른쪽 아래 둥근 굴리기 단추 (사람 차례에만 보임) */
   private rollBtn!: GameObjects.Container;
+  private rollDisc!: GameObjects.Arc;
+  /** 흔들어 굴리기를 켜 두었는지 (안내 글) */
+  private shakeOn = false;
   private rollAction: Action | null = null;
   /** 턴 제한 시간: 남은 초, 1초 시계, 시계를 건 상태 (같은 상태에서 다시 그려도 처음부터 세지 않게) */
   private clockLeft = 0;
@@ -465,6 +469,7 @@ export class FieldScene extends Scene {
     if (hurry) this.speed = 3;
     this.overlay.alwaysFast = hurry || loadBattleFast();
     if (hurry) this.overlay.setAutoPress(true);
+    this.listenShake();
     // 장면을 다시 열어도 앞 판의 빨리 보기 배율이 남지 않게 (시계 배율은 장면이 바뀌어도 그대로라서)
     this.setBoost(false);
     this.tip =text(this, 0, 0, '', 19, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 8, y: 6 } }).setDepth(900).setVisible(false);
@@ -985,16 +990,39 @@ export class FieldScene extends Scene {
     const label = pillLabel(this, 0, 52, '굴리기', 18);
     const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
     this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
-    onPress(disc.setInteractive(drumPress(disc)), () => {
-      const a = this.rollAction;
-      if (!a || this.busy) return;
-      this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
-      sfx.drum(this);
-      haptics.buzz(15);
-      this.act(a);
-    });
+    this.rollDisc = disc.setInteractive(drumPress(disc));
+    onPress(disc, () => this.pressDrum());
     this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
     this.rollMark = pointer(this, x - 56, y - 56, 112, 112, 56).setDepth(311).setVisible(false);
+  }
+
+  private readonly pressDrum = (): void => {
+    const a = this.rollAction;
+    if (!a || this.busy) return;
+    this.tweens.add({ targets: this.rollBtn, scale: 0.9, duration: 70, yoyo: true });
+    sfx.drum(this);
+    haptics.buzz(15);
+    this.act(a);
+  };
+
+  /**
+   * 흔들어 굴리기 [제안 2026-12-29]: 흔들다 멈추면 판의 굴리기 단추(전투 중이면 VS 아래 단추)를 누른 것과 같음.
+   * 단추를 손가락으로도 누를 수 없을 때(창이 덮였거나 기기를 건네는 중)는 아무 일도 없음
+   */
+  private listenShake(): void {
+    this.shakeOn = shake.enabled;
+    this.overlay.shakeHint = this.shakeOn;
+    const target = () => this.overlay.shakeTarget() ?? (this.rollAction && !this.busy && onTop(this, this.rollDisc) ? { box: this.rollBtn, press: this.pressDrum } : null);
+    const off = shake.listen({
+      rattle: () => {
+        const t = target();
+        if (!t) return;
+        sfx.clack(this, 0.6);
+        this.tweens.add({ targets: t.box, angle: { from: Math.random() < 0.5 ? -9 : 9, to: 0 }, duration: 110 });
+      },
+      toss: () => target()?.press(),
+    });
+    this.events.once('shutdown', off);
   }
 
   private updateRollButton(a: Action | null, unitLabel: string): void {
@@ -2074,7 +2102,7 @@ export class FieldScene extends Scene {
     if (want?.type === 'item') view.markCard = want.item;
     switch (p.kind) {
       case 'turn': {
-        view.hint = this.reachHint() ?? '주사위를 굴리세요. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.';
+        view.hint = this.reachHint() ?? `주사위를 굴리세요${this.shakeOn ? ' (흔들어도 돼요)' : ''}. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.`;
         const buttons: MenuButton[] = [];
         for (const a of acts) {
           if (a.type !== 'roll') continue;

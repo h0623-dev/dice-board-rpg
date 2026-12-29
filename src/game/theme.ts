@@ -143,6 +143,15 @@ export function onPress<T extends GameObjects.GameObject>(o: T, fn: (p: Input.Po
   return o;
 }
 
+/** 지금 손가락으로 누르면 이것이 눌리는지 (보이고, 위에 다른 창이 덮여 있지 않은지) */
+export function onTop(scene: Scene, o: GameObjects.Shape): boolean {
+  if (!o.input?.enabled || !scene.scene.isActive()) return false;
+  const m = o.getWorldTransformMatrix();
+  const at = { x: m.tx, y: m.ty } as Input.Pointer;
+  const over = scene.input.hitTestPointer(at);
+  return scene.input.sortGameObjects([...over], at)[0] === o;
+}
+
 /**
  * 모바일 게임풍 둥근 단추 (타이틀 화면과 같은 모양, 컨테이너 기준 왼쪽 위):
  * 진한 테두리 + 아래 그림자 + 위쪽 밝은 띠, 흰 굵은 글자. 누르면 살짝 눌려 들어감 (마우스 올리기에 기대지 않음).
