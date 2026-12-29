@@ -73,9 +73,12 @@ export class BoardView {
   private camTarget: { x: number; y: number } | null = null;
   private follow: GameObjects.Container | null = null;
   private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
-  private mini!: { dots: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
+  private mini!: { dots: GameObjects.Graphics; ghost: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
   private clouds!: CloudShadows;
   private swirls: GameObjects.Graphics[] = [];
+  /** 지난 기록 잔상: 말 뒤에 반투명하게 서 있음 (칸을 차지하지 않음) */
+  private ghostLayer!: GameObjects.Container;
+  private ghost: { c: GameObjects.Container; label: GameObjects.Text; tile: TileId } | null = null;
   /** 발밑 빛 고리를 둘 유닛 (지금 움직일 차례) */
   private active = new Set<string>();
   /** 전투 무대가 열린 동안 숨기는 유닛 (무대 위 발판에 같은 캐릭터가 서므로 두 번 보이지 않게) */
@@ -104,12 +107,13 @@ export class BoardView {
     this.tileLayer = scene.add.container();
     this.fxLayer = scene.add.container();
     this.markLayer = scene.add.container();
+    this.ghostLayer = scene.add.container();
     this.pieceLayer = scene.add.container();
     this.reachPads = scene.add.graphics();
     this.reachLayer = scene.add.container();
     this.stageLayer = scene.add.container();
     const motes = calm() ? [] : [lightMotes(scene, this.layout.width, this.layout.height)];
-    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
+    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.ghostLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
     this.drawHitZones();
     // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
     this.world.bringToTop(this.stageLayer);
@@ -386,6 +390,7 @@ export class BoardView {
     const start = this.layout.pos[this.map.start];
     g.fillStyle(0x5fa8d3, 1).fillCircle(x + start.x * s, y + start.y * s, 4);
     const dots = this.scene.add.graphics().setDepth(301);
+    const ghost = this.scene.add.graphics().setDepth(301);
     const frame = this.scene.add
       .rectangle(x, y, this.view.w * s, this.view.h * s)
       .setOrigin(0)
@@ -399,7 +404,7 @@ export class BoardView {
       align: 'center',
       color: COLOR.subtle,
     }).setDepth(300);
-    this.mini = { dots, frame, parts: [bg, g, dots, frame, zoomBtn], s, x, y, zoomBtn };
+    this.mini = { dots, ghost, frame, parts: [bg, g, ghost, dots, frame, zoomBtn], s, x, y, zoomBtn };
     bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - y) / s));
   }
 
@@ -516,6 +521,43 @@ export class BoardView {
       }
       this.markLayer.add(text(this.scene, p.x, p.y + u * 0.26, `방${def.defense}`, 14, '#ffd6d6', { backgroundColor: '#3a0a06', padding: { x: 3, y: 0 } }).setOrigin(0.5, 0));
     }
+  }
+
+  /** 지난 기록 잔상을 이 칸에 세움 (null이면 지움). 옮길 때는 미끄러지듯 날아감 */
+  setGhost(g: { who: string; tile: TileId; label: string } | null): void {
+    const m = this.mini;
+    m.ghost.clear();
+    if (!g) {
+      this.ghost?.c.destroy();
+      this.ghost = null;
+      return;
+    }
+    const u = this.layout.unit;
+    const p = this.layout.pos[g.tile];
+    m.ghost.lineStyle(3, 0xbfe6ff, 1).strokeCircle(m.x + p.x * m.s, m.y + p.y * m.s, 7);
+    const { x, y } = p;
+    if (!this.ghost) {
+      // 푸른 빛 윤곽(사방으로 조금씩 어긋난 단색 그림) 위에 옅은 본래 모습
+      const pale = (dx: number, dy: number, glow: boolean) =>
+        (this.figure(g.who, dx, dy, u * 1.3, 0xbfe6ff) as (GameObjects.Image | GameObjects.Arc)[]).map((o) => {
+          if (o instanceof GameObjects.Image) glow ? o.setTintFill(0x8fd4ff) : o.setTint(0xcfeaff);
+          return o.setAlpha(glow ? 0.4 : 0.55);
+        });
+      const body = [...[[-3, 0], [3, 0], [0, -3], [0, 3]].flatMap(([dx, dy]) => pale(dx, dy, true)), ...pale(0, 0, false)];
+      const label = text(this.scene, 0, -u * 1.24, '', 15, '#dff3ff', { fontStyle: 'bold', backgroundColor: '#123047cc', padding: { x: 5, y: 1 } }).setOrigin(0.5, 1);
+      const foot = this.scene.add.ellipse(0, 0, u * 0.62, u * 0.62 * this.layout.squash, 0x8fd4ff, 0.35).setStrokeStyle(3, 0xcfeaff, 0.95);
+      const c = this.scene.add.container(x, y, [foot, ...body, label]).setAlpha(0);
+      this.ghostLayer.add(c);
+      this.scene.tweens.add({ targets: c, alpha: 1, duration: 300 });
+      this.ghost = { c, label, tile: g.tile };
+    } else if (this.ghost.tile !== g.tile) {
+      this.ghost.tile = g.tile;
+      this.scene.tweens.killTweensOf(this.ghost.c);
+      this.ghost.c.setAlpha(1);
+      if (calm()) this.ghost.c.setPosition(x, y);
+      else this.scene.tweens.add({ targets: this.ghost.c, x, y, duration: 600, ease: 'Sine.easeInOut' });
+    }
+    this.ghost.label.setText(g.label);
   }
 
   private drawUnits(s: GameState): void {

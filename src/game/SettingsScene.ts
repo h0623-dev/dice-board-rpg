@@ -15,6 +15,7 @@ import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, store
 import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
+import { loadGhostOn, storeGhostOn } from './ghost';
 import { calm, readCalm, saverOn, setCalm, setSaver } from './calm';
 
 const TOP = 104;
@@ -26,7 +27,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-saver', 'dbr-calm', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -152,6 +153,9 @@ export class SettingsScene extends Scene {
     // 봇의 한마디 [제안 2026-12-29]
     const chatty = loadBotTalk();
     row('봇의 한마디', chatty ? '켬' : '끔', '봇이 싸움·감옥·도착 앞에서 가끔 한마디 · 승부에는 영향 없음', () => (storeBotTalk(!chatty), this.draw()));
+    // 지난 기록과 달리기 [제안 2026-12-29]
+    const ghost = loadGhostOn();
+    row('지난 기록 잔상', ghost ? '켬' : '끔', '이겨 본 맵에서 가장 빨랐던 내 판이 반투명하게 함께 달림', () => (storeGhostOn(!ghost), this.draw()));
     row('처음 하는 사람 도움말', '다시 켜기', '갈림길·공격·전투 카드 설명을 처음부터 다시 보여 줌', () => {
       storeTipsSeen(new Set());
       this.toast('도움말을 다시 켰어요');

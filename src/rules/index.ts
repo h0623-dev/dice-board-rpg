@@ -22,6 +22,7 @@ export * from './data/chapters';
 export * from './data/dice-skins';
 export * from './data/bonds';
 export * from './bonds';
+export * from './runs';
 export * from './data/intros';
 export * from './data/journey';
 export * from './journey';

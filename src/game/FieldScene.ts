@@ -17,6 +17,13 @@ import {
   addBonds,
   bondBetween,
   bondsMet,
+  addRun,
+  bestRun,
+  runLead,
+  runOf,
+  runTile,
+  turnsDone,
+  type BestRun,
   addReplay,
   newAchievements,
   nearestProgress,
@@ -144,6 +151,7 @@ import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
 import { BotTalk, loadBotTalk, storeBotTalk } from './botTalk';
 import { calm, saverOn, setSaver, stayAwake } from './calm';
+import { ghostLabel, loadGhostOn, storeGhostOn } from './ghost';
 import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, personalName, pillLabel, text, onPress, onTop } from './theme';
@@ -310,6 +318,9 @@ export class FieldScene extends Scene {
   private chatPanel: GameObjects.Container | null = null;
   /** 봇의 한마디 (온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
   private botTalk: BotTalk | null = null;
+  /** 이 맵의 지난 기록 (혼자 하는 판만, 온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
+  private rival: BestRun | null = null;
+  private rivalHome = false;
   /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
   private bubbles = new Map<number, GameObjects.Container>();
   private chatLines: GameObjects.Container | null = null;
@@ -514,6 +525,8 @@ export class FieldScene extends Scene {
       });
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
+    this.rival = this.net || replay || practice || this.humans.size !== 1 ? null : bestRun(save, loadReplays(), state.map.id);
+    this.rivalHome = !!this.rival && !!runTile(this.rival, turnsDone(state, this.data0.humans[0]))?.arrived;
     const chapter = CHAPTERS[state.map.id];
     if (chapter && this.humans.size > 0 && !this.resumeFrom && !this.net && !practice && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
@@ -529,7 +542,7 @@ export class FieldScene extends Scene {
       this.refresh();
       // 이 맵 내 기록 [제안]: 사람이 있는 새 판이면 시작할 때 한 번
       const line = this.humans.size > 0 && !this.resumeFrom && !this.data0.replay && !practice ? mapRecordSummary(save, state.map.id) : null;
-      if (line) this.time.delayedCall(400, () => this.toast(line, 2600));
+      if (line) this.time.delayedCall(400, () => this.toast(this.rival && loadGhostOn() ? `${line} · 지난 기록이 함께 달려요` : line, 2600));
     }
     // 멈춘 채 시작한 다시보기는 다음 수가 없어도 조작 줄을 바로 보여 줌
     if (replay && this.replayPaused) this.drawReplayTag();
@@ -607,7 +620,7 @@ export class FieldScene extends Scene {
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null; run: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -652,6 +665,19 @@ export class FieldScene extends Scene {
       after = { ...after, bonds: log };
       bond = `새 인연 이야기 「${tales[0].title}」${tales.length > 1 ? ` 외 ${tales.length - 1}개` : ''} · 내 연대기에서 읽어요`;
     }
+    // 지난 기록과 달리기: 이 맵에서 가장 적은 차례 만에 도착했으면 발자취를 남김
+    let run: string | null = null;
+    try {
+      const mine = this.humans.size === 1 ? runOf(this.config, this.actions, this.data0.humans[0]) : null;
+      if (mine) {
+        const r = addRun(before.runs, entry.mapId, mine, bestRun(before, loadReplays(), entry.mapId) ?? undefined);
+        after = { ...after, runs: r.log };
+        if (r.saved) run = `★ 지난 기록보다 ${r.saved}차례 빨랐어요 · 내 차례 ${mine.path.length}번 만에 도착`;
+        else if (r.best && !before.runs) run = '다음에 이 맵을 하면 오늘의 내 말이 잔상으로 함께 달려요';
+      }
+    } catch {
+      // 기록을 다시 돌리지 못해도 판 결과는 남김
+    }
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
     this.recordedAt = entry.at;
@@ -663,7 +689,7 @@ export class FieldScene extends Scene {
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail, bond };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail, bond, run };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -1033,6 +1059,7 @@ export class FieldScene extends Scene {
       // 봇에게 물어보기 [제안]: 내 차례일 때 보통 실력 봇의 수를 한 줄로 (대신 두지는 않음)
       ...(this.canAsk() ? [['봇에게 물어보기', () => this.toast(advice(this.state) ?? '', 3600)] as [string, () => void]] : []),
       ...(this.botTalk ? [[loadBotTalk() ? '봇 말 끄기' : '봇 말 켜기', () => storeBotTalk(!loadBotTalk())] as [string, () => void]] : []),
+      ...(this.rival ? [[loadGhostOn() ? '지난 기록 잔상 끄기' : '지난 기록 잔상 켜기', () => (storeGhostOn(!loadGhostOn()), this.syncGhost())] as [string, () => void]] : []),
       ['진행 기록 보기', () => this.showLog()],
       ['이 맵의 칸 안내', () => this.showLegend()],
       ['도움말 다시 켜기', () => storeTipsSeen(new Set())],
@@ -1644,6 +1671,7 @@ export class FieldScene extends Scene {
     if (stage) this.drawTrailTag(stage);
     this.syncRollButton(human);
     this.board.highlight(view.highlight);
+    this.syncGhost();
     this.tileChoice = view.tileChoice;
     this.focusPending();
     this.syncRecap(ready);
@@ -1741,6 +1769,17 @@ export class FieldScene extends Scene {
   }
 
   /** 사람이 마지막으로 고르기 직전으로 되돌림 (그 뒤 봇 행동도 함께) */
+  /** 지난 기록 잔상을 끝난 내 차례 수에 맞는 칸으로 */
+  private syncGhost(): void {
+    const s = this.state;
+    const me = this.data0.humans[0];
+    const at = this.rival && loadGhostOn() && s.pending.kind !== 'over' ? runTile(this.rival, turnsDone(s, me)) : null;
+    if (!at) return this.board.setGhost(null);
+    this.board.setGhost({ who: this.rival!.who, tile: at.tile, label: ghostLabel(runLead(s, me, at.tile), at.arrived) });
+    if (at.arrived && !this.rivalHome) this.toast('지난 기록은 이번 차례에 도착했어요', 2600);
+    this.rivalHome = at.arrived;
+  }
+
   private undo(): void {
     if (!this.canUndo()) return;
     const cut = this.lastHumanIndex();
@@ -2771,6 +2810,7 @@ export class FieldScene extends Scene {
       if (got.trail?.line) notes.push([got.trail.line, COLOR.gold]);
       if (got.bond) notes.push([got.bond, COLOR.gold]);
       if (got.record) notes.push([got.record, COLOR.gold]);
+      if (got.run) notes.push([got.run, COLOR.gold]);
       // 오늘의 도전: 어제와 비교 [제안]
       const cmp = day ? dailyCompare(got.daily, day) : null;
       if (cmp) notes.push([cmp, COLOR.ink]);

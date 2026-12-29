@@ -3,6 +3,7 @@
 import { parseBonds, type BondLog } from './bonds';
 import { JOURNEY } from './data/journey';
 import { clearedStages, parseJourney, type JourneyLog } from './journey';
+import { parseRuns, type RunLog } from './runs';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
@@ -88,6 +89,8 @@ export interface ChronicleSave {
   bonds?: BondLog;
   /** 원정길 구간 기록 (구간 id → 별·가장 짧은 턴·해 본 판) [제안 2026-12-29] */
   journey?: JourneyLog;
+  /** 맵마다 가장 적은 차례 만에 도착한 판의 발자취 [제안 2026-12-29] */
+  runs?: RunLog;
   /** 온라인 상대 전적 (이름 → 만난 판·이긴 판, 기록이 잘려도 셈) [제안] */
   rivals?: Record<string, RivalStat>;
   /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
@@ -170,6 +173,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       ...parseDice(v.die, v.dice),
       ...(parseBonds(v.bonds) ? { bonds: parseBonds(v.bonds)! } : {}),
       ...(parseJourney(v.journey) ? { journey: parseJourney(v.journey)! } : {}),
+      ...(parseRuns(v.runs) ? { runs: parseRuns(v.runs)! } : {}),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
