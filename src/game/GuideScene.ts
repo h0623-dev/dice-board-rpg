@@ -10,8 +10,10 @@ type Tab = 'rules' | 'tiles' | 'cards' | 'abilities' | 'calc';
 const TOP = 210;
 
 export interface GuideData {
-  /** 판 도중에 열었으면 그 장면 이름 (닫으면 그 장면으로 돌아감) */
+  /** 판이나 퀴즈 도중에 열었으면 그 장면 이름 (닫으면 그 장면으로 돌아감) */
   from?: string;
+  /** 열면서 찾을 말 */
+  query?: string;
 }
 
 /** 규칙 안내: 규칙 요약 · 칸 · 아이템 카드 · 어빌리티 · 전투 계산과 찾기. 위아래로 밀어 봄 */
@@ -23,6 +25,7 @@ export class GuideScene extends Scene {
   private maxScroll = 0;
   private drag: { y: number; start: number } | null = null;
   private from: string | undefined;
+  private query = '';
   private bar!: FindBar;
   /** 전투 계산 탭 값: 공격 주사위·지력, 방어 주사위·지력 */
   private calc = { a: 3, ai: 0, d: 2, di: 0 };
@@ -33,6 +36,7 @@ export class GuideScene extends Scene {
 
   init(data: GuideData): void {
     this.from = data?.from;
+    this.query = data?.query ?? '';
   }
 
   create(): void {
@@ -42,13 +46,15 @@ export class GuideScene extends Scene {
     this.list = this.add.container(0, 0);
     this.add.rectangle(0, 0, W, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
     onBack(this, () => this.close());
-    button(this, 12, 12, this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    button(this, 12, 12, this.from === 'quiz' ? '◀ 퀴즈로' : this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 160, 38, '규칙 안내', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
     // 배우기 [제안 2026-12-28]: 판 도중에 열었을 때는 빼고
     if (!this.from) button(this, W - 172, 12, '배우기 ▶', () => this.scene.start('title', { lesson: true }), { w: 160, h: 52, color: 0x2f8a4a, align: 'center', size: 20 }).setDepth(11);
+    // 규칙 퀴즈 [제안 2026-12-29]
+    if (!this.from) button(this, W - 328, 12, '퀴즈 ▶', () => this.scene.start('quiz'), { w: 148, h: 52, color: 0x2f6fd6, align: 'center', size: 20 }).setDepth(11);
     this.tabs = this.add.container(0, 0).setDepth(11);
     // 찾기 [제안 2026-12-29]: 적는 동안은 고른 갈래 대신 찾은 것을 보여 줌
-    this.bar = findBar(this, 12, 142, W - 24, { placeholder: '감옥 · 연막 · 지력 · 첫소리(ㄱㅇ)', label: '규칙 찾기', unit: '개', onChange: () => (this.drawTabs(), this.draw()) });
+    this.bar = findBar(this, 12, 142, W - 24, { value: this.query, placeholder: '감옥 · 연막 · 지력 · 첫소리(ㄱㅇ)', label: '규칙 찾기', unit: '개', onChange: () => (this.drawTabs(), this.draw()) });
     this.bar.box.setDepth(11);
     this.drawTabs();
     this.draw();
