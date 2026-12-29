@@ -1,5 +1,7 @@
 // 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
+import { JOURNEY } from './data/journey';
+import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
@@ -81,6 +83,8 @@ export interface ChronicleSave {
   /** 고른 주사위 (없으면 상아) · 지금까지 열린 주사위 [제안 2026-12-29] */
   die?: string;
   dice?: string[];
+  /** 원정길 구간 기록 (구간 id → 별·가장 짧은 턴·해 본 판) [제안 2026-12-29] */
+  journey?: JourneyLog;
   /** 온라인 상대 전적 (이름 → 만난 판·이긴 판, 기록이 잘려도 셈) [제안] */
   rivals?: Record<string, RivalStat>;
   /** 이번 주 보낸 카드 선물 수 [개선: 주 3회] */
@@ -161,6 +165,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       market: parseMarket(v.market),
       ...(typeof v.badge === 'string' && BADGE_IDS.includes(v.badge) ? { badge: v.badge } : {}),
       ...parseDice(v.die, v.dice),
+      ...(parseJourney(v.journey) ? { journey: parseJourney(v.journey)! } : {}),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
@@ -458,12 +463,14 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'giant-slayer', name: '강적 사냥꾼', how: '어려운 봇을 이기기 (최근 기록)', now: save.entries.some((e) => e.bot === 'hard' && humanWon(e)) ? 1 : 0, goal: 1 },
     // 명부 수집가 [제안 2026-12-17]: 카드를 한 장이라도 가진 체스맨 수
     { id: 'collector', name: '명부 수집가', how: `체스맨 ${COLLECTOR_GOAL}명 모으기 (가진 카드)`, now: ownedKinds(save), goal: COLLECTOR_GOAL },
+    // 원정 대장 [제안 2026-12-29]: 원정길 구간을 모두 이김
+    { id: 'trail-captain', name: '원정 대장', how: '원정길 열두 구간 이기기', now: clearedStages(save.journey), goal: JOURNEY.length },
   ];
   return list.map((a) => ({ ...a, now: Math.min(a.now, a.goal) }));
 }
 
 /** 칭호 id 목록 (대표 칭호로 달 수 있는 것) */
-export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading', 'giant-slayer', 'collector'];
+export const BADGE_IDS: readonly string[] = ['first-light', 'ten-marches', 'veteran', 'ten-lights', 'duelist', 'swift', 'far-light', 'conqueror', 'companions', 'oil-baron', 'unfading', 'giant-slayer', 'collector', 'trail-captain'];
 
 /** 칭호 이름. 모르는 id면 빈 글 */
 export function badgeName(id: unknown): string {

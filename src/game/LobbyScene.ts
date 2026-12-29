@@ -59,13 +59,13 @@ import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from
 import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
 import { ONLINE_UNITS_KEY } from './net';
+import { LOBBY_KEY } from './myTeam';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { drawSeatShape, seatStrip } from './seatMark';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text, onPress } from './theme';
 import { onBack } from './backKey';
 
-/** 대기방 설정을 판이 끝나고 돌아와도 그대로 두려고 registry에 보관 */
-export const LOBBY_KEY = 'lobby-state';
+export { LOBBY_KEY };
 
 interface LobbyState {
   room: RoomSettings;

@@ -3,7 +3,7 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { DEFAULT_ROOM, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
+import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, text } from './theme';
@@ -164,12 +164,14 @@ export class TitleScene extends Scene {
     // 하던 온라인 판이 있으면 그 판으로 돌아가기 (자리는 판이 끝날 때까지 서버에 남음)
     const rejoin = serverUrl() ? loadRejoin() : null;
     if (rejoin)
-      button(this, 100, by - 84, '⚔ 하던 온라인 판으로 돌아가기', () => this.afterAssets(() => {
+      button(this, 100, by - 84, '⚔ 하던 온라인 판으로', () => this.afterAssets(() => {
         online.room?.close();
         online.room = new RoomSession(rejoin.roomId, rejoin.name || loadSave().name || '손님');
         this.scene.start('online-room');
-      }), { w: 520, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
-    else button(this, 100, by - 84, '⚔ 온라인 대전 · 대기실', () => this.afterAssets(() => this.scene.start('online')), { w: 520, h: 64, size: 21, align: 'center', color: 0x1f5a6a });
+      }), { w: 255, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
+    else button(this, 100, by - 84, '⚔ 온라인 대전', () => this.afterAssets(() => this.scene.start('online')), { w: 255, h: 64, size: 22, align: 'center', color: 0x1f5a6a });
+    // 원정길 [제안 2026-12-29]: 혼자 차례로 지나는 열두 구간
+    button(this, 365, by - 84, `원정길 · ★ ${totalStars(loadSave().journey)}/${JOURNEY.length * 3}`, () => this.afterAssets(() => this.scene.start('journey')), { w: 255, h: 64, size: 22, align: 'center', color: 0x8a4a1c });
     // 판 다시보기 주소(?watch=…)로 열었으면 그 판을 받아 바로 다시보기 [제안]
     const watch = serverUrl() ? takeWatch() : null;
     if (watch) {

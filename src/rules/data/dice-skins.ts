@@ -34,6 +34,7 @@ export const DICE_SKINS: readonly DiceSkin[] = [
   { id: 'flame', name: '꺼지지 않는 불꽃', feat: 'unfading', body: 0xf5803a, shade: 0xc4521a, top: 0xffa868, edge: 0x3a0e00, ink: 0x3a0e00, one: 0x8a0a18, trim: 0xffd95e },
   { id: 'night', name: '강적의 밤', feat: 'giant-slayer', body: 0x1e1420, shade: 0x0f0a12, top: 0x3a2a3e, edge: 0x000000, ink: 0xff9a70, one: 0xff4a4a, trim: 0xb03a3a },
   { id: 'parchment', name: '명부의 양피지', feat: 'collector', body: 0xdccb9c, shade: 0xb39e6a, top: 0xeee0b8, edge: 0x3b2a14, ink: 0x3b2a14, one: 0x962020, trim: 0x8a6a34 },
+  { id: 'dawn', name: '탑의 새벽', feat: 'trail-captain', body: 0xe6e2fa, shade: 0xb4acd8, top: 0xfff2d8, edge: 0x2a2050, ink: 0x3a2a78, one: 0xc04a10, trim: 0xe0a040 },
 ];
 
 /** 주사위 하나. 모르는 id면 상아 */

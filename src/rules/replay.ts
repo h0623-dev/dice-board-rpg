@@ -4,6 +4,7 @@ import { createGame, type GameConfig, type PlayerConfig } from './game/setup';
 import type { Action, GameState } from './game/state';
 import type { BotLevel } from './game/bot';
 import type { ItemId } from './types';
+import { journeyStage } from './journey';
 import { parseSeries, type Series } from './series';
 
 /**
@@ -149,6 +150,8 @@ export interface OngoingGame {
   lobby: boolean;
   /** 오늘의 도전 판이면 그 날짜 */
   daily?: string;
+  /** 원정길 판이면 그 구간 */
+  journey?: string;
   /** 지금까지 진행한 시간 (밀리초, 등유 지급 조건) */
   playedMs?: number;
   /** 연전 중이면 지난 판까지의 순위 */
@@ -171,6 +174,7 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       ...(v.botLevel === 'easy' || v.botLevel === 'hard' ? { botLevel: v.botLevel } : {}),
       lobby: v.lobby === true,
       ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
+      ...(journeyStage(v.journey) ? { journey: v.journey } : {}),
       ...(typeof v.playedMs === 'number' && v.playedMs >= 0 ? { playedMs: v.playedMs } : {}),
       ...(parseSeries(v.series) ? { series: parseSeries(v.series)! } : {}),
     };

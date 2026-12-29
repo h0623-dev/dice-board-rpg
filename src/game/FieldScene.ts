@@ -42,6 +42,18 @@ import {
   distanceTimeline,
   type DailyRecord,
   type DiceSkin,
+  JOURNEY,
+  addJourney,
+  goalMet,
+  goalProgress,
+  goalTexts,
+  goalValue,
+  journeyStage,
+  journeyStars,
+  openStages,
+  starCount,
+  totalStars,
+  type JourneyStage,
   diceOfFeat,
   diceSkin,
   chronicleEntry,
@@ -163,6 +175,8 @@ export interface FieldData {
   resume?: OngoingGame;
   /** 오늘의 도전 판이면 그 날짜 ('YYYY-MM-DD') */
   daily?: string;
+  /** 원정길 판이면 그 구간 [제안 2026-12-29] */
+  journey?: string;
   /** 연전 중이면 지난 판까지의 순위 [제안] */
   series?: Series;
   /** 온라인 대전: 판 설정과 행동은 지금 방 연결(online.room)에서 받음 */
@@ -341,10 +355,10 @@ export class FieldScene extends Scene {
     if (data.practice) data = { humans: data.humans, seed: data.practice.record.seed, config: replayConfig(data.practice.record), practice: data.practice };
     const r = data.resume;
     this.resumeFrom = r ?? null;
-    this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice;
+    this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice && !data.journey;
     this.data0 = r
-      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, series: data.replay ? undefined : data.series, practice: data.practice };
+      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, journey: r.journey, series: r.series }
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -564,12 +578,13 @@ export class FieldScene extends Scene {
       ...(this.data0.botLevel && this.data0.botLevel !== 'normal' ? { botLevel: this.data0.botLevel } : {}),
       lobby: this.fromLobby,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
+      ...(this.data0.journey ? { journey: this.data0.journey } : {}),
       playedMs: Math.round(this.playedMs),
       ...(this.data0.series ? { series: this.data0.series } : {}),
     });
   }
 
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
@@ -591,6 +606,16 @@ export class FieldScene extends Scene {
     const day = this.data0.daily;
     const mine = entry.rows.find((r) => r.human);
     if (day && mine && !this.state.forfeit) after = { ...after, daily: addDaily(after.daily, day, mine.rank, entry.turns) };
+    // 원정길: 이 판의 별을 더하고, 새 별·새로 열린 구간을 알림
+    const stage = journeyStage(this.data0.journey);
+    let trail: { stars: number; line: string | null } | null = null;
+    if (stage) {
+      const stars = journeyStars(stage, this.state, this.config, this.actions, this.data0.humans[0]);
+      after = { ...after, journey: addJourney(after.journey, stage.id, stars, entry.turns) };
+      const fresh = totalStars(after.journey) - totalStars(before.journey);
+      const opened = openStages(after.journey) > openStages(before.journey) ? JOURNEY[openStages(after.journey) - 1] : null;
+      trail = { stars, line: fresh ? `★ 원정길 새 별 ${fresh}개 · 모두 ${totalStars(after.journey)}/${JOURNEY.length * 3}${opened ? ` · 다음 구간 「${opened.title}」 열림` : ''}` : null };
+    }
     storeSave(after);
     storeReplays(addReplay(loadReplays(), packReplay(this.config, this.actions, entry.at)));
     this.recordedAt = entry.at;
@@ -602,7 +627,7 @@ export class FieldScene extends Scene {
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -647,7 +672,23 @@ export class FieldScene extends Scene {
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
   private home(): string {
     if (this.net) return 'online-room';
-    return this.fromLobby ? 'lobby' : 'title';
+    return this.fromLobby ? 'lobby' : this.data0.journey ? 'journey' : 'title';
+  }
+
+  private homeName(): string {
+    return this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : '처음으로';
+  }
+
+  /** 원정길 판: 별 둘의 지금 값을 판 왼쪽 위에 (금빛 = 지금 이기면 얻음) */
+  private drawTrailTag(stage: JourneyStage): void {
+    const me = this.data0.humans[0];
+    const part = (g: JourneyStage['goals'][number]) => {
+      const v = goalValue(g, this.state, this.config, this.actions, me);
+      return `${goalMet(g, v) ? '★' : '☆'} ${goalProgress(g, v)}`;
+    };
+    const label = `원정길 ${JOURNEY.indexOf(stage) + 1}   ${stage.goals.map(part).join('   ')}`;
+    if (this.puzzleTag?.active) return void this.puzzleTag.setText(label);
+    this.puzzleTag = text(this, this.BOARD.x + 10, this.BOARD.y + 10, label, 18, '#ffe7a8', { fontStyle: 'bold', backgroundColor: '#4a2a10dd', padding: { x: 10, y: 6 } }).setDepth(640);
   }
 
   /** 게임 중 처음으로 가기는 한 번 더 확인 (실수로 눌러 판이 날아가지 않게) */
@@ -665,9 +706,9 @@ export class FieldScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 560, 230, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 60, practice ? (practice.lesson ? '배우기를 그만두고 처음 화면으로 갈까요?' : practice.duel ? '겨루기를 그만두고 처음 화면으로 갈까요?' : practice.puzzle ? '연습을 그만두고 문제 목록으로 갈까요?' : '연습을 그만두고 다시보기로 돌아갈까요?') : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 60, practice ? (practice.lesson ? '배우기를 그만두고 처음 화면으로 갈까요?' : practice.duel ? '겨루기를 그만두고 처음 화면으로 갈까요?' : practice.puzzle ? '연습을 그만두고 문제 목록으로 갈까요?' : '연습을 그만두고 다시보기로 돌아갈까요?') : this.fromLobby ? '게임을 그만두고 대기방으로 갈까요?' : this.data0.journey ? '게임을 그만두고 원정길로 갈까요?' : '게임을 그만두고 처음 화면으로 갈까요?', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(980);
-    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? this.practiceHome() : this.fromLobby ? '대기방으로' : '처음으로', () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
+    c.add(button(this, W / 2 - 250, H / 2 + 10, practice ? this.practiceHome() : this.homeName(), () => (practice ? this.backToReplay() : (storeOngoing(null), this.scene.start(this.home()))), { w: 240, h: 60, color: 0xb23a48, align: 'center' }));
     c.add(button(this, W / 2 + 10, H / 2 + 10, '계속하기', () => c.destroy(), { w: 240, h: 60, align: 'center' }));
     shade.on('pointerdown', () => c.destroy());
   }
@@ -1555,6 +1596,8 @@ export class FieldScene extends Scene {
     this.renderPanel(view);
     this.playerBar.render(s, this.humans, this.flagCuts());
     this.drawTurnPill();
+    const stage = journeyStage(this.data0.journey);
+    if (stage) this.drawTrailTag(stage);
     this.syncRollButton(human);
     this.board.highlight(view.highlight);
     this.tileChoice = view.tileChoice;
@@ -2503,6 +2546,13 @@ export class FieldScene extends Scene {
     this.tweens.add({ targets: img, y: y - 10, duration: 900, delay: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
+  /** 원정길 결과 창의 첫 단추: 이겼으면 다음 구간, 아니면 같은 구간을 다시 */
+  private nextStage(stage: JourneyStage, stars: number): [string, () => void] {
+    const next = JOURNEY[JOURNEY.indexOf(stage) + 1];
+    if (starCount(stars) > 0 && next) return ['다음 구간 ▶', () => this.scene.start('journey', { open: next.id })];
+    return ['다시 도전', () => this.scene.restart({ ...this.data0, seed: undefined })];
+  }
+
   private showGameOver(): void {
     if (this.gameOver) return;
     const s = this.state;
@@ -2515,6 +2565,9 @@ export class FieldScene extends Scene {
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH + (series ? 64 : 0));
     const got = this.recordGame();
     const practice = this.data0.practice;
+    const stage = journeyStage(this.data0.journey);
+    // 판 끝 알림과 겹치지 않게
+    if (stage) this.puzzleTag?.setVisible(false);
     const lesson = !!practice?.lesson;
     const was = practice && !lesson ? replayRanks(practice.record) : null;
     const duel = practice?.duel;
@@ -2527,7 +2580,7 @@ export class FieldScene extends Scene {
     const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
     // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
     parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * (this.data0.daily ? 250 : 230)));
-    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
+    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
     const hy = top + 116;
@@ -2570,7 +2623,10 @@ export class FieldScene extends Scene {
         }).setOrigin(0.5),
       );
     }
-    parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
+    // 원정길: 이 판에서 얻은 별 (등유 셈 자리에)
+    const goals = stage ? goalTexts(stage).map((t, k) => `${((got?.trail?.stars ?? 0) >> k) & 1 ? '★' : '☆'} ${t}`).join('   ') : '';
+    if (stage) parts.push(fitText(text(this, 0, boxH / 2 - 98, goals, 18, got?.trail?.stars ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32));
+    else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     this.championPose(rows[0]?.player, boxH);
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
@@ -2609,9 +2665,11 @@ export class FieldScene extends Scene {
         ? seriesDone(series)
           ? ['새 연전', () => this.nextSeriesGame(newSeries(series.total, series.lobby))]
           : [`다음 판 ${series.ranks.length + 1}/${series.total}`, () => this.nextSeriesGame(series)]
+        : stage
+          ? this.nextStage(stage, got?.trail?.stars ?? 0)
         : [this.data0.daily ? '한 번 더 도전' : '다시 하기', () => this.scene.restart(this.data0.daily ? { ...this.data0 } : { ...this.data0, seed: undefined })];
       this.gameOver.add(button(this, left + 24, by, again[0], again[1], { w: bwid, h: 56, align: 'center', size: 19 }));
-      this.gameOver.add(button(this, left + 36 + bwid, by, this.fromLobby ? '대기방으로' : '처음으로', () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      this.gameOver.add(button(this, left + 36 + bwid, by, this.homeName(), () => this.scene.start(this.home()), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     }
     // 연전 도중에는 판을 떠나면 다음 판으로 이어 갈 수 없으니 보기만
     if (review) this.gameOver.add(button(this, left + 48 + bwid * 2, by, '되짚기', () => this.openReview(undefined, !(series && !seriesDone(series))), { w: bwid, h: 56, color: 0x1f5a6a, align: 'center', size: 19 }));
@@ -2641,6 +2699,7 @@ export class FieldScene extends Scene {
     // 판 끝 알림 [제안]: 맵 기록 → 새 칭호 → 찜한 카드 → (앞 둘이 없을 때) 다음 칭호, 겹치지 않게 차례로
     if (got) {
       const notes: [string, string][] = [];
+      if (got.trail?.line) notes.push([got.trail.line, COLOR.gold]);
       if (got.record) notes.push([got.record, COLOR.gold]);
       // 오늘의 도전: 어제와 비교 [제안]
       const cmp = day ? dailyCompare(got.daily, day) : null;
