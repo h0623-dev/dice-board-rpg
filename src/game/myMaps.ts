@@ -1,5 +1,5 @@
 // 내 맵 목록 [제안 2026-12-30]: 맵 번호 글만 이 기기에 저장 (맵 내용은 번호 안에 다 들어 있음)
-import { baseMapId, myMapId, readMyMap } from '../rules';
+import { MAPS, baseMapId, isWeekMap, mapById, myMapId, readMyMap, wasWeekMap, weekKey, weekMap } from '../rules';
 import { markDirty } from './cloud';
 import { loadLobby, storeLobby } from './save';
 
@@ -59,4 +59,38 @@ export function followLobby(before: string, after: string | null, room: { mapId:
 export function renamed(id: string, name: string): string {
   const m = readMyMap(id);
   return m ? myMapId(m.base, m.edits, name) : id;
+}
+
+/** 대기방 맵 줄에서 차례로 고르는 맵: 맵 7개 → 이번 주의 맵 → 내 맵들 */
+export function mapChoices(now = new Date()): string[] {
+  return [...new Set([...MAPS.map((m) => m.id), weekMap(weekKey(now)).id, ...loadMyMaps()])];
+}
+
+/** 대기방 맵 줄에 적는 이름 */
+export function mapLabel(id: string, now = new Date()): string {
+  return `${isWeekMap(id, now) ? '이번 주 · ' : ''}${mapById(id).name}`;
+}
+
+/** 지난 주의 「이번 주의 맵」이면 이번 주 것으로 (내 맵으로 넣어 둔 것은 그대로) */
+export function freshWeekMap(id: string, now = new Date(), mine: readonly string[] = loadMyMaps()): string {
+  return wasWeekMap(id, now) && !mine.includes(id) ? weekMap(weekKey(now)).id : id;
+}
+
+const SEEN = 'dbr-week-map';
+
+/** 이번 주의 맵을 본 적이 있나 (막힌 브라우저에서는 표시하지 않음) */
+export function weekMapSeen(now = new Date()): boolean {
+  try {
+    return localStorage.getItem(SEEN) === weekKey(now);
+  } catch {
+    return true;
+  }
+}
+
+export function markWeekMapSeen(now = new Date()): void {
+  try {
+    localStorage.setItem(SEEN, weekKey(now));
+  } catch {
+    // 막힌 브라우저
+  }
 }

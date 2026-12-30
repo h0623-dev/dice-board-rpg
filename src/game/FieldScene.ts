@@ -69,6 +69,7 @@ import {
   goalTexts,
   goalValue,
   isMyMap,
+  isWeekMap,
   journeyStage,
   journeyStars,
   openStages,
@@ -3126,7 +3127,8 @@ export class FieldScene extends Scene {
     // 판 끝 알림과 겹치지 않게
     if (stage) this.puzzleTag?.setVisible(false);
     const lesson = !!practice?.lesson;
-    const own = isMyMap(s.map.id);
+    // 이번 주의 맵은 내 맵 모양이어도 보통 맵과 같이 셈
+    const own = isMyMap(s.map.id) && !isWeekMap(s.map.id, this.data0.replay?.at ?? new Date());
     const was = practice && !lesson ? replayRanks(practice.record) : null;
     const duel = practice?.duel;
     const [sent, mineNow] = duel ? [sentScore(practice.record, duel.seat), duelScore(s, duel.seat)] : [null, null];

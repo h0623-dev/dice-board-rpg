@@ -17,6 +17,11 @@ import {
   readMyMap,
   shuffleEdits,
   tile,
+  weekDaysLeft,
+  weekKey,
+  weekMap,
+  weekMapCopy,
+  mapRecordSummary,
   type GameState,
   type MapDef,
   type TileId,
@@ -29,7 +34,8 @@ import { TICKER_H } from './layout';
 import type { LobbyState } from './LobbyScene';
 import { mapTrialPanel, pasteMapPanel, renamePanel, sendMap } from './mapPanels';
 import { mapPreview } from './mapPreview';
-import { MAX_MY_MAPS, addMyMap, followLobby, freshName, loadMyMaps, storeMyMaps } from './myMaps';
+import { MAX_MY_MAPS, addMyMap, followLobby, freshName, loadMyMaps, markWeekMapSeen, storeMyMaps } from './myMaps';
+import { loadSave } from './save';
 import { LOBBY_KEY } from './myTeam';
 import { leather } from './chrome';
 import { COLOR, TILE_STYLE, button, fitText, onPress, text } from './theme';
@@ -107,7 +113,7 @@ export class MapScene extends Scene {
     button(this, 10, 8, '◀ 대기방', () => this.scene.start('lobby'), { w: 124, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 152, 32, '내 맵', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     text(this, W - 16, 32, `${this.list.length}/${MAX_MY_MAPS}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5);
-    let y = 78;
+    let y = this.weekCard(74) + 10;
     if (!this.list.length) {
       text(this, W / 2, y + 30, '있는 맵의 칸을 바꿔 나만의 맵을 만들어 보세요', 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
       text(this, W / 2, y + 62, '감옥으로 가득한 길도, 보물상자만 있는 길도 돼요', 18, COLOR.muted).setOrigin(0.5);
@@ -121,7 +127,37 @@ export class MapScene extends Scene {
     const w = (W - 24 - 10) / 2;
     MAPS.forEach((m, i) => button(this, 12 + (i % 2) * (w + 10), y + Math.floor(i / 2) * 62, m.name, () => this.startNew(m), { w, h: 54, size: 18, align: 'center', disabled: full, color: 0x1f5a6a }));
     button(this, 12 + w + 10, y + 3 * 62, '받은 맵 넣기', () => pasteMapPanel(this, (id) => this.received(id)), { w, h: 54, size: 18, align: 'center', color: 0x6a4a18 });
-    text(this, W / 2, y + 4 * 62 + 14, '내 맵 판은 등유·전적·칭호에 들어가지 않아요', 17, COLOR.muted).setOrigin(0.5);
+    text(this, W / 2, y + 4 * 62 + 14, '직접 만든 맵은 등유·전적·칭호에 들어가지 않아요', 17, COLOR.muted).setOrigin(0.5);
+  }
+
+  /** 이번 주의 맵 [제안 2026-12-30]: 매주 월요일에 바뀌는, 모두에게 같은 맵 */
+  private weekCard(y: number): number {
+    const W = this.scale.width;
+    const h = 136;
+    const now = new Date();
+    const { id, theme } = weekMap(weekKey(now));
+    const map = mapById(id);
+    markWeekMapSeen(now);
+    this.add.rectangle(12, y, W - 24, h, 0x3a2410, 0.96).setOrigin(0).setStrokeStyle(3, COLOR.goldN);
+    shapeOf(this, map, 22, y + 10, 132, 60);
+    const left = weekDaysLeft(now);
+    const till = text(this, W - 26, y + 26, left === 1 ? '내일 바뀌어요' : `${left}일 뒤 바뀜`, 17, COLOR.muted).setOrigin(1, 0.5);
+    fitText(text(this, 172, y + 26, `이번 주의 맵 · ${theme.name}`, 23, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 172 - 40 - till.width);
+    fitText(text(this, 172, y + 56, theme.line, 18, COLOR.ink).setOrigin(0, 0.5), W - 200);
+    const w = (W - 24 - 20 - 16) / 3;
+    const at = (i: number) => 22 + i * (w + 8);
+    const o = { w, h: 48, size: 18, align: 'center' } as const;
+    button(this, at(0), y + 78, '이 맵으로', () => this.play(id), o);
+    button(this, at(1), y + 78, '미리보기', () => mapPreview(this, map, mapRecordSummary(loadSave(), id) ?? undefined), { ...o, color: 0x1f5a6a });
+    button(this, at(2), y + 78, '베껴서 고치기', () => {
+      const m = readMyMap(weekMapCopy(id))!;
+      const copy = myMapId(m.base, m.edits, freshName(this.list, m.name));
+      const next = addMyMap(this.list, copy);
+      if (!next) return this.toast(`내 맵은 ${MAX_MY_MAPS}개까지예요. 하나를 지우고 다시 눌러 주세요`);
+      storeMyMaps(next);
+      this.scene.restart({ edit: copy } satisfies MapSceneData);
+    }, { ...o, color: COLOR.subtle });
+    return y + h;
   }
 
   private listRow(id: string, y: number): number {

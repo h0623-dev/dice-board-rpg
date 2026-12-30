@@ -5,7 +5,6 @@ import {
   BOT_LEVEL_NAMES,
   HABIT_NAMES,
   habitOfUnits,
-  MAPS,
   MODE_NAMES,
   MODE_ORDER,
   Rng,
@@ -37,7 +36,7 @@ import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import type { FieldData } from './FieldScene';
 import { shareText } from './device';
-import { loadMyMaps } from './myMaps';
+import { mapChoices, mapLabel } from './myMaps';
 import { ONLINE_UNITS_KEY, RoomSession, online, roomInviteUrl } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadOngoing, loadSave } from './save';
@@ -205,9 +204,9 @@ export class OnlineRoomScene extends Scene {
     const rows: [string, () => void][] = [
       [`경기 방식 · ${MODE_NAMES[r.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ''}`, () => set({ mode: cycle(MODE_ORDER, r.mode) })],
       [
-        `맵 · ${r.randomMap ? '무작위' : mapById(r.mapId).name}`,
+        `맵 · ${r.randomMap ? '무작위' : mapLabel(r.mapId)}`,
         () => {
-          const next = cycle<string | null>([...MAPS.map((m) => m.id), ...loadMyMaps(), null], r.randomMap ? null : r.mapId);
+          const next = cycle<string | null>([...mapChoices(), null], r.randomMap ? null : r.mapId);
           set(next === null ? { randomMap: true } : { randomMap: false, mapId: next });
         },
       ],

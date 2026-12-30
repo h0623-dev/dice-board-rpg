@@ -6,6 +6,7 @@ import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { parseRuns, type RunLog } from './runs';
 import { parseStyleLog, type StyleLog } from './style';
 import { isMyMap } from './mymap';
+import { isWeekMap } from './week-map';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
@@ -149,9 +150,9 @@ export const MAX_ENTRIES = 50;
 /** 그 밖에 내 맵 판은 최근 몇 판만 (다른 판 기록을 밀어내지 않게 따로 셈) [제안 2026-12-30] */
 export const MAX_OWN_ENTRIES = 10;
 
-/** 내 맵 판인가: 마음대로 만든 맵이라 기록에는 남지만 등유·전적·칭호 셈에는 들어가지 않음 [제안 2026-12-30] */
+/** 내 맵 판인가: 마음대로 만든 맵이라 기록에는 남지만 등유·전적·칭호 셈에는 들어가지 않음. 이번 주의 맵은 보통 맵과 같이 셈 [제안 2026-12-30] */
 export function ownGame(e: ChronicleEntry): boolean {
-  return isMyMap(e.mapId);
+  return isMyMap(e.mapId) && !isWeekMap(e.mapId, e.at);
 }
 
 /** 셈에 들어가는 판만 (내 맵 판 빼고) */
@@ -251,7 +252,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   }));
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
   const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
-  const oil = short || isMyMap(s.map.id) ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
+  const oil = short || (isMyMap(s.map.id) && !isWeekMap(s.map.id, at)) ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
   return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}), ...(!online && (bot === 'easy' || bot === 'hard') && humans.length < s.players.length ? { bot } : {}) };

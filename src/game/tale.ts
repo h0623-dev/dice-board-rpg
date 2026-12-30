@@ -1,6 +1,6 @@
 // 판 이야기 [제안 2026-12-29]: 끝난 판을 연대기 한 쪽 분량의 글로. 화면과 무관한 순수 코드 (시험 tests/tale.test.ts).
 // 지어내지 않고 기록에 있는 일만 적음. 같은 판이면 언제 읽어도 같은 글.
-import { CHAPTERS, ROUND_LIMIT, SIDE_NAMES, applyAction, createGame, isMyMap, itemName, josa, keeperLabel, playerDistance, unitById, unitDistance, unitsOf, type Action, type GameConfig, type GameState, type ItemId, type UnitState } from '../rules';
+import { CHAPTERS, WEEK_THEMES, ROUND_LIMIT, SIDE_NAMES, applyAction, createGame, isMyMap, itemName, josa, keeperLabel, playerDistance, unitById, unitDistance, unitsOf, type Action, type GameConfig, type GameState, type ItemId, type UnitState } from '../rules';
 import { fightsIn, type RecapStep } from './recap';
 
 export interface TaleBeat {
@@ -210,7 +210,7 @@ export function gameTale(config: GameConfig, actions: readonly Action[], nick: (
   const over = steps[end].events.find((e) => e.type === 'over');
   const hero = over?.unit ? unitById(s, over.unit) : null;
   const chapter = isMyMap(s.map.id) ? undefined : CHAPTERS[s.map.id];
-  const place = `${isMyMap(s.map.id) ? '내 맵' : chapter && chapter.no > 0 ? `${chapter.no}장` : '외전'} · ${s.map.name}`;
+  const place = `${isMyMap(s.map.id) ? (WEEK_THEMES.some((t) => t.name === s.map.name) ? '그 주의 맵' : '내 맵') : chapter && chapter.no > 0 ? `${chapter.no}장` : '외전'} · ${s.map.name}`;
   const cast = s.players.map((p) => ({ player: p.id, name: p.name, alliance: p.alliance, chessman: mainOf(p.id) }));
   const finish = (title: string, line: string): Tale => ({ title, place, cast, beats: beats.sort((p, q) => p.order - q.order).map(({ text, at, cast: c, weight }) => ({ text, at, cast: c, weight })), end: line });
   if (!hero) {

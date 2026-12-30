@@ -2,6 +2,7 @@
 import type { ChronicleSave } from './chronicle';
 import { CHESSMEN } from './data/chessmen';
 import { MAPS } from './data/maps';
+import { isMyMap, myMap } from './mymap';
 import { ROUND_LIMIT, applyAction } from './game/engine';
 import { championChessman, playerDistance, unitDistance, unitsOf } from './game/query';
 import { createGame, type GameConfig } from './game/setup';
@@ -51,7 +52,9 @@ export function runOf(config: GameConfig, actions: readonly Action[], me: number
 }
 
 /** 더 적은 차례 만에 도착했으면 바꿈. saved = 줄인 차례 수 (처음이면 null) */
-export function addRun(log: RunLog | undefined, mapId: string, run: BestRun, prev = log?.[mapId]): { log: RunLog; best: boolean; saved: number | null } {
+export function addRun(old: RunLog | undefined, mapId: string, run: BestRun, prev = old?.[mapId]): { log: RunLog; best: boolean; saved: number | null } {
+  // 이번 주의 맵은 매주 바뀌므로 지난 주 것은 지움
+  const log = isMyMap(mapId) ? Object.fromEntries(Object.entries(old ?? {}).filter(([id]) => !isMyMap(id))) : old;
   if (prev && prev.path.length <= run.path.length) return { log: { ...log, [mapId]: prev }, best: false, saved: null };
   return { log: { ...log, [mapId]: run }, best: true, saved: prev ? prev.path.length - run.path.length : null };
 }
@@ -89,7 +92,8 @@ export function runLead(s: GameState, me: number, tile: TileId): number {
 export function parseRuns(v: unknown): RunLog | null {
   if (!v || typeof v !== 'object') return null;
   const out: RunLog = {};
-  for (const map of MAPS) {
+  const week = Object.keys(v).filter(isMyMap).flatMap((id) => myMap(id) ?? []).slice(-1);
+  for (const map of [...MAPS, ...week]) {
     const r = (v as Record<string, Partial<BestRun> | undefined>)[map.id];
     if (!r || typeof r !== 'object' || !Array.isArray(r.path) || !r.path.length || r.path.length > ROUND_LIMIT) continue;
     const kinds = new Map(map.tiles.map((t) => [t.id, t.kind]));

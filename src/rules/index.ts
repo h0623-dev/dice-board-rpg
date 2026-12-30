@@ -32,6 +32,7 @@ export * from './shop';
 export * from './series';
 export * from './trial';
 export * from './map-trial';
+export * from './week-map';
 export * from './search';
 export * from './practice';
 export * from './puzzle';

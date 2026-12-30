@@ -61,7 +61,7 @@ import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from
 import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
 import { ONLINE_UNITS_KEY } from './net';
-import { loadMyMaps } from './myMaps';
+import { freshWeekMap, mapChoices, mapLabel, weekMapSeen } from './myMaps';
 import { LOBBY_KEY } from './myTeam';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { drawSeatShape, seatStrip } from './seatMark';
@@ -145,6 +145,8 @@ export class LobbyScene extends Scene {
     this.st = this.editOnly
       ? { room: { ...DEFAULT_ROOM, ...this.editOnly.settings, summonCap: this.editOnly.cap }, seats: [{ kind: 'human', name: this.editOnly.name, units: structuredClone(this.editOnly.units), side: 0 }] }
       : (saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) });
+    // 지난 주에 고른 이번 주의 맵이 남아 있으면 새 맵으로
+    this.st.room.mapId = freshWeekMap(this.st.room.mapId);
     // 내 맵 화면에서 「이 맵으로」
     if (data?.useMap) {
       this.st.room.mapId = data.useMap;
@@ -212,7 +214,7 @@ export class LobbyScene extends Scene {
     const turnText = room.turnTime ? `${room.turnTime}초 (넘기면 자동 굴림)` : '없음';
     const settings: [string, () => void][] = [
       [`경기 방식 · ${MODE_NAMES[room.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ' (2~6명)'}`, () => this.cycleMode()],
-      [`맵 · ${room.randomMap ? '무작위 (시작할 때 정함)' : map.name}`, () => this.cycleMap()],
+      [`맵 · ${room.randomMap ? '무작위 (시작할 때 정함)' : mapLabel(room.mapId)}`, () => this.cycleMap()],
       [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
       [`룰 · ${roomRule(room).name}`, () => this.cycleRule()],
       [`턴 제한 시간 · ${turnText}`, () => this.cycleTurnTime()],
@@ -234,6 +236,8 @@ export class LobbyScene extends Scene {
       if (mapRow) c.add(button(this, W - 230, 102 + i * 60, '미리보기', () => mapPreview(this, map), { w: 110, h: 52, size: 18, align: 'center' }));
       // 내 맵 만들기 [제안 2026-12-30]
       if (i === 1) c.add(button(this, W - 112, 102 + i * 60, '내 맵', () => this.scene.start('maps'), { w: 100, h: 52, size: 18, align: 'center', color: 0x1f5a6a }));
+      // 이번 주의 맵을 아직 안 봤으면 단추 귀퉁이에 표시
+      if (i === 1 && !weekMapSeen()) c.add([this.add.rectangle(W - 34, 102 + i * 60, 60, 24, 0xb03a2a).setStrokeStyle(2, COLOR.goldN), text(this, W - 34, 102 + i * 60, '새 맵', 17, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5)]);
       if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
     });
     c.add(fitText(text(this, 18, 522, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
@@ -298,9 +302,9 @@ export class LobbyScene extends Scene {
   }
 
   private cycleMap(): void {
-    // 맵 1 → … → 맵 7 → 내 맵들 → 무작위 → 맵 1
+    // 맵 1 → … → 맵 7 → 이번 주의 맵 → 내 맵들 → 무작위 → 맵 1
     const room = this.st.room;
-    const maps = [...MAPS.map((m) => m.id), ...loadMyMaps()];
+    const maps = mapChoices();
     const i = maps.indexOf(room.mapId);
     if (room.randomMap) {
       room.randomMap = false;
