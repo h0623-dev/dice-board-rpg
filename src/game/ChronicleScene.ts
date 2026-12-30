@@ -20,6 +20,7 @@ import { lookBackLine, lookBackPanel, yearSeen } from './lookBackPanel';
 import { myCardPanel, nameCardLine } from './nameCard';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
+import { fetchBattleArt } from './battleArt';
 import { assetId } from './assets';
 import { onBack } from './backKey';
 
@@ -331,11 +332,15 @@ export class ChronicleScene extends Scene {
     const hit = add(this.add.rectangle(16, y, W - 32, boxH, 0xffffff, 0.001).setOrigin(0));
     onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: p.id, back: 'chronicle' }));
     // 왼쪽: 뛰어오르기 동작 그림 (없으면 말 그림, 그것도 없으면 얼굴)
-    const key = [`chessman-pose-${p.id}-jump`, assetId.piece(p.id)].find((k) => this.textures.exists(k));
+    const jump = `chessman-pose-${p.id}-jump`;
+    const key = [jump, assetId.piece(p.id)].find((k) => this.textures.exists(k));
     const cx = 16 + 120;
     if (key) {
       const img = add(this.add.image(cx, y + boxH - 4, key).setOrigin(0.5, 1));
-      img.setScale(Math.min(232 / img.width, (boxH + 10) / img.height));
+      const fit = () => img.setScale(Math.min(232 / img.width, (boxH + 10) / img.height));
+      fit();
+      // 뛰는 그림이 아직 없으면 받은 뒤에 바꿈
+      if (key !== jump) void fetchBattleArt(this, [jump]).then(() => img.active && this.textures.exists(jump) && (img.setTexture(jump), fit()));
       if (!calm()) this.tweens.add({ targets: img, y: img.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     } else for (const o of chessmanFace(this, p.id, cx - 60, y + 24, 120, ATTR_COLORS[def.attribute])) add(o);
     // 오른쪽: 단계 · 이름 · 함께한 판 · 다음 단계

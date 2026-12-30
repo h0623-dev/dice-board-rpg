@@ -23,7 +23,8 @@ export function resolveAssets(entries: readonly AssetEntry[], files: Readonly<Re
   return out;
 }
 
-const FILES = import.meta.glob<string>('/assets/images/**/*.{png,jpg,jpeg,webp}', { eager: true, query: '?url', import: 'default' });
+/** 시안 그림(concepts)은 기획 문서에만 쓰므로 게임에 넣지 않음 */
+const FILES = import.meta.glob<string>(['/assets/images/**/*.{png,jpg,jpeg,webp}', '!/assets/images/concepts/**'], { eager: true, query: '?url', import: 'default' });
 
 export const ASSET_URLS = resolveAssets(manifest.assets, FILES);
 

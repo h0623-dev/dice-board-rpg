@@ -1,10 +1,12 @@
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, assetId, preloadAssets } from './assets';
+import { isBattleArt } from './battleArt';
 import { isPrivacyPath } from './privacy';
 
 /**
  * 시작: 타이틀을 바로 띄우고, 그림은 이 장면이 뒤에서 받는다 (휴대폰 첫 로딩 대기 줄이기).
  * 이 장면은 아무것도 그리지 않고 계속 살아 있으면서 불러오기만 맡음. 진행 상황은 registry로 알림.
+ * 싸울 때만 쓰는 그림은 여기서 받지 않고 판이 시작될 때 받음 (battleArt.ts).
  * 그림이 다 오기 전에 게임을 시작하려 하면 타이틀이 진행률을 보여 주고 기다림. 없는 그림은 각 화면이 플레이스홀더로 그림.
  */
 export class BootScene extends Scene {
@@ -25,7 +27,7 @@ export class BootScene extends Scene {
     this.registry.set(ASSETS_PROGRESS, 0);
     this.load.on('progress', (v: number) => this.registry.set(ASSETS_PROGRESS, v));
     this.load.once('complete', () => this.registry.set(ASSETS_READY, true));
-    const queued = preloadAssets(this.load, (id) => this.textures.exists(id));
+    const queued = preloadAssets(this.load, (id) => isBattleArt(id) || this.textures.exists(id));
     // 한꺼번에 요청: Phaser는 동시 요청 수(기본 32)를 넘는 파일을 화면이 그려질 때만 꺼내므로,
     // 그리기가 멈추면(앱 전환·가려진 창) 받기도 멈춤. 모두 바로 보내면 끝까지 이벤트로 진행 (GitHub Pages는 HTTP/2)
     this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, queued);

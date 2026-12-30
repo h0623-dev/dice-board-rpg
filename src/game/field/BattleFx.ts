@@ -1,4 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
+import { hitArt } from '../battleArt';
 import { calm } from '../calm';
 import { text } from '../theme';
 
@@ -137,7 +138,7 @@ const SIGNATURE_WORDS: Record<string, Word> = {
 };
 
 export function signature(key: string): { id: string; word: Word | null } {
-  return { id: `fx-hit-${key}`, word: SIGNATURE_WORDS[key] ?? null };
+  return { id: hitArt(key), word: SIGNATURE_WORDS[key] ?? null };
 }
 
 export interface SpriteOpts {

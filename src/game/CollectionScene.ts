@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { ATTRIBUTE_NAMES, CHESSMEN, INTROS, bondsOf, chessman, MAX_COPIES, duelChance, chessmanBestMap, ownedKinds, MAX_WISH, forSale, toggleWish, type Attribute, type ChessmanDef } from '../rules';
-import { assetId } from './assets';
+import { ASSET_URLS, assetId } from './assets';
+import { fetchBattleArt } from './battleArt';
 import { loadSave, storeSave } from './save';
 import { TIER_NAMES, abilityText, chessmanPoses, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
@@ -247,7 +248,8 @@ export class CollectionScene extends Scene {
     const sum = text(this, x, y, ab.summary, 18, COLOR.ink, { wordWrap: { width: pw - 48, useAdvancedWrap: true } });
     parts.push(sum);
     // 전투 동작 [제안 2026-12-18]: 달리기·한 방·뛰어오르기 그림, 누르면 그 동작으로 움직임
-    const poses = chessmanPoses(c.id, (k) => this.textures.exists(k));
+    const poses = chessmanPoses(c.id, (k) => ASSET_URLS.has(k));
+    const late: (() => void)[] = [];
     y += sum.height + 28;
     const gap = 12;
     const tw = (pw - 48 - gap * 2) / 3;
@@ -258,12 +260,25 @@ export class CollectionScene extends Scene {
       poses.forEach((ps, i) => {
         const cx = x + i * (tw + gap);
         const frame = this.add.rectangle(cx, y, tw, th, 0x1a1009).setOrigin(0).setStrokeStyle(2, COLOR.line);
-        // 동작 그림은 가장자리가 비어 있어 가운데 86%만 잘라 크게
-        const img = this.add.image(cx + tw / 2, y + th / 2, ps.key);
-        img.setCrop(img.width * 0.07, img.height * 0.07, img.width * 0.86, img.height * 0.86);
-        img.setScale(Math.min(tw / (img.width * 0.86), th / (img.height * 0.86)) * 0.96);
-        onPress(frame.setInteractive({ useHandCursor: true }), () => this.playPose(img, ps.key));
-        parts.push(frame, img, text(this, cx + tw / 2, y + th + 6, ps.label, 17, COLOR.muted).setOrigin(0.5, 0));
+        parts.push(frame, text(this, cx + tw / 2, y + th + 6, ps.label, 17, COLOR.muted).setOrigin(0.5, 0));
+        const cy = y + th / 2;
+        const draw = () => {
+          // 동작 그림은 가장자리가 비어 있어 가운데 86%만 잘라 크게
+          const img = this.add.image(cx + tw / 2, cy, ps.key);
+          img.setCrop(img.width * 0.07, img.height * 0.07, img.width * 0.86, img.height * 0.86);
+          img.setScale(Math.min(tw / (img.width * 0.86), th / (img.height * 0.86)) * 0.96);
+          onPress(frame.setInteractive({ useHandCursor: true }), () => this.playPose(img, ps.key));
+          return img;
+        };
+        if (this.textures.exists(ps.key)) return void parts.push(draw());
+        // 전투 그림은 볼 때 받음 (battleArt.ts): 그동안 자리에 한마디
+        const wait = text(this, cx + tw / 2, cy, '받는 중…', 17, COLOR.muted).setOrigin(0.5);
+        parts.push(wait);
+        late.push(() => {
+          if (!this.textures.exists(ps.key)) return void wait.setText('받지 못했어요');
+          wait.destroy();
+          detail.add(draw());
+        });
       });
     }
     // 인연 이야기 [제안 2026-12-29]: 이 체스맨이 나오는 이야기
@@ -283,7 +298,9 @@ export class CollectionScene extends Scene {
     }
     parts.push(button(this, bx, py + ph - 84, '다른 체스맨과 비교', () => this.startCompare(c), { w: half, h: 64, color: 0x2f6fd6, align: 'center', size: 19 }));
     parts.push(button(this, bx + half + 12, py + ph - 84, '닫기', () => this.closeDetail(), { w: half, h: 64, color: COLOR.subtle, align: 'center', size: 22 }));
-    this.detail = this.add.container(0, 0, parts).setDepth(100);
+    const detail = this.add.container(0, 0, parts).setDepth(100);
+    this.detail = detail;
+    void fetchBattleArt(this, poses.map((p) => p.key), true).then(() => detail.active && late.forEach((f) => f()));
   }
 
   /** 도감 전투 동작 그림을 그 동작대로 한 번 움직임 (달리기: 앞으로 뛰어갔다 옴, 한 방: 내지름, 뛰어오르기: 위로) */

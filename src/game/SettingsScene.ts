@@ -13,6 +13,7 @@ import { LOBBY_KEY } from './LobbyScene';
 import { SFX_VOLUMES, sfx } from './sfx';
 import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
+import { BATTLE_ART_MB, canStoreArt, missingArt, storeArt } from './battleArt';
 import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
 import { loadNight, storeNight } from './night';
@@ -37,6 +38,8 @@ const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', '
  */
 export class SettingsScene extends Scene {
   private panel!: GameObjects.Container;
+  /** 전투 그림 미리 받기: 아직 없는 그림(null = 아직 모름), 받는 중인지 */
+  private art: { left: string[] | null; busy: boolean; done: number; total: number; text: GameObjects.Text | null } = { left: null, busy: false, done: 0, total: 0, text: null };
   private busy = false;
   private toastText: GameObjects.Text | null = null;
   /** 흔들어 굴리기를 켜 두었으면 여기서도 흔들어 볼 수 있음 */
@@ -59,6 +62,7 @@ export class SettingsScene extends Scene {
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
     this.panel = this.add.container(0, 0);
     this.toastText = null;
+    if (!this.art.busy) this.art.left = null;
     this.tryShake();
     this.events.once('shutdown', () => this.shakeOff());
     this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
@@ -108,8 +112,10 @@ export class SettingsScene extends Scene {
       c.add(text(this, 34, y + 28, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
       c.add(fitText(text(this, 34, y + 60, note, 17, COLOR.muted).setOrigin(0, 0.5), W - 260));
       if (onTap) c.add(this.listButton(W - 196, y + 17, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
-      else c.add(text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5));
+      const still = onTap ? null : text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5);
+      if (still) c.add(still);
       y += 96;
+      return still;
     };
     // 효과음: 끔 → 아주 작게 → 작게 → 보통 (한 줄로 합침, 바꾸면 주사위 소리로 들려 줌)
     row('효과음', sfx.enabled ? SFX_VOLUMES[sfx.volume].name : '끔', '주사위·전투·나팔 소리 · 누를 때마다 크기가 바뀜', () => {
@@ -191,6 +197,13 @@ export class SettingsScene extends Scene {
       row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 (24시간)', () => void this.sendMove());
       row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿈', () => this.askMove());
     }
+    // 전투 그림 미리 받기 [제안 2026-12-30]: 평소에는 판에 나오는 체스맨 것만 받음 (battleArt.ts)
+    if (canStoreArt()) {
+      const a = this.art;
+      const label = a.busy ? `${Math.round((a.done / Math.max(1, a.total)) * 100)}%` : a.left === null ? '확인 중' : a.left.length ? '모두 받기' : '받아 둠';
+      a.text = row('전투 그림 미리 받기', label, `모두 ${BATTLE_ART_MB}메가 · 인터넷 없이도 모든 체스맨의 동작이 보임`, a.left?.length && !a.busy ? () => void this.storeAllArt() : null);
+      if (a.left === null) void missingArt().then((left) => ((a.left = left), this.scene.isActive() && this.draw()), () => undefined);
+    }
     y += 24;
     c.add(text(this, 20, y, '이 기기에 저장된 것', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;
@@ -236,6 +249,22 @@ export class SettingsScene extends Scene {
     const t = text(this, W / 2, this.scale.height - 120, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120add', padding: { x: 14, y: 8 }, align: 'center', wordWrap: { width: W - 60, useAdvancedWrap: true } }).setOrigin(0.5).setDepth(50);
     this.toastText = t;
     this.tweens.add({ targets: t, alpha: 0, delay: 1400 + Math.max(0, msg.length - 16) * 50, duration: 400, onComplete: () => t.destroy() });
+  }
+
+  /** 아직 없는 전투 그림을 모두 받아 이 기기에 저장. 다른 화면으로 가도 이어서 받음 */
+  private async storeAllArt(): Promise<void> {
+    const a = this.art;
+    if (a.busy || !a.left?.length) return;
+    Object.assign(a, { busy: true, done: 0, total: a.left.length });
+    this.draw();
+    const failed = await storeArt(a.left, (n) => {
+      a.done = n;
+      if (a.text?.active) a.text.setText(`${Math.round((n / a.total) * 100)}%`);
+    });
+    Object.assign(a, { busy: false, left: null });
+    if (!this.scene.isActive()) return;
+    this.draw();
+    this.toast(failed ? '받지 못한 그림이 있어요. 인터넷을 확인하고 다시 눌러 주세요' : '전투 그림을 모두 받아 뒀어요');
   }
 
   /** 구글 계정 칸: 로그인 전이면 구글 단추, 로그인했으면 로그아웃·서버 기록 지우기 */

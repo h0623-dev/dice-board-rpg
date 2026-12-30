@@ -134,6 +134,7 @@ import {
   forecastCard,
 } from '../rules';
 import { assetId } from './assets';
+import { battleArtOf, fetchBattleArt } from './battleArt';
 import { abilityText } from './chessmanInfo';
 import { BATTLE_BOOST, BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
@@ -554,6 +555,8 @@ export class FieldScene extends Scene {
     this.L = portraitLayout(this.scale.height, state.players.length, this.scale.width);
     this.BOARD = this.L.board;
 
+    // 이 판에 나오는 체스맨과 수문장의 전투 그림을 뒤에서 받음 (안 쓰는 앞 판 그림은 내림)
+    void fetchBattleArt(this, battleArtOf(config.players.flatMap((p) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper)), true);
     this.board = new BoardView(this, state.map, this.BOARD);
     this.board.shade = this.shadeSeat();
     this.board.onTileClick = (id) => {

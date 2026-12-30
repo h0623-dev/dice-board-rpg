@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { judgeBattle, type BattleRoll, type DiceSkin, type SideRoll } from '../../rules';
+import { battleArtOf, fetchBattleArt, hitArt } from '../battleArt';
 import { assetId } from '../assets';
 import { calm } from '../calm';
 import { faceTexture } from '../portrait';
@@ -159,6 +160,10 @@ export class BattleStage {
 
     this.styles = [attacker.style, defender.style];
     this.fightersNow = [attacker, defender];
+    // 아직 못 받은 그림이 있으면 이 싸움 것부터, 그중에서도 달려 나가는(주사위를 굴리는) 체스맨 먼저
+    const crew = [attacker, defender].flatMap((f) => f.members).sort((a, b) => Number(b.roller) - Number(a.roller));
+    const keepers = [attacker, defender].flatMap((f) => (f.keeper ? [hitArt(f.keeper)] : []));
+    void fetchBattleArt(this.scene, [...keepers, ...battleArtOf(crew.map((m) => m.chessman))]);
     this.cutDone = [false, false];
     this.supports = [null, null];
     this.crews = [this.platform(attacker, -SIDE_X, '공격', 0, true), this.platform(defender, SIDE_X, '방어', 120, false)];
