@@ -14,6 +14,7 @@ import { SFX_VOLUMES, sfx } from './sfx';
 import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
 import { checkPanel } from './checkPanel';
+import { GAME_SITE, scanPanel } from './scanPanel';
 import { GAME_KEYS } from './storedKeys';
 import { BATTLE_ART_MB, canStoreArt, missingArt, storeArt } from './battleArt';
 import { onBack } from './backKey';
@@ -196,6 +197,10 @@ export class SettingsScene extends Scene {
       row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 (24시간)', () => void this.sendMove());
       row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿈', () => this.askMove());
     }
+    // 게임 알려 주기 [제안 2026-12-30]: 카메라로 비추면 게임이 열리는 무늬
+    row('게임 알려 주기', '보여 주기', '옆 사람이 카메라로 비추면 게임이 열리는 무늬', () =>
+      scanPanel(this, { title: '게임 알려 주기', opens: '게임이 열려요', url: GAME_SITE, share: { title: '굴려라 기사단', body: '굴려라 기사단 — 등불 전쟁 연대기. 같이 한 판 해요!' } }),
+    );
     // 휴대폰 점검 [제안 2026-12-30]
     row('휴대폰 점검', '재 보기', '화면이 끊기는지, 어떤 기능이 되는지 5초 만에 확인', () => checkPanel(this, () => this.draw()));
     // 전투 그림 미리 받기 [제안 2026-12-30]: 평소에는 판에 나오는 체스맨 것만 받음 (battleArt.ts)

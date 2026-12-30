@@ -2,8 +2,8 @@
 import type { GameObjects, Scene } from 'phaser';
 import { MAP_TRIAL_GAMES, MapTrial, baseMapId, mapById, mapVerdict, type MapDef, type MapTrialStats } from '../rules';
 import { findMapId, mapUrl } from '../net/map-link';
-import { shareText } from './device';
 import { BAD, GOOD, LEFT, frame } from './formationFrame';
+import { scanPanel } from './scanPanel';
 import { textInput } from './textInput';
 import { COLOR, button, fitText, text } from './theme';
 import { runSliced } from './trialPanel';
@@ -62,10 +62,15 @@ export function mapTrialPanel(scene: Scene, map: MapDef): void {
   });
 }
 
-/** 내 맵 보내기: 공유 창이나 복사 */
-export function sendMap(id: string, say: (msg: string) => void): void {
-  void shareText('굴려라 기사단 맵', `굴려라 기사단 — 내가 만든 맵 「${mapById(id).name}」에서 한 판 해요!`, mapUrl(location.href, id)).then((how) => {
-    if (how !== 'shared') say(how === 'copied' ? '맵 주소를 복사했어요. 대화방에 붙여 넣으세요' : '보내지 못했어요');
+/** 내 맵 보내기: 옆 사람은 카메라로, 멀리 있으면 주소로 */
+export function sendMap(scene: Scene, id: string): void {
+  const name = mapById(id).name;
+  scanPanel(scene, {
+    title: `「${name}」 보내기`,
+    opens: '이 맵이 열려요',
+    url: mapUrl(location.href, id),
+    share: { title: '굴려라 기사단 맵', body: `굴려라 기사단 — 내가 만든 맵 「${name}」에서 한 판 해요!` },
+    depth: OVER,
   });
 }
 

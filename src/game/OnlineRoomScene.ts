@@ -1,4 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
+import { scanSquare } from './scanPanel';
 import {
   BOT_LEVELS,
   rivalRecord,
@@ -166,7 +167,7 @@ export class OnlineRoomScene extends Scene {
     }
     c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 420));
     c.add(text(this, W - 128, 32, s.status === 'open' ? (s.amHost() ? '방장' : '') : '다시 연결 중…', 18, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    c.add(button(this, W - 116, 8, '초대 ↗', () => this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a, onRelease: true }));
+    c.add(button(this, W - 116, 8, '초대', () => this.invite(), { w: 106, h: 48, size: 18, align: 'center', color: 0x1f5a6a }));
     // 처음 들어와 편성이 비었으면 가진 카드로 자동 편성
     const me = v.seats.find((x) => x.you);
     if (me && me.units.length === 0 && !this.sentAuto) {
@@ -435,35 +436,55 @@ export class OnlineRoomScene extends Scene {
     this.scene.start('lobby', { editFor: { units: seat.units, cap: v.settings.summonCap, settings: v.settings, name: seat.name, back: 'online-room' } });
   }
 
-  /** 초대 주소 보내기: 휴대폰은 공유 창, 아니면 복사. 받은 사람이 열면 이 방으로 바로 들어옴 [제안] */
-  /** 초대: 대기실에 있는 사람(친구 먼저)을 부르기 + 주소 공유 [제안] */
+  /**
+   * 친구 부르기 [제안]: 옆 사람은 카메라로 무늬를 비추고 (2026-12-30), 대기실에 있는 사람(친구 먼저)은 이름을 눌러 부르고,
+   * 멀리 있는 사람에게는 주소를 보냄 (휴대폰은 공유 창, 아니면 복사). 주소를 열면 이 방으로 바로 들어옴
+   */
   private invite(): void {
     const v = this.session.view;
     if (!v) return;
     const lobby = online.lobby;
-    const inRoom = new Set([...v.seats.map((x) => x.name), ...(v.spectators ?? [])]);
+    const inRoom = () => {
+      const now = this.session.view;
+      return new Set(now ? [...now.seats.filter((x) => x.kind === 'human').map((x) => x.name), ...(now.spectators ?? [])] : []);
+    };
+    let here = inRoom();
     const friends = loadFriends();
-    const people = lobby && lobby.status === 'open' ? lobby.users.filter((u) => u !== lobby.name && !inRoom.has(u)) : [];
-    if (!people.length) return void this.shareInvite();
+    const people = lobby && lobby.status === 'open' ? lobby.users.filter((u) => u !== lobby.name && !here.has(u)) : [];
     people.sort((a, b) => Number(friends.includes(b)) - Number(friends.includes(a)) || a.localeCompare(b));
-    const rows = people.slice(0, 8);
-    const called = new Set<string>();
     const { width: W, height: H } = this.scale;
+    const size = people.length ? 420 : 540;
+    const head = 76 + size + 56;
+    const rows = people.slice(0, Math.min(8, Math.floor((H - 32 - head - 44 - 96) / 62)));
+    const called = new Set<string>();
     this.closeCards();
     this.chatInput?.setVisible(false);
     const c = this.add.container(0, 0).setDepth(70);
+    // 새로 들어온 사람을 바로 알려 줌
+    const off = this.session.on(() => {
+      const now = inRoom();
+      const fresh = [...now].filter((n) => !here.has(n));
+      here = now;
+      if (fresh.length && say.active) fitText(say.setScale(1).setText(`${fresh.join(', ')} 님이 들어왔어요 · 지금 ${now.size}명`).setColor('#9be37a'), W - 80);
+    });
+    c.once('destroy', off);
     const close = () => {
       c.destroy();
       this.chatInput?.setVisible(true);
     };
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', close));
-    const boxH = 210 + rows.length * 62;
+    const boxH = head + (rows.length ? 44 + rows.length * 62 : 0) + 96;
     const y0 = (H - boxH) / 2;
     c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
-    c.add(text(this, 40, y0 + 34, '대기실에서 부르기', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
-    c.add(button(this, W - 132, y0 + 10, '닫기', close, { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    c.add(text(this, 40, y0 + 36, '친구 부르기', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    c.add(button(this, W - 132, y0 + 12, '닫기', close, { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
+    const square = scanSquare(this, W / 2, y0 + 76, size, roomInviteUrl(this.session));
+    if (square) c.add(square);
+    const say = text(this, W / 2, y0 + 76 + size + 30, `옆 사람 휴대폰의 카메라로 비추면 이 방에 들어와요${v.locked ? ' (비밀번호도 들어 있음)' : ''}`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
+    c.add(fitText(say, W - 80));
+    if (rows.length) c.add(text(this, 40, y0 + head + 18, '대기실에서 부르기', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     rows.forEach((name, i) => {
-      const y = y0 + 76 + i * 62;
+      const y = y0 + head + 40 + i * 62;
       const isFriend = friends.includes(name);
       c.add(fitText(text(this, 40, y + 26, `${isFriend ? '★ ' : ''}${name}`, 20, COLOR.ink, { fontStyle: isFriend ? 'bold' : 'normal' }).setOrigin(0, 0.5), W - 260));
       const b = button(this, W - 196, y, '부르기', () => {
@@ -475,10 +496,7 @@ export class OnlineRoomScene extends Scene {
       }, { w: 160, h: 52, size: 18, align: 'center', color: 0x2f6fd6 });
       c.add(b);
     });
-    c.add(button(this, 40, y0 + boxH - 86, '초대 주소 보내기 ↗', () => {
-      close();
-      void this.shareInvite();
-    }, { w: W - 80, h: 64, size: 20, align: 'center', color: 0x1f5a6a, onRelease: true }));
+    c.add(button(this, 40, y0 + boxH - 82, '멀리 있는 사람에게 주소 보내기 ↗', () => void this.shareInvite(), { w: W - 80, h: 64, size: 20, align: 'center', color: 0x1f5a6a, onRelease: true }));
   }
 
   private async shareInvite(): Promise<void> {

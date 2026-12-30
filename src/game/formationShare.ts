@@ -1,5 +1,6 @@
 import type { Scene } from 'phaser';
 import { formationCost, formationProblems, chessman, unownedInFormation, type RoomSettings, type UnitConfig } from '../rules';
+import { scanPanel } from './scanPanel';
 import { formationCode, formationUrl, readFormationCode, showFormationCode } from '../net/formation-code';
 import { shareText } from './device';
 import { BAD, GOOD, LEFT, count, frame, slotName } from './formationFrame';
@@ -95,14 +96,22 @@ export function exchangePanel(scene: Scene, units: UnitConfig[], o: ReceivedOpti
   c.add(fitText(text(scene, W / 2, top + 143, ready ? showFormationCode(formationCode(units)) : '편성을 먼저 채워 주세요', ready ? 28 : 19, ready ? COLOR.gold : COLOR.muted, { fontStyle: '900' }).setOrigin(0.5), inner - 24));
   const sent = text(scene, W / 2, top + 268, '받은 사람이 주소를 누르면 이 편성이 바로 열려요', 17, COLOR.muted).setOrigin(0.5);
   c.add(sent);
+  const wide = Math.floor((inner - 10) / 2);
+  const body = () => `굴려라 기사단 편성 — ${units.map((u) => u.members.map((m) => personalName(chessman(m.chessman).name)).join('·')).join(' / ')} (소환수치 합 ${formationCost(units)})`;
   c.add(
     button(scene, LEFT, top + 184, '편성 보내기 ↗', () => {
-      const teams = units.map((u) => u.members.map((m) => personalName(chessman(m.chessman).name)).join('·')).join(' / ');
-      void shareText('굴려라 기사단 편성', `굴려라 기사단 편성 — ${teams} (소환수치 합 ${formationCost(units)})`, formationUrl(location.href, units)).then((how) => {
+      void shareText('굴려라 기사단 편성', body(), formationUrl(location.href, units)).then((how) => {
         if (!sent.active || how === 'shared') return;
         sent.setText(how === 'copied' ? '편성 주소를 복사했어요' : '보내지 못했어요. 위의 코드를 적어서 보내 주세요').setColor(how === 'copied' ? GOOD : BAD);
       });
-    }, { w: inner, h: 64, size: 21, align: 'center', color: 0x1f5a6a, onRelease: true, disabled: !ready }),
+    }, { w: wide, h: 64, size: 21, align: 'center', color: 0x1f5a6a, onRelease: true, disabled: !ready }),
+  );
+  // 옆 사람에게 [제안 2026-12-30]: 카메라로 비추면 편성이 열리는 무늬
+  c.add(
+    button(scene, LEFT + wide + 10, top + 184, '옆 사람에게', () => {
+      c.destroy();
+      scanPanel(scene, { title: '옆 사람에게 편성 건네기', opens: '이 편성이 열려요', url: formationUrl(location.href, units), share: { title: '굴려라 기사단 편성', body: body() }, onClose: o.onClose });
+    }, { w: wide, h: 64, size: 21, align: 'center', color: 0x2f7d5a, disabled: !ready }),
   );
 
   c.add(scene.add.rectangle(LEFT, top + 298, inner, 2, COLOR.brass).setOrigin(0));

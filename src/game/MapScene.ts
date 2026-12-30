@@ -173,7 +173,7 @@ export class MapScene extends Scene {
     const o = { w, h: 48, size: 18, align: 'center' } as const;
     button(this, at(0), y + 76, '이 맵으로', () => this.play(id), o);
     button(this, at(1), y + 76, '고치기', () => this.scene.restart({ edit: id } satisfies MapSceneData), { ...o, color: 0x1f5a6a });
-    button(this, at(2), y + 76, '보내기 ↗', () => sendMap(id, (msg) => this.toast(msg)), { ...o, color: COLOR.subtle, onRelease: true });
+    button(this, at(2), y + 76, '보내기', () => sendMap(this, id), { ...o, color: COLOR.subtle });
     const del = button(this, at(3), y + 76, '지우기', () => {
       if (this.asked !== id) {
         this.asked = id;
