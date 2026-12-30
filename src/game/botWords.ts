@@ -1,4 +1,4 @@
-import type { ChessmanDef } from '../rules';
+import { habitOf, type ChessmanDef } from '../rules';
 
 /**
  * 봇의 한마디 [제안 2026-12-29]: 봇의 대표 체스맨 성격마다 상황별 말. 규칙·봇 판단과 상관없는 글귀.
@@ -9,11 +9,9 @@ export type Voice = 'bold' | 'calm' | 'firm' | 'quick' | 'green' | 'dark';
 /** hello 판 시작 · beatYou 사람을 이김 · lostYou 사람에게 짐 · beat/lost 다른 봇·수문장과 싸움 · home 출발점으로 · jail 감옥 · near 도착이 가까움 · youNear 사람이 도착에 가까움 · lucky 가장 높은 눈 · win 이긴 편 · youWin 사람이 이김 */
 export type Mood = 'hello' | 'beatYou' | 'lostYou' | 'beat' | 'lost' | 'home' | 'jail' | 'near' | 'youNear' | 'lucky' | 'win' | 'youWin';
 
-/** 성격: 그림자 군단은 음산하게, 기본형은 풋내기, 나머지는 속성(기사단)마다 */
+/** 성격: 그림자 군단은 음산하게, 기본형은 풋내기, 나머지는 속성(기사단)마다. 봇의 버릇(rules/bot-habit.ts)과 같은 갈래 */
 export function voiceOf(c: ChessmanDef): Voice {
-  if (c.tier === 'monster' || c.id === 'bardos') return 'dark';
-  if (c.tier === 'basic' || c.attribute === 'none') return 'green';
-  return ({ sword: 'bold', cup: 'calm', wand: 'firm', disk: 'quick' } as const)[c.attribute];
+  return ({ plain: 'green', brawler: 'bold', careful: 'calm', trapper: 'firm', runner: 'quick', spoiler: 'dark' } as const)[habitOf(c)];
 }
 
 export const BOT_WORDS: Record<Voice, Record<Mood, readonly string[]>> = {

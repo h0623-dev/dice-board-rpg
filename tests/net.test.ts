@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_IDS, Rng, applyAction, botAction, createGame, type Action, type GameState } from '../src/rules';
+import { ITEM_IDS, Rng, applyAction, botAction, createGame, habitBotAction, type Action, type GameState } from '../src/rules';
 import { LobbyCore } from '../src/net/lobby-core';
 import { BOT_DELAY, DROP_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
 import { cleanText, parseMessage, type LobbyOut, type RoomOut } from '../src/net/protocol';
@@ -204,6 +204,31 @@ describe('온라인 대기방', () => {
     expect(A.state).toEqual(B.state);
     // 판이 끝나면 준비가 풀림
     expect(h.last('b', 'room')!.room.seats.every((s) => !s.ready)).toBe(true);
+  });
+
+  it('봇 실력 「저마다 다르게」: 서버의 봇이 버릇대로 두고, 화면에도 같은 실력으로 알림', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: 10, botLevel: 'habit' } });
+    for (const seat of [1, 2, 3]) h.room.message('a', { t: 'seat-kind', seat, kind: 'bot' });
+    h.room.message('a', { t: 'formation', units: h.last('a', 'room')!.room.seats[1].units });
+    h.room.message('a', { t: 'start' });
+    const start = h.last('a', 'game')!.game;
+    expect(start.botLevel).toBe('habit');
+    let guard = 0;
+    while (h.room.phase === 'playing' && guard++ < 5000) {
+      const { state, actions } = clientState(h, 'a');
+      h.room.message('a', { t: 'synced', at: actions.length });
+      if (state.pending.kind !== 'over' && state.pending.player === start.you) h.room.message('a', { t: 'act', at: actions.length, action: botAction(state) });
+      h.advance(BOT_DELAY);
+    }
+    let s = createGame(start.config).state;
+    const { actions } = clientState(h, 'a');
+    for (const a of actions) {
+      if (s.pending.kind !== 'over' && s.pending.player !== start.you) expect(a).toEqual(habitBotAction(s));
+      s = applyAction(s, a).state;
+    }
+    expect(s.pending.kind).toBe('over');
   });
 
   it('연전: 같은 자리로 이어 하면 판마다 순위 점수를 더하고, 설정을 바꾸면 처음부터', () => {

@@ -2,7 +2,7 @@ import { applyAction } from './engine';
 import { legalActions } from './legal';
 import { currentPlayer, playerDistance } from './query';
 import type { Action, GameState } from './state';
-import { botAction, easyBotAction, type BotLevel } from './bot';
+import { botAction } from './bot';
 
 /** 머릿속으로 굴려 볼 판 수와 턴 수 */
 export const HARD_TUNING = { rollouts: 16, horizon: 12, gauge: 3 };
@@ -82,8 +82,4 @@ export function hardBotAction(s: GameState): Action {
     }
   }
   return best;
-}
-
-export function botActionFor(level: BotLevel | undefined): (s: GameState) => Action {
-  return level === 'easy' ? easyBotAction : level === 'hard' ? hardBotAction : botAction;
 }

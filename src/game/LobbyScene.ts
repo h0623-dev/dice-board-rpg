@@ -19,6 +19,8 @@ import {
   TURN_TIMES,
   BOT_LEVELS,
   BOT_LEVEL_NAMES,
+  HABIT_NAMES,
+  habitOfUnits,
   autoFormation,
   SERIES_LENGTHS,
   newSeries,
@@ -275,7 +277,10 @@ export class LobbyScene extends Scene {
       if (team) row.push(button(this, 420, y + 14, SIDE_NAMES[s.side], () => this.toggleSide(i), { w: 136, h: 56, size: 20, align: 'center', color: PLAYER_COLORS[s.side] }));
       const problems = formationProblems(s.units, this.st.room.summonCap);
       const count = s.units.reduce((n, u) => n + u.members.length, 0);
-      row.push(text(this, 198, y + 60, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 17, problems.length ? BAD : COLOR.muted, { fontStyle: 'bold' }));
+      const sum = text(this, 198, y + 60, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 17, problems.length ? BAD : COLOR.muted, { fontStyle: 'bold' });
+      row.push(sum);
+      // 봇의 버릇 [제안 2026-12-30]: 봇 실력이 「저마다 다르게」면 대표 체스맨으로 정해짐
+      if (s.kind === 'bot' && this.st.room.botLevel === 'habit' && !problems.length) row.push(text(this, sum.x + sum.width + 12, y + 60, HABIT_NAMES[habitOfUnits(s.units)], 17, COLOR.gold, { fontStyle: 'bold' }));
       row.push(button(this, W - 150, y + 14, '편성', () => this.openEditor(i), { w: 132, h: 56, size: 21, align: 'center' }));
     }
     c.add(row);

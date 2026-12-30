@@ -33,7 +33,8 @@ function dist(s: GameState, a: Action): number {
   return a.type === 'branch' ? distanceToGoal(s.map, a.tile) : 0;
 }
 
-function expected(c: Combatant, side: Side, s: GameState): number {
+/** 주사위 평균으로 어림한 최종값 */
+export function expected(c: Combatant, side: Side, s: GameState): number {
   if (c.fixedTotal !== null) return c.fixedTotal;
   const attr = side === 'attacker' ? attackAttributeBonus(s.attribute, c.slotAttribute) : defenseAttributeBonus(s.attribute, c.slotAttribute);
   return Math.max(1, c.dice + c.extraDice) * 3.5 + c.intellect + c.flatBonus + attr;
@@ -88,7 +89,7 @@ function chooseCard(s: GameState, side: Side, phase: 'pre' | 'post', legal: Acti
   return best;
 }
 
-function leadUnit(s: GameState, units: UnitState[]): UnitState {
+export function leadUnit(s: GameState, units: UnitState[]): UnitState {
   return [...units].sort((a, b) => unitDistance(s, a) - unitDistance(s, b))[0];
 }
 
@@ -154,9 +155,10 @@ export function timeoutAction(s: GameState): Action {
 }
 
 /** 봇 실력 [제안: 원작 연습방 AI는 한 가지. 혼자 하는 사람을 위해 쉬움·어려움을 더함] */
-export type BotLevel = 'easy' | 'normal' | 'hard';
-export const BOT_LEVELS: readonly BotLevel[] = ['normal', 'hard', 'easy'];
-export const BOT_LEVEL_NAMES: Record<BotLevel, string> = { easy: '쉬움', normal: '보통', hard: '어려움' };
+export type BotLevel = 'easy' | 'normal' | 'habit' | 'hard';
+export const BOT_LEVELS: readonly BotLevel[] = ['normal', 'habit', 'hard', 'easy'];
+/** habit: 보통 봇이되 대표 체스맨마다 두는 버릇이 다름 (bot-habit.ts) */
+export const BOT_LEVEL_NAMES: Record<BotLevel, string> = { easy: '쉬움', normal: '보통', habit: '저마다 다르게', hard: '어려움' };
 
 /** 상태로 정해지는 0~1 값 (같은 상태면 늘 같음 → 같은 판은 같게 흘러감) */
 function stateNoise(s: GameState): number {

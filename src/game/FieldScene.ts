@@ -11,6 +11,10 @@ import {
   botAction,
   botActionFor,
   BOT_LEVEL_NAMES,
+  HABIT_NAMES,
+  HABIT_NOTES,
+  habitFor,
+  type BotHabit,
   type BotLevel,
   timeoutAction,
   CHAPTERS,
@@ -490,7 +494,13 @@ export class FieldScene extends Scene {
     }
     // 방 설정 알림
     if (state.noBattle) events.push({ type: 'setup', text: '전투 없음 방: 상대와는 싸우지 않습니다 (수문장은 싸움)' });
-    if (this.data0.botLevel && this.data0.botLevel !== 'normal' && !this.data0.replay) events.push({ type: 'setup', text: `봇 실력: ${BOT_LEVEL_NAMES[this.data0.botLevel]}` });
+    if (this.data0.botLevel && this.data0.botLevel !== 'normal' && !this.data0.replay) {
+      events.push({ type: 'setup', text: `봇 실력: ${BOT_LEVEL_NAMES[this.data0.botLevel]}` });
+      if (this.data0.botLevel === 'habit') {
+        const bots = state.players.filter((p) => !this.humans.has(p.id) && !this.net?.game?.humans.includes(p.id));
+        events.push({ type: 'setup', text: `봇의 버릇: ${bots.map((p) => `${p.name} ${HABIT_NAMES[habitFor(state, p.id)]}`).join(' · ')}` });
+      }
+    }
     usePlayerColors(state.players.map((p) => p.alliance));
     // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
     const save0 = loadSave();
@@ -1761,6 +1771,12 @@ export class FieldScene extends Scene {
     usedPanel(this, this.used.list, s.players.map((p) => ({ id: p.id, name: p.name, hand: p.hand.length })), pid);
   }
 
+  /** 봇의 버릇 [제안 2026-12-30]: 봇 실력이 「저마다 다르게」인 판의 봇만. 사람이거나 다른 실력이면 null */
+  private botHabit(pid: number): BotHabit | null {
+    if (this.data0.botLevel !== 'habit' || this.data0.replay || this.humans.has(pid) || this.net?.game?.humans.includes(pid)) return null;
+    return habitFor(this.state, pid);
+  }
+
   /** 플레이어 칩을 누르면 [제안]: 지금 순위·남은 칸·전투 승·걸린 효과·손패(내 것만 이름)·유닛 목록 (누르면 유닛 정보) */
   private showPlayer(pid: number): void {
     const s = this.state;
@@ -1773,7 +1789,10 @@ export class FieldScene extends Scene {
     const viewer = this.humans.size === 1 ? [...this.humans][0] : this.lastViewer;
     const mine = this.humans.has(pid) && pid === viewer && !this.data0.replay;
     const color = playerColor(pid);
-    const h = 196 + units.length * 76;
+    const habit = this.botHabit(pid);
+    // 봇의 버릇 한 줄이 들어가는 만큼 아래로
+    const dy = habit ? 30 : 0;
+    const h = 196 + dy + units.length * 76;
     const [w, x0, y0] = [620, this.BOARD.x + (this.BOARD.w - 620) / 2, this.BOARD.y + Math.max(10, (this.BOARD.h - h) / 2)];
     const shade = this.add.rectangle(-x0 + this.BOARD.x, -y0 + this.BOARD.y, this.BOARD.w, this.BOARD.h, 0x000000, 0.5).setOrigin(0);
     const box = this.add.rectangle(0, 0, w, h, 0x24170e).setOrigin(0).setStrokeStyle(3, color);
@@ -1790,9 +1809,10 @@ export class FieldScene extends Scene {
       this.showUsed(pid);
     };
     parts.push(button(this, w - 146, 48, '쓴 카드', () => this.time.delayedCall(0, used), { w: 130, h: 50, size: 18, align: 'center', color: COLOR.subtle }));
-    parts.push(text(this, 20, 150, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
+    if (habit) parts.push(fitText(text(this, 20, 144, `버릇: ${HABIT_NAMES[habit]} — ${HABIT_NOTES[habit]}`, 17, COLOR.gold), w - 40));
+    parts.push(text(this, 20, 150 + dy, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
     units.forEach((u, i) => {
-      const y = 178 + i * 76;
+      const y = 178 + dy + i * 76;
       const row = this.add.rectangle(16, y, w - 32, 68, 0x000000, 0.25).setOrigin(0).setStrokeStyle(1, COLOR.line).setInteractive({ useHandCursor: true });
       row.on('pointerdown', () => this.time.delayedCall(0, () => this.showUnit(u.id)));
       parts.push(row);

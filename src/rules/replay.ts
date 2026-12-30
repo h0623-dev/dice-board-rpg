@@ -171,7 +171,7 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       record: items[0],
       humans: v.humans.filter((h): h is number => Number.isInteger(h) && h >= 0),
       turnTime: typeof v.turnTime === 'number' && v.turnTime > 0 ? v.turnTime : null,
-      ...(v.botLevel === 'easy' || v.botLevel === 'hard' ? { botLevel: v.botLevel } : {}),
+      ...(v.botLevel === 'easy' || v.botLevel === 'habit' || v.botLevel === 'hard' ? { botLevel: v.botLevel } : {}),
       lobby: v.lobby === true,
       ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
       ...(journeyStage(v.journey) ? { journey: v.journey } : {}),
