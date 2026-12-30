@@ -153,6 +153,7 @@ import { haptics, keepScreenOn, shareText } from './device';
 import { dayText, resultCard } from './resultView';
 import { sharePanel } from './sharePanel';
 import { talePanel } from './talePanel';
+import { clipControl, type ClipControl } from './clipPanel';
 import { photoInfo } from './photo';
 import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
@@ -383,6 +384,9 @@ export class FieldScene extends Scene {
   private replayPaused = false;
   private replayStepOnce = false;
   private replayBar: GameObjects.Container | null = null;
+  /** 판 영상 찍기. 못 찍는 기기면 null */
+  private clip: ClipControl | null = null;
+  private clipBtn: GameObjects.Container | null = null;
   /** 진행 막대를 누른 자리 (움직이는 중이면 끝난 뒤 감) */
   private replayJump: number | null = null;
   /** 깃발 꽂는 중 (결과 화면을 두 번 띄우지 않게) */
@@ -441,6 +445,7 @@ export class FieldScene extends Scene {
     this.replayPaused = !!data.replay && !!data.replayHold;
     this.replayStepOnce = false;
     this.replayBar = null;
+    this.clip = this.clipBtn = null;
     this.replayJump = null;
     this.ending = false;
     this.popup = null;
@@ -779,6 +784,16 @@ export class FieldScene extends Scene {
     onBack(this, () => (this.popup ? this.closePopup() : this.peek ? this.endPeek() : this.submenu ? this.cancelSubmenu() : this.confirmLeave()));
     button(this, 8, 8, '◀', () => this.confirmLeave(), { w: 56, h: 48, color: COLOR.subtle, align: 'center', size: 22 });
     this.turnPill = this.add.container(W / 2, 8);
+    this.clip = clipControl(this, {
+      layout: this.L,
+      caption: () => `${this.state.map.name} · ${this.state.turn.number}턴`,
+      body: () => this.photoWords(),
+      onChange: () => this.onClip(),
+      // 찍는 동안 차례 이름판 자리에 「그만 찍기」 단추
+      cover: (on) => this.turnPill.setVisible(!on),
+      toast: (msg) => this.toast(msg, 3200),
+      depth: 945,
+    });
     button(this, W - 96, 8, '☰ 메뉴', () => this.toggleMenu(), { w: 88, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
   }
 
@@ -1140,6 +1155,8 @@ export class FieldScene extends Scene {
     if (this.undoable()) acts.push({ label: '한 수 무르기', off: !this.canUndo(), run: () => this.undo() });
     if (this.net) acts.push({ label: '채팅', run: () => this.openChat() });
     acts.push({ label: '판 사진 찍기', run: () => this.takePhoto() });
+    const clip = this.clip;
+    if (clip) acts.push({ label: clip.on ? '영상 그만 찍기' : '판 영상 찍기', run: () => (clip.on ? clip.stop() : clip.start()) });
     acts.push({
       label: '도움말 다시 켜기',
       run: () => {
@@ -2283,6 +2300,12 @@ export class FieldScene extends Scene {
     const r = this.data0.replay;
     if (!r) return;
     this.replayTag?.destroy();
+    this.replayTag = null;
+    // 영상을 찍는 동안은 다시보기 단추를 모두 숨겨 판만 담음
+    if (this.clip?.on) {
+      this.dropSkip();
+      return this.drawReplayBar();
+    }
     const label = `▶ 다시보기 · ${this.replayAt}/${r.actions.length}`;
     this.replayTag = text(this, this.BOARD.x + 10, this.BOARD.y + 10, label, 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#8c2f24dd', padding: { x: 10, y: 6 } }).setDepth(930);
     if (!this.skipBtn && !this.skipReplay && this.replayAt < r.actions.length) {
@@ -2295,6 +2318,8 @@ export class FieldScene extends Scene {
         if (!this.busy) this.refresh();
       }, { w: 186, h: 48, size: 18, align: 'center', color: COLOR.subtle }).setDepth(930);
       this.reviewBtn = button(this, this.BOARD.x + this.BOARD.w - 304, this.BOARD.y + 8, '되짚기', () => this.openReview(), { w: 100, h: 48, size: 18, align: 'center', color: 0x1f5a6a }).setDepth(930);
+      const clip = this.clip;
+      if (clip) this.clipBtn = button(this, this.BOARD.x + this.BOARD.w - 412, this.BOARD.y + 8, '● 영상', () => clip.start(), { w: 100, h: 48, size: 18, align: 'center', color: 0xb23a48 }).setDepth(930);
     }
     if (this.replayAt >= r.actions.length) this.dropSkip();
     this.drawReplayBar();
@@ -2303,7 +2328,8 @@ export class FieldScene extends Scene {
   private dropSkip(): void {
     this.skipBtn?.destroy();
     this.reviewBtn?.destroy();
-    this.skipBtn = this.reviewBtn = null;
+    this.clipBtn?.destroy();
+    this.skipBtn = this.reviewBtn = this.clipBtn = null;
   }
 
   /** 다시보기 중이면 멈춤 (창을 여는 동안 판이 움직이지 않게) */
@@ -2352,7 +2378,7 @@ export class FieldScene extends Scene {
     const r = this.data0.replay;
     this.replayBar?.destroy();
     this.replayBar = null;
-    if (!r || this.skipReplay || this.replayAt >= r.actions.length) return;
+    if (!r || this.skipReplay || this.clip?.on || this.replayAt >= r.actions.length) return;
     const x = this.BOARD.x + 10;
     const y = this.BOARD.y + 58;
     const paused = this.replayPaused;
@@ -3011,12 +3037,27 @@ export class FieldScene extends Scene {
   }
 
   /** 결과 자랑하기: 결과 그림을 미리 보고 보내거나, 이 판 다시보기 주소를 글과 함께 보냄 */
+  /** 판 영상 찍기를 시작하거나 그만둠 [제안 2026-12-30]: 다시보기는 찍는 동안 단추를 숨기고, 멈춰 있었으면 이어서 보여 줌 */
+  private onClip(): void {
+    if (!this.data0.replay || this.gameOver) return;
+    // 그만 찍으면 영상을 보는 동안 놓치지 않게 다시보기도 멈춤
+    this.replayPaused = !this.clip?.on;
+    this.replayStepOnce = false;
+    this.drawReplayTag();
+    if (!this.busy) this.refresh();
+  }
+
+  /** 사진·영상과 함께 보내는 글 */
+  private photoWords(): string {
+    return `굴려라 기사단 · ${this.state.map.name} · ${this.state.turn.number}턴\nhttps://h0623-dev.github.io/dice-board-rpg/`;
+  }
+
   /** 판 사진 찍기 [제안 2026-12-29]: 지금 보이는 판을 단추 없이 담아 보내거나 저장 */
   private takePhoto(): void {
     const s = this.state;
     sfx.clack(this, 0.8);
     photoPanel(this, this.board, photoInfo(s, this.humans, new Date()), {
-      body: `굴려라 기사단 · ${s.map.name} · ${s.turn.number}턴\nhttps://h0623-dev.github.io/dice-board-rpg/`,
+      body: this.photoWords(),
       toast: (msg) => this.toast(msg, 3200),
       // 저장했다는 알림(950)보다는 뒤에
       depth: 945,
@@ -3125,6 +3166,7 @@ export class FieldScene extends Scene {
 
   private showGameOver(): void {
     if (this.gameOver) return;
+    this.clip?.endSoon();
     const s = this.state;
     const rows = gameResult(s);
     const cx = this.BOARD.x + this.BOARD.w / 2;

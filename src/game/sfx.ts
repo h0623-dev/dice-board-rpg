@@ -30,6 +30,12 @@ function out(ctx: AudioContext): AudioNode {
   return master;
 }
 
+/** 효과음이 모두 지나가는 마디 (판 영상에 소리를 담을 때). 소리를 못 내는 기기면 null */
+export function sfxOut(scene: Scene): AudioNode | null {
+  const ctx = (scene.sound as unknown as { context?: AudioContext }).context;
+  return ctx ? out(ctx) : null;
+}
+
 function context(scene: Scene): AudioContext | null {
   const ctx = (scene.sound as unknown as { context?: AudioContext }).context;
   if (!ctx || !sfx.enabled) return null;

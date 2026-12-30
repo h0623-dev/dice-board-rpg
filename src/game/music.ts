@@ -406,6 +406,9 @@ export function startMusic(game: Game): void {
   }, 120);
 }
 
+/** 배경 음악이 모두 지나가는 마디 (판 영상에 소리를 담을 때) */
+export const musicOut = (): AudioNode | null => bus;
+
 /** 미리 듣기·검사용: 곡 하나를 dest에 seconds초 동안 미리 놓음 (OfflineAudioContext로 소리 파일을 뽑을 때) */
 export function scheduleSong(c: BaseAudioContext, dest: AudioNode, track: Track, seconds: number): void {
   const out = c.createGain();

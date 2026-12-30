@@ -80,6 +80,19 @@ function toBlob(rt: GameObjects.RenderTexture): Promise<Blob> {
   });
 }
 
+interface SendOptions {
+  x: number;
+  y: number;
+  w: number;
+  what: '그림' | '사진' | '영상';
+  file: string;
+  body: string;
+  toast: (msg: string) => void;
+  say: (msg: string) => void;
+  ready: string;
+  onSent?: () => void;
+}
+
 /**
  * 「그림 보내기 ↗」(공유 창이 있을 때) 또는 「그림 저장」 단추. 파일이 다 만들어지면 눌리게 바뀜.
  * 보내기는 손을 뗄 때 (휴대폰 브라우저는 손을 뗄 때만 공유 창을 허용). what = 그림 · 사진
@@ -88,13 +101,18 @@ export function sendImageButton(
   scene: Scene,
   c: GameObjects.Container,
   rt: GameObjects.RenderTexture,
-  o: { x: number; y: number; w: number; what: '그림' | '사진'; file: string; body: string; toast: (msg: string) => void; say: (msg: string) => void; ready: string },
+  o: SendOptions,
 ): void {
+  sendFileButton(scene, c, toBlob(rt), o);
+}
+
+/** 다 만들어지면 눌리는 보내기 단추. 그림 · 사진 · 영상이 같이 씀 */
+export function sendFileButton(scene: Scene, c: GameObjects.Container, made: Promise<Blob>, o: SendOptions): void {
   const { what } = o;
   const opt = { w: o.w, h: 72, size: 21, align: 'center' as const };
   let btn = button(scene, o.x, o.y, `${what} 만드는 중…`, () => undefined, { ...opt, disabled: true });
   c.add(btn);
-  toBlob(rt)
+  made
     .then((blob) => {
       if (!c.active) return;
       const image = shareImage(blob, o.file, '굴려라 기사단', o.body);
@@ -105,6 +123,7 @@ export function sendImageButton(
       } else {
         btn = button(scene, o.x, o.y, image.how === 'share' ? `${what} 보내기 ↗` : `${what} 저장`, () => {
           void image.run().then((how) => {
+            if (how !== 'failed') o.onSent?.();
             if (how === 'saved') o.toast(`${what}을 저장했어요 (내려받은 파일)`);
             else if (how === 'failed') o.toast(`${what}을 보내지 못했어요`);
           });
