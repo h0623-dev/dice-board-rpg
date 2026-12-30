@@ -186,6 +186,22 @@ async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | stri
 /** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */
 const PUBLIC_SERVER = 'https://dice-board-rpg.steey.workers.dev';
 
+/** 서버까지 한 번 다녀오는 시간 (밀리초). 처음 한 번은 연결을 여는 시간이라 빼고 잼. 안 이어지면 null (휴대폰 점검) */
+export async function pingServer(): Promise<number | null | 'none'> {
+  const base = serverUrl();
+  if (!base) return 'none';
+  const once = async () => {
+    const t = performance.now();
+    const r = await fetch(`${base.replace(/\/$/, '')}/health`, { cache: 'no-store', signal: within(5000) });
+    return r.ok ? performance.now() - t : null;
+  };
+  try {
+    return (await once()) === null ? null : await once();
+  } catch {
+    return null;
+  }
+}
+
 /** 서버 주소: 이 기기에 적어 둔 주소 > 빌드 때 정한 주소 > 개발 서버면 이 컴퓨터, 아니면 공개 서버 */
 export function serverUrl(): string {
   try {

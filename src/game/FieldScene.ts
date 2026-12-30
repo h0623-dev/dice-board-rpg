@@ -133,8 +133,9 @@ import {
   forecastBattle,
   forecastCard,
 } from '../rules';
-import { assetId } from './assets';
+import { ASSET_URLS, assetId } from './assets';
 import { battleArtOf, fetchBattleArt } from './battleArt';
+import { PaceMeter, storePace } from './pace';
 import { abilityText } from './chessmanInfo';
 import { BATTLE_BOOST, BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
@@ -372,6 +373,9 @@ export class FieldScene extends Scene {
   private caster: Caster | null = null;
   private casterBox!: CasterBox;
   /** 이 맵의 지난 기록 (혼자 하는 판만, 온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
+  private pace = new PaceMeter();
+  /** 전투 그림을 받은 시간 (이미 있었으면 0, 아직이면 null) */
+  private artMs: number | null = null;
   private rival: BestRun | null = null;
   private rivalHome = false;
   /** 플레이어 번호 → 떠 있는 채팅 말풍선 */
@@ -556,7 +560,13 @@ export class FieldScene extends Scene {
     this.BOARD = this.L.board;
 
     // 이 판에 나오는 체스맨과 수문장의 전투 그림을 뒤에서 받음 (안 쓰는 앞 판 그림은 내림)
-    void fetchBattleArt(this, battleArtOf(config.players.flatMap((p) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper)), true);
+    this.timePace();
+    const asked = performance.now();
+    const art = battleArtOf(config.players.flatMap((p) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper));
+    const had = art.every((id) => !ASSET_URLS.has(id) || this.textures.exists(id));
+    this.artMs = had ? 0 : null;
+    const meter = this.pace;
+    void fetchBattleArt(this, art, true).then(() => !had && this.pace === meter && (this.artMs = performance.now() - asked));
     this.board = new BoardView(this, state.map, this.BOARD);
     this.board.shade = this.shadeSeat();
     this.board.onTileClick = (id) => {
@@ -678,7 +688,19 @@ export class FieldScene extends Scene {
   /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
   /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
   /** 진행 시간: 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만) */
+  /** 판 빠르기 재기 (설정 「휴대폰 점검」의 「지난 판」). 이 기기에만 적음 */
+  private timePace(): void {
+    const meter = (this.pace = new PaceMeter());
+    const back = () => meter.skip();
+    this.game.events.on('visible', back);
+    this.events.once('shutdown', () => {
+      this.game.events.off('visible', back);
+      storePace(meter.note(new Date().toISOString(), saverOn(), this.artMs));
+    });
+  }
+
   update(_time: number, delta: number): void {
+    this.pace.tick(performance.now());
     // 절전: 사람이 고르기를 기다릴 때와 판이 끝난 뒤에만 쉼
     if (this.state && !this.gameOver && !this.waitingForTouch()) stayAwake();
     if (!this.state || this.data0.replay || this.state.pending.kind === 'over') return;

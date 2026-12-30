@@ -50,6 +50,8 @@ function bestType(): string | null {
 
 /** 이 기기에서 영상을 찍을 수 있나 (앱의 웹뷰는 파일을 보내거나 저장할 길이 없어 뺌) */
 export const canClip = (): boolean => !inAndroidApp() && bestType() !== null;
+/** 찍으면 어떤 파일이 되나 (휴대폰 점검). 찍을 수 없으면 null */
+export const clipKind = (): 'mp4' | 'webm' | null => (!canClip() ? null : bestType()!.startsWith('video/mp4') ? 'mp4' : 'webm');
 
 export interface Clip {
   blob: Blob;

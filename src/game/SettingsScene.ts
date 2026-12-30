@@ -13,6 +13,8 @@ import { LOBBY_KEY } from './LobbyScene';
 import { SFX_VOLUMES, sfx } from './sfx';
 import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, storeTipsSeen } from './save';
 import { COLOR, button, fitText, text } from './theme';
+import { checkPanel } from './checkPanel';
+import { GAME_KEYS } from './storedKeys';
 import { BATTLE_ART_MB, canStoreArt, missingArt, storeArt } from './battleArt';
 import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
@@ -28,9 +30,6 @@ function when(at: number): string {
   const d = new Date(at);
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
-
-/** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-mymaps', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dbr-thumb', 'dbr-quiz', 'dbr-night', 'dbr-daily-wait', 'dbr-meets', 'dbr-year-seen', 'dbr-caster', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -197,6 +196,8 @@ export class SettingsScene extends Scene {
       row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 (24시간)', () => void this.sendMove());
       row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿈', () => this.askMove());
     }
+    // 휴대폰 점검 [제안 2026-12-30]
+    row('휴대폰 점검', '재 보기', '화면이 끊기는지, 어떤 기능이 되는지 5초 만에 확인', () => checkPanel(this, () => this.draw()));
     // 전투 그림 미리 받기 [제안 2026-12-30]: 평소에는 판에 나오는 체스맨 것만 받음 (battleArt.ts)
     if (canStoreArt()) {
       const a = this.art;
@@ -470,7 +471,7 @@ export class SettingsScene extends Scene {
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
     const box = this.add.rectangle(W / 2, H / 2, 600, 270, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-    const msg = text(this, W / 2, H / 2 - 70, '연대기·등유·가진 카드·다시보기·편성 저장까지\n이 기기의 기록을 모두 지울까요?\n되돌릴 수 없어요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
+    const msg = text(this, W / 2, H / 2 - 70, '연대기·등유·가진 카드·다시보기·편성·친구 목록까지\n이 기기의 기록을 모두 지울까요?\n되돌릴 수 없어요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(60);
     c.add(
       button(this, W / 2 - 280, H / 2 + 40, '모두 지우기', () => {
