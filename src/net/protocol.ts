@@ -59,6 +59,8 @@ export interface SeatView {
   host: boolean;
   /** 대표 칭호 이름 [제안] */
   badge?: string;
+  /** 소환사 명함 글 (숨겼거나 예전 버전이면 없음) [제안 2026-12-30] */
+  card?: string;
   /** 방을 열어 둔 채 다른 화면에 있음 [제안 2026-12-30] (예전 서버엔 없음) */
   busy?: Busy;
 }

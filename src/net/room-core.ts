@@ -35,6 +35,7 @@ import {
   type Seat,
   type Series,
   badgeName,
+  readNameCard,
 } from '../rules';
 import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type Busy, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
 
@@ -81,6 +82,8 @@ interface Member {
   lastChat: number;
   /** 대표 칭호 이름 */
   badge: string;
+  /** 소환사 명함 글 (바르지 않으면 빈 글) */
+  card: string;
   /** 방을 열어 둔 채 다른 화면에 있음 */
   busy?: Busy;
 }
@@ -138,10 +141,12 @@ export class RoomCore {
 
   // ─── 들어오고 나감 ─────────────────────────────────
 
-  join(client: string, rawName: string, password: string, badgeId = ''): void {
+  join(client: string, rawName: string, password: string, badgeId = '', cardCode = ''): void {
+    const card = readNameCard(cardCode) ? cardCode : '';
     const old = this.members.get(client);
     if (old) {
       old.badge = badgeName(badgeId);
+      old.card = card;
       old.connected = true;
       this.resume();
       if (old.seat === null && !this.game) this.takeSeat(old);
@@ -155,7 +160,7 @@ export class RoomCore {
     if (this.password && password !== this.password) return this.hooks.send(client, { t: 'denied', text: '비밀번호가 맞지 않습니다' });
     if (this.game && this.settings.noWatch) return this.hooks.send(client, { t: 'denied', text: '관전을 막은 방이라 판이 끝난 뒤에 들어갈 수 있습니다' });
     const name = this.uniqueName(cleanChat(rawName, NAME_MAX) || '손님');
-    const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0, badge: badgeName(badgeId) };
+    const m: Member = { client, name, seat: null, connected: true, synced: -1, leftAt: 0, lastChat: 0, badge: badgeName(badgeId), card };
     if (!this.game) {
       if (this.freeSeat() === null) return this.hooks.send(client, { t: 'denied', text: '자리가 다 찼습니다' });
       this.takeSeat(m);
@@ -566,6 +571,7 @@ export class RoomCore {
         you: s.client === client,
         host: !!s.client && s.client === this.host,
         ...(s.client && this.members.get(s.client)?.badge ? { badge: this.members.get(s.client)!.badge } : {}),
+        ...(s.client && this.members.get(s.client)?.card ? { card: this.members.get(s.client)!.card } : {}),
         ...(s.client && this.members.get(s.client)?.busy ? { busy: this.members.get(s.client)!.busy } : {}),
       })),
       phase: this.phase,

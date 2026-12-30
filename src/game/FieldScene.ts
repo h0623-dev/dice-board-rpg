@@ -70,6 +70,7 @@ import {
   goalValue,
   isMyMap,
   isWeekMap,
+  readNameCard,
   journeyStage,
   journeyStars,
   openStages,
@@ -139,6 +140,7 @@ import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
+import { theirCardPanel } from './nameCard';
 import { fieldMenuPanel, type FieldMenu, type MenuAct, type MenuSwitch } from './fieldMenu';
 import { LENS_NAMES, lensSide, nextLensSide, setLensSide } from './lens';
 import { portraitLayout, thumbLayout, type PortraitLayout, type Rect } from './layout';
@@ -1843,8 +1845,11 @@ export class FieldScene extends Scene {
     parts.push(seatBadge(this, 18, 22, 22, pid));
     parts.push(fitText(text(this, 48, 22, `${p.name}${this.humans.has(pid) && this.humans.size < s.players.length ? ' (나)' : ''} · 지금 ${rank}위`, 24, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 70));
     parts.push(text(this, 20, 52, `남은 ${playerDistance(s, pid)}칸 · 전투 승 ${p.battleWins} · 손패 ${p.hand.length}장`, 18, COLOR.gold, { fontStyle: 'bold' }));
+    // 온라인 상대의 명함 [제안 2026-12-30]
+    const seat = this.humans.has(pid) || this.data0.replay ? undefined : this.net?.view?.seats.find((x) => x.kind === 'human' && x.name === p.name);
+    const card = readNameCard(seat?.card);
     const eff = p.effects.map((e) => `${PLAYER_EFFECT_NAMES[e.type] ?? e.type} ${e.turns}턴`).join(', ');
-    parts.push(fitText(text(this, 20, 84, eff ? `걸린 효과: ${eff}` : '걸린 효과 없음', 17, COLOR.muted), w - 180));
+    parts.push(fitText(text(this, 20, 84, eff ? `걸린 효과: ${eff}` : '걸린 효과 없음', 17, COLOR.muted), w - (card ? 320 : 180)));
     const hand = mine ? (p.hand.length ? p.hand.map((id) => `「${itemName(id)}」`).join(' ') : '없음') : '상대 손패는 장 수만 보여요';
     parts.push(fitText(text(this, 20, 114, `손패: ${hand}`, 17, mine ? COLOR.ink : COLOR.muted), w - 40));
     const used = () => {
@@ -1852,6 +1857,13 @@ export class FieldScene extends Scene {
       this.showUsed(pid);
     };
     parts.push(button(this, w - 146, 48, '쓴 카드', () => this.time.delayedCall(0, used), { w: 130, h: 50, size: 18, align: 'center', color: COLOR.subtle }));
+    if (seat && card) {
+      const open = () => {
+        this.closePopup();
+        theirCardPanel(this, { name: seat.name, badge: seat.badge ?? '', card }, { toast: (msg) => this.toast(msg), depth: 720 });
+      };
+      parts.push(button(this, w - 286, 48, '명함', () => this.time.delayedCall(0, open), { w: 130, h: 50, size: 18, align: 'center', color: 0x1f5a6a }));
+    }
     if (habit) parts.push(fitText(text(this, 20, 144, `버릇: ${HABIT_NAMES[habit]} — ${this.data0.shadow ? '최근 판의 나를 닮았어요' : HABIT_NOTES[habit]}`, 17, COLOR.gold), w - 40));
     parts.push(text(this, 20, 150 + dy, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
     units.forEach((u, i) => {

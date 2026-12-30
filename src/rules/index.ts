@@ -41,5 +41,6 @@ export * from './reach';
 export * from './threat';
 export * from './bot-habit';
 export * from './style';
+export * from './name-card';
 export * from './forecast';
 export * from './outlook';

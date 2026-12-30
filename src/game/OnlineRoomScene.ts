@@ -19,6 +19,8 @@ import {
   formationCost,
   formationProblems,
   mapById,
+  readNameCard,
+  type NameCard,
   ownedIds,
   roomRule,
   unownedInFormation,
@@ -44,9 +46,10 @@ import { waitingAlone, warmGame } from './waitGame';
 import { loadFriends } from './friends';
 import { heard, loadMutes, talkers } from './mutes';
 import { mutePanel } from './talkPanel';
+import { myCardPanel, theirCardPanel } from './nameCard';
 import { textInput, type TextField } from './textInput';
 import { seatStrip } from './seatMark';
-import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
+import { COLOR, PLAYER_COLORS, button, fitText, onPress, text } from './theme';
 import { onBack } from './backKey';
 
 const BUSY_NAMES = { game: '봇과 두는 중', replay: '기록 보는 중' } as const;
@@ -69,6 +72,7 @@ export class OnlineRoomScene extends Scene {
   /** 사용자 지정 룰 카드 창 (열려 있으면 방 소식마다 새로 그림) */
   private cards: GameObjects.Container | null = null;
   private chatInput: TextField | null = null;
+  private nameCard: GameObjects.Container | null = null;
 
   constructor() {
     super('online-room');
@@ -84,6 +88,7 @@ export class OnlineRoomScene extends Scene {
     this.ongoing = old && resumeState(old) ? old : null;
     s.setBusy(null);
     this.cards = null;
+    this.nameCard = null;
     this.owned = ownedIds(loadSave());
     const { width: W, height: H } = this.scale;
     leather(this, 0, 0, W, H);
@@ -273,7 +278,15 @@ export class OnlineRoomScene extends Scene {
         return;
       }
       const tags = [seat.kind === 'bot' ? (v.settings.botLevel === 'habit' && seat.units.length ? `봇 · ${HABIT_NAMES[habitOfUnits(seat.units)]}` : '봇') : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : '', seat.connected && !seat.you && seat.busy ? BUSY_NAMES[seat.busy] : '', seat.kind === 'human' && !seat.you ? rivalRecord(save, seat.name) ?? '' : ''].filter(Boolean).join(' · ');
-      this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${seat.badge ? ` 「${seat.badge}」` : ''}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
+      // 소환사 명함 [제안 2026-12-30]: 이름 쪽을 누르면 그 사람 명함
+      const card = seat.kind === 'human' ? readNameCard(seat.card) : null;
+      const who = fitText(text(this, 40, y + 10, `${seat.name}${seat.badge ? ` 「${seat.badge}」` : ''}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380 - (card ? 62 : 0));
+      this.body.add(who);
+      if (card) {
+        this.body.add(text(this, 40 + who.displayWidth + 10, y + 12, '명함 ▸', 17, COLOR.gold, { fontStyle: 'bold' }));
+        const hit = this.add.rectangle(36, y, W - 376, rowH, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true });
+        this.body.add(onPress(hit, () => this.openCard(seat, card)));
+      }
       this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
       // 방장 화면에서 남의 자리는 오른쪽에 단추 둘이 있어 준비 표시를 단추 왼쪽으로 좁게
       const crowded = host && seat.kind === 'human' && !seat.you && v.phase === 'waiting' && seat.connected;
@@ -294,6 +307,13 @@ export class OnlineRoomScene extends Scene {
       if (team && (seat.you || (host && seat.kind === 'bot')))
         this.body.add(button(this, bx, y + 11, SIDE_NAMES[seat.side], () => this.session.send({ t: 'side', seat: i }), { w: 124, h: 48, size: 17, align: 'center', color: PLAYER_COLORS[seat.side] }));
     });
+  }
+
+  /** 명함 창. 내 자리면 바꿀 수 있는 내 명함 */
+  private openCard(seat: SeatView, card: NameCard): void {
+    if (this.nameCard?.active) return;
+    const toast = (msg: string) => this.toast(msg);
+    this.nameCard = seat.you ? myCardPanel(this, { toast }) : theirCardPanel(this, { name: seat.name, badge: seat.badge ?? '', card }, { toast, onChange: () => this.draw() });
   }
 
   private armed(seat: number, kind: 'kick' | 'host'): boolean {
@@ -478,7 +498,7 @@ export class OnlineRoomScene extends Scene {
 
   private toast(msg: string): void {
     const W = this.scale.width;
-    const t = fitText(text(this, W / 2, this.scale.height - 200, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(150), W - 40);
+    const t = fitText(text(this, W / 2, this.scale.height - 200, msg, 20, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120aee', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(1100), W - 40);
     this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 400, onComplete: () => t.destroy() });
   }
 }

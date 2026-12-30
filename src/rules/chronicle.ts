@@ -102,6 +102,9 @@ export interface ChronicleSave {
   gifts?: { week: string; sent: number };
   /** 찜한 카드 (불씨 보관소에서 파는 체스맨 id, 최대 MAX_WISH장) [제안 2026-12-17] */
   wish?: string[];
+  /** 명함의 한마디 (CARD_WORDS 번호, 없으면 0번) · 온라인 방에서 명함을 숨김 [제안 2026-12-30] */
+  words?: number;
+  cardHidden?: true;
 }
 
 /** 온라인 상대 전적: 내가 그 사람보다 앞 순위로 끝낸 판이 「이김」 */
@@ -201,6 +204,8 @@ export function parseSave(raw: string | null): ChronicleSave {
       ...(parseStyleLog(v.style) ? { style: parseStyleLog(v.style)! } : {}),
       ...(parseRivals(v.rivals) ? { rivals: parseRivals(v.rivals)! } : {}),
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
+      ...(num(v.words) > 0 && num(v.words) < 100 ? { words: num(v.words) } : {}),
+      ...(v.cardHidden === true ? { cardHidden: true as const } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {

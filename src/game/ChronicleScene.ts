@@ -16,6 +16,7 @@ import { diceLine, dicePanel } from './dicePanel';
 import { styleLine, stylePanel } from './stylePanel';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
+import { myCardPanel, nameCardLine } from './nameCard';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
 import { assetId } from './assets';
@@ -124,6 +125,11 @@ export class ChronicleScene extends Scene {
     add(button(this, 16, y, bondLine(), () => {
       if (!this.dragMoved && !this.panel?.active) this.panel = bondPanel(this, () => this.scene.restart({ scroll: this.scrollY }));
     }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
+    y += 68;
+    // 소환사 명함 [제안 2026-12-30]
+    add(button(this, 16, y, nameCardLine(), () => {
+      if (!this.dragMoved && !this.panel?.active) this.panel = myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: () => this.scene.restart({ scroll: this.scrollY }) });
+    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x1f5a6a }));
     y += 68;
     // 내 버릇 · 내 그림자 [제안 2026-12-30]
     add(button(this, 16, y, styleLine(), () => {
@@ -507,7 +513,7 @@ export class ChronicleScene extends Scene {
   /** 화면 아래 잠깐 뜨는 알림 */
   private toast(msg: string): void {
     const { width: W, height: H } = this.scale;
-    const t = fitText(text(this, W / 2, H - 90, msg, 18, COLOR.ink, { backgroundColor: '#1a1410', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(50), W - 40);
+    const t = fitText(text(this, W / 2, H - 90, msg, 18, COLOR.ink, { backgroundColor: '#1a1410', padding: { x: 14, y: 10 } }).setOrigin(0.5).setDepth(1100), W - 40);
     this.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 400, onComplete: () => t.destroy() });
   }
 }

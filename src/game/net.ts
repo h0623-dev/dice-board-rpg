@@ -1,6 +1,6 @@
 // 온라인 대전 연결 (브라우저 쪽). 장면이 바뀌어도 연결과 받은 내용이 남도록 장면 밖에 둠.
 import { checkTransfer, type TransferData } from '../net/transfer';
-import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord, type UnitConfig } from '../rules';
+import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, nameCardCode, nameCardOf, parseSave, type Action, type GameState, type ReplayRecord, type UnitConfig } from '../rules';
 import { readFormationCode } from '../net/formation-code';
 import { notify } from './notify';
 import { newcomers } from './waitGame';
@@ -204,6 +204,16 @@ function myBadge(): string {
   try {
     const save = parseSave(localStorage.getItem('dbr-chronicle'));
     return currentBadge(save, STORY_MAPS.map((m) => m.id)) ? (save.badge ?? '') : '';
+  } catch {
+    return '';
+  }
+}
+
+/** 온라인 방에 보여 줄 내 명함 (숨겼으면 빈 글) [제안 2026-12-30] */
+function myCard(): string {
+  try {
+    const save = parseSave(localStorage.getItem('dbr-chronicle'));
+    return save.cardHidden ? '' : nameCardCode(nameCardOf(save, STORY_MAPS.map((m) => m.id)));
   } catch {
     return '';
   }
@@ -448,7 +458,7 @@ export class RoomSession {
     readonly password = '',
   ) {
     this.link = new Link(
-      `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password, badge: myBadge() })}`,
+      `${wsBase()}/room/${roomId}?${query({ client: clientId(), name, pw: password, badge: myBadge(), card: myCard() })}`,
       (m) => this.receive(m),
       (s, why) => {
         if (s === 'open') this.chat = []; // 다시 붙으면 서버가 채팅을 처음부터 다시 보냄
