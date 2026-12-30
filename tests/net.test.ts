@@ -54,6 +54,28 @@ describe('온라인 대기방', () => {
     expect(h.last('a', 'chat')!.line.text).toContain('보람');
   });
 
+  it('방장이 내 맵을 고르면 모두에게 같은 맵이 가고, 이름의 욕설은 가림. 틀린 번호는 거절', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    const settings = h.last('a', 'room')!.room.settings;
+    const pick = (mapId: string) => h.room.message('a', { t: 'settings', settings: { ...settings, mapId } });
+    pick('my.ring-woods.03p.감옥 숲');
+    expect(h.last('b', 'room')!.room.settings.mapId).toBe('my.ring-woods.03p.감옥 숲');
+    expect(h.room.summary().mapName).toBe('감옥 숲');
+    pick('my.ring-woods.zzz.엉뚱');
+    expect(h.last('a', 'error')).toBeTruthy();
+    expect(h.last('b', 'room')!.room.settings.mapId).toBe('my.ring-woods.03p.감옥 숲');
+    pick('my.ring-woods.03p.시발 숲');
+    expect(h.room.summary().mapName).not.toContain('시발');
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: autoFormation(new Rng(3), null) });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    const map = clientState(h, 'b').state.map;
+    expect(map.tiles.find((t) => t.id === 'c03')!.kind).toBe('jail');
+    expect(map.id).toBe(h.last('b', 'room')!.room.settings.mapId);
+  });
+
   it('방장만 내보낼 수 있고, 내보낸 사람은 다시 못 들어옴', () => {
     const h = harness();
     h.room.join('a', '아린', '');

@@ -1,15 +1,16 @@
 // 맵 미리보기 창 [제안 2026-12-17]: 대기방·온라인 방에서 고른 맵의 길 모양과 수치
 import type { Scene } from 'phaser';
-import { keeper, mapOverview, type MapDef } from '../rules';
-import { COLOR, button, fitText, text } from './theme';
+import { keeper, mapOverview, readMyMap, type MapDef } from '../rules';
+import { COLOR, TILE_STYLE, button, fitText, text } from './theme';
 
 /** 길 모양 + 출발·도착·갈림길·수문장·관문 표시 + 칸 수·수문장 이름·기본 등유. 바깥이나 닫기를 누르면 닫힘 */
-export function mapPreview(scene: Scene, map: MapDef, mine?: string): void {
+export function mapPreview(scene: Scene, map: MapDef, mine?: string, act?: { label: string; run: () => void }): void {
   const { width: W, height: H } = scene.scale;
   const st = mapOverview(map);
   const bw = W - 40;
   const gh = 420;
-  const bh = gh + 330;
+  const own = readMyMap(map.id);
+  const bh = gh + (own ? 390 : 330);
   const top = (H - bh) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
   const box = scene.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
@@ -47,6 +48,7 @@ export function mapPreview(scene: Scene, map: MapDef, mine?: string): void {
     else if (keeperTiles.has(t.id)) g.fillStyle(0xd04a3a, 1).fillCircle(p.x, p.y, 9);
     else if (t.warpTo) g.fillStyle(0x5fd3c8, 1).fillCircle(p.x, p.y, 7);
     else if (t.next.length > 1) g.fillStyle(0xffffff, 1).fillCircle(p.x, p.y, 7);
+    else if (own && t.kind !== 'empty') g.fillStyle(TILE_STYLE[t.kind].color, 1).fillCircle(p.x, p.y, 7);
     else g.fillStyle(0xb8a888, 1).fillCircle(p.x, p.y, 4);
   }
   // 표시 설명
@@ -64,11 +66,14 @@ export function mapPreview(scene: Scene, map: MapDef, mine?: string): void {
     `도착까지 가장 짧게 ${st.shortest}칸 · 칸 ${st.tiles}개`,
     `도착 칸 ${st.goals}개 · 갈림길 ${st.forks}곳 · 관문 ${st.gates}개`,
     `수문장 ${st.keepers}${keepers.length ? ` (${keepers.join(', ')})` : ''}`,
-    `기본 등유 ${map.baseGp}`,
+    ...(own ? [`${own.base.name}에서 ${Object.keys(own.edits).length}칸 바꾼 내 맵`, '내 맵 판은 등유·전적·칭호에 들어가지 않아요'] : [`기본 등유 ${map.baseGp}`]),
     ...(mine ? [mine] : []),
   ];
   c.add(text(scene, 44, ly + 30, lines.join('\n'), 19, COLOR.ink, { lineSpacing: 8, wordWrap: { width: bw - 48, useAdvancedWrap: true } }));
   const close = () => c.destroy();
-  c.add(button(scene, W / 2 - 100, top + bh - 66, '닫기', close, { w: 200, h: 52, size: 20, align: 'center' }));
+  if (act) {
+    c.add(button(scene, W / 2 - 230, top + bh - 66, act.label, () => (close(), act.run()), { w: 270, h: 52, size: 20, align: 'center' }));
+    c.add(button(scene, W / 2 + 50, top + bh - 66, '닫기', close, { w: 180, h: 52, size: 20, align: 'center', color: COLOR.subtle }));
+  } else c.add(button(scene, W / 2 - 100, top + bh - 66, '닫기', close, { w: 200, h: 52, size: 20, align: 'center' }));
   shade.on('pointerdown', close);
 }

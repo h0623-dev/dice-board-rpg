@@ -59,6 +59,7 @@ export function withoutInvite(search: string): string {
   q.delete('watch');
   q.delete('duel');
   q.delete('team');
+  q.delete('map');
   const s = q.toString();
   return s ? `?${s}` : '';
 }

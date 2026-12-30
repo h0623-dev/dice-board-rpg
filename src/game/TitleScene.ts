@@ -3,11 +3,11 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
+import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, mapById, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { COLOR, FONT, button, fitText, text } from './theme';
-import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
+import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeMap, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
 import { duelRecord, sentScore, type DuelScore } from './challenge';
 import { duelPanel } from './challengePanel';
@@ -154,8 +154,8 @@ export class TitleScene extends Scene {
       ongoing = null;
     }
     if (ongoing) {
-      const map = MAPS.find((mm) => mm.id === ongoing.record.mapId);
-      button(this, 100, by - 160, `↻ 하다 만 판 이어 하기 · ${map?.name ?? ''}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
+      const map = mapById(ongoing.record.mapId);
+      button(this, 100, by - 160, `↻ 하다 만 판 이어 하기 · ${map.name}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
         w: 520,
         h: 64,
         size: 21,
@@ -213,8 +213,10 @@ export class TitleScene extends Scene {
       });
     // 편성 주소(?team=…)로 열었으면 받은 편성을 보여 줌 [제안 2026-12-28] (서버 없이도 됨)
     const team = takeTeam();
-    if (team === 'bad') {
-      const note = text(this, width / 2, height - 40, '편성 주소가 잘못됐어요. 다시 받아 주세요', 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5, 1).setDepth(60);
+    const sentMap = takeMap();
+    if (sentMap && sentMap !== 'bad') this.afterAssets(() => this.scene.start('maps', { add: sentMap }));
+    if (team === 'bad' || sentMap === 'bad') {
+      const note = text(this, width / 2, height - 40, `${team === 'bad' ? '편성' : '맵'} 주소가 잘못됐어요. 다시 받아 주세요`, 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5, 1).setDepth(60);
       this.time.delayedCall(4000, () => note.destroy());
     } else if (team) {
       // 그림을 받는 동안 덮은 화면을 걷으려고 처음 화면을 새로 그린 뒤 창을 엶

@@ -19,6 +19,9 @@ import {
   createGame,
   formationProblems,
   mapById,
+  MY_MAP_NAME_MAX,
+  myMapId,
+  readMyMap,
   parseLobbyState,
   parseUnits,
   roomConfig,
@@ -297,6 +300,9 @@ export class RoomCore {
           const need = MODE_SIZE[room.mode];
           if (this.seats.some((s, i) => s.kind === 'human' && i >= need)) return err(`${MODE_NAMES[room.mode]}은 앞 ${need}자리만 씁니다. 뒷자리 사람이 있어 바꿀 수 없습니다`);
         }
+        // 내 맵: 이름은 대기실에도 보이므로 채팅처럼 욕설을 가림 [제안 2026-12-30]
+        const own = readMyMap(room.mapId);
+        if (own) room.mapId = myMapId(own.base, own.edits, cleanChat(own.name, MY_MAP_NAME_MAX));
         const modeChanged = room.mode !== this.settings.mode;
         this.series = null; // 설정이 바뀌면 연전은 처음부터
         this.settings = room;

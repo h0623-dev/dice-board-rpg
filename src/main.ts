@@ -9,6 +9,7 @@ import { PrologueScene } from './game/PrologueScene';
 import { JourneyScene } from './game/JourneyScene';
 import { LensScene } from './game/LensScene';
 import { LobbyScene } from './game/LobbyScene';
+import { MapScene } from './game/MapScene';
 import { OnlineLobbyScene } from './game/OnlineLobbyScene';
 import { OnlineRoomScene } from './game/OnlineRoomScene';
 import { NewsScene } from './game/NewsScene';
@@ -42,7 +43,7 @@ const game = new Game({
   scale: { mode: Scale.FIT, autoCenter: Scale.CENTER_BOTH },
   // 휴대폰 자판을 받는 보이지 않는 입력 칸을 게임 위에 겹칠 수 있게 (textInput.ts). 화면에 보이는 것은 모두 Phaser로 그림
   dom: { createContainer: true },
-  scene: [BootScene, TitleScene, LobbyScene, FieldScene, CollectionScene, ChronicleScene, QuizScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene, PrivacyScene, JourneyScene, LensScene, RotateScene],
+  scene: [BootScene, TitleScene, LobbyScene, MapScene, FieldScene, CollectionScene, ChronicleScene, QuizScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene, PrivacyScene, JourneyScene, LensScene, RotateScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
 });

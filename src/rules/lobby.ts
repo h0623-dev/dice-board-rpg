@@ -2,6 +2,7 @@ import { summonCost, withinCap } from './cost';
 import { CHESSMEN, chessman } from './data/chessmen';
 import { ITEM_IDS, MANNER_BANNED, MAX_HAND, START_HAND } from './data/items';
 import { MAPS, mapById } from './data/maps';
+import { myMap } from './mymap';
 import type { GameConfig, UnitConfig } from './game/setup';
 import { MAX_PLAYERS, MIN_PLAYERS } from './game/setup';
 import { BOT_LEVELS, type BotLevel } from './game/bot';
@@ -283,10 +284,10 @@ export function parseLobbyState(raw: string | null, seed: number): { room: RoomS
     const v = JSON.parse(raw) as { room?: Partial<RoomSettings>; seats?: Partial<Seat>[] };
     const r = v?.room;
     if (!r || !Array.isArray(v.seats) || v.seats.length !== SEAT_NAMES.length) return null;
-    if (!MAPS.some((m) => m.id === r.mapId) || !RULE_ORDER.includes(r.rule as RulePreset) || !MODE_ORDER.includes(r.mode as MatchMode)) return null;
+    if (typeof r.mapId !== 'string' || !(MAPS.some((m) => m.id === r.mapId) || myMap(r.mapId)) || !RULE_ORDER.includes(r.rule as RulePreset) || !MODE_ORDER.includes(r.mode as MatchMode)) return null;
     const rng = new Rng(seed);
     const room: RoomSettings = {
-      mapId: r.mapId!,
+      mapId: r.mapId,
       summonCap: SUMMON_CAPS.includes(r.summonCap ?? null) ? (r.summonCap ?? null) : null,
       rule: r.rule as RulePreset,
       mode: r.mode as MatchMode,

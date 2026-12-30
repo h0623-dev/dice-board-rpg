@@ -37,6 +37,7 @@ import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import type { FieldData } from './FieldScene';
 import { shareText } from './device';
+import { loadMyMaps } from './myMaps';
 import { ONLINE_UNITS_KEY, RoomSession, online, roomInviteUrl } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadOngoing, loadSave } from './save';
@@ -206,7 +207,7 @@ export class OnlineRoomScene extends Scene {
       [
         `맵 · ${r.randomMap ? '무작위' : mapById(r.mapId).name}`,
         () => {
-          const next = cycle<string | null>([...MAPS.map((m) => m.id), null], r.randomMap ? null : r.mapId);
+          const next = cycle<string | null>([...MAPS.map((m) => m.id), ...loadMyMaps(), null], r.randomMap ? null : r.mapId);
           set(next === null ? { randomMap: true } : { randomMap: false, mapId: next });
         },
       ],

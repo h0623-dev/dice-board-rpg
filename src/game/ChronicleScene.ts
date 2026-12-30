@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
 import { calm } from './calm';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
@@ -399,7 +399,7 @@ export class ChronicleScene extends Scene {
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - (findReplay(this.replays, e.at) ? 176 : 64)));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 450 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${ownGame(e) ? '내 맵 판 (등유 없음)' : e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 450 : W - 64));
     // 연대기 글귀 줄을 누르면 판 이야기 [제안 2026-12-29]
     if (rec) {
       this.list.add(text(this, W - 32, y + 58, '이야기 ▶', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
@@ -434,7 +434,7 @@ export class ChronicleScene extends Scene {
     this.list.add(this.add.rectangle(16, y, W - 32, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.goldN));
     const d = new Date(r.at);
     const when = Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const map = MAPS.find((m) => m.id === r.mapId)?.name ?? '';
+    const map = mapById(r.mapId).name;
     this.list.add(fitText(text(this, 32, y + 28, `${when} · ${map}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 330));
     this.list.add(fitText(text(this, 32, y + 64, r.players.map((p) => p.name).join(' · '), 18, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
     this.list.add(this.keepButton(r, W - 296, y + 24));

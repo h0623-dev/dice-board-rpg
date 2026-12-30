@@ -43,6 +43,7 @@ import {
   ROUND_LIMIT,
   packReplay,
   answerPuzzle,
+  ownGame,
   practiceAt,
   practiceLead,
   practiceLine,
@@ -67,6 +68,7 @@ import {
   goalProgress,
   goalTexts,
   goalValue,
+  isMyMap,
   journeyStage,
   journeyStars,
   openStages,
@@ -737,7 +739,7 @@ export class FieldScene extends Scene {
     let run: string | null = null;
     try {
       const mine = this.humans.size === 1 ? runOf(this.config, this.actions, this.data0.humans[0]) : null;
-      if (mine) {
+      if (mine && !ownGame(entry)) {
         const r = addRun(before.runs, entry.mapId, mine, bestRun(before, loadReplays(), entry.mapId) ?? undefined);
         after = { ...after, runs: r.log };
         if (r.saved) run = `★ 지난 기록보다 ${r.saved}차례 빨랐어요 · 내 차례 ${mine.path.length}번 만에 도착`;
@@ -3124,6 +3126,7 @@ export class FieldScene extends Scene {
     // 판 끝 알림과 겹치지 않게
     if (stage) this.puzzleTag?.setVisible(false);
     const lesson = !!practice?.lesson;
+    const own = isMyMap(s.map.id);
     const was = practice && !lesson ? replayRanks(practice.record) : null;
     const duel = practice?.duel;
     const [sent, mineNow] = duel ? [sentScore(practice.record, duel.seat), duelScore(s, duel.seat)] : [null, null];
@@ -3132,10 +3135,10 @@ export class FieldScene extends Scene {
     const [left, top] = [-bw / 2, -boxH / 2];
     const parts: GameObjects.GameObject[] = [this.add.rectangle(0, 0, bw, boxH, 0x24170e, 0.97).setStrokeStyle(3, COLOR.goldN).setInteractive()];
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
-    const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
+    const title = s.forfeit ? (own ? '시간 초과' : '시간 초과 — 등유 몰수') : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
     // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
     parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * 250));
-    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
+    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : own ? '내 맵' : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
     const hy = top + 116;
@@ -3143,7 +3146,7 @@ export class FieldScene extends Scene {
     parts.push(text(this, col.name, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
     parts.push(text(this, col.dist, hy, '남은 거리', 17, COLOR.muted).setOrigin(0.5));
     parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
-    parts.push(text(this, col.gp, hy, was ? '그때' : lesson ? '' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
+    parts.push(text(this, col.gp, hy, was ? '그때' : lesson || own ? '' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
     parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
     // 온라인: 다른 사람 줄에 친구 단추 (☆ 넣기 / ★ 빼기) [제안]
     const otherHumans = new Set(this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? []);
@@ -3160,10 +3163,10 @@ export class FieldScene extends Scene {
       if (other) friendBtns.push([y, r.name]);
       parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
-      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : lesson ? '' : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : lesson || own ? '' : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));
@@ -3181,7 +3184,7 @@ export class FieldScene extends Scene {
     // 원정길: 이 판에서 얻은 별 (등유 셈 자리에)
     const goals = stage ? goalTexts(stage).map((t, k) => `${((got?.trail?.stars ?? 0) >> k) & 1 ? '★' : '☆'} ${t}`).join('   ') : '';
     if (stage) parts.push(fitText(text(this, 0, boxH / 2 - 98, goals, 18, got?.trail?.stars ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32));
-    else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
+    else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : own ? '내 맵 판이라 등유·전적·칭호에는 들어가지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     this.championPose(rows[0]?.player, boxH);
     // 봇의 한마디: 결과 창 아래 빈자리에 (좁으면 생략)

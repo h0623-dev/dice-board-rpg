@@ -9,6 +9,7 @@ export const TRANSFER_KEYS = [
   'dbr-replays',
   'dbr-formations',
   'dbr-lobby',
+  'dbr-mymaps',
   'dbr-friends',
   'dbr-tips',
   'dbr-speed',

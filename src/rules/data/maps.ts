@@ -1,6 +1,7 @@
 import type { MapDef } from '../map';
 import { CRIMSON_ARENA, GRAND_MARCH, MIRROR_GARDEN, SPIRAL_FORT } from './maps-more';
 import { THREE_BEACONS } from './maps-beacons';
+import { myMap } from '../mymap';
 import { arcPts, chain, linePts, onRing, round2, seq, t, type Pt } from './mapkit';
 
 /**
@@ -147,8 +148,9 @@ export const MAPS: readonly MapDef[] = [RING_WOODS, GATE_CORRIDOR, SPIRAL_FORT, 
 /** 본편 6장 맵 (칭호 「여섯 땅의 정복자」는 이 여섯 맵 기준) */
 export const STORY_MAPS: readonly MapDef[] = MAPS.slice(0, 6);
 
+/** 맵 번호 → 맵. 내 맵 번호(mymap.ts)도 됨 */
 export function mapById(id: string): MapDef {
-  const m = MAPS.find((x) => x.id === id);
+  const m = MAPS.find((x) => x.id === id) ?? myMap(id);
   if (!m) throw new Error(`없는 맵: ${id}`);
   return m;
 }

@@ -61,6 +61,7 @@ import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from
 import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
 import { ONLINE_UNITS_KEY } from './net';
+import { loadMyMaps } from './myMaps';
 import { LOBBY_KEY } from './myTeam';
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { drawSeatShape, seatStrip } from './seatMark';
@@ -69,7 +70,7 @@ import { onBack } from './backKey';
 
 export { LOBBY_KEY };
 
-interface LobbyState {
+export interface LobbyState {
   room: RoomSettings;
   seats: Seat[];
 }
@@ -137,13 +138,21 @@ export class LobbyScene extends Scene {
     super('lobby');
   }
 
-  create(data?: { editFor?: EditFor }): void {
+  create(data?: { editFor?: EditFor; useMap?: string }): void {
     // 온라인 대기방에서 편성만 하러 왔으면: 내 자리 하나만 두고 편성 창을 바로 엶
     this.editOnly = data?.editFor ?? null;
     const saved = this.editOnly ? undefined : ((this.registry.get(LOBBY_KEY) as LobbyState | undefined) ?? loadLobby(Date.now() % 1_000_000_000) ?? undefined);
     this.st = this.editOnly
       ? { room: { ...DEFAULT_ROOM, ...this.editOnly.settings, summonCap: this.editOnly.cap }, seats: [{ kind: 'human', name: this.editOnly.name, units: structuredClone(this.editOnly.units), side: 0 }] }
       : (saved ?? { room: { ...DEFAULT_ROOM }, seats: defaultSeats(Date.now() % 1_000_000_000) });
+    // 내 맵 화면에서 「이 맵으로」
+    if (data?.useMap) {
+      this.st.room.mapId = data.useMap;
+      delete this.st.room.randomMap;
+      // 장면에 넘긴 값은 다음에 들어올 때도 남아 있으므로 한 번 쓰고 지움
+      delete data.useMap;
+      this.save();
+    }
     // 첫 자리 = 소환사 (프롤로그에서 적은 이름)
     const me = loadSave().name;
     if (me && !saved) this.st.seats[0].name = me;
@@ -217,12 +226,14 @@ export class LobbyScene extends Scene {
       const mapRow = i === 1 && !room.randomMap;
       // 봇 실력 줄 오른쪽에 연전 판 수 [제안]
       const seriesRow = i === 5;
-      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split || seriesRow ? W - 254 : mapRow ? W - 174 : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
+      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split || seriesRow ? W - 254 : i === 1 ? W - 24 - 108 - (mapRow ? 118 : 0) : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
       if (seriesRow) {
         const n = room.series ?? 1;
         c.add(button(this, W - 232, 102 + i * 60, n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`, () => this.cycleSeries(), { w: 220, h: 52, size: 19, align: 'center', color: n === 1 ? COLOR.subtle : 0x6a4a18 }));
       }
-      if (mapRow) c.add(button(this, W - 152, 102 + i * 60, '미리보기', () => mapPreview(this, map), { w: 140, h: 52, size: 19, align: 'center' }));
+      if (mapRow) c.add(button(this, W - 230, 102 + i * 60, '미리보기', () => mapPreview(this, map), { w: 110, h: 52, size: 18, align: 'center' }));
+      // 내 맵 만들기 [제안 2026-12-30]
+      if (i === 1) c.add(button(this, W - 112, 102 + i * 60, '내 맵', () => this.scene.start('maps'), { w: 100, h: 52, size: 18, align: 'center', color: 0x1f5a6a }));
       if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
     });
     c.add(fitText(text(this, 18, 522, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
@@ -287,14 +298,15 @@ export class LobbyScene extends Scene {
   }
 
   private cycleMap(): void {
-    // 맵 1 → … → 맵 6 → 무작위 → 맵 1
+    // 맵 1 → … → 맵 7 → 내 맵들 → 무작위 → 맵 1
     const room = this.st.room;
-    const i = MAPS.findIndex((m) => m.id === room.mapId);
+    const maps = [...MAPS.map((m) => m.id), ...loadMyMaps()];
+    const i = maps.indexOf(room.mapId);
     if (room.randomMap) {
       room.randomMap = false;
       room.mapId = MAPS[0].id;
-    } else if (i === MAPS.length - 1) room.randomMap = true;
-    else room.mapId = MAPS[i + 1].id;
+    } else if (i === maps.length - 1) room.randomMap = true;
+    else room.mapId = maps[i + 1];
     this.changed();
   }
 

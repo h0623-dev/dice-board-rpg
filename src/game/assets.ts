@@ -1,6 +1,6 @@
 import type { Loader } from 'phaser';
 import manifest from '../../art/manifest.json';
-import type { TileKind } from '../rules';
+import { baseMapId, type TileKind } from '../rules';
 
 /**
  * art/manifest.json의 id로 그림을 찾는다.
@@ -38,7 +38,8 @@ export const assetId = {
   item: (item: string) => `item-card-${item}`,
   /** 관문 3색은 흰 소용돌이 하나에 색을 입혀 쓰고, 질주 +3·+4는 같은 아이콘에 숫자만 얹음 (manifest 메모) */
   tile: (kind: TileKind) => (kind.startsWith('gate-') ? 'tile-icon-warp' : kind === 'dash3' || kind === 'dash4' ? 'tile-icon-dash' : `tile-icon-${kind}`),
-  map: (map: string) => `map-bg-${map}`,
+  /** 내 맵은 바탕 맵의 지형 그림 */
+  map: (map: string) => `map-bg-${baseMapId(map)}`,
   keyArt: 'title-keyart',
 };
 

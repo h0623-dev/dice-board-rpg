@@ -5,6 +5,7 @@ import { JOURNEY } from './data/journey';
 import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { parseRuns, type RunLog } from './runs';
 import { parseStyleLog, type StyleLog } from './style';
+import { isMyMap } from './mymap';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
 import { gameResult } from './game/result';
@@ -145,6 +146,25 @@ export function withOrder(save: ChronicleSave, order: number | null): ChronicleS
 }
 
 export const MAX_ENTRIES = 50;
+/** 그 밖에 내 맵 판은 최근 몇 판만 (다른 판 기록을 밀어내지 않게 따로 셈) [제안 2026-12-30] */
+export const MAX_OWN_ENTRIES = 10;
+
+/** 내 맵 판인가: 마음대로 만든 맵이라 기록에는 남지만 등유·전적·칭호 셈에는 들어가지 않음 [제안 2026-12-30] */
+export function ownGame(e: ChronicleEntry): boolean {
+  return isMyMap(e.mapId);
+}
+
+/** 셈에 들어가는 판만 (내 맵 판 빼고) */
+export function counted(save: ChronicleSave): ChronicleEntry[] {
+  return save.entries.filter((e) => !ownGame(e));
+}
+
+/** 최근 판부터 정해진 수만 남김 */
+function trimEntries(entries: readonly ChronicleEntry[]): ChronicleEntry[] {
+  let own = 0;
+  let rest = 0;
+  return entries.filter((e) => (ownGame(e) ? ++own <= MAX_OWN_ENTRIES : ++rest <= MAX_ENTRIES));
+}
 
 export function emptySave(): ChronicleSave {
   return { version: 1, oil: 0, entries: [], seenChapters: [], games: 0, wins: 0, name: '', prologueSeen: false, order: null, chessmen: {}, daily: null, cards: starterCards(), market: null };
@@ -161,7 +181,7 @@ export function parseSave(raw: string | null): ChronicleSave {
     return {
       version: 1,
       oil: num(v.oil),
-      entries: Array.isArray(v.entries) ? v.entries.filter((e) => e && typeof e.mapId === 'string' && Array.isArray(e.rows)).slice(0, MAX_ENTRIES) : [],
+      entries: Array.isArray(v.entries) ? trimEntries(v.entries.filter((e) => e && typeof e.mapId === 'string' && Array.isArray(e.rows))) : [],
       seenChapters: Array.isArray(v.seenChapters) ? v.seenChapters.filter((x): x is string => typeof x === 'string') : [],
       games: num(v.games),
       wins: num(v.wins),
@@ -231,7 +251,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
   }));
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
   const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
-  const oil = short ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
+  const oil = short || isMyMap(s.map.id) ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);
   return { at, mapId: s.map.id, mapName: s.map.name, turns: s.turn.number, team, rows, oil, chessmen, ...(short ? { short: true } : {}), ...(s.forfeit ? { forfeit: true } : {}), ...(online ? { online: true } : {}), ...(names.length ? { rivals: names } : {}), ...(!online && (bot === 'easy' || bot === 'hard') && humans.length < s.players.length ? { bot } : {}) };
@@ -239,7 +259,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
 
 /** 최근 기록의 주사위 운 평균 (운이 적힌 판만). 없으면 null [제안 2026-12-17] */
 export function luckAverage(save: ChronicleSave): { avg: number; games: number } | null {
-  const list = save.entries.map((e) => e.luck).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
+  const list = counted(save).map((e) => e.luck).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100);
   if (!list.length) return null;
   return { avg: Math.round(list.reduce((a, b) => a + b, 0) / list.length), games: list.length };
 }
@@ -255,7 +275,7 @@ export interface TrendPoint {
 
 /** 최근 n판 순위 흐름 (오래된 판부터) [제안 2026-12-17] */
 export function rankTrend(save: ChronicleSave, n = 20): TrendPoint[] {
-  return save.entries
+  return counted(save)
     .slice(0, n)
     .filter((e) => e.rows.some((r) => r.human))
     .map((e) => {
@@ -284,10 +304,12 @@ export function humanWon(e: ChronicleEntry): boolean {
 /** 판을 기록에 더함 (원래 기록은 그대로 두고 새 기록을 돌려줌). 사람이 없는 구경 판은 기록하지 않음 */
 export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
   if (!e.rows.some((r) => r.human)) return save;
+  const entries = trimEntries([e, ...save.entries]);
+  if (ownGame(e)) return { ...save, entries };
   return {
     ...save,
     oil: save.oil + e.oil,
-    entries: [e, ...save.entries].slice(0, MAX_ENTRIES),
+    entries,
     games: save.games + 1,
     wins: save.wins + (humanWon(e) ? 1 : 0),
     chessmen: addStats(save.chessmen, e),
@@ -457,9 +479,10 @@ export interface Achievement {
 }
 
 export function achievements(save: ChronicleSave, mapIds: readonly string[]): Achievement[] {
-  const battles = save.entries.reduce((t, e) => t + e.rows.filter((r) => r.human).reduce((u, r) => u + r.battleWins, 0), 0);
-  const wonMaps = new Set(save.entries.filter(humanWon).map((e) => e.mapId));
-  const fast = save.entries.some((e) => humanWon(e) && e.turns <= 15);
+  const games = counted(save);
+  const battles = games.reduce((t, e) => t + e.rows.filter((r) => r.human).reduce((u, r) => u + r.battleWins, 0), 0);
+  const wonMaps = new Set(games.filter(humanWon).map((e) => e.mapId));
+  const fast = games.some((e) => humanWon(e) && e.turns <= 15);
   const list: Achievement[] = [
     { id: 'first-light', name: '첫 등불', how: '한 판 이기기', now: save.wins, goal: 1 },
     { id: 'ten-marches', name: '열 번의 행군', how: '10판 하기', now: save.games, goal: 10 },
@@ -467,12 +490,12 @@ export function achievements(save: ChronicleSave, mapIds: readonly string[]): Ac
     { id: 'ten-lights', name: '열 개의 등불', how: '10판 이기기', now: save.wins, goal: 10 },
     { id: 'duelist', name: '결투가', how: '전투 20번 이기기 (최근 기록)', now: battles, goal: 20 },
     { id: 'swift', name: '질풍', how: '15턴 안에 이기기', now: fast ? 1 : 0, goal: 1 },
-    { id: 'far-light', name: '먼 곳의 등불', how: '온라인 판에서 이기기 (최근 기록)', now: save.entries.some((e) => e.online && humanWon(e)) ? 1 : 0, goal: 1 },
+    { id: 'far-light', name: '먼 곳의 등불', how: '온라인 판에서 이기기 (최근 기록)', now: games.some((e) => e.online && humanWon(e)) ? 1 : 0, goal: 1 },
     { id: 'conqueror', name: '여섯 땅의 정복자', how: '모든 맵에서 이기기 (최근 기록)', now: mapIds.filter((m) => wonMaps.has(m)).length, goal: mapIds.length },
     { id: 'companions', name: '스무 동료', how: '체스맨 20장을 판에 내기', now: Object.keys(save.chessmen).length, goal: 20 },
     { id: 'oil-baron', name: '등유 부자', how: '지갑에 등유 1000 모으기', now: save.oil, goal: 1000 },
     { id: 'unfading', name: '꺼지지 않는 등불', how: '오늘의 도전 7일 연속 하기', now: Math.max(save.daily?.bestStreak ?? 0, save.daily?.streak ?? (save.daily ? 1 : 0)), goal: 7 },
-    { id: 'giant-slayer', name: '강적 사냥꾼', how: '어려운 봇을 이기기 (최근 기록)', now: save.entries.some((e) => e.bot === 'hard' && humanWon(e)) ? 1 : 0, goal: 1 },
+    { id: 'giant-slayer', name: '강적 사냥꾼', how: '어려운 봇을 이기기 (최근 기록)', now: games.some((e) => e.bot === 'hard' && humanWon(e)) ? 1 : 0, goal: 1 },
     // 명부 수집가 [제안 2026-12-17]: 카드를 한 장이라도 가진 체스맨 수
     { id: 'collector', name: '명부 수집가', how: `체스맨 ${COLLECTOR_GOAL}명 모으기 (가진 카드)`, now: ownedKinds(save), goal: COLLECTOR_GOAL },
     // 원정 대장 [제안 2026-12-29]: 원정길 구간을 모두 이김
@@ -564,7 +587,7 @@ export function mapRecordSummary(save: ChronicleSave, mapId: string): string | n
 /** 체스맨이 가장 많이 이긴 맵 [제안 2026-12-17] (최근 기록, 사람이 낸 판. 같으면 판 수 적은 쪽 → 이름 순, 이긴 적 없으면 null) */
 export function chessmanBestMap(save: ChronicleSave, id: string): { mapName: string; games: number; wins: number } | null {
   const by = new Map<string, { mapName: string; games: number; wins: number }>();
-  for (const e of save.entries) {
+  for (const e of counted(save)) {
     if (!e.chessmen?.includes(id)) continue;
     const v = by.get(e.mapId) ?? { mapName: e.mapName, games: 0, wins: 0 };
     v.games += 1;
@@ -589,7 +612,7 @@ export function weekStats(save: ChronicleSave, now: Date): WeekStats {
   const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) - 7);
   const lastWeek = weekKey(mon);
   const out: WeekStats = { games: 0, wins: 0, oil: 0, lastGames: 0, lastWins: 0 };
-  for (const e of save.entries) {
+  for (const e of counted(save)) {
     const d = new Date(e.at);
     if (Number.isNaN(d.getTime())) continue;
     const w = weekKey(d);

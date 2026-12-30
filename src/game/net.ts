@@ -5,6 +5,7 @@ import { readFormationCode } from '../net/formation-code';
 import { notify } from './notify';
 import { newcomers } from './waitGame';
 import type { BoardView } from '../net/daily-board';
+import { cleanMapId } from '../net/map-link';
 import { inviteUrl, parseDuel, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
 import type { Busy, ChatLine, GameStart, LobbyIn, LobbyOut, MeetView, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
@@ -46,13 +47,15 @@ export function storeRejoin(v: Rejoin | null): void {
 let invite: Invite | null | undefined;
 let watch: { id: string; duel: number | null } | null = null;
 let team: string | null = null;
+let map: string | null = null;
 function readLink(): void {
   if (invite !== undefined) return;
   invite = parseInvite(location.search);
   const id = parseWatch(location.search);
   watch = id ? { id, duel: parseDuel(location.search) } : null;
   team = new URLSearchParams(location.search).get('team');
-  if (invite || watch || team !== null) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
+  map = new URLSearchParams(location.search).get('map');
+  if (invite || watch || team !== null || map !== null) history.replaceState(null, '', `${location.pathname}${withoutInvite(location.search)}${location.hash}`);
 }
 export function takeInvite(): Invite | null {
   readLink();
@@ -75,6 +78,14 @@ export function takeTeam(): UnitConfig[] | 'bad' | null {
   const v = team;
   team = null;
   return v === null ? null : (readFormationCode(v) ?? 'bad');
+}
+
+/** 주소창에 온 내 맵 (?map=…) [제안 2026-12-30]. 한 번 읽으면 지움. 틀렸으면 'bad' */
+export function takeMap(): string | null {
+  readLink();
+  const v = map;
+  map = null;
+  return v === null ? null : (cleanMapId(v) ?? 'bad');
 }
 
 /** 판 기록을 서버에 맡기고 다시보기 주소를 받음 [제안]. 안 되면 까닭 글 */
