@@ -6,7 +6,7 @@ import { notify } from './notify';
 import { newcomers } from './waitGame';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseDuel, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
-import type { Busy, ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
+import type { Busy, ChatLine, GameStart, LobbyIn, LobbyOut, MeetView, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
 const CLIENT_KEY = 'dbr-client';
 /** 편성 창(혼자 하기 대기방의 편성 화면)에서 온라인 대기방으로 돌아올 때 넘기는 편성 (registry 열쇠) */
@@ -127,6 +127,11 @@ export async function getDailyBoard(day: string): Promise<BoardView | string> {
 export async function postDaily(day: string, name: string, actions: readonly Action[]): Promise<(BoardView & { got: { rank: number; turns: number } }) | string> {
   // 글 모양(text/plain)으로 보내 브라우저의 사전 확인 요청을 피함
   return dailyFetch('/daily', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ day, client: clientId(), name, actions }), signal: within(30_000) });
+}
+
+/** 모임 시간 받기 [제안 2026-12-30] */
+export async function getMeets(): Promise<{ meets: MeetView[] } | string> {
+  return dailyFetch(`/meets?${query({ client: clientId() })}`, { signal: within(8_000) });
 }
 
 /** 순위표 n번째 기록의 판 기록 (다시보기용) */
@@ -331,6 +336,8 @@ export class LobbySession {
   go: { roomId: string; password?: string } | null = null;
   /** 누가 나를 방으로 불렀나 [제안] (대기실 화면에서 물음) */
   invite: Extract<LobbyOut, { t: 'invite' }> | null = null;
+  /** 모임 시간 (예전 서버면 null) [제안 2026-12-30] */
+  meets: MeetView[] | null = null;
   private link: Link<LobbyIn, LobbyOut>;
   private listeners = new Set<Listener>();
 
@@ -351,7 +358,10 @@ export class LobbySession {
   private receive(m: LobbyOut): void {
     switch (m.t) {
       case 'welcome':
-        Object.assign(this, { name: m.name, rooms: m.rooms, users: m.users, chat: [...m.chat], badges: m.badges ?? {} });
+        Object.assign(this, { name: m.name, rooms: m.rooms, users: m.users, chat: [...m.chat], badges: m.badges ?? {}, meets: m.meets ?? null });
+        break;
+      case 'meets':
+        this.meets = m.meets;
         break;
       case 'rooms':
         this.rooms = m.rooms;

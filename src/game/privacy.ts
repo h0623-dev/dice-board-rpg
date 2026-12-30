@@ -8,7 +8,7 @@ export interface PrivacySection {
   blocks: PrivacyBlock[];
 }
 
-export const PRIVACY_DATE = '2026년 12월 29일';
+export const PRIVACY_DATE = '2026년 12월 30일';
 export const PRIVACY_ISSUES = 'https://github.com/h0623-dev/dice-board-rpg/issues';
 
 /** 이 이름의 주소로 들어오면 처리방침 화면부터 엶 (구글 로그인 설정에 등록한 주소라 바꾸지 않음) */
@@ -52,11 +52,12 @@ export const PRIVACY: readonly PrivacySection[] = [
         rows: [
           { name: '온라인 대전·대기실 채팅', info: '내가 정한 이름, 기기 번호(무작위 값), 채팅 글, 판 진행', keep: '대기실·방이 열려 있는 동안(최근 채팅 50줄). 판이 끝나고 방이 닫히면 지움' },
           { name: '오늘의 도전 순위표', info: '이름, 기기 번호, 순위·턴 수, 판 기록', keep: '3일' },
+          { name: '모임 시간 약속', info: '이름, 기기 번호, 고른 시각', keep: '고른 한 시간이 지날 때까지(길어도 24시간). 다시 누르면 바로 지움' },
           { name: '판 다시보기 공유', info: '판 기록(이름 포함)', keep: '7일' },
           { name: '기록 옮기기 코드', info: '내 기기 기록 묶음', keep: '24시간' },
         ],
       },
-      '채팅·이름·방 제목의 욕설은 서버가 가려서 보냅니다. 온라인 기능에 넣은 이름과 채팅은 함께 노는 다른 사람에게 보입니다.',
+      '채팅·이름·방 제목의 욕설은 서버가 가려서 보냅니다. 온라인 기능에 넣은 이름과 채팅, 모임 시간 약속은 함께 노는 다른 사람에게 보입니다.',
     ],
   },
   {

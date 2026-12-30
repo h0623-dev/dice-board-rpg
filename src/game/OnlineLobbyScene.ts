@@ -1,7 +1,9 @@
-import { haptics } from './device';
+import { haptics, shareText } from './device';
+import { forgetMeets, gotMeets, isNow, lobbyLine, meetInvite } from './meet';
+import { meetPanel } from './meetPanel';
 import { GameObjects, Scene } from 'phaser';
 import { rivalLine } from '../rules';
-import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/protocol';
+import { NAME_MAX, TITLE_MAX, type ChatLine, type MeetView, type RoomSummary } from '../net/protocol';
 import { leather } from './chrome';
 import { linkPanel, linkWords } from './linkPanel';
 import { LobbySession, RoomSession, findTrouble, online, serverUrl, type LinkTrouble } from './net';
@@ -14,7 +16,8 @@ import { mutePanel } from './talkPanel';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
-const LIST_TOP = 198;
+const MEET_TOP = 146;
+const LIST_TOP = 254;
 const FILTER_KEY = 'dbr-room-filter';
 const ROW_H = 96;
 const BAD = '#ff8a8a';
@@ -34,6 +37,9 @@ export class OnlineLobbyScene extends Scene {
   /** 대기 중인 방만 보기 [제안] */
   private waitingOnly = false;
   private filterBtn: GameObjects.Container | null = null;
+  /** 모임 시간 창이 열려 있으면 이름을 보는 시간 (없으면 undefined) */
+  private meetPick: number | null | undefined = undefined;
+  private meetSeen: MeetView[] | null = null;
   /** 지난번 접속자 (친구가 새로 들어오면 알림) */
   private seenUsers: Set<string> | null = null;
   private scrollY = 0;
@@ -56,6 +62,8 @@ export class OnlineLobbyScene extends Scene {
     this.dialog = null;
     this.chatField = null;
     this.seenUsers = null;
+    this.meetPick = undefined;
+    this.meetSeen = null;
     this.trouble = null;
     this.asking = false;
     this.fresh = false;
@@ -147,7 +155,7 @@ export class OnlineLobbyScene extends Scene {
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     button(this, 12, 76, '방 만들기', () => this.whenOpen(() => this.createDialog()), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
     button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.whenOpen(() => this.session?.send({ t: 'quick', friends: loadFriends() })), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
-    text(this, 18, 170, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    text(this, 18, LIST_TOP - 28, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
     try {
       this.waitingOnly = localStorage.getItem(FILTER_KEY) === 'waiting';
     } catch {
@@ -188,11 +196,54 @@ export class OnlineLobbyScene extends Scene {
     }
     this.drawMiddle(s);
     this.drawChat(s);
+    this.drawMeet(s);
     if (s.invite) {
       const inv = s.invite;
       s.invite = null;
       if (!loadMutes().includes(inv.from)) this.inviteDialog(inv);
     }
+  }
+
+  /** 모임 시간 [제안 2026-12-30]: 방 단추 아래 한 줄. 누르면 앞으로 24시간 창 */
+  private drawMeet(s: LobbySession): void {
+    const { width: W } = this.scale;
+    if (s.meets !== this.meetSeen) {
+      this.meetSeen = s.meets;
+      if (s.meets) {
+        gotMeets(s.meets);
+        forgetMeets();
+      }
+      if (this.meetPick !== undefined) this.openMeet();
+    }
+    const meets = s.meets ?? [];
+    const now = Date.now();
+    const live = meets.some((m) => isNow(m, now));
+    // 예전 서버면 비활성
+    this.head.add(button(this, 12, MEET_TOP, lobbyLine(meets, now), () => this.whenOpen(() => ((this.meetPick = null), this.openMeet())), { w: W - 24, h: 50, size: 19, align: 'center', color: live ? 0x2f8a4a : meets.length ? 0x6a4a18 : COLOR.subtle, disabled: s.status === 'open' && !s.meets }));
+  }
+
+  private openMeet(): void {
+    const s = this.session;
+    if (!s) return;
+    const pick = this.meetPick ?? null;
+    this.closeDialog();
+    this.meetPick = pick;
+    this.openDialog(
+      meetPanel(this, {
+        meets: s.meets ?? [],
+        picked: pick,
+        toggle: (at, on) =>
+          this.whenOpen(() => {
+            this.meetPick = at;
+            s.send({ t: 'meet', at, on });
+          }),
+        share: (m) =>
+          void shareText('굴려라 기사단', meetInvite(m, Date.now()), `${location.origin}${location.pathname}`).then((r) => {
+            if (this.scene.isActive() && r !== 'shared') this.toast(r === 'copied' ? '글과 주소를 복사했어요. 대화방에 붙여 넣으세요' : '보내지 못했어요');
+          }),
+        close: () => this.closeDialog(),
+      }),
+    );
   }
 
   /** 누가 나를 방으로 부름 [제안]: 들어가기 / 괜찮아요 */
@@ -219,7 +270,7 @@ export class OnlineLobbyScene extends Scene {
   private drawFilter(): void {
     const W = this.scale.width;
     this.filterBtn?.destroy();
-    this.filterBtn = button(this, W - 232, 146, this.waitingOnly ? '● 대기 중인 방만' : '○ 대기 중인 방만', () => {
+    this.filterBtn = button(this, W - 232, LIST_TOP - 52, this.waitingOnly ? '● 대기 중인 방만' : '○ 대기 중인 방만', () => {
       this.waitingOnly = !this.waitingOnly;
       try {
         localStorage.setItem(FILTER_KEY, this.waitingOnly ? 'waiting' : 'all');
@@ -454,6 +505,7 @@ export class OnlineLobbyScene extends Scene {
   private closeDialog(): void {
     this.dialog?.destroy();
     this.dialog = null;
+    this.meetPick = undefined;
     this.chatField?.setVisible(true);
   }
 

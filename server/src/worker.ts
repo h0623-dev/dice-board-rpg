@@ -8,6 +8,7 @@ import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, n
 import { GIFT_MAX, GIFT_TTL, checkGift, parseGift } from '../../src/net/gift';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
+import { nextExpiry, parseMeets, pruneMeets, type Pledge } from '../../src/net/meet';
 import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
 export interface Env {
@@ -34,7 +35,7 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
-    if (url.pathname === '/lobby' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move' || url.pathname === '/gift') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
+    if (url.pathname === '/lobby' || url.pathname === '/meets' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move' || url.pathname === '/gift') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     if (url.pathname.startsWith('/account/')) return account(req, url, env);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
@@ -75,7 +76,30 @@ export class Lobby extends DurableObject<Env> {
     },
     now: () => Date.now(),
     randomId: () => crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+    saveMeets: (list) => void this.storeMeets(list),
   });
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // 모임 시간 약속은 대기실이 잠들었다 깨도 남음
+    void ctx.blockConcurrencyWhile(async () => {
+      this.core.meets = parseMeets(await ctx.storage.get('meets'), Date.now());
+    });
+  }
+
+  /** 모임 시간 약속을 적고, 가장 이른 약속이 지나는 때에 깨어나게 해 둠 */
+  private async storeMeets(list: Pledge[]): Promise<void> {
+    const store = this.ctx.storage;
+    const next = nextExpiry(list);
+    if (next === null) await Promise.all([store.delete('meets'), store.deleteAlarm()]);
+    else await Promise.all([store.put('meets', list), store.setAlarm(next)]);
+  }
+
+  /** 지난 약속은 그때 바로 지움 (개인정보 처리방침에 적은 대로) */
+  async alarm(): Promise<void> {
+    this.core.meets = pruneMeets(this.core.meets, Date.now());
+    await this.storeMeets(this.core.meets);
+  }
 
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
@@ -86,6 +110,8 @@ export class Lobby extends DurableObject<Env> {
       return new Response('ok');
     }
     if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
+    // 모임 시간 [제안 2026-12-30]: GET /meets?client= → {meets} (처음 화면에서 보려고)
+    if (url.pathname === '/meets') return json({ meets: this.core.meetsFor(url.searchParams.get('client') ?? '') });
     if (url.pathname === '/replay') return this.sharedReplay(req, url);
     if (url.pathname === '/move') return this.move(req, url);
     if (url.pathname === '/gift') return this.gift(req);

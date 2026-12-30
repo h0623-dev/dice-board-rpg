@@ -15,6 +15,7 @@ import { loadPuzzleItems, puzzleListPanel } from './puzzles';
 import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
 import { onLateNote, takeLateNotes } from './dailyWait';
+import { fetchMeets, isNow, onMeetTime, titleLine } from './meet';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
@@ -174,7 +175,7 @@ export class TitleScene extends Scene {
         online.room = new RoomSession(rejoin.roomId, rejoin.name || loadSave().name || '손님');
         this.scene.start('online-room');
       }), { w: 255, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
-    else button(this, 100, by - 84, '⚔ 온라인 대전', () => this.afterAssets(() => this.scene.start('online')), { w: 255, h: 64, size: 22, align: 'center', color: 0x1f5a6a });
+    else this.onlineButton(100, by - 84);
     // 원정길 [제안 2026-12-29]: 혼자 차례로 지나는 열두 구간
     button(this, 365, by - 84, `원정길 · ★ ${totalStars(loadSave().journey)}/${JOURNEY.length * 3}`, () => this.afterAssets(() => this.scene.start('journey')), { w: 255, h: 64, size: 22, align: 'center', color: 0x8a4a1c });
     // 판 다시보기 주소(?watch=…)로 열었으면 그 판을 받아 바로 다시보기 [제안]
@@ -258,6 +259,26 @@ export class TitleScene extends Scene {
     this.tipLine(by - 268);
   }
 
+  /** 온라인 대전 단추. 모임 시간이 있으면 아래에 작은 글로 [제안 2026-12-30] */
+  private onlineButton(x: number, y: number): void {
+    const go = () => this.afterAssets(() => this.scene.start('online'));
+    const plain = button(this, x, y, '⚔ 온라인 대전', go, { w: 255, h: 64, size: 22, align: 'center', color: 0x1f5a6a });
+    void fetchMeets().then((meets) => {
+      const now = Date.now();
+      const line = titleLine(meets, now);
+      if (!line || !plain.active || !this.scene.isActive()) return;
+      const live = meets.some((m) => isNow(m, now));
+      plain.destroy();
+      const c = button(this, x, y, '⚔ 온라인 대전', go, { w: 255, h: 64, size: 21, align: 'center', color: live ? 0x2f8a4a : 0x1f5a6a, labelY: 22 });
+      c.addAt(fitText(text(this, 127, 47, line, 17, '#ffe08a', { fontStyle: 'bold' }).setOrigin(0.5), 239), 2);
+    });
+  }
+
+  /** 제목 자리에 맞춘 높이 (제목은 화면이 길수록 내려감) */
+  private under(y: number): number {
+    return Math.round(this.scale.height * 0.1) + y;
+  }
+
   private openLesson(): void {
     this.afterAssets(() => void startLesson(this).catch(() => this.failNote('배우기를 받지 못했어요. 인터넷을 확인해 주세요')));
   }
@@ -316,7 +337,7 @@ export class TitleScene extends Scene {
     button(this, 426, 16, '설정', () => this.scene.start('settings'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
     // 업데이트 소식 [제안]: 부제 오른쪽, 안 본 소식이 있으면 ●
     const fresh = hasNewNews();
-    button(this, this.scale.width - 146, 214, fresh ? '● 새 소식' : '소식', () => this.scene.start('news'), { w: 130, h: 44, size: 18, align: 'center', color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
+    button(this, this.scale.width - 146, this.under(86), fresh ? '● 새 소식' : '소식', () => this.scene.start('news'), { w: 130, h: 44, size: 18, align: 'center', color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
   }
 
   /** 새 버전 알림 [제안]: 새로 배포된 것이 있으면 부제 아래 단추, 누르면 새로 불러옴 (판 중에는 띄우지 않음) */
@@ -325,7 +346,7 @@ export class TitleScene extends Scene {
     const show = (): void => {
       if (shown || !this.scene.isActive()) return;
       shown = true;
-      button(this, 100, 284, '⟳ 새 버전이 나왔어요 · 눌러서 새로 불러오기', () => location.reload(), { w: 520, h: 52, size: 19, align: 'center', color: 0x2f7a3a }).setDepth(10);
+      button(this, 100, this.under(156), '⟳ 새 버전이 나왔어요 · 눌러서 새로 불러오기', () => location.reload(), { w: 520, h: 52, size: 19, align: 'center', color: 0x2f7a3a }).setDepth(10);
     };
     if (updateReady()) show();
     else {
@@ -336,9 +357,10 @@ export class TitleScene extends Scene {
 
   /** 못 올렸던 도전 기록이 뒤늦게 올라갔으면 알림 [제안 2026-12-30] */
   private lateNotes(): void {
-    const show = () => this.scene.isActive() && takeLateNotes().forEach((msg, i) => this.time.delayedCall(i * 4200, () => this.failNote(msg, 4000, 366)));
+    const show = () => this.scene.isActive() && takeLateNotes().forEach((msg, i) => this.time.delayedCall(i * 4200, () => this.failNote(msg, 4000, this.under(238))));
     show();
     this.events.once('shutdown', onLateNote(show));
+    this.events.once('shutdown', onMeetTime((msg) => this.scene.isActive() && this.failNote(msg, 6000, this.under(238))));
   }
 
   private fullscreenButton(): void {

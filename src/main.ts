@@ -20,6 +20,7 @@ import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { installBackKey } from './game/backKey';
 import { installSaver } from './game/calm';
+import { startMeetWatch } from './game/meet';
 import { startDailyRetry } from './game/dailyWait';
 import { startUpdateCheck } from './game/update';
 import { startMusic } from './game/music';
@@ -59,6 +60,8 @@ installSaver(game);
 startUpdateCheck();
 // 못 올린 오늘의 도전 기록을 저절로 다시 올림
 startDailyRetry();
+// 약속한 모임 시간이 되면 알림
+startMeetWatch();
 
 // 배경 음악 (코드로 연주, 설정에서 끔·작게·보통)
 startMusic(game);

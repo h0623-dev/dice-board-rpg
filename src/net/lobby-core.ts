@@ -1,7 +1,8 @@
 // 온라인 대기실 (서버 쪽, 플랫폼과 무관한 순수 로직): 접속자 목록, 방 목록, 전체 채팅·귓속말, 방 만들기, 빠른 입장.
 // 원작 대기실 구성 (docs/game-design.md 3절). 클라우드플레어 대기실 객체가 이 클래스를 감쌈.
-import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanChat, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type RoomSummary } from './protocol';
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanChat, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type MeetView, type RoomSummary } from './protocol';
 import { badgeName } from '../rules';
+import { meetView, setPledge, type Pledge } from './meet';
 
 export interface LobbyHooks {
   send(client: string, msg: LobbyOut): void;
@@ -10,18 +11,23 @@ export interface LobbyHooks {
   now(): number;
   /** 방 주소용 무작위 글자 */
   randomId(): string;
+  /** 모임 시간 약속이 바뀜 (서버가 꺼졌다 켜져도 남게 저장) */
+  saveMeets?(list: Pledge[]): void;
 }
 
 const CHAT_GAP = 400;
 const CREATE_GAP = 3_000;
 /** 같은 사람이 부르기를 보내는 간격 */
 const INVITE_GAP = 2_000;
+/** 모임 시간을 누르는 간격 */
+const MEET_GAP = 200;
 
 interface User {
   name: string;
   lastChat: number;
   lastCreate: number;
   lastInvite?: number;
+  lastMeet?: number;
   /** 대표 칭호 이름 */
   badge: string;
 }
@@ -32,6 +38,8 @@ export class LobbyCore {
   /** 방마다 방장이 내보낸 기기 (빠른 입장에서 뺌) */
   private readonly bans = new Map<string, Set<string>>();
   readonly chat: ChatLine[] = [];
+  /** 모임 시간 약속 */
+  meets: Pledge[] = [];
   private next = 1;
 
   constructor(private readonly hooks: LobbyHooks) {}
@@ -42,7 +50,7 @@ export class LobbyCore {
     const badge = badgeName(badgeId);
     const changed = !prev || prev.badge !== badge;
     this.users.set(client, prev ? { ...prev, badge } : { name, lastChat: 0, lastCreate: 0, badge });
-    this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat, badges: this.badges() });
+    this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat, badges: this.badges(), meets: this.meetsFor(client) });
     if (changed) this.broadcast({ t: 'users', users: this.userList(), badges: this.badges() });
   }
 
@@ -92,6 +100,16 @@ export class LobbyCore {
         const password = room.locked ? cleanText(msg.password, NAME_MAX) : '';
         return this.hooks.send(target[0], { t: 'invite', from: u.name, roomId: room.id, number: room.number, title: room.title, ...(password ? { password } : {}) });
       }
+      case 'meet': {
+        if (now - (u.lastMeet ?? 0) < MEET_GAP) return;
+        u.lastMeet = now;
+        const next = setPledge(this.meets, { client, name: u.name }, msg.at, msg.on === true, now);
+        if (typeof next === 'string') return this.hooks.send(client, { t: 'error', text: next });
+        this.meets = next;
+        this.hooks.saveMeets?.(next);
+        for (const id of this.users.keys()) this.hooks.send(id, { t: 'meets', meets: this.meetsFor(id) });
+        return;
+      }
       case 'quick': {
         const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client) && r.names?.length !== 0); // 모두 끊겨 기다리는 방은 빼고
         // 친구가 있는 방 먼저 [제안], 그다음 사람이 많은 방
@@ -103,6 +121,10 @@ export class LobbyCore {
         return this.create(client, `${u.name}의 방`, '');
       }
     }
+  }
+
+  meetsFor(client: string): MeetView[] {
+    return meetView(this.meets, client, this.hooks.now());
   }
 
   private async create(client: string, title: string, password: string): Promise<void> {

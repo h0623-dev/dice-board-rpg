@@ -28,6 +28,15 @@ export interface RoomSummary {
   names?: string[];
 }
 
+/** 모임 시간 한 칸 [제안 2026-12-30]: at부터 한 시간 */
+export interface MeetView {
+  at: number;
+  count: number;
+  names: string[];
+  /** 이 글을 받는 사람도 약속함 */
+  mine?: boolean;
+}
+
 export interface ChatLine {
   from: string;
   text: string;
@@ -92,10 +101,13 @@ export type LobbyIn =
   /** friends: 친구 이름 (친구가 있는 방을 먼저 고름) [제안] */
   | { t: 'quick'; friends?: string[] }
   /** 대기실에 있는 사람을 내 방으로 부름 [제안] (비밀방이면 비밀번호도 함께) */
-  | { t: 'invite'; to: string; roomId: string; password?: string };
+  | { t: 'invite'; to: string; roomId: string; password?: string }
+  /** 모임 시간 약속하기·거두기 [제안 2026-12-30] */
+  | { t: 'meet'; at: number; on: boolean };
 
 export type LobbyOut =
-  | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[]; badges?: Record<string, string> }
+  | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[]; badges?: Record<string, string>; meets?: MeetView[] }
+  | { t: 'meets'; meets: MeetView[] }
   | { t: 'rooms'; rooms: RoomSummary[] }
   | { t: 'users'; users: string[]; badges?: Record<string, string> }
   | { t: 'chat'; line: ChatLine }

@@ -151,6 +151,7 @@ import { talePanel } from './talePanel';
 import { photoInfo } from './photo';
 import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
+import { onMeetTime } from './meet';
 import { company, waitingAlone, watchWords, type WatchWords } from './waitGame';
 import { online, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
@@ -601,6 +602,8 @@ export class FieldScene extends Scene {
       if (line) this.time.delayedCall(400, () => this.toast(this.rival && loadGhostOn() ? `${line} · 지난 기록이 함께 달려요` : line, 2600));
     }
     this.startWatch();
+    // 약속한 모임 시간 [제안 2026-12-30] (온라인 판이면 이미 와 있으니 알리지 않음)
+    if (!this.net) this.events.once('shutdown', onMeetTime((msg) => this.toast(msg, 6000)));
     // 멈춘 채 시작한 다시보기는 다음 수가 없어도 조작 줄을 바로 보여 줌
     if (replay && this.replayPaused) this.drawReplayTag();
     if (replay && this.data0.replayReview !== undefined) {
