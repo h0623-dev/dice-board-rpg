@@ -6,6 +6,7 @@ import { faceTexture } from '../portrait';
 import { sfx } from '../sfx';
 import { haptics } from '../device';
 import { drum, drumPress, ribbon, waxSeal } from '../chrome';
+import { TICKER_H } from '../layout';
 import { COLOR, fitText, onTop, pillLabel, text, onPress } from '../theme';
 import { SHADE, type BoardView } from './BoardView';
 import { DieView } from './Dice';
@@ -175,7 +176,7 @@ export class BattleStage {
     this.result.setVisible(false);
     this.root.add([this.message, this.result]);
     // 아래 가운데 작은 안내: 「화면을 누르면 빠르게 ▶▶」 ↔ 「▶▶ 3배 빠르게 · 누르면 보통」
-    this.boostTag = text(this.scene, 0, Math.min(this.board.area.h / 2 - 22, 330), '', 17, '#ffe7b8', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 10, y: 5 } }).setOrigin(0.5, 1);
+    this.boostTag = text(this.scene, 0, Math.min((this.board.area.h - TICKER_H) / 2 - 22, 330), '', 17, '#ffe7b8', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 10, y: 5 } }).setOrigin(0.5, 1);
     this.root.add(this.boostTag);
     this.showBoostTag();
     this.open = true;

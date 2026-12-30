@@ -138,6 +138,7 @@ import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
 import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
+import { CasterBox } from './field/CasterBox';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { theirCardPanel } from './nameCard';
@@ -179,6 +180,7 @@ import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './pu
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
 import { BotTalk, loadBotTalk, storeBotTalk } from './botTalk';
+import { Caster, type Call, loadCaster, storeCaster } from './caster';
 import { loadNight, storeNight } from './night';
 import { calm, saverOn, setSaver, stayAwake } from './calm';
 import { ghostLabel, loadGhostOn, storeGhostOn } from './ghost';
@@ -361,6 +363,9 @@ export class FieldScene extends Scene {
   private chatPanel: GameObjects.Container | null = null;
   /** 봇의 한마디 (온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
   private botTalk: BotTalk | null = null;
+  /** 중계: 구경하는 판과 다시보기에서만 */
+  private caster: Caster | null = null;
+  private casterBox!: CasterBox;
   /** 이 맵의 지난 기록 (혼자 하는 판만, 온라인·다시보기·연습 판에서는 null) [제안 2026-12-29] */
   private rival: BestRun | null = null;
   private rivalHome = false;
@@ -590,6 +595,13 @@ export class FieldScene extends Scene {
         const hi = this.gameOver ? null : this.botTalk?.hello(created.state);
         if (hi) this.bubbleAt(hi.player, hi.say);
       });
+    // 중계 [제안 2026-12-30]: 손대지 않고 보기만 하는 판에서
+    this.casterBox = new CasterBox(this, this.BOARD);
+    this.caster = replay || (this.humans.size === 0 && !practice) ? new Caster((id) => personalName(chessman(id).name)) : null;
+    if (this.caster && loadCaster()) {
+      const hi = this.caster.opening(state);
+      if (state.turn.number === 1 && !this.replayPaused) this.time.delayedCall(500, () => !this.gameOver && this.casterBox.show(hi, loadThumbLeft()));
+    }
     // 처음 하는 맵이면 장 첫머리를 보여 주고 나서 시작 (구경 판은 바로)
     const save = loadSave();
     this.rival = this.net || replay || practice || this.humans.size !== 1 ? null : bestRun(save, loadReplays(), state.map.id);
@@ -1179,6 +1191,7 @@ export class FieldScene extends Scene {
       flag('판에 드는 밤', loadNight(), () => (storeNight(!loadNight()), this.board.refreshNight())),
       { label: '굴리기 단추', state: loadThumbLeft() ? '왼쪽' : '오른쪽', flip: () => this.swapThumb() },
       { label: '돋보기', state: LENS_NAMES[lensSide()], on: lensSide() !== 'off', flip: () => setLensSide(nextLensSide(lensSide())) },
+      ...(this.caster ? [flag('중계', loadCaster(), () => (storeCaster(!loadCaster()), this.casterBox.clear()))] : []),
       ...(this.botTalk ? [flag('봇의 한마디', loadBotTalk(), () => storeBotTalk(!loadBotTalk()))] : []),
       ...(this.rival ? [flag('지난 기록 잔상', loadGhostOn(), () => (storeGhostOn(!loadGhostOn()), this.syncGhost()))] : []),
     ];
@@ -2285,6 +2298,7 @@ export class FieldScene extends Scene {
       let st = this.state;
       for (; this.replayAt < r.actions.length - 1; this.replayAt++) st = applyAction(st, r.actions[this.replayAt]).state;
       this.state = st;
+      this.steps = [];
       this.board.sync(st);
       this.playerBar.render(st, this.humans, this.flagCuts());
       this.drawTurnPill();
@@ -2366,6 +2380,8 @@ export class FieldScene extends Scene {
     let st = createGame(this.config).state;
     for (let i = 0; i < this.replayAt; i++) st = applyAction(st, r.actions[i]).state;
     this.state = st;
+    this.steps = [];
+    this.casterBox.clear();
     if (this.overlay.open) this.overlay.close();
     this.board.sync(st);
     this.log({ type: 'setup', text: note });
@@ -2561,15 +2577,23 @@ export class FieldScene extends Scene {
       this.saveOngoing();
     }
     this.renderPanel({ ...this.waitingMenu(null), hint: '진행 중…' }, before);
-    await this.present(before, result.state, result.events);
+    // 중계는 결과를 미리 알려 주지 않게 연출이 끝난 뒤에 (싸움의 끝은 무대가 걷히자마자)
+    const call = this.caster?.hear(this.steps) ?? null;
+    await this.present(before, result.state, result.events, call);
+    if (call && !call.fight) this.cast(call);
     this.busy = false;
     const word = this.botTalk && loadBotTalk() ? this.botTalk.hear(this.steps) : null;
     if (word) this.bubbleAt(word.player, word.say);
     this.refresh();
   }
 
+  /** 중계 자막 한 줄 */
+  private cast(call: Call | null): void {
+    if (call && loadCaster()) this.casterBox.show(call, loadThumbLeft());
+  }
+
   /** 이벤트를 차례로 보여 줌: 말 이동, 이동 주사위, 전투 창 */
-  private async present(before: GameState, after: GameState, events: GameEvent[]): Promise<void> {
+  private async present(before: GameState, after: GameState, events: GameEvent[], call: Call | null = null): Promise<void> {
     const wait = (ms: number) => new Promise<void>((r) => this.time.delayedCall(ms / this.speed, r));
     for (const e of events) {
       if (e.unit && e.tile && e.type !== 'battle-start') await this.board.moveUnit(e.unit, e.tile, before, after, this.speed);
@@ -2607,6 +2631,8 @@ export class FieldScene extends Scene {
             this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.battleSpot(before, e.target));
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김
             this.board.hideUnits(e.target.kind === 'unit' ? [e.unit, e.target.id] : [e.unit]);
+            const clash = this.rerun ? null : this.caster?.clash({ before, after }, e);
+            if (clash && loadCaster()) this.casterBox.clash(clash);
             await wait(500);
             // 인연 이야기: 한 판에 처음 맞붙을 때만 첫 두 마디를 주고받음
             if (bond && !this.talked.has(bond.bond.id)) {
@@ -2638,6 +2664,7 @@ export class FieldScene extends Scene {
           await wait(900);
           this.overlay.close();
           this.board.hideUnits([]);
+          if (call?.fight) this.cast(call);
           break;
         default:
           await wait(110);
