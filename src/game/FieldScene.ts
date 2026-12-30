@@ -6,6 +6,8 @@ import {
   roomConfig,
   newSeries,
   seriesDone,
+  settleGuess,
+  josa,
   seriesStandings,
   type Series,
   botAction,
@@ -205,6 +207,8 @@ export interface FieldData {
   replay?: ReplayRecord;
   /** 다시보기가 끝나면 돌아갈 화면 (비우면 연대기) */
   replayHome?: 'title' | 'chronicle' | 'lobby' | 'online-room';
+  /** 오늘의 승부를 구경하는 중이면 그 날짜와 고른 자리 [제안 2026-12-30] */
+  guess?: { day: string; pick: number };
   /** 다시보기를 이 행동 번호부터 (명장면 보기) [제안] */
   replayFrom?: number;
   /** 다시보기를 멈춘 채로 시작 (연습 판에서 돌아왔을 때) */
@@ -430,7 +434,7 @@ export class FieldScene extends Scene {
     this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice && !data.journey && !data.shadow;
     this.data0 = r
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, journey: r.journey, shadow: r.shadow, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, shadow: data.replay ? undefined : data.shadow, series: data.replay ? undefined : data.series, practice: data.practice };
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, guess: data.replay ? data.guess : undefined, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, shadow: data.replay ? undefined : data.shadow, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
@@ -2320,7 +2324,8 @@ export class FieldScene extends Scene {
       this.dropSkip();
       return this.drawReplayBar();
     }
-    const label = `▶ 다시보기 · ${this.replayAt}/${r.actions.length}`;
+    const guess = this.data0.guess;
+    const label = guess ? `오늘의 승부 · ${josa(this.state.players[guess.pick].name, '을', '를')} 응원 중` : `▶ 다시보기 · ${this.replayAt}/${r.actions.length}`;
     this.replayTag = text(this, this.BOARD.x + 10, this.BOARD.y + 10, label, 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#8c2f24dd', padding: { x: 10, y: 6 } }).setDepth(930);
     if (!this.skipBtn && !this.skipReplay && this.replayAt < r.actions.length) {
       this.skipBtn = button(this, this.BOARD.x + this.BOARD.w - 196, this.BOARD.y + 8, '끝으로 건너뛰기', () => {
@@ -3194,6 +3199,8 @@ export class FieldScene extends Scene {
   private showGameOver(): void {
     if (this.gameOver) return;
     this.clip?.endSoon();
+    // 중계의 마지막 자막이 결과 창에 겹치지 않게
+    this.casterBox.clear();
     const s = this.state;
     const rows = gameResult(s);
     const cx = this.BOARD.x + this.BOARD.w / 2;
@@ -3204,6 +3211,7 @@ export class FieldScene extends Scene {
     const boxH = Math.min(this.BOARD.h - 16, 302 + rows.length * rowH + (series ? 64 : 0));
     const got = this.recordGame();
     const practice = this.data0.practice;
+    const guess = this.data0.guess;
     const stage = journeyStage(this.data0.journey);
     // 판 끝 알림과 겹치지 않게
     if (stage) this.puzzleTag?.setVisible(false);
@@ -3221,7 +3229,7 @@ export class FieldScene extends Scene {
     const title = s.forfeit ? (own ? '시간 초과' : '시간 초과 — 등유 몰수') : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
     // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
     parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * 250));
-    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : own ? '내 맵' : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
+    parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : own ? '내 맵' : guess ? '오늘의 승부' : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };
     const hy = top + 116;
@@ -3229,7 +3237,7 @@ export class FieldScene extends Scene {
     parts.push(text(this, col.name, hy, '플레이어', 17, COLOR.muted).setOrigin(0, 0.5));
     parts.push(text(this, col.dist, hy, '남은 거리', 17, COLOR.muted).setOrigin(0.5));
     parts.push(text(this, col.wins, hy, '전투 승', 17, COLOR.muted).setOrigin(0.5));
-    parts.push(text(this, col.gp, hy, was ? '그때' : lesson || own ? '' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
+    parts.push(text(this, col.gp, hy, was ? '그때' : lesson || own || guess ? '' : '등유', 17, COLOR.muted).setOrigin(1, 0.5));
     parts.push(this.add.rectangle(left + 16, hy + 18, bw - 32, 2, COLOR.brass).setOrigin(0));
     // 온라인: 다른 사람 줄에 친구 단추 (☆ 넣기 / ★ 빼기) [제안]
     const otherHumans = new Set(this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? []);
@@ -3246,10 +3254,10 @@ export class FieldScene extends Scene {
       if (other) friendBtns.push([y, r.name]);
       parts.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       parts.push(text(this, col.wins, y, `${r.battleWins}`, 20).setOrigin(0.5));
-      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : lesson || own ? '' : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      parts.push(text(this, col.gp, y, was ? (was.has(r.player) ? `${was.get(r.player)}위` : '-') : lesson || own || guess ? '' : `+${r.gp}`, 22, was ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, 0, boxH / 2 - 132, lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, 0, boxH / 2 - 132, guess ? '내일 또 새 판이 나와요' : lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분(1명당 1분 30초)보다 빨리 끝나 등유를 받지 못함` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));
@@ -3267,12 +3275,21 @@ export class FieldScene extends Scene {
     // 원정길: 이 판에서 얻은 별 (등유 셈 자리에)
     const goals = stage ? goalTexts(stage).map((t, k) => `${((got?.trail?.stars ?? 0) >> k) & 1 ? '★' : '☆'} ${t}`).join('   ') : '';
     if (stage) parts.push(fitText(text(this, 0, boxH / 2 - 98, goals, 18, got?.trail?.stars ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32));
-    else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : own ? '내 맵 판이라 등유·전적·칭호에는 들어가지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
+    else parts.push(text(this, 0, boxH / 2 - 98, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : guess ? '맞힌 기록만 남고 등유·전적에는 들어가지 않아요' : own ? '내 맵 판이라 등유·전적·칭호에는 들어가지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 16, COLOR.muted).setOrigin(0.5));
     this.gameOver = this.add.container(cx, cy, parts).setDepth(600);
     this.championPose(rows[0]?.player, boxH);
     // 봇의 한마디: 결과 창 아래 빈자리에 (좁으면 생략)
     const bye = this.botTalk && loadBotTalk() ? this.botTalk.farewell(s) : null;
     if (bye && (this.BOARD.h - boxH) / 2 >= 58) this.gameOver.add(this.byeLine(bye.player, bye.say, boxH / 2 + 32));
+    // 오늘의 승부: 맞혔는지 적고 결과 창 아래에
+    if (guess && s.ranking) {
+      const save = loadSave();
+      const won = s.ranking[0];
+      const rec = save.guess?.open?.day === guess.day ? settleGuess(save.guess, won) : save.guess;
+      if (rec && rec !== save.guess) storeSave({ ...save, guess: rec });
+      const run = rec?.run ?? 0;
+      this.gameOver.add(this.byeLine(guess.pick, guess.pick !== won ? '골랐지만 아쉽게 빗나갔어요' : `맞혔어요!${run > 1 ? ` 이어서 ${run}번째` : ''}`, boxH / 2 + 32));
+    }
     for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
     const by = boxH / 2 - 72;
     // 되짚기 [제안 2026-12-28]: 사람이 있던 판과 다시보기에서
@@ -3287,8 +3304,8 @@ export class FieldScene extends Scene {
       // 다시보기: 처음부터 다시 · 연대기로
       this.gameOver.add(button(this, left + 24, by, '처음부터 다시', () => this.scene.restart({ ...this.data0, replayFrom: undefined }), { w: bwid, h: 56, align: 'center', size: 19 }));
       const home = this.data0.replayHome ?? 'chronicle';
-      const homeName = { title: '처음으로', chronicle: '연대기로', lobby: '대기방으로', 'online-room': '대기방으로' }[home];
-      this.gameOver.add(button(this, left + 36 + bwid, by, homeName, () => this.scene.start(home), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
+      const homeName = this.data0.guess ? '오늘의 승부로' : { title: '처음으로', chronicle: '연대기로', lobby: '대기방으로', 'online-room': '대기방으로' }[home];
+      this.gameOver.add(button(this, left + 36 + bwid, by, homeName, () => this.scene.start(home, this.data0.guess ? { guess: true } : undefined), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));
     } else if (lesson) {
       this.gameOver.add(button(this, left + 24, by, '첫 판 하러 가기', () => this.scene.start('lobby'), { w: bwid, h: 56, align: 'center', size: 19 }));
       this.gameOver.add(button(this, left + 36 + bwid, by, '처음으로', () => this.backToReplay(), { w: bwid, h: 56, color: COLOR.subtle, align: 'center', size: 19 }));

@@ -10,6 +10,7 @@ import { isMyMap } from './mymap';
 import { isWeekMap } from './week-map';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
 import { parseDaily, type DailyRecord } from './daily';
+import { parseGuess, type GuessRecord } from './day-match';
 import { gameResult } from './game/result';
 import { parseCards, parseMarket, parseWish, starterCards, weekKey, type Market } from './shop';
 import type { GameState } from './game/state';
@@ -108,6 +109,8 @@ export interface ChronicleSave {
   cardHidden?: true;
   /** 달마다 셈해 둔 것 (돌아보기). 예전 기록엔 없음 → monthsOf로 읽을 것 [제안 2026-12-30] */
   months?: Months;
+  /** 오늘의 승부 맞힌 기록. 예전 기록엔 없음 [제안 2026-12-30] */
+  guess?: GuessRecord;
 }
 
 /** 온라인 상대 전적: 내가 그 사람보다 앞 순위로 끝낸 판이 「이김」 */
@@ -210,6 +213,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       ...(num(v.words) > 0 && num(v.words) < 100 ? { words: num(v.words) } : {}),
       ...(v.cardHidden === true ? { cardHidden: true as const } : {}),
       ...(parseMonths(v.months) ? { months: parseMonths(v.months)! } : {}),
+      ...(parseGuess(v.guess) ? { guess: parseGuess(v.guess)! } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {

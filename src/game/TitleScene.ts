@@ -12,6 +12,7 @@ import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite
 import { receivedPanel } from './formationShare';
 import { duelRecord, sentScore, type DuelScore } from './challenge';
 import { duelPanel } from './challengePanel';
+import { dayMatchLine, dayMatchPanel } from './dayMatchPanel';
 import { loadPuzzleItems, puzzleListPanel } from './puzzles';
 import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
@@ -58,7 +59,7 @@ export class TitleScene extends Scene {
     super('title');
   }
 
-  create(data?: { puzzles?: boolean; lesson?: boolean }): void {
+  create(data?: { puzzles?: boolean; lesson?: boolean; guess?: boolean }): void {
     const { width, height } = this.scale;
     // 처음 실행: 프롤로그와 이름 적기부터
     if (!loadSave().prologueSeen) {
@@ -86,6 +87,11 @@ export class TitleScene extends Scene {
         data.puzzles = false;
         void this.openPuzzles();
       }
+      // 오늘의 승부를 끝까지 보고 돌아왔으면 결과와 기록을 보여 줌
+      if (data?.guess) {
+        data.guess = false;
+        this.openDayMatch();
+      }
       if (data?.lesson) {
         data.lesson = false;
         this.openLesson();
@@ -112,7 +118,7 @@ export class TitleScene extends Scene {
     return [
       () => this.afterAssets(() => this.scene.start('lobby')),
       () => this.afterAssets(() => this.scene.start('field', { humans: [0] } satisfies FieldData)),
-      () => this.afterAssets(() => this.scene.start('field', { humans: [] } satisfies FieldData)),
+      () => this.openDayMatch(),
       () => this.afterAssets(() => this.scene.start('collection')),
     ];
   }
@@ -243,7 +249,7 @@ export class TitleScene extends Scene {
       const y = by + 150;
       pill(this, x, y, 160, 120, colors[i][0], colors[i][1], 22);
       text(this, x + 80, y + 48, m.labels[k], 30, '#ffffff', { fontStyle: '700', stroke: '#1a1030', strokeThickness: 6 }).setOrigin(0.5);
-      text(this, x + 80, y + 88, m.subs[k], 17, '#ffffffdd', { fontStyle: '600' }).setOrigin(0.5);
+      text(this, x + 80, y + 88, k === 2 ? dayMatchLine(dayKey(new Date())) : m.subs[k], 17, '#ffffffdd', { fontStyle: '600' }).setOrigin(0.5);
       this.hit(x, y, 160, 120, go[k]);
     });
     // 오늘의 도전: 날짜마다 정해진 한 판
@@ -263,7 +269,7 @@ export class TitleScene extends Scene {
     // 순위표 (온라인 서버가 있을 때) [제안]
     if (serverUrl()) button(this, 420, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
     // 한 수 문제 [제안 2026-12-28]
-    button(this, 540, by + 286, '한 수 문제', () => this.afterAssets(() => void this.openPuzzles()), { w: 140, h: 60, size: 20, align: 'center', color: 0x1f5a6a });
+    button(this, 540, by + 286, '한 수 문제', () => (this.registry.get(ASSETS_READY) ? void this.openPuzzles() : this.afterAssets(() => this.scene.restart({ puzzles: true }))), { w: 140, h: 60, size: 20, align: 'center', color: 0x1f5a6a });
     this.tipLine(by - 268);
   }
 
@@ -285,6 +291,13 @@ export class TitleScene extends Scene {
   /** 제목 자리에 맞춘 높이 (제목은 화면이 길수록 내려감) */
   private under(y: number): number {
     return Math.round(this.scale.height * 0.1) + y;
+  }
+
+  /** 구경하기: 오늘의 승부 [제안 2026-12-30]. 아무 판이나 보는 것도 그 안에서 */
+  private openDayMatch(): void {
+    // 그림을 받는 동안 덮은 화면을 걷으려고 처음 화면을 새로 그린 뒤 엶
+    if (!this.registry.get(ASSETS_READY)) return this.afterAssets(() => this.scene.restart({ guess: true }));
+    dayMatchPanel(this, dayKey(new Date()), () => this.scene.start('field', { humans: [] } satisfies FieldData));
   }
 
   private openLesson(): void {

@@ -19,6 +19,7 @@ export * from './lobby';
 export * from './chronicle';
 export * from './replay';
 export * from './daily';
+export * from './day-match';
 export * from './data/chapters';
 export * from './data/dice-skins';
 export * from './data/bonds';
