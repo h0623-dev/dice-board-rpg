@@ -3,10 +3,12 @@ import type { GameObjects, Scene } from 'phaser';
 import type { BoardRow, BoardView } from '../net/daily-board';
 import { dailyConfig, packReplay, prevDay } from '../rules';
 import type { FieldData } from './FieldScene';
+import { lateText, sendWaiting, waitingOf, type SendResult } from './dailyWait';
 import { getDailyBoard, getDailyReplay } from './net';
 import { COLOR, button, fitText, text } from './theme';
 
 const DEPTH = 900;
+const WAIT = '순위표를 받는 중…';
 
 /** 순위표 창을 띄움. view가 없으면 서버에서 받아 옴. 닫으면 없어짐 */
 export function showDailyBoard(scene: Scene, day: string, view?: BoardView): void {
@@ -34,6 +36,7 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
     body.removeAll(true);
     if (typeof v === 'string') {
       body.add(text(scene, W / 2, py + ph / 2, v, 20, COLOR.muted).setOrigin(0.5));
+      if (v !== WAIT) body.add(button(scene, W / 2 - 90, py + ph / 2 + 34, '다시 받기', () => load(shown, undefined), { w: 180, h: 56, size: 20, align: 'center' }));
       return;
     }
     if (v.rows.length === 0) {
@@ -80,12 +83,25 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
   };
   const load = (d: string, v: BoardView | undefined) => {
     shown = d;
-    note.setText('');
+    note.setFontSize(18).setText('');
     sub.setText(`${d === today ? '오늘' : '어제'} ${d} · 1위가 위, 같으면 턴이 짧은 쪽`);
     (flip.list[1] as GameObjects.Text).setText(d === today ? '◀ 어제' : '오늘 ▶');
     if (v) return draw(v);
-    draw('순위표를 받는 중…');
-    void getDailyBoard(d).then((x) => shown === d && draw(x));
+    draw(WAIT);
+    // 못 올린 내 기록이 있으면 먼저 올려 보고 받음 [제안 2026-12-30]
+    const mine = waitingOf(d);
+    let sent: SendResult[] = [];
+    void (mine ? sendWaiting().then((r) => void (sent = r)) : Promise.resolve())
+      .then(() => getDailyBoard(d))
+      .then((x) => {
+        if (shown !== d) return;
+        draw(x);
+        const left = waitingOf(d);
+        const late = sent.map(lateText).find((t) => t);
+        if (!c.scene) return;
+        if (late) fitText(note.setText(late), pw - 40);
+        else if (left) note.setText(`아직 못 올린 내 기록: ${left.rank}위 · ${left.turns}턴 (이어지면 저절로 올려요)`);
+      });
   };
   load(day, view);
 }

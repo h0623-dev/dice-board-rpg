@@ -151,8 +151,9 @@ import { talePanel } from './talePanel';
 import { photoInfo } from './photo';
 import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
-import { online, postDaily, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
+import { online, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
+import { submitDaily } from './dailyWait';
 import { drawSeatShape, seatBadge } from './seatMark';
 import { needsPick, picksFor, type TilePick } from './picks';
 import { practicePanel } from './practicePanel';
@@ -317,6 +318,8 @@ export class FieldScene extends Scene {
   private netAt = 0;
   /** 내 행동을 보내고 서버 답을 기다리는 중 */
   private netWait = false;
+  /** 끊겨서 다시 붙는 중이었나 (이어지면 알림) */
+  private netDown = false;
   /** 다 따라잡았다고 서버에 알린 행동 번호 */
   private netSynced = -1;
   private netChat = 0;
@@ -398,6 +401,7 @@ export class FieldScene extends Scene {
     this.net = g ? online.room : null;
     this.netAt = 0;
     this.netWait = false;
+    this.netDown = false;
     this.netSynced = -1;
     this.netChat = this.net?.chat.length ?? 0;
     if (g) data = { humans: g.you === null ? [] : [g.you], seed: g.seed, config: g.config, turnTime: g.turnTime, botLevel: g.botLevel, series: g.series };
@@ -1062,6 +1066,8 @@ export class FieldScene extends Scene {
     }
     if (n.denied || n.status === 'closed') this.toast(n.denied || '연결이 끊겼습니다');
     else if (n.status === 'retrying') this.toast('연결이 끊겨 다시 붙는 중…');
+    else if (n.status === 'open' && this.netDown) this.toast('다시 이어졌어요');
+    this.netDown = n.status === 'retrying';
     // 같은 판에 다시 붙으면 서버가 행동 목록을 처음부터 다시 보냄: 이미 돌린 만큼은 건너뜀
     this.pumpNet();
     // 시계가 새로 왔으면 남은 초를 맞춤
@@ -1898,12 +1904,20 @@ export class FieldScene extends Scene {
     (parts[1] as GameObjects.Rectangle).setInteractive().on('pointerdown', () => this.closePopup());
   }
 
+  /** 지금 떠 있는 알림 (새 알림이 오면 걷음 — 같은 자리라 겹쳐 보임) */
+  private toastText: GameObjects.Text | null = null;
+
   private toast(value: string, hold = 2200, color: string = COLOR.ink): void {
+    if (this.toastText?.scene) {
+      this.tweens.killTweensOf(this.toastText);
+      this.toastText.destroy();
+    }
     // 위쪽 설명 상자가 떠 있으면 그 아래에
     const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : this.BOARD.y + 24;
     const t = text(this, this.BOARD.x + this.BOARD.w / 2, y, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
+    this.toastText = t;
     this.tweens.add({ targets: t, alpha: 0, delay: hold, duration: 300, onComplete: () => t.destroy() });
   }
 
@@ -3148,9 +3162,13 @@ export class FieldScene extends Scene {
       const me = s.players[[...this.humans][0] ?? 0];
       const board = button(this, left + 136, top + 14, '순위표', () => showDailyBoard(this, day), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
       this.gameOver.add(board);
-      void postDaily(day, me?.name ?? '', this.actions).then((v) => {
+      // 닿지 않으면 이 기기에 보관했다가 이어질 때 저절로 올림 [제안 2026-12-30]
+      const rank = gameResult(s).find((r) => r.player === me?.id)?.rank ?? s.players.length;
+      void submitDaily({ day, name: me?.name ?? '', rank, turns: s.turn.number, actions: [...this.actions] }).then((r) => {
         if (!this.scene.isActive()) return;
-        if (typeof v === 'string') return this.toast(`순위표에 올리지 못함 — ${v}`);
+        if (r.kind === 'waiting') return this.toast('서버에 닿지 않아 기록을 보관했어요 · 이어지면 저절로 올려요', 3600);
+        if (r.kind === 'refused') return this.toast(`순위표에 올리지 못함 — ${r.why}`);
+        const v = r.view;
         const place = v.mine ? `${v.mine.place}번째 / ${v.total}명` : '';
         this.toast(`오늘의 순위표에 올렸어요${place ? ` · ${place}` : ''}`);
       });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ITEM_IDS, Rng, applyAction, botAction, createGame, habitBotAction, type Action, type GameState } from '../src/rules';
 import { LobbyCore } from '../src/net/lobby-core';
-import { BOT_DELAY, DROP_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
+import { BOT_DELAY, DROP_GRACE, EMPTY_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
 import { cleanText, parseMessage, type LobbyOut, type RoomOut } from '../src/net/protocol';
 
 /** 가짜 시계·타이머로 방 하나를 돌림 */
@@ -315,14 +315,115 @@ describe('온라인 대기방', () => {
     expect(g.actions.length).toBe(h.all('a', 'action').length);
   });
 
-  it('사람이 모두 나가면 판을 그만두고 방을 닫음', () => {
+  const soloGame = (turnTime: number | null = null) => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    if (turnTime) h.room.message('a', { t: 'settings', settings: { ...h.room.settings, turnTime: turnTime as never } });
+    h.room.message('a', { t: 'seat-kind', seat: 1, kind: 'bot' });
+    h.room.message('a', { t: 'formation', units: h.last('a', 'room')!.room.seats[1].units });
+    h.room.message('a', { t: 'start' });
+    return h;
+  };
+
+  it('사람이 모두 나간 판은 1분 멈춰 두고, 돌아오지 않으면 그만두고 방을 닫음', () => {
+    const h = soloGame();
+    h.room.leave('a');
+    expect(h.room.phase).toBe('playing');
+    const n = h.room.game!.actions.length;
+    h.advance(EMPTY_GRACE - 1000);
+    expect(h.room.game!.actions.length).toBe(n); // 보는 사람이 없는 동안 봇도 두지 않음
+    expect(h.reports.at(-1)).not.toBeNull();
+    h.advance(2000);
+    expect(h.room.phase).toBe('waiting');
+    expect(h.reports.at(-1)).toBeNull();
+  });
+
+  it('1분 안에 돌아오면 방장인 채로 그 판을 이어 가고, 차례 시계는 처음부터', () => {
+    const h = soloGame(30);
+    // 내 차례가 올 때까지
+    for (let i = 0; i < 400 && (h.room.game!.state.pending as { player?: number }).player !== 0; i++) {
+      h.room.message('a', { t: 'synced', at: h.room.game!.actions.length });
+      h.advance(BOT_DELAY);
+    }
+    h.room.message('a', { t: 'synced', at: h.room.game!.actions.length });
+    const at = h.room.game!.actions.length;
+    h.advance(20_000);
+    h.room.leave('a', false);
+    h.advance(50_000);
+    h.room.join('a', '아린', '');
+    expect(h.last('a', 'game')!.game.actions.length).toBe(at);
+    expect(h.last('a', 'room')!.room.seats.find((s) => s.you)!.host).toBe(true);
+    h.room.message('a', { t: 'synced', at });
+    h.advance(25_000);
+    expect(h.room.game!.actions.length).toBe(at); // 끊기기 전에 쓴 20초는 넣지 않음
+    h.advance(10_000);
+    expect(h.room.game!.actions.length).toBeGreaterThan(at);
+    expect(h.reports.at(-1)).not.toBeNull();
+  });
+
+  it('둘 다 끊겼다가 한 사람만 돌아오면 그 사람이 방장이고, 다른 사람 차례는 기다린 뒤 자동 진행', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.join('b', '보람', '');
+    h.room.message('a', { t: 'seat-kind', seat: 2, kind: 'bot' });
+    const units = h.last('a', 'room')!.room.seats[2].units;
+    h.room.message('a', { t: 'formation', units });
+    h.room.message('b', { t: 'formation', units });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    h.room.leave('a', false);
+    h.room.leave('b', false);
+    h.advance(30_000);
+    const n = h.room.game!.actions.length;
+    h.room.join('b', '보람', '');
+    expect(h.last('b', 'room')!.room.seats.find((s) => s.you)!.host).toBe(true);
+    let most = n;
+    for (let i = 0; i < 40 && h.room.game; i++) {
+      const g = h.room.game;
+      const p = g.state.pending;
+      most = g.actions.length;
+      h.room.message('b', { t: 'synced', at: g.actions.length });
+      if (p.kind !== 'over' && p.player === g.seatOfPlayer.indexOf(1)) h.room.message('b', { t: 'act', at: g.actions.length, action: botAction(g.state) });
+      h.advance(DROP_GRACE);
+    }
+    expect(most).toBeGreaterThan(n + 5);
+  });
+
+  it('대기 중에 혼자 끊기면 방과 자리를 1분 지킴. 스스로 나가면 바로 닫음', () => {
     const h = harness();
     h.room.join('a', '아린', '');
     h.room.message('a', { t: 'seat-kind', seat: 1, kind: 'bot' });
     h.room.message('a', { t: 'formation', units: h.last('a', 'room')!.room.seats[1].units });
-    h.room.message('a', { t: 'start' });
+    h.room.leave('a', false);
+    expect(h.reports.at(-1)).not.toBeNull();
+    // 그 사이 초대받은 친구가 들어옴: 방장은 아직 아린
+    h.advance(30_000);
+    h.room.join('b', '보람', '');
+    expect(h.last('b', 'room')!.room.seats.find((s) => s.host)!.name).toBe('아린');
+    h.advance(20_000);
+    h.room.join('a', '아린', '');
+    const seats = h.last('a', 'room')!.room.seats;
+    expect(seats.find((s) => s.you)).toMatchObject({ name: '아린', host: true });
+    expect(seats.find((s) => s.you)!.units.length).toBeGreaterThan(0);
+    h.advance(EMPTY_GRACE * 2);
+    expect(h.room.members.size).toBe(2);
+    h.room.leave('b');
     h.room.leave('a');
-    expect(h.room.phase).toBe('waiting');
+    expect(h.reports.at(-1)).toBeNull();
+  });
+
+  it('대기 중 끊긴 방장이 안 돌아오면 자리를 비우고 남은 사람이 방장, 아무도 없으면 닫음', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.leave('a', false);
+    h.advance(10_000);
+    h.room.join('b', '보람', '');
+    h.advance(EMPTY_GRACE);
+    const seats = h.last('b', 'room')!.room.seats;
+    expect(seats.filter((s) => s.kind === 'human').map((s) => [s.name, s.host])).toEqual([['보람', true]]);
+    h.room.leave('b', false);
+    expect(h.reports.at(-1)).not.toBeNull();
+    h.advance(EMPTY_GRACE + 1);
     expect(h.reports.at(-1)).toBeNull();
   });
 

@@ -303,13 +303,14 @@ export class Room extends DurableObject<Env> {
       const msg = parseMessage(ev.data);
       if (msg && this.core === core) core.message(client, msg as unknown as RoomIn);
     });
-    const gone = () => {
+    // 1000 = 게임이 스스로 닫음(나가기). 나머지는 끊긴 것이라 방이 잠깐 기다림
+    const gone = (meant: boolean) => {
       if (this.sockets.get(client) !== socket) return;
       this.sockets.delete(client);
-      if (this.core === core) core.leave(client);
+      if (this.core === core) core.leave(client, meant);
     };
-    socket.addEventListener('close', gone);
-    socket.addEventListener('error', gone);
+    socket.addEventListener('close', (ev) => gone(ev.code === 1000));
+    socket.addEventListener('error', () => gone(false));
     return a.response;
   }
 

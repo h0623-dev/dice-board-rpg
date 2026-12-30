@@ -93,7 +93,7 @@ export class LobbyCore {
         return this.hooks.send(target[0], { t: 'invite', from: u.name, roomId: room.id, number: room.number, title: room.title, ...(password ? { password } : {}) });
       }
       case 'quick': {
-        const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client));
+        const open = this.roomList().filter((r) => r.status === 'waiting' && !r.locked && r.players < r.max && !this.bans.get(r.id)?.has(client) && r.names?.length !== 0); // 모두 끊겨 기다리는 방은 빼고
         // 친구가 있는 방 먼저 [제안], 그다음 사람이 많은 방
         const friends = new Set(Array.isArray(msg.friends) ? msg.friends.filter((f): f is string => typeof f === 'string').slice(0, 50) : []);
         const hasFriend = (r: RoomSummary) => (r.names ?? []).some((n) => friends.has(n));

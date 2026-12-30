@@ -3,7 +3,9 @@ import { GameObjects, Scene } from 'phaser';
 import { rivalLine } from '../rules';
 import { NAME_MAX, TITLE_MAX, type ChatLine, type RoomSummary } from '../net/protocol';
 import { leather } from './chrome';
-import { LobbySession, RoomSession, online, serverUrl } from './net';
+import { linkPanel, linkWords } from './linkPanel';
+import { LobbySession, RoomSession, findTrouble, online, serverUrl, type LinkTrouble } from './net';
+import { checkUpdateNow } from './update';
 import { loadSave } from './save';
 import { textInput, type TextField } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
@@ -38,6 +40,12 @@ export class OnlineLobbyScene extends Scene {
   private maxScroll = 0;
   private listBottom = 0;
   private drag: { y: number; start: number; moved: boolean } | null = null;
+  /** 붙지 못하는 까닭 [제안 2026-12-30] (붙으면 지움) */
+  private trouble: LinkTrouble | null = null;
+  /** 까닭을 알아보는 중 */
+  private asking = false;
+  /** 새 버전이 나와 있음 */
+  private fresh = false;
 
   constructor() {
     super('online');
@@ -48,6 +56,9 @@ export class OnlineLobbyScene extends Scene {
     this.dialog = null;
     this.chatField = null;
     this.seenUsers = null;
+    this.trouble = null;
+    this.asking = false;
+    this.fresh = false;
     this.scrollY = 0;
     this.listBottom = Math.round(H * 0.5);
     leather(this, 0, 0, W, H);
@@ -134,8 +145,8 @@ export class OnlineLobbyScene extends Scene {
     onBack(this, () => this.leave());
     button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
-    button(this, 12, 76, '방 만들기', () => this.createDialog(), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
-    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.session?.send({ t: 'quick', friends: loadFriends() }), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
+    button(this, 12, 76, '방 만들기', () => this.whenOpen(() => this.createDialog()), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
+    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.whenOpen(() => this.session?.send({ t: 'quick', friends: loadFriends() })), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
     text(this, 18, 170, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
     try {
       this.waitingOnly = localStorage.getItem(FILTER_KEY) === 'waiting';
@@ -149,7 +160,7 @@ export class OnlineLobbyScene extends Scene {
     this.chatField = input;
     const sendChat = () => {
       const v = input.field.value.trim();
-      if (!v) return;
+      if (!v || !this.whenOpen()) return;
       const m = v.match(/^@(\S+)\s+(.+)$/);
       this.session?.send(m ? { t: 'chat', text: m[2], to: m[1] } : { t: 'chat', text: v });
       input.field.value = '';
@@ -171,12 +182,11 @@ export class OnlineLobbyScene extends Scene {
     this.head.removeAll(true);
     const status = s.status === 'open' ? `접속 ${s.users.length}명` : s.status === 'closed' ? '연결 끊김' : '연결 중…';
     this.head.add(text(this, W - 16, 32, status, 19, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    if (s.status === 'closed') this.head.add(button(this, W - 250, 8, '다시 연결', () => this.reconnect(), { w: 120, h: 48, size: 17, align: 'center', color: COLOR.subtle }));
     if (s.error) {
       this.toast(s.error);
       s.error = '';
     }
-    this.drawRooms(s.rooms);
+    this.drawMiddle(s);
     this.drawChat(s);
     if (s.invite) {
       const inv = s.invite;
@@ -217,8 +227,48 @@ export class OnlineLobbyScene extends Scene {
         /* 막힌 브라우저 */
       }
       this.drawFilter();
-      if (this.session) this.drawRooms(this.session.rooms);
+      if (this.session) this.drawMiddle(this.session);
     }, { w: 220, h: 48, size: 17, align: 'center', color: this.waitingOnly ? 0x2f6fd6 : COLOR.subtle });
+  }
+
+  /** 붙어 있을 때만 함. 아니면 까닭을 알림 (예전에는 눌러도 아무 일이 없었음) */
+  private whenOpen(fn?: () => void): boolean {
+    if (this.session?.status !== 'open') return this.toast('아직 연결되지 않았어요'), false;
+    fn?.();
+    return true;
+  }
+
+  /** 붙어 있으면 방 목록, 아니면 까닭과 할 일 [제안 2026-12-30] */
+  private drawMiddle(s: LobbySession, ask = true): void {
+    if (s.status === 'open') {
+      this.trouble = null;
+      return this.drawRooms(s.rooms);
+    }
+    this.list.removeAll(true);
+    this.maxScroll = 0;
+    this.setScroll(0);
+    // 다시 붙어 볼 때마다 까닭도 새로 알아봄 (인터넷이 끊겼다가 서버만 안 되는 식으로 바뀔 수 있음)
+    if (ask && !this.asking && s.status !== 'connecting' && !s.refused) {
+      this.asking = true;
+      void Promise.all([findTrouble(), checkUpdateNow()]).then(([trouble, fresh]) => {
+        this.asking = false;
+        if (!this.scene.isActive() || this.session !== s || s.status === 'open') return;
+        this.trouble = trouble;
+        this.fresh = fresh && trouble !== 'offline';
+        this.drawMiddle(s, false);
+      });
+    }
+    this.list.add(
+      linkPanel(this, LIST_TOP + 8, s.status, linkWords(s.status, this.trouble, { refused: s.refused, fresh: this.fresh }), this.fresh && !s.refused, {
+        retry: () => this.reconnect(),
+        solo: () => {
+          online.lobby?.close();
+          online.lobby = null;
+          this.scene.start('lobby');
+        },
+        reload: () => location.reload(),
+      }),
+    );
   }
 
   private drawRooms(all: RoomSummary[]): void {

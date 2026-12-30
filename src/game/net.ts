@@ -119,18 +119,38 @@ export function roomInviteUrl(room: RoomSession): string {
 
 /** 오늘의 도전 순위표 받기 [제안]. 서버가 없거나 안 닿으면 까닭 글 */
 export async function getDailyBoard(day: string): Promise<BoardView | string> {
-  return dailyFetch(`/daily?${query({ day, client: clientId() })}`);
+  return dailyFetch(`/daily?${query({ day, client: clientId() })}`, { signal: within(12_000) });
 }
 
 /** 오늘의 도전 판 기록 올리기: 서버가 처음부터 다시 돌려 확인한 뒤 순위표에 올림 */
 export async function postDaily(day: string, name: string, actions: readonly Action[]): Promise<(BoardView & { got: { rank: number; turns: number } }) | string> {
   // 글 모양(text/plain)으로 보내 브라우저의 사전 확인 요청을 피함
-  return dailyFetch('/daily', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ day, client: clientId(), name, actions }) });
+  return dailyFetch('/daily', { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ day, client: clientId(), name, actions }), signal: within(30_000) });
 }
 
 /** 순위표 n번째 기록의 판 기록 (다시보기용) */
 export async function getDailyReplay(day: string, place: number): Promise<{ name: string; rank: number; turns: number; actions: Action[] } | string> {
-  return dailyFetch(`/daily/replay?${query({ day, place: String(place) })}`);
+  return dailyFetch(`/daily/replay?${query({ day, place: String(place) })}`, { signal: within(12_000) });
+}
+
+/** 서버가 답하지 않았을 때의 글 (서버가 받아 보고 돌려준 까닭과 가리려고 한 곳에) */
+export const UNREACHED = '서버에 닿지 않습니다';
+
+/** 오래 답이 없으면 그만둠 (모르는 브라우저는 끝없이 기다림) */
+function within(ms: number): AbortSignal | undefined {
+  return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(ms) : undefined;
+}
+
+/** 온라인에 붙지 못하는 까닭 [제안 2026-12-30]: 내 인터넷 / 게임 서버 / 서버는 열렸는데 대기실 연결만 막힘 */
+export type LinkTrouble = 'offline' | 'server' | 'socket';
+
+export async function findTrouble(): Promise<LinkTrouble> {
+  if (navigator.onLine === false) return 'offline';
+  const ask = (url: string, init: RequestInit) => fetch(url, { cache: 'no-store', signal: within(8000), ...init }).catch(() => null);
+  // 게임을 받은 곳에 닿으면(답이 무엇이든) 내 인터넷은 되는 것. HEAD는 서비스 워커의 저장본을 거치지 않음
+  const [server, home] = await Promise.all([ask(`${serverUrl().replace(/\/$/, '')}/health`, {}), ask('./', { method: 'HEAD' })]);
+  if (server?.ok) return 'socket';
+  return home ? 'server' : 'offline';
 }
 
 async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | string> {
@@ -142,7 +162,7 @@ async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | stri
     if (!res.ok || v.error) return v.error ?? '서버에서 받지 못했습니다';
     return v;
   } catch {
-    return '서버에 닿지 않습니다';
+    return UNREACHED;
   }
 }
 
@@ -188,6 +208,17 @@ export function clientId(): string {
 
 export type LinkStatus = 'connecting' | 'open' | 'retrying' | 'closed';
 
+/** 열려 있는 연결들: 인터넷이 이어지거나 다른 앱에서 돌아오면 기다리지 않고 바로 다시 붙음 [제안 2026-12-30] */
+const links = new Set<{ wake: () => void }>();
+if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof window.addEventListener === 'function') {
+  const wakeAll = () => [...links].forEach((l) => l.wake());
+  window.addEventListener('online', wakeAll);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && wakeAll());
+}
+
+/** 몇 번 안 되면 그만두나 (한 번 들어갔던 방은 그만두지 않고 느리게 계속) */
+const TRIES = 6;
+
 /** 웹소켓 하나: 끊기면 몇 번 다시 붙음 */
 class Link<In, Out extends { t: string }> {
   status: LinkStatus = 'connecting';
@@ -195,12 +226,19 @@ class Link<In, Out extends { t: string }> {
   private tries = 0;
   private closedByMe = false;
   private ping: ReturnType<typeof setInterval> | null = null;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private opened = false;
+  /** 서버가 일부러 닫음 (새 연결·거절·없는 방) */
+  refused = false;
 
   constructor(
     private readonly url: string,
     private readonly onMessage: (m: Out) => void,
     private readonly onStatus: (s: LinkStatus, why?: string) => void,
+    /** 한 번 붙었던 연결이면 끝까지 다시 붙음 (판이 진행 중인 방) */
+    private readonly patient = false,
   ) {
+    links.add(this);
     this.open();
   }
 
@@ -209,6 +247,7 @@ class Link<In, Out extends { t: string }> {
     this.ws = ws;
     ws.onopen = () => {
       this.tries = 0;
+      this.opened = true;
       this.set('open');
       // 오래 조용하면 끊는 중간 장비가 있어 가끔 신호를 보냄
       this.ping = setInterval(() => this.send({ t: 'ping' } as unknown as In), 25_000);
@@ -225,11 +264,22 @@ class Link<In, Out extends { t: string }> {
       this.ping = null;
       if (this.ws !== ws) return;
       // 4000번대: 서버가 일부러 닫음 (새 연결·거절·없는 방) → 다시 붙지 않음
-      if (this.closedByMe || ev.code >= 4000 || this.tries >= 6) return this.set('closed', ev.reason);
+      if (ev.code >= 4000) this.refused = true;
+      if (this.refused || this.closedByMe) links.delete(this);
+      if (this.closedByMe || this.refused || (this.tries >= TRIES && !(this.patient && this.opened))) return this.set('closed', ev.reason);
       this.tries += 1;
       this.set('retrying');
-      setTimeout(() => !this.closedByMe && this.open(), Math.min(8000, 500 * 2 ** this.tries));
+      this.timer = setTimeout(() => !this.closedByMe && this.open(), Math.min(this.tries > TRIES ? 15_000 : 8000, 500 * 2 ** this.tries));
     };
+  }
+
+  /** 끊겨서 기다리는 중이거나 그만뒀으면 지금 바로 다시 붙음 */
+  wake(): void {
+    if (this.closedByMe || this.refused || this.ws?.readyState !== WebSocket.CLOSED) return;
+    if (this.timer) clearTimeout(this.timer);
+    this.tries = 0;
+    this.set('retrying');
+    this.open();
   }
 
   private set(s: LinkStatus, why?: string): void {
@@ -243,6 +293,8 @@ class Link<In, Out extends { t: string }> {
 
   close(): void {
     this.closedByMe = true;
+    links.delete(this);
+    if (this.timer) clearTimeout(this.timer);
     this.ws?.close(1000);
     this.set('closed');
   }
@@ -271,6 +323,8 @@ export class LobbySession {
   badges: Record<string, string> = {};
   chat: ChatLine[] = [];
   status: LinkStatus = 'connecting';
+  /** 서버가 일부러 닫은 까닭 (끊긴 것이면 빈 글) */
+  refused = '';
   error = '';
   /** 들어갈 방 (만들기·빠른 입장의 답) */
   go: { roomId: string; password?: string } | null = null;
@@ -283,7 +337,13 @@ export class LobbySession {
     this.link = new Link(
       `${wsBase()}/lobby?${query({ client: clientId(), name, badge: myBadge() })}`,
       (m) => this.receive(m),
-      (s) => ((this.status = s), this.emit()),
+      (s, why) => {
+        this.status = s;
+        // 끊긴 동안 옛 목록을 보여 주지 않음 (다시 붙으면 서버가 새로 보냄)
+        if (s !== 'open') Object.assign(this, { rooms: [], users: [] });
+        this.refused = s === 'closed' && this.link.refused ? why || '서버가 연결을 닫았어요' : '';
+        this.emit();
+      },
     );
   }
 
@@ -374,6 +434,7 @@ export class RoomSession {
         if (s === 'closed' && why && !this.denied) this.denied = why;
         this.emit();
       },
+      true,
     );
   }
 

@@ -31,6 +31,12 @@ export function onUpdateReady(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
+/** 지금 바로 새 버전이 있는지 봄 (서버에 붙지 못할 때: 옛 화면이라 그럴 수 있음). 배포판이 아니면 언제나 false */
+export async function checkUpdateNow(): Promise<boolean> {
+  if (import.meta.env.PROD) await check();
+  return ready;
+}
+
 async function check(): Promise<void> {
   if (ready || !navigator.onLine) return;
   const mine = loadedName();

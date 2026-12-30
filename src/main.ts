@@ -20,6 +20,7 @@ import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { installBackKey } from './game/backKey';
 import { installSaver } from './game/calm';
+import { startDailyRetry } from './game/dailyWait';
 import { startUpdateCheck } from './game/update';
 import { startMusic } from './game/music';
 import { GAME_W, gameHeight } from './game/layout';
@@ -56,6 +57,8 @@ installSaver(game);
 
 // 새 버전이 배포됐는지 가끔 확인 (처음 화면에 「새 버전」 단추)
 startUpdateCheck();
+// 못 올린 오늘의 도전 기록을 저절로 다시 올림
+startDailyRetry();
 
 // 배경 음악 (코드로 연주, 설정에서 끔·작게·보통)
 startMusic(game);

@@ -54,6 +54,11 @@ export const SYNC_WAIT = 30_000;
 export const CLOCK_GRACE = 2_000;
 /** 연결이 끊긴 사람을 기다리는 시간 (ms). 지나면 자동 진행 */
 export const DROP_GRACE = 10_000;
+/**
+ * 마지막 사람까지 끊긴 방을 그대로 멈춰 두고 기다리는 시간 (ms) [제안 2026-12-30]. 돌아오면 이어서 하고, 지나면 닫음.
+ * 연결이 하나도 없는 방 객체는 서버가 1~2분 뒤 내려서 더 길게 잡지 않음
+ */
+export const EMPTY_GRACE = 60_000;
 /** 채팅 간격 (ms) */
 const CHAT_GAP = 400;
 
@@ -103,6 +108,8 @@ export class RoomCore {
   /** 방장이 내보낸 기기 (다시 못 들어옴) */
   private readonly banned = new Set<string>();
   private rng: Rng;
+  /** 아무도 없어 멈춰 둔 방: 이 시각까지 기다림 */
+  private holdUntil: number | null = null;
 
   constructor(
     readonly id: string,
@@ -131,6 +138,7 @@ export class RoomCore {
     if (old) {
       old.badge = badgeName(badgeId);
       old.connected = true;
+      this.resume();
       if (old.seat === null && !this.game) this.takeSeat(old);
       this.welcome(old);
       this.system(`${old.name} 님이 다시 들어왔습니다`);
@@ -154,10 +162,15 @@ export class RoomCore {
     this.changed();
   }
 
-  leave(client: string): void {
+  /** meant: 스스로 나감 (아니면 연결이 끊긴 것) */
+  leave(client: string, meant = true): void {
     const m = this.members.get(client);
     if (!m) return;
-    if (this.game && m.seat !== null) {
+    // 마지막 사람이면 방을 멈춰 두고 잠깐 기다림. 대기 중에 스스로 나간 것이면 바로 닫음
+    const last = m.seat !== null && ![...this.members.values()].some((x) => x !== m && x.connected && (!this.game || x.seat !== null));
+    const hold = last && (!!this.game || !meant);
+    if (hold) this.holdUntil = this.hooks.now() + EMPTY_GRACE;
+    if (hold || (this.game && m.seat !== null)) {
       // 판 도중: 자리는 남기고 연결만 끊김 (돌아오면 이어서, 늦으면 자동 진행)
       m.connected = false;
       m.leftAt = this.hooks.now();
@@ -167,15 +180,54 @@ export class RoomCore {
       if (m.seat !== null) this.freeUp(m.seat);
       this.system(`${m.name} 님이 나갔습니다`);
     }
-    if (this.host === client) this.pickHost();
-    if (this.game && ![...this.members.values()].some((x) => x.connected && x.seat !== null)) this.abort();
-    if (!this.game && ![...this.members.values()].some((x) => x.connected)) {
-      this.hooks.setTimer(null);
-      this.hooks.report(null);
-      return;
-    }
+    if (this.host === client && !hold) this.pickHost();
+    if (this.holdUntil === null && this.closeEmpty()) return;
     this.changed();
     this.pump();
+  }
+
+  /** 아무도 없으면 방을 닫음 */
+  private closeEmpty(): boolean {
+    if ([...this.members.values()].some((x) => x.connected)) return false;
+    this.hooks.setTimer(null);
+    this.hooks.report(null);
+    return true;
+  }
+
+  /** 멈춰 둔 방에 누가 돌아옴: 판이면 바로 이어 가고, 대기 중이면 모두 돌아왔을 때 기다리기를 그만둠 */
+  private resume(): void {
+    if (this.holdUntil === null) return;
+    const away = [...this.members.values()].filter((m) => !m.connected);
+    if (!this.game && away.length) return;
+    const now = this.hooks.now();
+    this.holdUntil = null;
+    this.hooks.setTimer(null);
+    if (!this.host || !this.members.get(this.host)?.connected) this.pickHost();
+    // 멈춰 있던 동안은 차례 시계와 끊긴 사람 기다리기에 넣지 않음
+    for (const m of away) m.leftAt = now;
+    if (this.game) Object.assign(this.game, { lastAt: now, clockAt: null, deadline: null });
+  }
+
+  /** 기다려도 돌아오지 않음: 판을 그만두고, 끊긴 사람 자리를 비움 */
+  private endHold(): void {
+    this.holdUntil = null;
+    if (this.game) this.abort();
+    else {
+      this.hooks.setTimer(null);
+      this.dropAway();
+    }
+    if (this.closeEmpty()) return;
+    if (!this.host || !this.members.get(this.host)) this.pickHost();
+    this.changed();
+  }
+
+  /** 끊긴 사람을 내보내고 자리를 비움 */
+  private dropAway(): void {
+    for (const m of [...this.members.values()]) {
+      if (m.connected) continue;
+      this.members.delete(m.client);
+      if (m.seat !== null) this.freeUp(m.seat);
+    }
   }
 
   private uniqueName(name: string): string {
@@ -390,6 +442,10 @@ export class RoomCore {
   }
 
   private pump(): void {
+    if (this.holdUntil !== null) {
+      const left = this.holdUntil - this.hooks.now();
+      return left > 0 ? this.hooks.setTimer(left) : this.endHold();
+    }
     const g = this.game;
     if (!g) return;
     const p = g.state.pending;
@@ -444,12 +500,7 @@ export class RoomCore {
   }
 
   private afterGame(): void {
-    for (const m of [...this.members.values()]) {
-      if (!m.connected) {
-        this.members.delete(m.client);
-        if (m.seat !== null) this.freeUp(m.seat);
-      }
-    }
+    this.dropAway();
     this.seats.forEach((s) => (s.ready = false));
     for (const m of this.members.values()) if (m.seat === null) this.takeSeat(m);
     if (!this.host || !this.members.get(this.host)) this.pickHost();

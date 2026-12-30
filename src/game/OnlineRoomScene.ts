@@ -35,7 +35,7 @@ import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import type { FieldData } from './FieldScene';
 import { shareText } from './device';
-import { ONLINE_UNITS_KEY, online, roomInviteUrl, type RoomSession } from './net';
+import { ONLINE_UNITS_KEY, RoomSession, online, roomInviteUrl } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { loadSave } from './save';
 import { loadFriends } from './friends';
@@ -134,7 +134,17 @@ export class OnlineRoomScene extends Scene {
     onBack(this, () => this.leave());
     c.add(button(this, 10, 8, '◀ 나가기', () => this.leave(), { w: 130, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     if (!v) {
-      c.add(text(this, W / 2, 200, s.status === 'closed' ? '연결이 끊겼어요' : '방에 들어가는 중…', 22, COLOR.ink).setOrigin(0.5));
+      const closed = s.status === 'closed';
+      c.add(text(this, W / 2, 200, closed ? '방에 들어가지 못했어요' : '방에 들어가는 중…', 22, COLOR.ink).setOrigin(0.5));
+      // 붙지 못하고 그만뒀으면 다시 해 볼 수 있게 [제안 2026-12-30]
+      if (closed) {
+        c.add(text(this, W / 2, 240, '인터넷을 확인하고 다시 해 주세요', 18, COLOR.muted).setOrigin(0.5));
+        c.add(button(this, W / 2 - 130, 280, '다시 들어가기', () => {
+          online.room?.close();
+          online.room = new RoomSession(s.roomId, s.name, s.password);
+          this.scene.restart();
+        }, { w: 260, h: 64, size: 22, align: 'center' }));
+      }
       return;
     }
     c.add(fitText(text(this, 156, 32, `${v.number}번 · ${v.title}${v.locked ? ' (비밀방)' : ''}`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 420));

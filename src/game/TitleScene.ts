@@ -6,7 +6,7 @@ import { leather } from './chrome';
 import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
-import { COLOR, FONT, button, text } from './theme';
+import { COLOR, FONT, button, fitText, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
 import { duelRecord, sentScore, type DuelScore } from './challenge';
@@ -14,6 +14,7 @@ import { duelPanel } from './challengePanel';
 import { loadPuzzleItems, puzzleListPanel } from './puzzles';
 import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
+import { onLateNote, takeLateNotes } from './dailyWait';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
@@ -73,6 +74,7 @@ export class TitleScene extends Scene {
       this.menu();
       this.fullscreenButton();
       this.updateButton();
+      this.lateNotes();
       this.chronicleButton();
       this.loadingLine();
       void this.cloudSync();
@@ -266,9 +268,9 @@ export class TitleScene extends Scene {
     }
   }
 
-  private failNote(msg: string): void {
-    const note = text(this, this.scale.width / 2, this.scale.height - 90, msg, 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(60);
-    this.time.delayedCall(3000, () => note.destroy());
+  private failNote(msg: string, ms = 3000, y = this.scale.height - 90): void {
+    const note = fitText(text(this, this.scale.width / 2, y, msg, 20, COLOR.ink, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 } }).setOrigin(0.5).setDepth(60), this.scale.width - 40);
+    this.time.delayedCall(ms, () => note.destroy());
   }
 
   /** 알아 두면 좋은 것 [제안]: 들어올 때마다 다음 줄, 누르면 또 다음 줄 */
@@ -327,6 +329,13 @@ export class TitleScene extends Scene {
       const off = onUpdateReady(show);
       this.events.once('shutdown', off);
     }
+  }
+
+  /** 못 올렸던 도전 기록이 뒤늦게 올라갔으면 알림 [제안 2026-12-30] */
+  private lateNotes(): void {
+    const show = () => this.scene.isActive() && takeLateNotes().forEach((msg, i) => this.time.delayedCall(i * 4200, () => this.failNote(msg, 4000, 366)));
+    show();
+    this.events.once('shutdown', onLateNote(show));
   }
 
   private fullscreenButton(): void {
