@@ -9,6 +9,7 @@ import { DieView } from './Dice';
 import { bannerChip } from '../chrome';
 import { sfx } from '../sfx';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
+import { NightSky } from './NightSky';
 import { drawSeatShape } from '../seatMark';
 import { COLOR, playerColor, playerSeat, TILE_STYLE, button, personalName, text, onPress } from '../theme';
 
@@ -75,6 +76,9 @@ export class BoardView {
   private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
   private mini!: { dots: GameObjects.Graphics; ghost: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
   private clouds!: CloudShadows;
+  /** 긴 밤이 다가오는 판: 바닥 그림만 저물고 발판·말은 그대로 */
+  private night: NightSky;
+  private synced = false;
   private swirls: GameObjects.Graphics[] = [];
   /** 지난 기록 잔상: 말 뒤에 반투명하게 서 있음 (칸을 차지하지 않음) */
   private ghostLayer!: GameObjects.Container;
@@ -104,6 +108,7 @@ export class BoardView {
     const cloudLayer = scene.add.container();
     this.world.add(cloudLayer);
     this.clouds = new CloudShadows(scene, cloudLayer, this.layout.width, this.layout.height);
+    this.night = new NightSky(scene, this.layout.width, this.layout.height, this.layout.unit);
     this.tileLayer = scene.add.container();
     this.fxLayer = scene.add.container();
     this.markLayer = scene.add.container();
@@ -113,7 +118,7 @@ export class BoardView {
     this.reachLayer = scene.add.container();
     this.stageLayer = scene.add.container();
     const motes = calm() ? [] : [lightMotes(scene, this.layout.width, this.layout.height)];
-    this.world.add([this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.ghostLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
+    this.world.add([this.night.layer, this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.ghostLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
     this.drawHitZones();
     // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
     this.world.bringToTop(this.stageLayer);
@@ -230,6 +235,7 @@ export class BoardView {
 
   private update(time: number, delta: number): void {
     this.animate(time, delta);
+    this.night.update(time, delta, this.lampSpots());
     if (this.drag.moved) return;
     const target = this.follow ? { x: this.follow.x, y: this.follow.y - this.layout.unit * 0.4 } : this.camTarget;
     if (!target) return;
@@ -247,6 +253,16 @@ export class BoardView {
     }
     const k = this.follow ? 0.22 : 0.16;
     this.setScroll({ x: this.scroll.x + dx * k, y: this.scroll.y + dy * k });
+  }
+
+  /** 등불을 비출 자리: 서 있는 말의 발밑 */
+  private *lampSpots(): Iterable<readonly [string, GameObjects.Container]> {
+    for (const [id, t] of this.tokens) yield [id, t.c];
+  }
+
+  /** 밤 켬끔을 바꾼 뒤 */
+  refreshNight(): void {
+    this.night.refresh();
   }
 
   /** 구름이 흐르고, 관문이 돌고, 서 있는 말이 숨쉬고, 차례인 팀 발밑 고리가 맥박침 */
@@ -459,6 +475,8 @@ export class BoardView {
 
   /** 칸 종류(그림자 표식 등), 수문장, 폭탄, 말을 상태에 맞게 다시 그림 */
   sync(s: GameState): void {
+    this.night.sync(s, !this.synced);
+    this.synced = true;
     this.drawTiles(s);
     this.drawMarks(s);
     this.drawUnits(s);
@@ -802,6 +820,7 @@ export class BoardView {
     await wait(530);
     c.setPosition(p.x, p.y - u * 0.05).setAlpha(1);
     sfx.stamp(this.scene);
+    this.night.lightTower(p.x, p.y);
     // 꽂힐 때 불씨가 튐
     for (let i = 0; i < 8; i++) {
       const e = this.scene.add.image(p.x, p.y, 'fx-dot').setTint(0xffc860).setBlendMode('ADD').setDisplaySize(u * 0.16, u * 0.16);

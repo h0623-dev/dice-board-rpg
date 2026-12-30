@@ -15,6 +15,7 @@ import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, store
 import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
+import { loadNight, storeNight } from './night';
 import { loadGhostOn, storeGhostOn } from './ghost';
 import { calm, readCalm, saverOn, setCalm, setSaver } from './calm';
 import { loadThumbLeft, storeThumbLeft } from './thumb';
@@ -28,7 +29,7 @@ function when(at: number): string {
 }
 
 /** 이 기기에 저장하는 이 게임의 값들 (기록 지우기에서 지움) */
-const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dbr-thumb', 'dbr-quiz', 'dice-sfx'];
+const GAME_KEYS = ['dbr-chronicle', 'dbr-replays', 'dbr-ongoing', 'dbr-lobby', 'dbr-formations', 'dbr-tips', 'dbr-speed', 'dbr-battle-fast', 'dbr-buzz', 'dbr-shake', 'dbr-lens', 'dbr-puzzles', 'dbr-lesson', 'dbr-reach', 'dbr-bot-talk', 'dbr-ghost', 'dbr-saver', 'dbr-calm', 'dbr-thumb', 'dbr-quiz', 'dbr-night', 'dice-sfx'];
 
 /**
  * 설정 [제안]: 소리·진동·판 속도·도움말 켬끔을 한곳에, 이 기기에 남은 기록 지우기.
@@ -153,6 +154,9 @@ export class SettingsScene extends Scene {
     // 절전 · 움직임 줄이기 [제안 2026-12-29]
     row('절전', saverOn() ? '켬' : '끔', '화면을 1초에 30번만 그려 배터리를 아낌 · 쉴 때는 12번', () => (setSaver(!saverOn()), this.draw()));
     row('움직임 줄이기', calm() ? '켬' : '끔', '흔들림·번쩍임·떠다니는 빛을 끔 · 판이 미끄러지지 않음', () => (setCalm(!calm()), this.draw()));
+    // 긴 밤이 다가오는 판 [제안 2026-12-30]
+    const night = loadNight();
+    row('판에 드는 밤', night ? '켬' : '끔', '판이 길어질수록 노을이 지고 밤이 됨 · 칸과 말은 그대로 밝음', () => (storeNight(!night), this.draw()));
     // 봇의 한마디 [제안 2026-12-29]
     const chatty = loadBotTalk();
     row('봇의 한마디', chatty ? '켬' : '끔', '봇이 싸움·감옥·도착 앞에서 가끔 한마디 · 승부에는 영향 없음', () => (storeBotTalk(!chatty), this.draw()));

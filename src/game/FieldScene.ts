@@ -160,6 +160,7 @@ import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './pu
 import { chatColor, chatText } from './OnlineLobbyScene';
 import { heard, loadMutes, talkers } from './mutes';
 import { BotTalk, loadBotTalk, storeBotTalk } from './botTalk';
+import { loadNight, storeNight } from './night';
 import { calm, saverOn, setSaver, stayAwake } from './calm';
 import { ghostLabel, loadGhostOn, storeGhostOn } from './ghost';
 import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
@@ -1104,6 +1105,8 @@ export class FieldScene extends Scene {
       // 전투 늘 빠르게 [제안 2026-12-19]: 전투 창이 처음부터 3배 (지금 전투 중이면 바로)
       flag('전투 늘 빠르게', this.overlay.alwaysFast, () => this.setAlwaysFast(!this.overlay.alwaysFast)),
       flag('절전', saverOn(), () => setSaver(!saverOn())),
+      // 긴 밤이 다가오는 판 [제안 2026-12-30]
+      flag('판에 드는 밤', loadNight(), () => (storeNight(!loadNight()), this.board.refreshNight())),
       { label: '굴리기 단추', state: loadThumbLeft() ? '왼쪽' : '오른쪽', flip: () => this.swapThumb() },
       { label: '돋보기', state: LENS_NAMES[lensSide()], on: lensSide() !== 'off', flip: () => setLensSide(nextLensSide(lensSide())) },
       ...(this.botTalk ? [flag('봇의 한마디', loadBotTalk(), () => storeBotTalk(!loadBotTalk()))] : []),

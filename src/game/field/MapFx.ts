@@ -9,7 +9,7 @@ const DOT = 'fx-dot';
 const CLOUD = 'fx-cloud';
 
 /** 가운데가 진하고 바깥으로 흐려지는 동그라미 텍스처 */
-function softCircle(scene: Scene, key: string, size: number, inner: string, outer: string): void {
+export function softCircle(scene: Scene, key: string, size: number, inner: string, outer: string): void {
   if (scene.textures.exists(key)) return;
   const tex = scene.textures.createCanvas(key, size, size);
   if (!tex) return;
