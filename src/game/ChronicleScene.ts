@@ -16,6 +16,7 @@ import { diceLine, dicePanel } from './dicePanel';
 import { styleLine, stylePanel } from './stylePanel';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
+import { lookBackLine, lookBackPanel, yearSeen } from './lookBackPanel';
 import { myCardPanel, nameCardLine } from './nameCard';
 import { mapPreview } from './mapPreview';
 import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
@@ -54,7 +55,7 @@ export class ChronicleScene extends Scene {
     super('chronicle');
   }
 
-  create(data?: { toast?: string; scroll?: number }): void {
+  create(data?: { toast?: string; scroll?: number; /** 열자마자 볼 돌아보기 (해) */ lookBack?: string }): void {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
     this.replays = loadReplays();
@@ -126,6 +127,12 @@ export class ChronicleScene extends Scene {
       if (!this.dragMoved && !this.panel?.active) this.panel = bondPanel(this, () => this.scene.restart({ scroll: this.scrollY }));
     }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
     y += 68;
+    // 돌아보기 [제안 2026-12-30]: 달·해마다 둔 판을 책장처럼
+    const back = lookBackLine();
+    if (back) {
+      add(button(this, 16, y, back, () => !this.dragMoved && this.openLookBack(), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x7a3b1c }));
+      y += 68;
+    }
     // 소환사 명함 [제안 2026-12-30]
     add(button(this, 16, y, nameCardLine(), () => {
       if (!this.dragMoved && !this.panel?.active) this.panel = myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: () => this.scene.restart({ scroll: this.scrollY }) });
@@ -285,6 +292,17 @@ export class ChronicleScene extends Scene {
     this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
     this.setScroll(data?.scroll ?? 0);
     if (data?.toast) this.toast(data.toast);
+    if (data?.lookBack) {
+      this.openLookBack(data.lookBack);
+      // 다음에 연대기를 열 때 또 뜨지 않게
+      delete data.lookBack;
+    }
+  }
+
+  private openLookBack(period?: string): void {
+    if (this.panel?.active) return;
+    if (period) yearSeen(period);
+    this.panel = lookBackPanel(this, { period, toast: (msg) => this.toast(msg), onClose: () => undefined });
   }
 
   private setScroll(v: number): void {

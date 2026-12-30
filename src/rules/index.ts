@@ -42,5 +42,6 @@ export * from './threat';
 export * from './bot-habit';
 export * from './style';
 export * from './name-card';
+export * from './months';
 export * from './forecast';
 export * from './outlook';

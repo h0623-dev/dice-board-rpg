@@ -6,6 +6,7 @@ import { leather } from './chrome';
 import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, mapById, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
+import { yearToOffer } from './lookBackPanel';
 import { COLOR, FONT, button, fitText, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeMap, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
@@ -166,6 +167,11 @@ export class TitleScene extends Scene {
     // 배우기 [제안 2026-12-28]: 아직 배우지 않았고 판을 몇 번 안 한 사람에게만 (규칙 안내에서는 언제나)
     else if (!loadLessonDone() && loadSave().games < 3)
       button(this, 100, by - 160, '처음이세요? 배우기 · 3분', () => this.openLesson(), { w: 520, h: 64, size: 23, align: 'center', color: 0x2f8a4a });
+    else {
+      // 한 해가 끝날 무렵 한 번: 돌아보기 [제안 2026-12-30]
+      const offer = yearToOffer();
+      if (offer) button(this, 100, by - 160, `${offer.year}년 돌아보기 · ${offer.games}판의 이야기`, () => this.afterAssets(() => this.scene.start('chronicle', { lookBack: offer.year })), { w: 520, h: 64, size: 22, align: 'center', color: 0x7a3b1c });
+    }
     // 온라인 대전: 대기실 (방 목록·채팅)
     // 하던 온라인 판이 있으면 그 판으로 돌아가기 (자리는 판이 끝날 때까지 서버에 남음)
     const rejoin = serverUrl() ? loadRejoin() : null;

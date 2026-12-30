@@ -5,6 +5,7 @@ import { JOURNEY } from './data/journey';
 import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { parseRuns, type RunLog } from './runs';
 import { parseStyleLog, type StyleLog } from './style';
+import { addMonth, parseMonths, type Months } from './months';
 import { isMyMap } from './mymap';
 import { isWeekMap } from './week-map';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
@@ -105,6 +106,8 @@ export interface ChronicleSave {
   /** 명함의 한마디 (CARD_WORDS 번호, 없으면 0번) · 온라인 방에서 명함을 숨김 [제안 2026-12-30] */
   words?: number;
   cardHidden?: true;
+  /** 달마다 셈해 둔 것 (돌아보기). 예전 기록엔 없음 → monthsOf로 읽을 것 [제안 2026-12-30] */
+  months?: Months;
 }
 
 /** 온라인 상대 전적: 내가 그 사람보다 앞 순위로 끝낸 판이 「이김」 */
@@ -206,6 +209,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       ...(parseWish(v.wish).length ? { wish: parseWish(v.wish) } : {}),
       ...(num(v.words) > 0 && num(v.words) < 100 ? { words: num(v.words) } : {}),
       ...(v.cardHidden === true ? { cardHidden: true as const } : {}),
+      ...(parseMonths(v.months) ? { months: parseMonths(v.months)! } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
   } catch {
@@ -307,11 +311,17 @@ export function humanWon(e: ChronicleEntry): boolean {
   return e.team ? e.rows.some((r) => r.human && r.side === first.side) : first.human;
 }
 
+/** 달 장부. 돌아보기가 생기기 전 기록이면 남아 있는 최근 판에서 셈 */
+export function monthsOf(save: ChronicleSave): Months {
+  return save.months ?? counted(save).filter((e) => e.rows.some((r) => r.human)).reduceRight((all, e) => addMonth(all, e, humanWon(e)), {} as Months);
+}
+
 /** 판을 기록에 더함 (원래 기록은 그대로 두고 새 기록을 돌려줌). 사람이 없는 구경 판은 기록하지 않음 */
 export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
   if (!e.rows.some((r) => r.human)) return save;
   const entries = trimEntries([e, ...save.entries]);
   if (ownGame(e)) return { ...save, entries };
+  const months = addMonth(monthsOf(save), e, humanWon(e));
   return {
     ...save,
     oil: save.oil + e.oil,
@@ -319,6 +329,7 @@ export function addGame(save: ChronicleSave, e: ChronicleEntry): ChronicleSave {
     games: save.games + 1,
     wins: save.wins + (humanWon(e) ? 1 : 0),
     chessmen: addStats(save.chessmen, e),
+    ...(Object.keys(months).length ? { months } : {}),
     ...(e.rivals?.length || save.rivals ? { rivals: addRivals(save.rivals ?? {}, e) } : {}),
   };
 }
