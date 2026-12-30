@@ -11,6 +11,11 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-30-4',
+    title: '온라인 다시 연결',
+    items: ['게임 서버의 주소가 바뀌어 온라인 대전과 계정 저장, 순위표에 연결되지 않던 것을 고쳤어요.'],
+  },
+  {
     id: '2026-12-30-3',
     title: '내 버릇과 내 그림자',
     items: [

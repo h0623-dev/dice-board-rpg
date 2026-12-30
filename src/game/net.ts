@@ -147,7 +147,7 @@ async function dailyFetch<T>(path: string, init?: RequestInit): Promise<T | stri
 }
 
 /** 공개 온라인 서버 (클라우드플레어, 2026-12-14 첫 배포). 비밀 값이 아닌 공개 주소 */
-const PUBLIC_SERVER = 'https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev';
+const PUBLIC_SERVER = 'https://dice-board-rpg.steey.workers.dev';
 
 /** 서버 주소: 이 기기에 적어 둔 주소 > 빌드 때 정한 주소 > 개발 서버면 이 컴퓨터, 아니면 공개 서버 */
 export function serverUrl(): string {

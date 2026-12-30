@@ -33,7 +33,7 @@ npx vite-node scripts/net-smoke.ts   # 두 기기 시험
 5. Actions → Server → Run workflow 로 첫 배포. 끝나면 주소가 `https://dice-board-rpg.<계정 이름>.workers.dev` 로 나옵니다.
 6. (선택) 같은 화면의 Variables에 `SERVER_URL` = 5번 주소. 없으면 코드에 적힌 공개 서버 주소를 씁니다.
 
-**2026-12-14 첫 배포 완료**: `https://dice-board-rpg.road-haven-h0623-dev-13c8f055.workers.dev` (같은 클라우드플레어 계정의 다른 게임 서버와 하위 이름만 같고 따로 돌아감). 이 주소는 `src/game/net.ts`의 `PUBLIC_SERVER`. 공개 서버에서 두 브라우저로 한 판 끝까지 확인.
+**2026-12-14 첫 배포 완료**: `https://dice-board-rpg.steey.workers.dev` (같은 클라우드플레어 계정의 다른 게임 서버와 하위 이름만 같고 따로 돌아감). 이 주소는 `src/game/net.ts`의 `PUBLIC_SERVER`. (2026-12-30 사용자가 클라우드플레어 계정의 하위 이름을 `steey`로 바꿔 주소가 바뀜. 게임 코드에서 서버 주소는 `PUBLIC_SERVER` 한 곳뿐이라, 또 바뀌면 그 줄과 이 문서만 고치고 다시 배포. 바꾼 순간부터 다시 배포할 때까지 온라인 기능이 멈춤.) 공개 서버에서 두 브라우저로 한 판 끝까지 확인.
 
 이후로는 `main`에 서버 코드(`server/`, `src/net/`, `src/rules/`)가 바뀌어 올라가면 자동으로 다시 배포됩니다.
 
