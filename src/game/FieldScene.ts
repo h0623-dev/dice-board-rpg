@@ -132,6 +132,7 @@ import {
   fateFor,
   forecastBattle,
   forecastCard,
+  withTeamGame,
 } from '../rules';
 import { ASSET_URLS, assetId } from './assets';
 import { battleArtOf, fetchBattleArt } from './battleArt';
@@ -778,6 +779,8 @@ export class FieldScene extends Scene {
       after = { ...after, bonds: log };
       bond = `새 인연 이야기 「${tales[0].title}」${tales.length > 1 ? ` 외 ${tales.length - 1}개` : ''} · 내 연대기에서 읽어요`;
     }
+    // 편성 성적: 오늘의 도전은 편성이 날짜로 정해져 있어 빼고, 내가 짠 편성만 [제안]
+    if (!day && this.humans.size === 1) after = withTeamGame(after, loadReplays(), this.config.players[this.data0.humans[0]].units, entry);
     // 내 버릇: 이 판에서 내가 고른 수를 여섯 버릇과 견줌
     try {
       if (this.humans.size === 1) after = { ...after, style: addStyle(after.style, gameStyle(this.config, this.actions, this.data0.humans[0], entry.at, (i) => this.notMine.has(i))) };

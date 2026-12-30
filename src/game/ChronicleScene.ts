@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint, type UnitConfig } from '../rules';
 import { calm } from './calm';
 import { bannerChip } from './chrome';
 import { shareText } from './device';
@@ -14,6 +14,8 @@ import { duelInvite, duelScore } from './challenge';
 import { bondLine, bondPanel } from './bondPanel';
 import { diceLine, dicePanel } from './dicePanel';
 import { styleLine, stylePanel } from './stylePanel';
+import { teamLogLine, teamLogPanel } from './teamLogPanel';
+import { keepMyTeam, myTeam } from './myTeam';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
 import { lookBackLine, lookBackPanel, yearSeen } from './lookBackPanel';
@@ -134,6 +136,16 @@ export class ChronicleScene extends Scene {
       add(button(this, 16, y, back, () => !this.dragMoved && this.openLookBack(), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x7a3b1c }));
       y += 68;
     }
+    // 편성 성적 [제안 2026-12-30]: 써 본 편성마다 이긴 판. 「쓰기」를 누르면 대기방 편성이 바뀜
+    add(button(this, 16, y, teamLogLine(), () => {
+      if (this.dragMoved || this.panel?.active) return;
+      const onUse = (units: UnitConfig[]) => {
+        keepMyTeam(this, units);
+        this.toast('대기방의 내 편성으로 넣었어요');
+      };
+      this.panel = teamLogPanel(this, { current: myTeam(this), depth: 985, onUse, onClose: () => undefined });
+    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x2f5a3a }));
+    y += 68;
     // 소환사 명함 [제안 2026-12-30]
     add(button(this, 16, y, nameCardLine(), () => {
       if (!this.dragMoved && !this.panel?.active) this.panel = myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: () => this.scene.restart({ scroll: this.scrollY }) });

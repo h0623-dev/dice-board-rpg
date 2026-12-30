@@ -4,16 +4,19 @@ import { parseBonds, type BondLog } from './bonds';
 import { JOURNEY } from './data/journey';
 import { clearedStages, parseJourney, type JourneyLog } from './journey';
 import { parseRuns, type RunLog } from './runs';
-import { parseStyleLog, type StyleLog } from './style';
+import { mySeat, parseStyleLog, type StyleLog } from './style';
 import { addMonth, parseMonths, type Months } from './months';
+import { addTeamGame, parseTeamLog, type TeamLog } from './team-log';
 import { isMyMap } from './mymap';
 import { isWeekMap } from './week-map';
 import { DICE_SKINS, diceSkin, type DiceSkin } from './data/dice-skins';
-import { parseDaily, type DailyRecord } from './daily';
+import { dailySeed, dayKey, parseDaily, type DailyRecord } from './daily';
 import { parseGuess, type GuessRecord } from './day-match';
 import { gameResult } from './game/result';
 import { parseCards, parseMarket, parseWish, starterCards, weekKey, type Market } from './shop';
 import type { GameState } from './game/state';
+import type { UnitConfig } from './game/setup';
+import type { ReplaySave } from './replay';
 
 export interface ChronicleRow {
   name: string;
@@ -109,6 +112,8 @@ export interface ChronicleSave {
   cardHidden?: true;
   /** 달마다 셈해 둔 것 (돌아보기). 예전 기록엔 없음 → monthsOf로 읽을 것 [제안 2026-12-30] */
   months?: Months;
+  /** 편성마다 성적. 예전 기록엔 없음 → teamsOf로 읽을 것 [제안 2026-12-30] */
+  teams?: TeamLog;
   /** 오늘의 승부 맞힌 기록. 예전 기록엔 없음 [제안 2026-12-30] */
   guess?: GuessRecord;
 }
@@ -213,6 +218,7 @@ export function parseSave(raw: string | null): ChronicleSave {
       ...(num(v.words) > 0 && num(v.words) < 100 ? { words: num(v.words) } : {}),
       ...(v.cardHidden === true ? { cardHidden: true as const } : {}),
       ...(parseMonths(v.months) ? { months: parseMonths(v.months)! } : {}),
+      ...(parseTeamLog(v.teams) ? { teams: parseTeamLog(v.teams)! } : {}),
       ...(parseGuess(v.guess) ? { guess: parseGuess(v.guess)! } : {}),
       ...(v.gifts && typeof v.gifts.week === 'string' && num(v.gifts.sent) > 0 ? { gifts: { week: v.gifts.week, sent: num(v.gifts.sent) } } : {}),
     };
@@ -318,6 +324,26 @@ export function humanWon(e: ChronicleEntry): boolean {
 /** 달 장부. 돌아보기가 생기기 전 기록이면 남아 있는 최근 판에서 셈 */
 export function monthsOf(save: ChronicleSave): Months {
   return save.months ?? counted(save).filter((e) => e.rows.some((r) => r.human)).reduceRight((all, e) => addMonth(all, e, humanWon(e)), {} as Months);
+}
+
+/** 편성 성적. 이 기능이 생기기 전 기록이면 남아 있는 다시보기에서 셈 (오늘의 도전은 편성이 정해져 있어 뺌) */
+export function teamsOf(save: ChronicleSave, replays: ReplaySave): TeamLog {
+  if (save.teams) return save.teams;
+  return [...replays.items]
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .reduce((log, r) => {
+      const seat = mySeat(save.entries, r);
+      const e = save.entries.find((x) => x.at === r.at);
+      // 자정을 넘겨 끝낸 도전도 가려냄
+      const daily = [0, 1].some((d) => r.seed === dailySeed(dayKey(new Date(Date.parse(r.at) - d * 86_400_000))));
+      return seat === null || !e || ownGame(e) || daily ? log : addTeamGame(log, r.players[seat].units, e, humanWon(e));
+    }, [] as TeamLog);
+}
+
+/** 내가 짠 편성으로 끝낸 판을 편성 성적에 더함. 등유·전적처럼 내 맵 판은 세지 않음 */
+export function withTeamGame(save: ChronicleSave, replays: ReplaySave, units: readonly UnitConfig[], e: ChronicleEntry): ChronicleSave {
+  const teams = ownGame(e) ? teamsOf(save, replays) : addTeamGame(teamsOf(save, replays), units, e, humanWon(e));
+  return teams.length ? { ...save, teams } : save;
 }
 
 /** 판을 기록에 더함 (원래 기록은 그대로 두고 새 기록을 돌려줌). 사람이 없는 구경 판은 기록하지 않음 */

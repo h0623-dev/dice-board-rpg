@@ -60,6 +60,7 @@ import { slotPanel } from './formationSlots';
 import { loadFormations, loadLobby, loadSave, storeFormations, storeLobby } from './save';
 import type { FieldData } from './FieldScene';
 import { exchangePanel, missingProblem } from './formationShare';
+import { teamLogPanel, teamRecordLine } from './teamLogPanel';
 import { ONLINE_UNITS_KEY } from './net';
 import { freshWeekMap, mapChoices, mapLabel, weekMapSeen } from './myMaps';
 import { LOBBY_KEY } from './myTeam';
@@ -516,15 +517,16 @@ export class LobbyScene extends Scene {
       const more = problems.length > 2 ? ` (그 밖에 ${problems.length - 2}가지)` : '';
       parts.push(text(this, 18, by + 32, problems.slice(0, 2).map((p) => `⚠ ${p}`).join('\n') + more, 17, BAD, { lineSpacing: 4, wordWrap: { width: W - 36, useAdvancedWrap: true } }));
     } else {
-      parts.push(text(this, 18, by + 32, '✔ 이대로 출전할 수 있어요', 17, '#9be37a', { fontStyle: 'bold' }));
+      const real = seat.kind === 'human' ? teamRecordLine(units) : null;
+      parts.push(text(this, 18, by + 32, `✔ 이대로 출전할 수 있어요${real ? ` · 지금까지 ${real}` : ''}`, 17, '#9be37a', { fontStyle: 'bold' }));
       parts.push(fitText(text(this, 18, by + 60, last ?? '얼마나 센지 궁금하면 봇끼리 100판을 돌려 봐요', 17, last ? COLOR.gold : COLOR.muted), W - 36));
     }
     // 편성 시험 [제안 2026-12-27]: 봇에게 맡겨 100판. 센 편성 찾기 [제안 2026-12-28]: 쓸 수 있는 카드로 편성을 여럿 만들어 겨룸
-    const third = Math.floor((W - 32 - 16) / 3);
+    const part = Math.floor((W - 32 - 24) / 4);
     const redraw = () => this.editor && this.drawEditor();
-    parts.push(button(this, 16, by + 92, last ? '시험 결과 보기' : '편성 시험', () => trialPanel(this, units, this.st.room, redraw), { w: third, h: 52, size: 20, align: 'center', color: 0x2f7d5a, disabled: problems.length > 0 }));
+    parts.push(button(this, 16, by + 92, last ? '시험 결과 보기' : '편성 시험', () => trialPanel(this, units, this.st.room, redraw), { w: part, h: 52, size: 19, align: 'center', color: 0x2f7d5a, disabled: problems.length > 0 }));
     parts.push(
-      button(this, 24 + third, by + 92, '센 편성 찾기', () => {
+      button(this, 24 + part, by + 92, '센 편성 찾기', () => {
         searchPanel(this, this.st.room, { allowed: this.allowedFor(seat), current: units }, (found) => {
           if (!this.editor) return;
           if (found) {
@@ -533,18 +535,24 @@ export class LobbyScene extends Scene {
           }
           this.drawEditor();
         });
-      }, { w: third, h: 52, size: 20, align: 'center', color: 0x1f5a6a }),
+      }, { w: part, h: 52, size: 19, align: 'center', color: 0x1f5a6a }),
     );
     // 편성 주고받기 [제안 2026-12-28]: 주소·코드로 보내고, 받은 편성을 열어 봄
     parts.push(
-      button(this, 32 + third * 2, by + 92, '주고받기', () => {
+      button(this, 40 + part * 3, by + 92, '주고받기', () => {
         const onUse = (got: UnitConfig[]) => {
           this.grid = gridFromUnits(structuredClone(got));
           this.commit();
           this.drawEditor();
         };
         exchangePanel(this, units, { owned: this.allowedFor(seat), room: this.st.room, onUse, onClose: redraw });
-      }, { w: third, h: 52, size: 20, align: 'center', color: 0x6a4a18 }),
+      }, { w: part, h: 52, size: 19, align: 'center', color: 0x6a4a18 }),
+    );
+    // 편성 성적 [제안 2026-12-30]: 써 본 편성마다 실제 판에서 몇 번 이겼나, 잘 맞은 편성을 다시 불러옴
+    parts.push(
+      button(this, 32 + part * 2, by + 92, '편성 성적', () => {
+        teamLogPanel(this, { current: units, owned: this.allowedFor(seat) ?? null, onUse: (got) => load(got), onClose: redraw });
+      }, { w: part, h: 52, size: 19, align: 'center', color: 0x46407a }),
     );
 
     // 내 편성 저장 칸 3개 [제안]: 칸 = 불러오기, 오른쪽 = 빈 칸이면 저장, 찬 칸이면 관리 (보기·이름·바꾸기·비우기, 2026-12-29)

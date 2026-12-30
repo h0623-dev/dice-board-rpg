@@ -35,6 +35,7 @@ export * from './trial';
 export * from './map-trial';
 export * from './week-map';
 export * from './search';
+export * from './team-log';
 export * from './practice';
 export * from './puzzle';
 export * from './review';

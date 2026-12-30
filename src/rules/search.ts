@@ -1,6 +1,7 @@
 import { autoFormation, formationProblems, type RoomSettings } from './lobby';
 import type { UnitConfig } from './game/setup';
 import { Rng } from './rng';
+import { formationKey } from './team-log';
 import { FormationTrial, TRIAL_GAMES } from './trial';
 
 /**
@@ -30,14 +31,6 @@ interface Candidate {
   units: UnitConfig[];
   key: string;
   trial: FormationTrial;
-}
-
-/** 팀·자리 순서와 상관없이 같은 편성인지 가리는 열쇠 */
-export function formationKey(units: readonly UnitConfig[]): string {
-  return units
-    .map((u) => u.members.map((m) => `${m.slot}:${m.chessman}`).sort().join('+'))
-    .sort()
-    .join('/');
 }
 
 function score(t: FormationTrial): number {
