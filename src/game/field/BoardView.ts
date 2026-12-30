@@ -46,12 +46,17 @@ function shade(color: number, k: number): number {
  * - 칸은 두께 있는 육각형 발판, 팀원(최대 3명)이 한 발판에 함께 서고, 한 칸씩 뛰어 이동
  * - 왼쪽 아래 작은 전체 지도 (누르면 그곳으로)
  */
+/** 그림자 말의 색 */
+export const SHADE = 0x6a5a9c;
+
 export class BoardView {
   readonly layout: WorldLayout;
   /** 맵 전체 (화면 영역으로 잘라 보임) */
   readonly world: GameObjects.Container;
   /** 전투 무대를 올리는 층 (말 위) */
   readonly stageLayer: GameObjects.Container;
+  /** 「내 그림자」 자리: 말을 어둡게 그림 */
+  shade: number | null = null;
   onTileClick: ((id: TileId) => void) | null = null;
   onTileHover: ((id: TileId | null, x: number, y: number) => void) | null = null;
 
@@ -675,7 +680,11 @@ export class BoardView {
     const parts: GameObjects.GameObject[] = [];
     parts.push(this.scene.add.ellipse(0, 0, unit * 0.62, unit * 0.62 * this.layout.squash, color, 0.95).setStrokeStyle(2, COLOR.outline));
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
-    if (lead) parts.push(...this.figure(lead.chessman, 0, 0, unit * 1.3, color));
+    if (lead) {
+      const body = this.figure(lead.chessman, 0, 0, unit * 1.3, color);
+      if (u.owner === this.shade) for (const o of body) if (o instanceof GameObjects.Image) o.setTint(SHADE);
+      parts.push(...body);
+    }
     if (u.members.length > 1) {
       parts.push(text(this.scene, unit * 0.24, unit * 0.04, `+${u.members.length - 1}`, 14, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 3, y: 0 } }).setOrigin(0, 0.5));
     }

@@ -7,7 +7,7 @@ import { sfx } from '../sfx';
 import { haptics } from '../device';
 import { drum, drumPress, ribbon, waxSeal } from '../chrome';
 import { COLOR, fitText, onTop, pillLabel, text, onPress } from '../theme';
-import type { BoardView } from './BoardView';
+import { SHADE, type BoardView } from './BoardView';
 import { DieView } from './Dice';
 import { BattleFx, FX, signature, type Word } from './BattleFx';
 import { playCutIn, type CutInFace } from './CutIn';
@@ -29,6 +29,8 @@ export interface Fighter {
   attrColor: number;
   /** 사람이 조작하는 쪽 (공격 쪽이 사람이면 VS 아래 굴리기 단추를 눌러야 굴림) */
   human: boolean;
+  /** 「내 그림자」: 어둡게 그림 */
+  shade?: boolean;
   /** 휘두르는 동작 (주사위를 굴리는 체스맨의 속성에서 정함) */
   style: AttackStyle;
   /** 내가 고른 주사위 빛깔 (없으면 상아) */
@@ -264,12 +266,17 @@ export class BattleStage {
     const roller = f.members.find((m) => m.roller) ?? f.members[0];
     const others = f.members.filter((m) => m !== roller);
     const spots = others.length === 2 ? [{ x: -46, y: -14 }, { x: 46, y: -14 }] : [{ x: 40, y: -12 }];
+    // 그림자는 어둡게. 맞을 때 번쩍인 뒤에도 돌아오게 그림에 적어 둠
+    const dim = (list: GameObjects.GameObject[]) => {
+      if (f.shade) for (const o of list) if (o instanceof GameObjects.Image) o.setTint(SHADE).setData('shade', true);
+      return list;
+    };
     others.forEach((m, i) => {
-      const fig = this.figure(m.chessman, spots[i].x, PLATFORM_Y + spots[i].y, 112, 0.75);
+      const fig = dim(this.figure(m.chessman, spots[i].x, PLATFORM_Y + spots[i].y, 112, 0.75));
       if (m.slot === 'intellect' && fig[0] instanceof GameObjects.Image) this.pendingSupport = fig[0];
       out.push(...fig);
     });
-    out.push(...this.figure(roller.chessman, 0, PLATFORM_Y + 12, 150, 1));
+    out.push(...dim(this.figure(roller.chessman, 0, PLATFORM_Y + 12, 150, 1)));
     return out;
   }
 
@@ -784,7 +791,7 @@ export class BattleStage {
     sfx.clack(this.scene, Math.min(1.4, power));
     const imgs = crew.list.filter((o): o is GameObjects.Image => o instanceof GameObjects.Image);
     imgs.forEach((o) => o.setTintFill(0xffffff));
-    this.scene.time.delayedCall(70 / speed, () => imgs.forEach((o) => crew.alpha > 0 && o.clearTint()));
+    this.scene.time.delayedCall(70 / speed, () => imgs.forEach((o) => crew.alpha > 0 && (o.getData('shade') ? o.setTint(SHADE) : o.clearTint())));
     const out = t === 0 ? -1 : 1;
     this.scene.tweens.add({ targets: crew, x: out * 12 * power, duration: 55 / speed, yoyo: true, repeat: 1, onComplete: () => crew.setX(0) });
     const hero = this.heroes[t];

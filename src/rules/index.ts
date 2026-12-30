@@ -37,5 +37,6 @@ export * from './review';
 export * from './reach';
 export * from './threat';
 export * from './bot-habit';
+export * from './style';
 export * from './forecast';
 export * from './outlook';

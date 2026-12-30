@@ -13,6 +13,12 @@ import {
   BOT_LEVEL_NAMES,
   HABIT_NAMES,
   HABIT_NOTES,
+  addStyle,
+  gameStyle,
+  isShadowName,
+  nerveText,
+  shadowBotAction,
+  type ShadowSeat,
   habitFor,
   type BotHabit,
   type BotLevel,
@@ -204,6 +210,8 @@ export interface FieldData {
   daily?: string;
   /** 원정길 판이면 그 구간 [제안 2026-12-29] */
   journey?: string;
+  /** 내 그림자와 겨루는 판 [제안 2026-12-30]: 그림자 자리와 두는 법 */
+  shadow?: ShadowSeat;
   /** 연전 중이면 지난 판까지의 순위 [제안] */
   series?: Series;
   /** 온라인 대전: 판 설정과 행동은 지금 방 연결(online.room)에서 받음 */
@@ -257,6 +265,8 @@ export class FieldScene extends Scene {
   /** 다시보기에서 다음에 둘 행동 번호 */
   private resumeFrom: OngoingGame | null = null;
   private fromLobby = false;
+  /** 내가 고르지 않은 내 행동 번호 (자동 진행·시간 넘김) */
+  private notMine = new Set<number>();
   /** 이 판을 시작한 시각 (하다 만 판 저장용) */
   private startedAt = '';
   /** 이 판을 연대기에 적은 시각 (다시보기 보관에 씀) */
@@ -394,15 +404,16 @@ export class FieldScene extends Scene {
     if (data.practice) data = { humans: data.humans, seed: data.practice.record.seed, config: replayConfig(data.practice.record), practice: data.practice };
     const r = data.resume;
     this.resumeFrom = r ?? null;
-    this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice && !data.journey;
+    this.fromLobby = r ? r.lobby : !!data.config && !data.daily && !data.practice && !data.journey && !data.shadow;
     this.data0 = r
-      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, journey: r.journey, series: r.series }
-      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, series: data.replay ? undefined : data.series, practice: data.practice };
+      ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, journey: r.journey, shadow: r.shadow, series: r.series }
+      : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, shadow: data.replay ? undefined : data.shadow, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
     this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
     this.actions = [];
     this.sharedUrl = undefined;
+    this.notMine = new Set(r?.auto);
     this.replayAt = 0;
     this.humans = new Set(this.data0.humans);
     this.busy = false;
@@ -501,6 +512,8 @@ export class FieldScene extends Scene {
         events.push({ type: 'setup', text: `봇의 버릇: ${bots.map((p) => `${p.name} ${HABIT_NAMES[habitFor(state, p.id)]}`).join(' · ')}` });
       }
     }
+    const shadow = replay ? undefined : this.data0.shadow;
+    if (shadow) events.push({ type: 'setup', text: `${state.players[shadow.seat].name}: ${HABIT_NAMES[shadow.habit]} · ${nerveText(shadow.nerve ?? null)}` });
     usePlayerColors(state.players.map((p) => p.alliance));
     // 소환사(이름이 같은 사람 자리, 없으면 첫 사람 자리)의 기사단: 차례 배너 글과 깃발 끝 모양만 바뀜
     const save0 = loadSave();
@@ -514,6 +527,7 @@ export class FieldScene extends Scene {
     this.BOARD = this.L.board;
 
     this.board = new BoardView(this, state.map, this.BOARD);
+    this.board.shade = this.shadeSeat();
     this.board.onTileClick = (id) => {
       if (this.tileChoice?.(id)) return;
       const p = this.board.pos(id);
@@ -551,7 +565,7 @@ export class FieldScene extends Scene {
     this.board.sync(state);
     if (practice && !practice.lesson) this.drawPracticeTag();
     // 봇의 한마디: 목소리는 판을 시작할 때의 편성으로. 새 판이면 봇 하나가 인사
-    this.botTalk = this.net || replay || practice || this.humans.size === state.players.length ? null : new BotTalk(created.state, this.humans);
+    this.botTalk = this.net || replay || practice || this.humans.size === state.players.length ? null : new BotTalk(created.state, this.humans, undefined, this.data0.shadow ? 'dark' : undefined);
     if (this.botTalk && !this.resumeFrom && loadBotTalk())
       this.time.delayedCall(1200, () => {
         const hi = this.gameOver ? null : this.botTalk?.hello(created.state);
@@ -649,6 +663,8 @@ export class FieldScene extends Scene {
       lobby: this.fromLobby,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
       ...(this.data0.journey ? { journey: this.data0.journey } : {}),
+      ...(this.data0.shadow ? { shadow: this.data0.shadow } : {}),
+      ...(this.notMine.size ? { auto: [...this.notMine] } : {}),
       playedMs: Math.round(this.playedMs),
       ...(this.data0.series ? { series: this.data0.series } : {}),
     });
@@ -698,6 +714,12 @@ export class FieldScene extends Scene {
     if (tales.length) {
       after = { ...after, bonds: log };
       bond = `새 인연 이야기 「${tales[0].title}」${tales.length > 1 ? ` 외 ${tales.length - 1}개` : ''} · 내 연대기에서 읽어요`;
+    }
+    // 내 버릇: 이 판에서 내가 고른 수를 여섯 버릇과 견줌
+    try {
+      if (this.humans.size === 1) after = { ...after, style: addStyle(after.style, gameStyle(this.config, this.actions, this.data0.humans[0], entry.at, (i) => this.notMine.has(i))) };
+    } catch {
+      // 기록을 다시 돌리지 못해도 판 결과는 남김
     }
     // 지난 기록과 달리기: 이 맵에서 가장 적은 차례 만에 도착했으면 발자취를 남김
     let run: string | null = null;
@@ -768,14 +790,14 @@ export class FieldScene extends Scene {
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
   private home(): string {
     if (this.net) return 'online-room';
-    return this.fromLobby ? 'lobby' : this.data0.journey ? 'journey' : 'title';
+    return this.fromLobby ? 'lobby' : this.data0.journey ? 'journey' : this.data0.shadow ? 'chronicle' : 'title';
   }
 
   /** 이 판에서 이미 말을 주고받은 인연 (전투마다 되풀이하지 않게) */
   private talked = new Set<string>();
 
   private homeName(): string {
-    return this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : '처음으로';
+    return this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : this.data0.shadow ? '연대기로' : '처음으로';
   }
 
   /** 원정길 판: 별 둘의 지금 값을 판 왼쪽 위에 (금빛 = 지금 이기면 얻음) */
@@ -1418,6 +1440,7 @@ export class FieldScene extends Scene {
     // 온라인: 시간 초과는 서버가 대신 둠
     if (this.net) return this.toast('시간 초과 · 곧 자동으로 진행합니다');
     this.toast('시간 초과 · 자동으로 진행합니다');
+    this.notMine.add(this.actions.length);
     this.act(timeoutAction(this.state));
   }
 
@@ -1773,6 +1796,7 @@ export class FieldScene extends Scene {
 
   /** 봇의 버릇 [제안 2026-12-30]: 봇 실력이 「저마다 다르게」인 판의 봇만. 사람이거나 다른 실력이면 null */
   private botHabit(pid: number): BotHabit | null {
+    if (this.data0.shadow?.seat === pid) return this.data0.shadow.habit;
     if (this.data0.botLevel !== 'habit' || this.data0.replay || this.humans.has(pid) || this.net?.game?.humans.includes(pid)) return null;
     return habitFor(this.state, pid);
   }
@@ -1809,7 +1833,7 @@ export class FieldScene extends Scene {
       this.showUsed(pid);
     };
     parts.push(button(this, w - 146, 48, '쓴 카드', () => this.time.delayedCall(0, used), { w: 130, h: 50, size: 18, align: 'center', color: COLOR.subtle }));
-    if (habit) parts.push(fitText(text(this, 20, 144, `버릇: ${HABIT_NAMES[habit]} — ${HABIT_NOTES[habit]}`, 17, COLOR.gold), w - 40));
+    if (habit) parts.push(fitText(text(this, 20, 144, `버릇: ${HABIT_NAMES[habit]} — ${this.data0.shadow ? '최근 판의 나를 닮았어요' : HABIT_NOTES[habit]}`, 17, COLOR.gold), w - 40));
     parts.push(text(this, 20, 150 + dy, '유닛 (누르면 자세히)', 17, COLOR.muted, { fontStyle: 'bold' }));
     units.forEach((u, i) => {
       const y = 178 + dy + i * 76;
@@ -2022,6 +2046,7 @@ export class FieldScene extends Scene {
       this.autoQueued = false;
       const who = this.pendingPlayer();
       if (!this.auto || this.state !== at || this.busy || this.netWait || this.handoff || who === null || !this.humans.has(who)) return;
+      this.notMine.add(this.actions.length);
       this.act(botAction(this.state));
     });
   }
@@ -2068,6 +2093,7 @@ export class FieldScene extends Scene {
     if (!this.canUndo()) return;
     const cut = this.lastHumanIndex();
     this.actions = this.actions.slice(0, cut);
+    for (const i of this.notMine) if (i >= cut) this.notMine.delete(i);
     this.used = null;
     const { state: st, steps } = runSteps(createGame(this.config).state, this.actions);
     this.steps = steps;
@@ -2111,11 +2137,16 @@ export class FieldScene extends Scene {
     this.tipBox = null;
   }
 
+  private botMove(): Action {
+    const shadow = this.data0.shadow;
+    return shadow && this.pendingPlayer() === shadow.seat ? shadowBotAction(this.state, shadow) : botActionFor(this.data0.botLevel)(this.state);
+  }
+
   /** 봇 차례의 다음 행동. 다시보기면 기록에서 차례로 (기록이 끝나면 멈춤) */
   private nextAction(): Action | null {
     const r = this.data0.replay;
     // 배우기는 상대 수도 정해 둔 대로
-    if (!r) return (this.data0.practice?.lesson && this.data0.practice.record.actions[this.actions.length]) || botActionFor(this.data0.botLevel)(this.state);
+    if (!r) return (this.data0.practice?.lesson && this.data0.practice.record.actions[this.actions.length]) || this.botMove();
     // 끝으로 건너뛰기: 마지막 하나 앞까지는 연출 없이 바로, 마지막 행동만 보여 줌 (깃발·결과 창)
     if (this.skipReplay && this.replayAt < r.actions.length - 1) {
       let st = this.state;
@@ -2496,9 +2527,17 @@ export class FieldScene extends Scene {
       short: personalName(def.name),
       attrColor: ATTR_COLORS[def.attribute],
       human: this.humans.has(u.owner),
+      shade: u.owner === this.board.shade,
       style: attackStyle(def),
       dice: this.diceOf(u.owner),
     };
+  }
+
+  /** 어둡게 그릴 그림자 자리. 다시보기에서는 이름으로 앎 */
+  private shadeSeat(): number | null {
+    if (this.data0.shadow) return this.data0.shadow.seat;
+    const at = this.net ? -1 : this.config.players.findIndex((p) => isShadowName(p.name));
+    return at < 0 ? null : at;
   }
 
   private diceOf(pid: number): DiceSkin | undefined {
@@ -2994,7 +3033,7 @@ export class FieldScene extends Scene {
     const winSide = this.teamMode() && rows.length ? rows[0].alliance : null;
     const title = s.forfeit ? '시간 초과 — 등유 몰수' : winSide === null ? `${rows[0]?.name ?? ''} 승리!` : `${SIDE_NAMES[winSide]} 승리!`;
     // 위쪽 양옆 단추(판 요약·순위표 | 보관·공유) 사이에 들어가게
-    parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * (this.data0.daily ? 250 : 230)));
+    parts.push(fitText(text(this, 0, top + 38, title, 34, s.forfeit ? '#ff9a7a' : COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 2 * 250));
     parts.push(fitText(text(this, 0, top + 78, `${s.map.name} · ${s.turn.number}턴 · ${duel ? `${duel.from}의 도전장` : practice ? '연습 판' : stage ? `원정길 ${JOURNEY.indexOf(stage) + 1}구간` : `판당 등유 ${matchGp(s)}`}`, 17, COLOR.muted).setOrigin(0.5), bw - 40));
     // 표 머리
     const col = { rank: left + 24, name: left + 104, dist: left + bw - 250, wins: left + bw - 160, gp: left + bw - 24 };

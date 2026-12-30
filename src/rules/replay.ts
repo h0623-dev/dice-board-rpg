@@ -6,6 +6,7 @@ import type { BotLevel } from './game/bot';
 import type { ItemId } from './types';
 import { journeyStage } from './journey';
 import { parseSeries, type Series } from './series';
+import { parseShadow, type ShadowSeat } from './style';
 
 /**
  * 판 기록 다시보기 [제안: 기획서 16절 「판 기록 다시보기(후순위)」].
@@ -152,6 +153,10 @@ export interface OngoingGame {
   daily?: string;
   /** 원정길 판이면 그 구간 */
   journey?: string;
+  /** 내 그림자와 겨루는 판이면 그림자 자리와 두는 법 [제안 2026-12-30] */
+  shadow?: ShadowSeat;
+  /** 내가 고르지 않은 내 행동 번호 (자동 진행·시간 넘김). 내 버릇 셈에서 뺌 */
+  auto?: number[];
   /** 지금까지 진행한 시간 (밀리초, 등유 지급 조건) */
   playedMs?: number;
   /** 연전 중이면 지난 판까지의 순위 */
@@ -175,6 +180,8 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       lobby: v.lobby === true,
       ...(typeof v.daily === 'string' ? { daily: v.daily } : {}),
       ...(journeyStage(v.journey) ? { journey: v.journey } : {}),
+      ...(parseShadow(v.shadow) ? { shadow: parseShadow(v.shadow)! } : {}),
+      ...(Array.isArray(v.auto) && v.auto.length ? { auto: v.auto.filter((i) => Number.isInteger(i) && i >= 0) } : {}),
       ...(typeof v.playedMs === 'number' && v.playedMs >= 0 ? { playedMs: v.playedMs } : {}),
       ...(parseSeries(v.series) ? { series: parseSeries(v.series)! } : {}),
     };

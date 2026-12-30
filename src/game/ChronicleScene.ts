@@ -13,6 +13,7 @@ import { talePanel } from './talePanel';
 import { duelInvite, duelScore } from './challenge';
 import { bondLine, bondPanel } from './bondPanel';
 import { diceLine, dicePanel } from './dicePanel';
+import { styleLine, stylePanel } from './stylePanel';
 import { sendDuel } from './challengePanel';
 import { loadFriends, toggleFriend } from './friends';
 import { mapPreview } from './mapPreview';
@@ -123,6 +124,11 @@ export class ChronicleScene extends Scene {
     add(button(this, 16, y, bondLine(), () => {
       if (!this.dragMoved && !this.panel?.active) this.panel = bondPanel(this, () => this.scene.restart({ scroll: this.scrollY }));
     }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
+    y += 68;
+    // 내 버릇 · 내 그림자 [제안 2026-12-30]
+    add(button(this, 16, y, styleLine(), () => {
+      if (!this.dragMoved && !this.panel?.active) this.panel = stylePanel(this, () => this.scene.restart({ scroll: this.scrollY }));
+    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x46407a }));
     y += 76;
 
     // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛

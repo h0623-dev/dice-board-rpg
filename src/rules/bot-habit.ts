@@ -46,13 +46,15 @@ export function habitFor(s: GameState, player: number): BotHabit {
 type Item = Extract<Action, { type: 'item' }>;
 
 /** 내가 걸었을 때 평균으로 얼마나 앞서나 */
-function margin(s: GameState, me: UnitState, o: UnitState): number {
+export function margin(s: GameState, me: UnitState, o: UnitState): number {
   return expected(combatantForUnit(s, me, 'attacker', false, ''), 'attacker', s) - expected(combatantForUnit(s, o, 'defender', false, ''), 'defender', s);
 }
 
 /** 이 상대에게 싸움을 걸 마음 (0 이상이면 걺, 클수록 먼저) */
-function appetite(s: GameState, habit: BotHabit, me: UnitState, o: UnitState): number {
+function appetite(s: GameState, habit: BotHabit, me: UnitState, o: UnitState, nerve?: number): number {
   const m = margin(s, me, o);
+  // 사람을 닮은 봇(그림자): 그 사람이 싸움을 걸던 만큼만 밀려도 걺
+  if (nerve !== undefined) return m - nerve;
   switch (habit) {
     case 'brawler':
       return m + 3;
@@ -69,13 +71,13 @@ function appetite(s: GameState, habit: BotHabit, me: UnitState, o: UnitState): n
   }
 }
 
-function chooseTarget(s: GameState, habit: BotHabit, unitId: string, legal: Action[]): Action {
+function chooseTarget(s: GameState, habit: BotHabit, unitId: string, legal: Action[], nerve?: number): Action {
   const me = unitById(s, unitId);
   let best: Action = { type: 'attack', target: null };
   let score = -1e-9;
   for (const a of legal) {
     if (a.type !== 'attack' || a.target?.kind !== 'unit') continue;
-    const v = appetite(s, habit, me, unitById(s, a.target.id));
+    const v = appetite(s, habit, me, unitById(s, a.target.id), nerve);
     if (v > score) [best, score] = [a, v];
   }
   return best;
@@ -160,7 +162,7 @@ function habitItem(s: GameState, habit: BotHabit, items: Item[]): Item | undefin
       return hunt(s, habit, items);
     case 'careful':
       // 노려지고 있으면 정전 나팔
-      return unitDanger(s, lead.id).total >= 0.3 ? of('truce-flag') : undefined;
+      return of('truce-flag') && unitDanger(s, lead.id).total >= 0.3 ? of('truce-flag') : undefined;
     case 'trapper':
       return (
         bestTrap(s, lead, items.filter((a) => a.item === 'trap-bomb'), false, 0.1) ??
@@ -191,13 +193,13 @@ function chooseMover(s: GameState, habit: BotHabit, base: Action): Action {
 }
 
 /** 버릇대로 한 수. 늘 legalActions() 안에서 고르고, 같은 상태면 늘 같은 수. 앞으로 나올 주사위를 엿보지 않음 */
-export function habitBotAction(s: GameState, habit?: BotHabit): Action {
+export function habitBotAction(s: GameState, habit?: BotHabit, nerve?: number): Action {
   const p = s.pending;
   const base = botAction(s);
   if (p.kind === 'over') return base;
   const h = habit ?? habitFor(s, p.player);
+  if (p.kind === 'attack' && (h !== 'plain' || nerve !== undefined)) return chooseTarget(s, h, p.unit, legalActions(s), nerve);
   if (h === 'plain') return base;
-  if (p.kind === 'attack') return chooseTarget(s, h, p.unit, legalActions(s));
   if (p.kind === 'branch') return chooseBranch(s, h, base);
   // 어빌리티는 모두 바로 씀. 전투 카드는 보통 봇과 같게
   if (p.kind !== 'turn' || base.type === 'ability') return base;

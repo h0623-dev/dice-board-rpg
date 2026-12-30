@@ -93,9 +93,12 @@ export class BotTalk {
     start: GameState,
     private humans: ReadonlySet<number>,
     private rng: () => number = Math.random,
+    /** 「내 그림자」 판: 봇의 목소리를 하나로 */
+    voice?: Voice,
   ) {
     // 목소리는 판 처음의 첫 유닛 공격 자리 체스맨으로 정하고 끝까지 그대로
     this.voices = start.players.map((_, p) => {
+      if (voice) return voice;
       const unit = start.units.find((u) => u.owner === p);
       const lead = unit?.members.find((m) => m.slot === 'attack') ?? unit?.members[0];
       return lead ? voiceOf(chessman(lead.chessman)) : 'green';
