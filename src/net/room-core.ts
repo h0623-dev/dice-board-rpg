@@ -33,7 +33,7 @@ import {
   type Series,
   badgeName,
 } from '../rules';
-import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
+import { CHAT_KEEP, CHAT_MAX, NAME_MAX, cleanChat, type Busy, type ChatLine, type RoomIn, type RoomOut, type RoomSummary, type RoomView } from './protocol';
 
 export interface RoomHooks {
   send(client: string, msg: RoomOut): void;
@@ -78,6 +78,8 @@ interface Member {
   lastChat: number;
   /** 대표 칭호 이름 */
   badge: string;
+  /** 방을 열어 둔 채 다른 화면에 있음 */
+  busy?: Busy;
 }
 
 interface Game {
@@ -159,6 +161,9 @@ export class RoomCore {
     if (!this.host && m.seat !== null) this.host = client;
     this.welcome(m);
     this.system(m.seat === null ? `${name} 님이 구경하러 왔습니다` : `${name} 님이 들어왔습니다`);
+    // 방장이 봇과 두며 기다리던 중이면 들어온 사람이 멀뚱히 있지 않게
+    const boss = this.host && this.host !== client ? this.members.get(this.host) : undefined;
+    if (boss?.busy === 'game' && boss.connected && m.seat !== null) this.system(`${boss.name} 님은 봇과 두며 기다리는 중이에요. 들어온 것을 알렸어요`);
     this.changed();
   }
 
@@ -361,6 +366,12 @@ export class RoomCore {
         this.seats[m.seat].ready = msg.ready === true;
         return this.changed();
       }
+      case 'busy': {
+        const what = msg.what === 'game' || msg.what === 'replay' ? msg.what : undefined;
+        if (this.game || m.seat === null || m.busy === what) return;
+        m.busy = what;
+        return this.changed();
+      }
       case 'start':
         if (!isHost) return err('방장만 시작할 수 있습니다');
         return this.start(err);
@@ -397,6 +408,7 @@ export class RoomCore {
     this.game = { series, seed, config, humans, seatOfPlayer, state: createGame(config).state, actions: [], lastAt: this.hooks.now(), clockAt: null, deadline: null };
     for (const m of this.members.values()) {
       m.synced = -1;
+      m.busy = undefined;
       if (m.connected) this.sendGame(m);
     }
     this.system('판이 시작됐습니다');
@@ -548,6 +560,7 @@ export class RoomCore {
         you: s.client === client,
         host: !!s.client && s.client === this.host,
         ...(s.client && this.members.get(s.client)?.badge ? { badge: this.members.get(s.client)!.badge } : {}),
+        ...(s.client && this.members.get(s.client)?.busy ? { busy: this.members.get(s.client)!.busy } : {}),
       })),
       phase: this.phase,
       locked: !!this.password,

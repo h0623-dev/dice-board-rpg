@@ -50,7 +50,12 @@ export interface SeatView {
   host: boolean;
   /** 대표 칭호 이름 [제안] */
   badge?: string;
+  /** 방을 열어 둔 채 다른 화면에 있음 [제안 2026-12-30] (예전 서버엔 없음) */
+  busy?: Busy;
 }
+
+/** 봇과 한 판 하는 중 · 판 기록을 보는 중 */
+export type Busy = 'game' | 'replay';
 
 export interface RoomView {
   id: string;
@@ -111,6 +116,8 @@ export type RoomIn =
   | { t: 'ready'; ready: boolean }
   | { t: 'start' }
   | { t: 'chat'; text: string }
+  /** 대기 중에 다른 화면으로 감·돌아옴 [제안 2026-12-30] */
+  | { t: 'busy'; what: Busy | null }
   | { t: 'act'; at: number; action: Action }
   | { t: 'synced'; at: number };
 

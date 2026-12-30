@@ -276,7 +276,10 @@ export class OnlineLobbyScene extends Scene {
     this.list.removeAll(true);
     const rooms = this.waitingOnly ? all.filter((r) => r.status === 'waiting') : all;
     if (rooms.length === 0 && all.length > 0) this.list.add(text(this, W / 2, LIST_TOP + 60, `대기 중인 방이 없어요 (진행 중 ${all.length}개는 숨김)`, 18, COLOR.muted).setOrigin(0.5));
-    if (all.length === 0) this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
+    if (all.length === 0) {
+      this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
+      this.list.add(text(this, W / 2, LIST_TOP + 96, '방을 열어 두고 봇과 두다 보면, 누가 들어올 때 알려 드려요', 18, COLOR.gold).setOrigin(0.5));
+    };
     const friends = new Set(loadFriends());
     rooms.forEach((r, i) => {
       const y = LIST_TOP + i * (ROW_H + 8);

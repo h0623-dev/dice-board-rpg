@@ -151,6 +151,7 @@ import { talePanel } from './talePanel';
 import { photoInfo } from './photo';
 import { photoPanel } from './photoPanel';
 import { drum, drumPress, leather, orderName, parchment, ribbon } from './chrome';
+import { company, waitingAlone, watchWords, type WatchWords } from './waitGame';
 import { online, serverUrl, shareReplay, storeRejoin, type RoomSession } from './net';
 import { showDailyBoard } from './dailyBoard';
 import { submitDaily } from './dailyWait';
@@ -399,6 +400,9 @@ export class FieldScene extends Scene {
   init(data: FieldData): void {
     const g = data.online ? online.room?.game : null;
     this.net = g ? online.room : null;
+    this.watch = this.net ? null : online.room;
+    this.watchTag = null;
+    this.watchText = '';
     this.netAt = 0;
     this.netWait = false;
     this.netDown = false;
@@ -596,6 +600,7 @@ export class FieldScene extends Scene {
       const line = this.humans.size > 0 && !this.resumeFrom && !this.data0.replay && !practice ? mapRecordSummary(save, state.map.id) : null;
       if (line) this.time.delayedCall(400, () => this.toast(this.rival && loadGhostOn() ? `${line} · 지난 기록이 함께 달려요` : line, 2600));
     }
+    this.startWatch();
     // 멈춘 채 시작한 다시보기는 다음 수가 없어도 조작 줄을 바로 보여 줌
     if (replay && this.replayPaused) this.drawReplayTag();
     if (replay && this.data0.replayReview !== undefined) {
@@ -664,7 +669,7 @@ export class FieldScene extends Scene {
       humans: [...this.humans],
       turnTime: this.data0.turnTime ?? null,
       ...(this.data0.botLevel && this.data0.botLevel !== 'normal' ? { botLevel: this.data0.botLevel } : {}),
-      lobby: this.fromLobby,
+      lobby: this.fromLobby && !this.watch,
       ...(this.data0.daily ? { daily: this.data0.daily } : {}),
       ...(this.data0.journey ? { journey: this.data0.journey } : {}),
       ...(this.data0.shadow ? { shadow: this.data0.shadow } : {}),
@@ -793,7 +798,7 @@ export class FieldScene extends Scene {
 
   /** 대기방에서 시작한 판은 대기방으로, 아니면 처음 화면으로 */
   private home(): string {
-    if (this.net) return 'online-room';
+    if (this.net || this.watch) return 'online-room';
     return this.fromLobby ? 'lobby' : this.data0.journey ? 'journey' : this.data0.shadow ? 'chronicle' : 'title';
   }
 
@@ -801,7 +806,7 @@ export class FieldScene extends Scene {
   private talked = new Set<string>();
 
   private homeName(): string {
-    return this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : this.data0.shadow ? '연대기로' : '처음으로';
+    return this.watch ? '방으로' : this.fromLobby ? '대기방으로' : this.data0.journey ? '원정길로' : this.data0.shadow ? '연대기로' : '처음으로';
   }
 
   /** 원정길 판: 별 둘의 지금 값을 판 왼쪽 위에 (금빛 = 지금 이기면 얻음) */
@@ -827,6 +832,8 @@ export class FieldScene extends Scene {
       else this.scene.start(this.home());
       return;
     }
+    // 방을 열어 둔 채 하던 판은 저장돼 있어 잃을 것이 없음
+    if (this.watch && !practice) return void this.scene.start('online-room');
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
@@ -1907,13 +1914,90 @@ export class FieldScene extends Scene {
   /** 지금 떠 있는 알림 (새 알림이 오면 걷음 — 같은 자리라 겹쳐 보임) */
   private toastText: GameObjects.Text | null = null;
 
+  // ─── 기다리며 하기 [제안 2026-12-30] ─────────────────
+
+  /** 온라인 방을 열어 둔 채 다른 판을 하는 중이면 그 방 */
+  private watch: RoomSession | null = null;
+  private watchTag: GameObjects.Container | null = null;
+  private watchText = '';
+
+  /** 방 소식을 지켜봄: 누가 들어오면 판 왼쪽 위에 알리고, 방에서 판이 시작되면 그리로 감 */
+  private startWatch(): void {
+    const room = this.watch;
+    if (!room) return;
+    const aside = !!this.data0.replay || !!this.data0.practice;
+    // 온라인 판 뒤의 다시보기라면 함께 있던 사람은 새로 온 것이 아님
+    const known = new Set(aside ? company(room.view).map((s) => s.name) : []);
+    room.setBusy(this.data0.replay ? 'replay' : 'game');
+    let heardAt = Math.max(0, ...room.chat.map((l) => l.at));
+    let here = company(room.view).map((s) => s.name);
+    const look = () => {
+      if (room.game && !room.ended && room.started) {
+        room.started = false;
+        this.scene.stop('guide');
+        return void this.scene.start('field', { humans: [], online: true } satisfies FieldData);
+      }
+      const muted = loadMutes();
+      for (const l of room.chat) {
+        if (l.at <= heardAt) continue;
+        heardAt = l.at;
+        if (!l.system && l.from !== room.name && heard(l, room.name, muted)) this.toast(chatText(l), 3600);
+      }
+      // 끊긴 동안은 나간 것으로 치지 않음
+      if (room.status === 'open') {
+        const now = company(room.view).map((s) => s.name);
+        const gone = here.find((n) => !now.includes(n));
+        if (gone) this.toast(`${gone} 님이 방에서 나갔어요`);
+        here = now;
+      }
+      this.drawWatch(watchWords(room.view, room.status, known));
+    };
+    const offs = [room.on(look)];
+    // 혼자 기다리는 동안 대기실에 누가 오면 한 번씩 알림 (방 화면의 「초대」로 부를 수 있음)
+    const lobby = online.lobby;
+    if (lobby && !aside) {
+      const seen = new Set([lobby.name, ...lobby.users]);
+      offs.push(
+        lobby.on(() => {
+          const fresh = lobby.users.filter((u) => !seen.has(u));
+          fresh.forEach((u) => seen.add(u));
+          if (fresh.length && waitingAlone(room.view)) this.toast(`${fresh[0]} 님이 대기실에 왔어요 · 방에서 부를 수 있어요`, 3600);
+        }),
+      );
+    }
+    this.events.once('shutdown', () => offs.forEach((off) => off()));
+    look();
+  }
+
+  /** 방 소식 자리: 다시보기 조작 줄, 연습·원정길 표시가 있으면 그 아래 */
+  private watchTop(): number {
+    return this.BOARD.y + (this.data0.replay ? 134 : this.data0.practice || this.data0.journey ? 56 : 10);
+  }
+
+  private drawWatch(words: WatchWords): void {
+    if (words.text === this.watchText && this.watchTag?.scene) return;
+    const wasHot = !!this.watchTag?.getData('hot');
+    this.watchText = words.text;
+    this.watchTag?.destroy();
+    const w = words.hot ? 340 : 300;
+    const tag = button(this, this.BOARD.x + 10, this.watchTop(), words.text, () => this.scene.start('online-room'), { w, h: 48, size: words.hot ? 19 : 17, align: 'center', color: words.hot ? 0x2f8a4a : COLOR.subtle }).setDepth(945);
+    tag.setData('hot', words.hot);
+    this.watchTag = tag;
+    if (!words.hot || wasHot) return;
+    sfx.horn(this);
+    haptics.buzz([60, 60, 60]);
+    if (!calm()) this.tweens.add({ targets: tag, alpha: 0.55, duration: 260, yoyo: true, repeat: 3 });
+  }
+
   private toast(value: string, hold = 2200, color: string = COLOR.ink): void {
     if (this.toastText?.scene) {
       this.tweens.killTweensOf(this.toastText);
       this.toastText.destroy();
     }
     // 위쪽 설명 상자가 떠 있으면 그 아래에
-    const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : this.BOARD.y + 24;
+    // 판 왼쪽 위의 방 소식·자동 진행 단추도 가리지 않게
+    const tags = [this.watchTag, this.autoTag].flatMap((c) => (c?.scene ? [c.y + 58] : []));
+    const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : Math.max(this.BOARD.y + 24, ...tags);
     const t = text(this, this.BOARD.x + this.BOARD.w / 2, y, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
@@ -2044,7 +2128,7 @@ export class FieldScene extends Scene {
     this.autoTag = null;
     if (on) {
       this.closeTip();
-      this.autoTag = button(this, this.BOARD.x + 10, this.BOARD.y + 10, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: 300, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
+      this.autoTag = button(this, this.BOARD.x + 10, this.watch ? this.watchTop() + 56 : this.BOARD.y + 10, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: 300, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
       this.toast('내 차례를 봇이 대신 둡니다');
     } else this.toast('자동 진행을 멈췄어요');
     this.refresh();
@@ -2831,7 +2915,7 @@ export class FieldScene extends Scene {
   /** 이 판(또는 보고 있는 다시보기)의 기록과, 다시보기를 끝내면 돌아갈 화면 */
   private recordAndHome(): { record: ReplayRecord; home: NonNullable<FieldData['replayHome']> } {
     const record = this.data0.replay ?? packReplay(this.config, this.actions, this.startedAt);
-    const home: NonNullable<FieldData['replayHome']> = this.data0.replay || this.data0.practice ? (this.data0.replayHome ?? this.data0.practice?.home ?? 'chronicle') : this.net ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
+    const home: NonNullable<FieldData['replayHome']> = this.data0.replay || this.data0.practice ? (this.data0.replayHome ?? this.data0.practice?.home ?? 'chronicle') : this.net || this.watch ? 'online-room' : this.fromLobby ? 'lobby' : 'title';
     return { record, home };
   }
 

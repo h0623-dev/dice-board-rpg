@@ -3,9 +3,10 @@ import { checkTransfer, type TransferData } from '../net/transfer';
 import { STORY_MAPS, applyAction, createGame, currentBadge, currentPlayer, parseSave, type Action, type GameState, type ReplayRecord, type UnitConfig } from '../rules';
 import { readFormationCode } from '../net/formation-code';
 import { notify } from './notify';
+import { newcomers } from './waitGame';
 import type { BoardView } from '../net/daily-board';
 import { inviteUrl, parseDuel, parseInvite, parseWatch, watchUrl, withoutInvite, type Invite } from '../net/invite';
-import type { ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
+import type { Busy, ChatLine, GameStart, LobbyIn, LobbyOut, RoomIn, RoomOut, RoomSummary, RoomView } from '../net/protocol';
 
 const CLIENT_KEY = 'dbr-client';
 /** 편성 창(혼자 하기 대기방의 편성 화면)에서 온라인 대기방으로 돌아올 때 넘기는 편성 (registry 열쇠) */
@@ -431,6 +432,7 @@ export class RoomSession {
       (s, why) => {
         if (s === 'open') this.chat = []; // 다시 붙으면 서버가 채팅을 처음부터 다시 보냄
         this.status = s;
+        if (s === 'open' && this.busy) this.send({ t: 'busy', what: this.busy });
         if (s === 'closed' && why && !this.denied) this.denied = why;
         this.emit();
       },
@@ -440,11 +442,15 @@ export class RoomSession {
 
   private receive(m: RoomOut): void {
     switch (m.t) {
-      case 'room':
+      case 'room': {
+        // 다른 앱을 보고 있을 때 누가 들어오면 알림 [제안 2026-12-30]
+        const came = newcomers(this.view, m.room);
+        if (came.length) notify.show(`${came[0]} 님이 방에 들어왔어요`, 'dbr-join');
         this.view = m.room;
         // 판이 이미 끝난 방이면 돌아갈 판이 없음
         if (m.room.phase === 'waiting' && loadRejoin()?.roomId === this.roomId) storeRejoin(null);
         break;
+      }
       case 'chat':
         this.chat.push(m.line);
         if (this.chat.length > 80) this.chat.shift();
@@ -536,6 +542,15 @@ export class RoomSession {
 
   send(m: RoomIn): void {
     this.link.send(m);
+  }
+
+  /** 방을 열어 둔 채 다른 화면에 있는지 알림 (방 자리에 「봇과 두는 중」) [제안 2026-12-30] */
+  private busy: Busy | null = null;
+
+  setBusy(what: Busy | null): void {
+    if (this.busy === what) return;
+    this.busy = what;
+    this.send({ t: 'busy', what });
   }
 
   on(fn: Listener): () => void {

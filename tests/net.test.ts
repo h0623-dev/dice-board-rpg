@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ITEM_IDS, Rng, applyAction, botAction, createGame, habitBotAction, type Action, type GameState } from '../src/rules';
+import { ITEM_IDS, Rng, applyAction, autoFormation, botAction, createGame, habitBotAction, type Action, type GameState } from '../src/rules';
 import { LobbyCore } from '../src/net/lobby-core';
 import { BOT_DELAY, DROP_GRACE, EMPTY_GRACE, RoomCore, SYNC_WAIT } from '../src/net/room-core';
 import { cleanText, parseMessage, type LobbyOut, type RoomOut } from '../src/net/protocol';
@@ -70,6 +70,28 @@ describe('온라인 대기방', () => {
     // 방장 자신은 못 내보냄
     h.room.message('a', { t: 'kick', seat: 0 });
     expect(h.room.members.has('a')).toBe(true);
+  });
+
+  it('방을 열어 둔 채 봇과 두는 중이면 자리에 보이고, 들어온 사람에게 알려 줌', () => {
+    const h = harness();
+    h.room.join('a', '아린', '');
+    h.room.message('a', { t: 'busy', what: 'game' });
+    h.room.join('b', '보람', '');
+    expect(h.last('b', 'room')!.room.seats[0].busy).toBe('game');
+    expect(h.last('b', 'chat')!.line.text).toContain('봇과 두며 기다리는 중');
+    // 이상한 값은 없는 것으로, 돌아오면 지워짐
+    h.room.message('b', { t: 'busy', what: '아무거나' as never });
+    expect(h.last('a', 'room')!.room.seats[1].busy).toBeUndefined();
+    h.room.message('a', { t: 'busy', what: null });
+    expect(h.last('b', 'room')!.room.seats[0].busy).toBeUndefined();
+    // 끊겼다 돌아와도 그대로, 판이 시작되면 모두 지움
+    h.room.message('b', { t: 'busy', what: 'replay' });
+    h.room.message('b', { t: 'ready', ready: true });
+    for (const c of ['a', 'b']) h.room.message(c, { t: 'formation', units: autoFormation(new Rng(3), h.room.settings.summonCap) });
+    h.room.message('b', { t: 'ready', ready: true });
+    h.room.message('a', { t: 'start' });
+    expect(h.room.game).not.toBeNull();
+    expect(h.last('a', 'room')!.room.seats.some((x) => x.busy)).toBe(false);
   });
 
   it('방장 넘기기, 구경꾼 목록', () => {

@@ -144,6 +144,9 @@ export class TitleScene extends Scene {
     this.hit(100, by, 520, 120, go[0]);
     // 하다 만 판이 있으면 시작 단추 위에 이어 하기
     // 규칙에 안 맞는 기록(버전이 바뀌는 등)이면 지움
+    // 처음 화면으로 왔으면 열어 둔 방도 나온 것 (모르는 사이에 방이 남아 있지 않게)
+    online.room?.close();
+    online.room = null;
     let ongoing = loadOngoing();
     if (ongoing && !resumeState(ongoing)) {
       storeOngoing(null);

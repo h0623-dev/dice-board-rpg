@@ -16,12 +16,14 @@ import {
   SERIES_LENGTHS,
   TURN_TIMES,
   autoFormation,
+  resumeState,
   formationCost,
   formationProblems,
   mapById,
   ownedIds,
   roomRule,
   unownedInFormation,
+  type OngoingGame,
   type RoomSettings,
   type UnitConfig,
 } from '../rules';
@@ -37,7 +39,8 @@ import type { FieldData } from './FieldScene';
 import { shareText } from './device';
 import { ONLINE_UNITS_KEY, RoomSession, online, roomInviteUrl } from './net';
 import { chatColor, chatText } from './OnlineLobbyScene';
-import { loadSave } from './save';
+import { loadOngoing, loadSave } from './save';
+import { waitingAlone, warmGame } from './waitGame';
 import { loadFriends } from './friends';
 import { heard, loadMutes, talkers } from './mutes';
 import { mutePanel } from './talkPanel';
@@ -46,6 +49,7 @@ import { seatStrip } from './seatMark';
 import { COLOR, PLAYER_COLORS, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 
+const BUSY_NAMES = { game: '봇과 두는 중', replay: '기록 보는 중' } as const;
 const BAD = '#ff8a8a';
 const OK = '#9be37a';
 
@@ -56,6 +60,10 @@ export class OnlineRoomScene extends Scene {
   private body!: GameObjects.Container;
   private owned: ReadonlySet<string> = new Set();
   private sentAuto = false;
+  /** 이 기기에 남은 하던 판 (없으면 null) */
+  private ongoing: OngoingGame | null = null;
+  /** 하던 판을 두고 「새 판」을 처음 누른 시각 (두 번 눌러야 함) */
+  private newArmed = 0;
   /** 내보내기·방장 주기는 두 번 눌러야 함: 처음 누른 자리·종류·시각 */
   private arm: { seat: number; kind: 'kick' | 'host'; at: number } | null = null;
   /** 사용자 지정 룰 카드 창 (열려 있으면 방 소식마다 새로 그림) */
@@ -71,6 +79,10 @@ export class OnlineRoomScene extends Scene {
     if (!s) return void this.scene.start('online');
     this.session = s;
     this.sentAuto = false;
+    this.newArmed = 0;
+    const old = loadOngoing();
+    this.ongoing = old && resumeState(old) ? old : null;
+    s.setBusy(null);
     this.cards = null;
     this.owned = ownedIds(loadSave());
     const { width: W, height: H } = this.scale;
@@ -260,7 +272,7 @@ export class OnlineRoomScene extends Scene {
           this.body.add(button(this, W - 316, y + 11, '빈자리 모두 봇', () => empties.forEach((k) => this.session.send({ t: 'seat-kind', seat: k, kind: 'bot' })), { w: 152, h: 48, size: 17, align: 'center', color: 0x1f5a6a }));
         return;
       }
-      const tags = [seat.kind === 'bot' ? (v.settings.botLevel === 'habit' && seat.units.length ? `봇 · ${HABIT_NAMES[habitOfUnits(seat.units)]}` : '봇') : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : '', seat.kind === 'human' && !seat.you ? rivalRecord(save, seat.name) ?? '' : ''].filter(Boolean).join(' · ');
+      const tags = [seat.kind === 'bot' ? (v.settings.botLevel === 'habit' && seat.units.length ? `봇 · ${HABIT_NAMES[habitOfUnits(seat.units)]}` : '봇') : '', seat.host ? '방장' : '', seat.you ? '나' : '', seat.kind === 'human' && !seat.connected ? '끊김' : '', seat.connected && !seat.you && seat.busy ? BUSY_NAMES[seat.busy] : '', seat.kind === 'human' && !seat.you ? rivalRecord(save, seat.name) ?? '' : ''].filter(Boolean).join(' · ');
       this.body.add(fitText(text(this, 40, y + 10, `${seat.name}${seat.badge ? ` 「${seat.badge}」` : ''}${tags ? `  (${tags})` : ''}`, 20, COLOR.ink, { fontStyle: 'bold' }), W - 380));
       this.body.add(fitText(text(this, 40, y + 40, this.formationLine(seat, v), 17, this.formationOk(seat, v) ? COLOR.muted : BAD), W - 380));
       // 방장 화면에서 남의 자리는 오른쪽에 단추 둘이 있어 준비 표시를 단추 왼쪽으로 좁게
@@ -328,7 +340,10 @@ export class OnlineRoomScene extends Scene {
       const head = done ? `연전 끝 (${sr.total}판)` : `연전 ${sr.played}/${sr.total}판`;
       this.body.add(fitText(text(this, 18, top, `${head} · ${sr.table.map((x) => `${x.place}. ${x.name} ${x.points}점`).join('  ')}`, 17, done ? COLOR.gold : '#ffe08a', { fontStyle: 'bold' }), W - 36));
     }
-    const chatTop = (watchers.length ? top + 30 : top) + seriesH;
+    // 혼자 기다리는 중이면 채팅 위에 「기다리며 봇과 두기」 한 줄
+    const alone = s.status === 'open' && waitingAlone(v);
+    const chatTop = (watchers.length ? top + 30 : top) + seriesH + (alone ? 66 : 0);
+    if (alone) this.drawWarm(v, chatTop - 66);
     if (watchers.length) this.body.add(fitText(text(this, 18, top + seriesH, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
     const fit = Math.max(1, Math.floor((H - 172 - chatTop) / lineH));
     const me = s.view?.seats.find((x) => x.you);
@@ -359,6 +374,32 @@ export class OnlineRoomScene extends Scene {
         }),
       );
     }
+  }
+
+  /** 기다리며 하기 [제안 2026-12-30]: 방을 열어 둔 채 봇과 둠. 하던 판이 있으면 그 판부터 */
+  private drawWarm(v: RoomView, y: number): void {
+    const { width: W } = this.scale;
+    const old = this.ongoing;
+    const fresh = () => {
+      const seed = Date.now() % 1_000_000_000;
+      this.scene.start('field', { ...warmGame(v, seed, this.owned), seed, botLevel: v.settings.botLevel ?? 'normal' } satisfies FieldData);
+    };
+    const label = old ? '하던 판 이어 하며 기다리기' : '기다리며 봇과 두기';
+    const go = old ? () => this.scene.start('field', { humans: old.humans, resume: old } satisfies FieldData) : fresh;
+    const newW = old ? 120 : 0;
+    const w = 300;
+    this.body.add(fitText(text(this, 18, y + 27, '누가 들어오면 알려 드려요', 18, COLOR.gold).setOrigin(0, 0.5), W - 36 - w - newW - 16));
+    this.body.add(button(this, W - 12 - newW - (old ? 8 : 0) - w, y, label, go, { w, h: 54, size: 19, align: 'center', color: 0x2f6fd6 }));
+    if (!old) return;
+    const armed = Date.now() - this.newArmed < 4000;
+    this.body.add(
+      button(this, W - 12 - newW, y, armed ? '정말 새 판' : '새 판', () => {
+        if (Date.now() - this.newArmed < 4000) return fresh();
+        this.newArmed = Date.now();
+        this.toast('하던 판은 지워져요. 새 판을 하려면 한 번 더 누르세요');
+        this.draw();
+      }, { w: newW, h: 54, size: 18, align: 'center', color: armed ? 0xb23a48 : COLOR.subtle }),
+    );
   }
 
   private openMutes(me: string): void {
