@@ -5,6 +5,7 @@ import { battleArtUrls, canStoreArt, missingArt } from './battleArt';
 import { calm, saverOn, setCalm, stayAwake } from './calm';
 import { clipKind } from './clip';
 import { appInstall, haptics, shareText } from './device';
+import { nativeApp } from './nativeApp';
 import { pingServer } from './net';
 import { notify } from './notify';
 import { PaceMeter, loadPace } from './pace';
@@ -40,6 +41,7 @@ function storageWorks(): boolean {
 }
 
 function shareKind(): Facts['share'] {
+  if (nativeApp()) return 'file';
   if (typeof navigator.share !== 'function') return 'copy';
   try {
     return navigator.canShare?.({ files: [new File(['.'], '판.png', { type: 'image/png' })] }) ? 'file' : 'text';

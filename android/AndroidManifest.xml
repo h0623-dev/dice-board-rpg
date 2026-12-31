@@ -35,6 +35,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="h0623-dev.github.io" android:pathPrefix="/dice-board-rpg/" />
             </intent-filter>
+            <!-- 휴대폰 브라우저에서 구글 로그인을 마치고 돌아오는 길 -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="diceknights" android:host="login" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

@@ -9,7 +9,7 @@ import { playerColor, playerSeat, fitText, text } from '../theme';
 const EFFECT_NAMES: Record<string, string> = { 'gale-boots': '군화', truce: '정전', collapse: '차단' };
 
 /**
- * 세로 화면 맨 위 아래쪽 줄: 플레이어마다 기사단 깃발 칩 (이름, 남은 칸, 전투 승, 손패 수).
+ * 세로 화면 맨 위 아래쪽 줄: 플레이어마다 기사단 깃발 칩 (이름, 남은 칸, 전투 승, 손패 수). 혼자 가장 앞선 사람은 남은 칸이 노란색.
  * 지금 차례인 깃발은 금테에 조금 내려와 보임. 4명까지 한 줄, 5명 이상이면 두 줄 (테마 A안)
  */
 export class PlayerBar {
@@ -40,6 +40,10 @@ export class PlayerBar {
     const w = (this.rect.w - gap * (this.cols - 1)) / this.cols;
     const h = this.rect.h / Math.ceil(s.players.length / this.cols) - 6;
     const total = Math.max(1, distanceToGoal(s.map, s.map.start));
+    // 혼자 가장 앞선 사람 (같으면 없음)
+    const best = Math.min(...s.players.map((p) => playerDistance(s, p.id)));
+    const front = s.players.filter((p) => playerDistance(s, p.id) === best);
+    const lead = front.length === 1 ? front[0].id : -1;
     s.players.forEach((p, i) => {
       const [x, y] = [(i % this.cols) * (w + gap), Math.floor(i / this.cols) * (h + 6) + 3];
       const active = p.id === now;
@@ -50,11 +54,13 @@ export class PlayerBar {
       if (!active && now !== null) this.root.add(sc.add.rectangle(x, y, w, h, 0x000000, 0.18).setOrigin(0));
       const me = humans.size > 0 && humans.size < s.players.length && humans.has(p.id) ? ' (나)' : '';
       const style = { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 };
-      // 자리 무늬는 이름 바로 왼쪽에 (둘을 함께 가운데로)
-      const name = fitText(text(sc, x + w / 2 + 11, y + drop + 7, `${p.name}${me}`, 18, '#ffffff', style).setOrigin(0.5, 0), w - 36, 15);
+      // 윗줄: 자리 무늬와 이름 (둘을 함께 가운데로)
+      const mid = y + drop + (h - 6) / 2;
+      const name = fitText(text(sc, x + w / 2 + 11, mid - 13, `${p.name}${me}`, 20, '#ffffff', style).setOrigin(0.5), w - 36, 17);
       const mark = sc.add.graphics();
-      drawSeatShape(mark, playerSeat(p.id), name.x - name.width / 2 - 12, y + drop + 19, 8, 0xffffff);
+      drawSeatShape(mark, playerSeat(p.id), name.x - name.width / 2 - 13, name.y, 8, 0xffffff);
       this.root.add([mark, name]);
+      this.stats(x, mid + 14, w, playerDistance(s, p.id), p.battleWins, p.hand.length, p.id === lead);
       // 걸린 효과는 이름에 붙이지 않고 깃발 위쪽 모서리에 작은 표로 (이름이 뭉개지지 않게)
       p.effects.forEach((e, k) => {
         const label = text(sc, 0, 0, `${EFFECT_NAMES[e.type] ?? e.type} ${e.turns}`, 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5);
@@ -72,7 +78,39 @@ export class PlayerBar {
         const pick = this.onPick;
         this.root.add(sc.add.rectangle(x, y, w, h + drop, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true }).on('pointerdown', () => pick(p.id)));
       }
-      this.root.add(fitText(text(sc, x + w / 2, y + drop + h - 11, `${playerDistance(s, p.id)}칸 · 승${p.battleWins} · 카드${p.hand.length}`, 16, '#fff3d6', { stroke: '#1a0e06', strokeThickness: 3 }).setOrigin(0.5, 1), w - 18, 14));
     });
+  }
+  /** 아랫줄: 남은 칸을 가장 크게, 옆에 이긴 전투(칼)와 손패(카드) 수. 휴대폰에서 반으로 줄어 보이므로 글 대신 그림으로 */
+  private stats(x: number, cy: number, w: number, left: number, wins: number, cards: number, lead: boolean): void {
+    const sc = this.scene;
+    const num = (v: string, size: number, color: string) => text(sc, 0, cy, v, size, color, { fontStyle: '900', stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0, 0.5);
+    const far = num(`${left}`, 26, lead ? '#ffe45c' : '#ffffff');
+    const unit = num('칸', 17, '#fff3d6');
+    const win = num(`${wins}`, 19, '#fff3d6');
+    const hand = num(`${cards}`, 19, '#fff3d6');
+    const ICON = 17;
+    const wide = far.width + unit.width + 10 + ICON + 2 + win.width + 8 + ICON + hand.width - 6;
+    let at = x + (w - wide) / 2;
+    const put = (o: GameObjects.Text, gap: number) => {
+      o.setX(at);
+      at += o.width + gap;
+      this.root.add(o);
+    };
+    const g = sc.add.graphics();
+    this.root.add(g);
+    put(far, -3);
+    put(unit.setY(cy + 3), 8);
+    // 엇갈린 칼 두 자루
+    const s = at + ICON / 2;
+    for (const [lw, c] of [[6.5, 0x1a0e06], [2.8, 0xffffff]] as const) {
+      g.lineStyle(lw, c, 1);
+      for (const d of [1, -1]) g.lineBetween(s - 7 * d, cy + 8, s + 7 * d, cy - 8).lineBetween(s - 7.5 * d, cy + 2, s - 1.5 * d, cy + 8);
+    }
+    at += ICON + 1;
+    put(win, 5);
+    // 카드
+    g.fillStyle(0x1a0e06, 1).fillRoundedRect(at, cy - 10, 16, 21, 4).fillStyle(0xfff3d6, 1).fillRoundedRect(at + 2.5, cy - 7.5, 11, 16, 2).fillStyle(0xb8792a, 1).fillRect(at + 5, cy - 4, 6, 9);
+    at += ICON;
+    put(hand, 0);
   }
 }

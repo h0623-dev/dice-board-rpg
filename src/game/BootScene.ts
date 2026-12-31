@@ -1,5 +1,6 @@
 import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, assetId, preloadAssets } from './assets';
+import { takeAppCode, takeAppLogin } from './appLogin';
 import { isBattleArt } from './battleArt';
 import { isPrivacyPath } from './privacy';
 import { loadSave } from './save';
@@ -34,8 +35,12 @@ export class BootScene extends Scene {
       this.load.once('complete', () => this.loadRest());
       this.load.start();
     } else this.loadRest();
-    // 처리방침 주소로 들어왔으면 그 화면부터
-    this.scene.launch(isPrivacyPath(location.pathname) ? 'privacy' : 'title');
+    // 처리방침 주소로 들어왔으면 그 화면부터. 앱 로그인을 오가는 중이면 그 화면
+    const challenge = takeAppLogin();
+    const code = takeAppCode();
+    if (challenge) this.scene.launch('app-login', { challenge });
+    else if (code) this.scene.launch('settings', { code });
+    else this.scene.launch(isPrivacyPath(location.pathname) ? 'privacy' : 'title');
   }
 
   private loadRest(): void {

@@ -2,6 +2,8 @@
  * 휴대폰 기능 [제안]: 진동, 판 도중 화면 꺼짐 막기, 결과 공유.
  * 기기·브라우저가 지원하지 않으면 조용히 넘어감 (아이폰 사파리는 진동이 없음).
  */
+import { nativeApp, toBase64 } from './nativeApp';
+
 const BUZZ_KEY = 'dbr-buzz';
 
 export const haptics = {
@@ -74,8 +76,13 @@ export function keepScreenOn(on: boolean): void {
   }
 }
 
-/** 결과 글 공유: 휴대폰은 공유 창, 아니면 글을 복사. 무엇을 했는지 돌려줌 */
+/** 결과 글 공유: 휴대폰(앱은 앱이 띄움)은 공유 창, 아니면 글을 복사. 무엇을 했는지 돌려줌 */
 export async function shareText(title: string, body: string, url: string): Promise<'shared' | 'copied' | 'failed'> {
+  const app = nativeApp();
+  if (app) {
+    app.share(title, url ? `${body}\n${url}` : body);
+    return 'shared';
+  }
   try {
     if (navigator.share) {
       await navigator.share({ title, text: body, url });
@@ -95,9 +102,22 @@ export async function shareText(title: string, body: string, url: string): Promi
 
 /**
  * 그림 파일 보내기 [제안 2026-12-28]. 휴대폰은 공유 창, 공유 창이 파일을 못 받으면(컴퓨터) 파일로 저장.
- * 안드로이드 앱의 웹뷰는 둘 다 안 되어 null.
+ * 안드로이드 앱은 갤러리에 저장하고 공유 창을 띄움 (예전 앱은 둘 다 안 되어 null).
  */
 export function shareImage(blob: Blob, name: string, title: string, body: string): { how: 'share' | 'save'; run: () => Promise<'shared' | 'saved' | 'failed'> } | null {
+  const app = nativeApp();
+  if (app) {
+    const mime = blob.type.replace(/;.*/, '');
+    return {
+      how: 'share',
+      run: async () => {
+        const at = app.save(name, mime, await toBase64(blob).catch(() => ''));
+        if (!at) return 'failed';
+        app.shareSaved(at, mime, title, body);
+        return 'shared';
+      },
+    };
+  }
   const file = new File([blob], name, { type: blob.type });
   if (typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
     return {

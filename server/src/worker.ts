@@ -449,9 +449,23 @@ async function account(req: Request, url: URL, env: Env): Promise<Response> {
     }
     if (typeof who === 'string') return json({ error: who }, 401);
     const key = await accountKey(who.sub);
-    const res = await env.ACCOUNT.get(env.ACCOUNT.idFromName(key)).fetch('https://account/login', { method: 'POST', body: '{}' });
+    const mine = env.ACCOUNT.get(env.ACCOUNT.idFromName(key));
+    // 안드로이드 앱의 로그인을 브라우저가 대신 함: 접속 표 대신 앱만 바꿀 수 있는 코드를 줌
+    if (v.app !== undefined) {
+      if (typeof v.app !== 'string' || !/^[0-9a-f]{64}$/.test(v.app)) return json({ error: '앱에서 다시 시작해 주세요' }, 400);
+      const { code } = (await (await mine.fetch('https://account/app-code', { method: 'POST', body: JSON.stringify({ challenge: v.app }) })).json()) as { code: string };
+      return json({ code: `${key}.${code}` });
+    }
+    const res = await mine.fetch('https://account/login', { method: 'POST', body: '{}' });
     const out = (await res.json()) as { secret: string; head: unknown };
     return json({ token: `${key}.${out.secret}`, head: out.head });
+  }
+  if (url.pathname === '/account/claim') {
+    const c = splitSession(v.code);
+    if (!c || typeof v.secret !== 'string') return json({ error: '앱에서 다시 로그인해 주세요' }, 400);
+    const res = await env.ACCOUNT.get(env.ACCOUNT.idFromName(c.key)).fetch('https://account/claim', { method: 'POST', body: JSON.stringify({ code: c.secret, secret: v.secret }) });
+    const out = (await res.json()) as { secret: string; head: unknown } | null;
+    return out ? json({ token: `${c.key}.${out.secret}`, head: out.head }) : json({ error: '시간이 지났어요. 앱에서 다시 로그인해 주세요' }, 401);
   }
   const s = splitSession(v.token);
   if (!s) return json({ error: '다시 로그인해 주세요', relogin: true }, 401);
@@ -469,8 +483,10 @@ export class Account extends DurableObject<Env> {
 
   async fetch(req: Request): Promise<Response> {
     const op = new URL(req.url).pathname.slice(1);
-    const v = JSON.parse(await req.text()) as { secret?: string; rev?: unknown; data?: unknown; force?: unknown };
+    const v = JSON.parse(await req.text()) as { secret?: string; challenge?: string; code?: string; rev?: unknown; data?: unknown; force?: unknown };
     if (op === 'login') return json(await this.core.login());
+    if (op === 'app-code') return json({ code: await this.core.appCode(String(v.challenge)) });
+    if (op === 'claim') return json(await this.core.claim(String(v.code), String(v.secret)));
     if (typeof v.secret !== 'string' || !(await this.core.check(v.secret))) return json({ error: '로그인이 끝났어요. 다시 로그인해 주세요', relogin: true }, 401);
     const rev = typeof v.rev === 'number' && Number.isInteger(v.rev) && v.rev >= 0 ? v.rev : 0;
     if (op === 'load') return json(await this.core.load(rev));

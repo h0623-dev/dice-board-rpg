@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AccountCore, SESSION_MAX, SESSION_TTL, accountKey, splitSession, verifyGoogleAccessToken, verifyGoogleIdToken, type AccountStore, type GoogleKey } from '../src/net/account';
+import { APP_CODE_TTL, AccountCore, SESSION_MAX, SESSION_TTL, accountKey, appChallenge, splitSession, verifyGoogleAccessToken, verifyGoogleIdToken, type AccountStore, type GoogleKey } from '../src/net/account';
 import { emptySave } from '../src/rules';
 
 const CLIENT = 'test-client.apps.googleusercontent.com';
@@ -167,5 +167,42 @@ describe('구글 접근 토큰 확인', () => {
 
   it('구글이 답하지 않으면 던짐 (틀린 토큰과 구별)', async () => {
     await expect(verifyGoogleAccessToken(TOKEN, CLIENT, NOW, reply({}, 503))).rejects.toThrow();
+  });
+});
+
+describe('안드로이드 앱 로그인 (브라우저를 거침) [제안 2026-12-31]', () => {
+  const make = () => {
+    const box = new Map<string, unknown>();
+    const store: AccountStore = {
+      get: async <T>(k: string) => structuredClone(box.get(k)) as T | undefined,
+      put: async (k: string, v: unknown) => void box.set(k, structuredClone(v)),
+      delete: async (ks: string[]) => ks.forEach((k) => box.delete(k)),
+    };
+    const clock = { now: 1000 };
+    let n = 0;
+    return { clock, core: new AccountCore(store, () => clock.now, () => String(++n).padStart(32, 'x')) };
+  };
+
+  it('비밀 글자를 가진 앱만 코드를 접속 표로 바꿀 수 있고, 코드는 한 번만', async () => {
+    const { core } = make();
+    const code = await core.appCode(await appChallenge('비밀'));
+    const got = await core.claim(code, '비밀');
+    expect(got && (await core.check(got.secret))).toBe(true);
+    expect(await core.claim(code, '비밀')).toBeNull();
+  });
+
+  it('비밀 글자가 틀리면 받지 못하고, 그 코드도 못 쓰게 됨', async () => {
+    const { core } = make();
+    const code = await core.appCode(await appChallenge('비밀'));
+    expect(await core.claim(code, '남의 것')).toBeNull();
+    expect(await core.claim(code, '비밀')).toBeNull();
+  });
+
+  it('5분이 지났거나 다른 코드면 안 됨', async () => {
+    const { core, clock } = make();
+    const code = await core.appCode(await appChallenge('비밀'));
+    expect(await core.claim('y'.repeat(32), '비밀')).toBeNull();
+    clock.now += APP_CODE_TTL + 1;
+    expect(await core.claim(code, '비밀')).toBeNull();
   });
 });

@@ -5,7 +5,11 @@ import { LENS_NAMES, lensSide, nextLensSide, setLensSide } from './lens';
 import { notify } from './notify';
 import { shake } from './shake';
 import { sendTransfer, serverUrl, takeTransfer } from './net';
-import { cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, logout, openGoogleLogin, prepareGoogle, saveNow, signedIn } from './cloud';
+import { nativeApp } from './nativeApp';
+import { startAppLogin, takeAppSecret } from './appLogin';
+import { FIRST_LOOK } from './assets';
+import { loadFonts } from './fonts';
+import { claimAppLogin, cloudAvailable, cloudStatus, deleteCloud, loginWithGoogle, type LoginOutcome, logout, openGoogleLogin, prepareGoogle, saveNow, signedIn } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { textInput } from './textInput';
 import { applyTransfer, normalizeCode, packTransfer, showCode, summarizeTransfer, TRANSFER_CODE, type TransferData } from '../net/transfer';
@@ -55,10 +59,13 @@ export class SettingsScene extends Scene {
     super('settings');
   }
 
-  create(): void {
+  create(data?: { code?: string; ready?: boolean }): void {
+    // 브라우저에서 로그인하고 앱으로 돌아온 참이면 이 화면이 맨 처음이라 글꼴부터 기다림
+    if (data?.code && !data.ready) return void loadFonts().then(() => this.scene.isActive() && this.scene.restart({ code: data.code, ready: true }));
     const { width: W } = this.scale;
     this.scrollY = 0;
     this.drag = null;
+    this.busy = false;
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
     this.panel = this.add.container(0, 0);
     this.toastText = null;
@@ -81,6 +88,14 @@ export class SettingsScene extends Scene {
     this.input.on('pointerup', () => (this.drag = null));
     this.input.on('wheel', (_p: unknown, over: GameObjects.GameObject[], _dx: number, dy: number) => over.every((o) => this.inPanel(o)) && this.setScroll(this.scrollY + dy));
     this.draw();
+    if (!data?.code) return;
+    this.game.events.emit(FIRST_LOOK);
+    const code = data.code;
+    // 장면에 넘긴 값은 다음에 들어올 때도 남으므로 한 번 쓰고 지움
+    data.code = undefined;
+    this.busy = true;
+    this.toast('로그인하는 중…');
+    void claimAppLogin(code, takeAppSecret()).then((r) => this.loggedIn(r));
   }
 
   private inPanel(o: GameObjects.GameObject): boolean {
@@ -317,8 +332,12 @@ export class SettingsScene extends Scene {
         }, { w: 180, h: 56, size: 19, align: 'center' }),
       );
       c.add(this.listButton(418, y0 + 94, '계정 기록 지우기', () => this.confirmDeleteCloud(), { w: 250, h: 56, size: 19, align: 'center', color: 0xb23a48 }));
+    } else if (nativeApp()) {
+      // 앱: 휴대폰 브라우저에서 로그인하고 돌아옴 (appLogin.ts)
+      c.add(this.listButton(34, y0 + 96, '구글 계정으로 로그인', () => void startAppLogin(), { w: 322, h: 56, size: 20, align: 'center', color: 0x2f6fd6 }));
+      c.add(fitText(text(this, 372, y0 + 124, '브라우저가 열리고, 마치면 돌아와요', 17, COLOR.muted).setOrigin(0, 0.5), W - 406));
     } else if (inAndroidApp()) {
-      // 앱 안 웹 화면에서는 구글이 로그인을 막음: 기록 옮기기 코드로 안내
+      // 예전 앱 안 웹 화면에서는 구글이 로그인을 막음: 기록 옮기기 코드로 안내
       c.add(fitText(text(this, 34, y0 + 108, '앱에서는 구글 로그인을 쓸 수 없어요.', 18, '#e0b080', { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 68));
       c.add(fitText(text(this, 34, y0 + 140, '브라우저에서 하던 기록은 그쪽 설정의 「코드 받기」 → 여기 「코드 넣기」로 옮겨요.', 17, COLOR.muted).setOrigin(0, 0.5), W - 68));
     } else {
@@ -347,8 +366,12 @@ export class SettingsScene extends Scene {
     if (this.busy) return;
     this.busy = true;
     this.toast('로그인하는 중…');
-    const r = await loginWithGoogle(accessToken);
+    this.loggedIn(await loginWithGoogle(accessToken));
+  }
+
+  private loggedIn(r: LoginOutcome): void {
     this.busy = false;
+    if (!this.scene.isActive()) return;
     if (r.kind === 'error') return this.toast(`로그인하지 못했어요 — ${r.message}`);
     if (r.kind === 'downloaded') return location.reload();
     this.draw();

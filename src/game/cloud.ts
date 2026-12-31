@@ -107,7 +107,20 @@ export type LoginOutcome =
 
 /** 구글 토큰으로 로그인. 서버 기록이 없으면 이 기기 기록을 올리고, 이 기기가 비었으면 서버 기록을 받고, 둘 다 있으면 고르게 함 */
 export async function loginWithGoogle(accessToken: string): Promise<LoginOutcome> {
-  const v = await call<{ token: string; head: CloudHead }>('/account/login', { accessToken });
+  return settle(await call<{ token: string; head: CloudHead }>('/account/login', { accessToken }));
+}
+
+/** 브라우저가 앱 대신 로그인: 앱만 접속 표로 바꿀 수 있는 코드 (appLogin.ts) */
+export async function appLoginCode(accessToken: string, challenge: string): Promise<{ code: string } | { error: string }> {
+  return call<{ code: string }>('/account/login', { accessToken, app: challenge });
+}
+
+/** 앱: 브라우저에서 받아 온 코드로 로그인 마치기 */
+export async function claimAppLogin(code: string, secret: string): Promise<LoginOutcome> {
+  return settle(await call<{ token: string; head: CloudHead }>('/account/claim', { code, secret }));
+}
+
+async function settle(v: Reply<{ token: string; head: CloudHead }>): Promise<LoginOutcome> {
   if (failed(v)) return { kind: 'error', message: v.error };
   writeState({ token: v.token, rev: 0, dirty: false });
   if (v.head.rev === 0) {

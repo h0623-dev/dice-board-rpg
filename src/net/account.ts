@@ -20,6 +20,8 @@ export const GOOGLE_TOKENINFO_URL = 'https://oauth2.googleapis.com/tokeninfo';
 export const GOOGLE_USERINFO_URL = 'https://openidconnect.googleapis.com/v1/userinfo';
 /** 접속 표 기한 */
 export const SESSION_TTL = 90 * 86_400_000;
+/** 앱 로그인 코드가 살아 있는 시간 */
+export const APP_CODE_TTL = 5 * 60_000;
 /** 한 계정에 동시에 살아 있는 접속 표 수 (기기 수) */
 export const SESSION_MAX = 10;
 
@@ -147,6 +149,12 @@ export interface CloudHead {
 
 export type SaveResult = { rev: number; at: number } | { conflict: CloudHead };
 
+/** 앱 로그인: 앱이 기기에 둔 비밀 글자의 해시 (주소에는 이것만 실림) */
+export async function appChallenge(secret: string): Promise<string> {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret)));
+  return Array.from(h, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export class AccountCore {
   constructor(
     private store: AccountStore,
@@ -183,6 +191,22 @@ export class AccountCore {
     return { secret, head: await this.head() };
   }
 
+  /** 앱 로그인 [제안 2026-12-31]: 브라우저에서 로그인한 사람에게 해시에 묶인 한 번용 코드를 줌 (새로 하면 앞의 것은 못 씀) */
+  async appCode(challenge: string): Promise<string> {
+    const code = this.random();
+    await this.store.put('app-code', { code, challenge, until: this.now() + APP_CODE_TTL });
+    return code;
+  }
+
+  /** 앱 로그인: 코드와 비밀 글자가 맞으면 접속 표. 맞든 틀리든 코드는 한 번만 */
+  async claim(code: string, secret: string): Promise<{ secret: string; head: CloudHead } | null> {
+    const v = await this.store.get<{ code: string; challenge: string; until: number }>('app-code');
+    if (!v || v.code !== code) return null;
+    await this.store.delete(['app-code']);
+    if (this.now() > v.until || (await appChallenge(secret)) !== v.challenge) return null;
+    return this.login();
+  }
+
   /** 서버 기록 받기. 내 판 번호와 같으면 묶음은 빼고 요약만 */
   async load(haveRev: number): Promise<CloudHead & { data?: TransferData }> {
     const s = await this.store.get<Stored>('save');
@@ -210,6 +234,6 @@ export class AccountCore {
 
   /** 계정 기록 모두 지우기 (서버 기록과 모든 기기의 접속 표) */
   async remove(): Promise<void> {
-    await this.store.delete(['save', 'sessions']);
+    await this.store.delete(['save', 'sessions', 'app-code']);
   }
 }
