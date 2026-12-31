@@ -227,7 +227,7 @@ export class ChronicleScene extends Scene {
     y += 128;
 
     add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
-    return add(text(this, W / 2, y + 82, signedIn() ? '이 기록은 구글 계정에도 저장돼요' : '이 기록은 이 기기에만 저장돼요', 17, COLOR.muted).setOrigin(0.5)).y + 10;
+    return add(text(this, W / 2, y + 82, signedIn() ? '이 기록은 구글 계정에도 저장돼요' : '이 기록은 이 기기에만 저장돼요', 18, COLOR.ink, { stroke: '#1a0e06', strokeThickness: 4 }).setOrigin(0.5)).y + 10;
   }
 
   /** 둘째 쪽 「판」: 보관한 다시보기와 최근 판 */

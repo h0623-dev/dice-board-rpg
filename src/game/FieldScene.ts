@@ -1695,7 +1695,6 @@ export class FieldScene extends Scene {
     if (this.ticker) fitText(this.ticker, this.BOARD.w - 100, 15);
   }
 
-  /** 진행 기록 창: 판 전체를 덮고, 위아래로 끌어 지난 일을 봄 (처음엔 가장 최근이 보이게 맨 아래) */
   /** 이 맵의 칸 안내 [제안]: 지금 판에 있는 칸 종류 · 개수 · 효과 (수수께끼 칸이 정해졌으면 정해진 칸으로) */
   private showLegend(): void {
     tilePanel(this, this.state.map.name, tileLegend(this.state), (kind) => {
@@ -1707,6 +1706,7 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 진행 기록 창: 판 전체를 덮고, 위아래로 끌어 지난 일을 봄 (처음엔 가장 최근이 보이게 맨 아래) */
   private showLog(): void {
     // 거르면 맞는 줄이 있는 턴의 제목 줄만 남김
     const f = this.logFilter;
@@ -2246,7 +2246,6 @@ export class FieldScene extends Scene {
     return last;
   }
 
-  /** 사람이 마지막으로 고르기 직전으로 되돌림 (그 뒤 봇 행동도 함께) */
   /** 지난 기록 잔상을 끝난 내 차례 수에 맞는 칸으로 */
   private syncGhost(): void {
     const s = this.state;
@@ -2258,6 +2257,7 @@ export class FieldScene extends Scene {
     this.rivalHome = at.arrived;
   }
 
+  /** 사람이 마지막으로 고르기 직전으로 되돌림 (그 뒤 봇 행동도 함께) */
   private undo(): void {
     if (!this.canUndo()) return;
     const cut = this.lastHumanIndex();
@@ -3085,7 +3085,6 @@ export class FieldScene extends Scene {
     c.add(b);
   }
 
-  /** 결과 자랑하기: 결과 그림을 미리 보고 보내거나, 이 판 다시보기 주소를 글과 함께 보냄 */
   /** 판 영상 찍기를 시작하거나 그만둠 [제안 2026-12-30]: 다시보기는 찍는 동안 단추를 숨기고, 멈춰 있었으면 이어서 보여 줌 */
   private onClip(): void {
     if (!this.data0.replay || this.gameOver) return;
@@ -3115,6 +3114,7 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 결과 자랑하기: 결과 그림을 미리 보고 보내거나, 이 판 다시보기 주소를 글과 함께 보냄 */
   private openShare(rows: ReturnType<typeof gameResult>, winSide: number | null): void {
     const s = this.state;
     const winner = winSide === null ? rows[0]?.name ?? '' : SIDE_NAMES[winSide];
@@ -3251,7 +3251,7 @@ export class FieldScene extends Scene {
       row.push(seatBadge(this, col.name - 26, y, 22, r.player));
       const side = winSide === null ? '' : `${SIDE_NAMES[r.alliance]} · `;
       const other = otherHumans.has(r.player);
-      row.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? (this.net || this.humans.size === 1 ? ' (나)' : ' (사람)') : other ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - (other ? 122 : 62)));
+      row.push(fitText(text(this, col.name, y, `${side}${r.name}${mine ? (this.net || this.humans.size === 1 ? ' (나)' : ' (사람)') : other ? ' (사람)' : ''}`, 20, COLOR.ink, { fontStyle: mine ? 'bold' : 'normal' }).setOrigin(0, 0.5), col.dist - col.name - (other ? 112 : 62)));
       if (other) friendBtns.push([y, r.name]);
       row.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸 남음`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       row.push(text(this, col.wins, y, `전투 ${r.battleWins}승`, 20).setOrigin(0.5));
@@ -3296,7 +3296,7 @@ export class FieldScene extends Scene {
       const run = rec?.run ?? 0;
       this.gameOver.add(this.byeLine(guess.pick, guess.pick !== won ? '골랐지만 아쉽게 빗나갔어요' : `맞혔어요!${run > 1 ? ` 이어서 ${run}번째` : ''}`, at.bye));
     }
-    for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 84, y, name);
+    for (const [y, name] of friendBtns) this.friendButton(this.gameOver, col.dist - 104, y, name);
     // 큰 단추는 하나(금빛), 그 옆에 하나 더. 나머지는 맨 아래 줄에 작게
     type Choice = { label: string; go: () => void; release?: boolean };
     const main: Choice[] = [];
