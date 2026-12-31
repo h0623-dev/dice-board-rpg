@@ -1,43 +1,42 @@
 // 그리기 빠르게 [제안 2026-12-31]. Phaser의 Graphics는 바뀌지 않은 도형도 매 장면 처음부터 다시 삼각형으로 나눔
 // (둥근 모서리 하나가 100조각이라, 단추가 많은 화면은 장면 시간의 4분의 3이 여기에 들었음).
-//  1. 눈에 보이지 않는 조각(어긋남 0.1픽셀 아래)을 뺌: 둥근 사각형 400점 → 140점쯤
-//  2. 두 장면 이어서 그대로인 도형은 나눈 결과를 기억해 두고 자리·크기·투명도만 바꿔 그림
+//  1. 둥근 곳은 눈에 보이는 만큼만 나눔 (어긋남 0.04픽셀 아래. 단추 모서리는 100조각 → 10조각쯤)
+//  2. 그대로인 도형은 나눈 결과를 기억해 두고 자리·크기·투명도만 바꿔 그림
 //  3. 화면 밖에 있는 도형은 그리지 않음
 // 그림은 달라지지 않음. clear()나 새 그리기 명령이 있으면 다시 나눔.
 import { GameObjects, Renderer } from 'phaser';
 
-export interface Pt {
-  x: number;
-  y: number;
-  width: number;
-}
+const SLACK = 0.04;
+const PI2 = Math.PI * 2;
+/** Phaser 도형 명령 번호 → 뒤에 붙는 값의 수 (gameobjects/graphics/Commands.js) */
+const ARGS: Readonly<Record<number, number>> = { 0: 7, 1: 0, 2: 0, 3: 4, 4: 2, 5: 2, 6: 3, 7: 2, 8: 0, 9: 0, 10: 6, 11: 6, 14: 0, 15: 0, 16: 2, 17: 2, 18: 1, 21: 8, 22: 6 };
+const [ARC, LINE_TO] = [0, 4];
 
-const SLACK = 0.1;
-
-/** 곧은 줄에서 거의 벗어나지 않는 가운데 점들을 뺌 (처음과 끝, 굵기가 바뀌는 점은 남김) */
-export function slim(path: Pt[]): Pt[] {
-  const n = path.length;
-  if (n < 5) return path;
-  const out = [path[0]];
-  let from = 0;
-  for (let i = 1; i < n - 1; i++) {
-    const [a, b] = [path[from], path[i + 1]];
-    const [dx, dy] = [b.x - a.x, b.y - a.y];
-    const len = Math.hypot(dx, dy);
-    let keep = path[i].width !== a.width;
-    // 남긴 점에서 다음 점까지 그은 줄에서, 그 사이 점들이 모두 가까이 있어야 뺄 수 있음 (줄 뒤로 되돌아가는 점도 남김)
-    for (let k = from + 1; k <= i && !keep; k++) {
-      const [px, py] = [path[k].x - a.x, path[k].y - a.y];
-      const along = len === 0 ? 0 : (px * dx + py * dy) / len;
-      const off = len === 0 ? Math.hypot(px, py) : Math.abs(px * dy - py * dx) / len;
-      keep = off > SLACK || along < -SLACK || along > len + SLACK;
+/** 둥근 명령을 눈에 보이는 만큼의 곧은 줄로 바꿈. 둥근 것이 없거나 모르는 명령이면 받은 것 그대로 */
+export function thin(commands: number[]): number[] {
+  let out: number[] | null = null;
+  for (let i = 0; i < commands.length; ) {
+    const cmd = commands[i];
+    const n = ARGS[cmd];
+    if (n === undefined) return commands;
+    if (cmd !== ARC) {
+      if (out) for (let k = i; k <= i + n; k++) out.push(commands[k]);
+      i += n + 1;
+      continue;
     }
-    if (!keep) continue;
-    out.push(path[i]);
-    from = i;
+    out ??= commands.slice(0, i);
+    const [x, y, r, start, stop, back, over] = commands.slice(i + 1, i + 8);
+    i += 8;
+    // 도는 각도 재기는 Phaser와 같게
+    let turn = stop - start;
+    if (back) turn = turn < -PI2 ? -PI2 : turn > 0 ? -PI2 + (turn % PI2) : turn;
+    else turn = turn > PI2 ? PI2 : turn < 0 ? PI2 + (turn % PI2) : turn;
+    const step = r > SLACK ? 2 * Math.acos(1 - SLACK / r) : PI2;
+    const pieces = Math.max(2, Math.min(100, Math.ceil(Math.abs(turn) / step)));
+    for (let k = 0; k < pieces * (1 + over); k++) out.push(LINE_TO, x + Math.cos(start + (turn * k) / pieces) * r, y + Math.sin(start + (turn * k) / pieces) * r);
+    out.push(LINE_TO, x + Math.cos(start + turn) * r, y + Math.sin(start + turn) * r);
   }
-  out.push(path[n - 1]);
-  return out;
+  return out ?? commands;
 }
 
 /** 나눠 둔 도형: 꼭짓점 셋이 한 삼각형. 좌표는 도형 자신의 자리 기준 */
@@ -53,6 +52,8 @@ interface Baked {
 interface Shape extends Phaser.GameObjects.Graphics {
   /** 나눠 둔 것. 숫자면 아직 나누지 않았고, 그 길이의 명령을 한 번 그렸음 */
   baked?: Baked | number;
+  /** 그린 뒤에 바뀐 적이 있음 (움직이는 그림일 수 있음) */
+  lively?: boolean;
 }
 
 interface Batch {
@@ -71,8 +72,6 @@ interface Pipe {
   currentUnit: number;
   setTexture2D(): number;
   flush(): void;
-  batchFillPath: (path: Pt[], ...rest: unknown[]) => void;
-  batchStrokePath: (path: Pt[], ...rest: unknown[]) => void;
 }
 
 type Draw = (renderer: Phaser.Renderer.WebGL.WebGLRenderer, src: Shape, camera: Phaser.Cameras.Scene2D.Camera, parent?: Phaser.GameObjects.Components.TransformMatrix) => void;
@@ -86,17 +85,10 @@ export function installFastShapes(): void {
   if (installed) return;
   installed = true;
   const Multi = Renderer.WebGL.Pipelines.MultiPipeline.prototype as unknown as Pipe;
-  const { batchFillPath, batchStrokePath } = Multi;
-  Multi.batchFillPath = function (path, ...rest) {
-    batchFillPath.call(this, fastShapes.on ? slim(path) : path, ...rest);
-  };
-  Multi.batchStrokePath = function (path, ...rest) {
-    batchStrokePath.call(this, fastShapes.on ? slim(path) : path, ...rest);
-  };
-
   const proto = GameObjects.Graphics.prototype as unknown as { renderWebGL: Draw; clear(this: Shape): Shape };
   const { renderWebGL: draw, clear } = proto;
   proto.clear = function () {
+    this.lively ||= this.baked !== undefined;
     this.baked = undefined;
     return clear.call(this);
   };
@@ -139,7 +131,7 @@ export function installFastShapes(): void {
   const eye = { addToRenderList: () => undefined, alpha: 1, matrix: new TransformMatrix(), scrollX: 0, scrollY: 0 } as unknown as Phaser.Cameras.Scene2D.Camera;
   const bake = (src: Shape): Baked => {
     xy.length = rgb.length = a.length = 0;
-    draw(paper, { commandBuffer: src.commandBuffer, alpha: 1, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, scrollFactorX: 0, scrollFactorY: 0 } as unknown as Shape, eye);
+    draw(paper, { commandBuffer: thin(src.commandBuffer), alpha: 1, x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1, scrollFactorX: 0, scrollFactorY: 0 } as unknown as Shape, eye);
     const box: Baked['box'] = [Infinity, Infinity, -Infinity, -Infinity];
     for (let i = 0; i < xy.length; i += 2) {
       box[0] = Math.min(box[0], xy[i]);
@@ -155,10 +147,15 @@ export function installFastShapes(): void {
     if (!fastShapes.on || length === 0) return draw(renderer, src, camera, parent);
     let b = src.baked;
     if (typeof b !== 'object' || b.length !== length) {
-      // 매 장면 새로 그리는 것(움직이는 그림)은 기억하지 않음: 두 장면 이어서 같을 때만
-      if (b !== length) {
+      // 자꾸 바뀌는 것(움직이는 그림)은 기억하지 않음: 한 번 바뀐 뒤로는 두 장면 이어서 같을 때만
+      if (typeof b === 'object') src.lively = true;
+      if (src.lively && b !== length) {
         src.baked = length;
-        return draw(renderer, src, camera, parent);
+        const whole = src.commandBuffer;
+        src.commandBuffer = thin(whole);
+        draw(renderer, src, camera, parent);
+        src.commandBuffer = whole;
+        return;
       }
       b = src.baked = bake(src);
     }

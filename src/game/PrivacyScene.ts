@@ -3,6 +3,7 @@ import { onBack } from './backKey';
 import { FIRST_LOOK } from './assets';
 import { loadFonts } from './fonts';
 import { PRIVACY, PRIVACY_DATE, PRIVACY_ISSUES, isPrivacyPath } from './privacy';
+import { Scroller } from './scroller';
 import { TERMS, TERMS_DATE } from './terms';
 import { COLOR, button, text } from './theme';
 
@@ -12,9 +13,6 @@ const TOP = 116;
 export class PrivacyScene extends Scene {
   private list!: GameObjects.Container;
   private terms = false;
-  private scrollY = 0;
-  private maxScroll = 0;
-  private drag: { y: number; start: number; moved: boolean } | null = null;
 
   constructor() {
     super('privacy');
@@ -23,9 +21,6 @@ export class PrivacyScene extends Scene {
   create(data?: { back?: string; doc?: 'privacy' | 'terms' }): void {
     // 장면에 넘긴 값은 다음에 들어올 때도 남으므로 정해 둠
     this.terms = data?.doc === 'terms';
-    this.scrollY = 0;
-    this.maxScroll = 0;
-    this.drag = null;
     const leave = () => {
       // 처리방침 주소로 들어왔으면 게임 주소로 바꿈 (새로 고침하면 게임이 열리게)
       if (isPrivacyPath(location.pathname)) history.replaceState(history.state, '', './');
@@ -51,17 +46,8 @@ export class PrivacyScene extends Scene {
 
     let y = TOP;
     for (const s of this.terms ? TERMS : PRIVACY) y = this.section(s, y, W) + 12;
-    this.list.add(button(this, 16, y + 4, '문의 게시판 열기 ↗', () => !this.drag?.moved && window.open(PRIVACY_ISSUES, '_blank'), { w: W - 32, h: 64, size: 20, align: 'center', color: COLOR.subtle, onRelease: true }));
-    this.maxScroll = Math.max(0, y + 92 - H);
-
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.y > TOP && (this.drag = { y: p.y, start: this.scrollY, moved: false }));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.drag || !p.isDown) return;
-      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
-      this.setScroll(this.drag.start - (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => (this.drag = null));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
+    this.list.add(button(this, 16, y + 4, '문의 게시판 열기 ↗', () => window.open(PRIVACY_ISSUES, '_blank'), { w: W - 32, h: 64, size: 20, align: 'center', color: COLOR.subtle, onRelease: true }));
+    new Scroller(this, this.list, { top: TOP - 10 }).resize(y + 92 - H);
   }
 
   /** 절 하나: 제목 + 문단·목록·표를 한 판에. 반환: 판 아래 y */
@@ -97,10 +83,5 @@ export class PrivacyScene extends Scene {
     y += 6;
     this.list.add([this.add.rectangle(16, top, W - 32, y - top, COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line), ...parts]);
     return y;
-  }
-
-  private setScroll(v: number): void {
-    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
-    this.list.setY(-this.scrollY);
   }
 }

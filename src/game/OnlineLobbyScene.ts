@@ -18,6 +18,7 @@ import { loadFriends, toggleFriend } from './friends';
 import { heard, loadMutes, talkers } from './mutes';
 import { askPromise } from './promise';
 import { mutePanel } from './talkPanel';
+import { Scroller } from './scroller';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
@@ -50,10 +51,8 @@ export class OnlineLobbyScene extends Scene {
   private meetSeen: MeetView[] | null = null;
   /** 지난번 접속자 (친구가 새로 들어오면 알림) */
   private seenUsers: Set<string> | null = null;
-  private scrollY = 0;
-  private maxScroll = 0;
+  private scroller!: Scroller;
   private listBottom = 0;
-  private drag: { y: number; start: number; moved: boolean } | null = null;
   /** 붙지 못하는 까닭 [제안 2026-12-30] (붙으면 지움) */
   private trouble: LinkTrouble | null = null;
   /** 까닭을 알아보는 중 */
@@ -75,7 +74,6 @@ export class OnlineLobbyScene extends Scene {
     this.trouble = null;
     this.asking = false;
     this.fresh = false;
-    this.scrollY = 0;
     this.listBottom = H - FOOT_H;
     if (serverUrl() && askPromise(this, () => this.scene.start('title'))) return;
     leather(this, 0, 0, W, H);
@@ -84,6 +82,7 @@ export class OnlineLobbyScene extends Scene {
     // 목록 밖으로 밀린 방은 가림
     const shape = this.make.graphics({}, false).fillRect(0, LIST_TOP, W, this.listBottom - LIST_TOP);
     this.list.setMask(shape.createGeometryMask());
+    this.scroller = new Scroller(this, this.list, { top: LIST_TOP, bottom: this.listBottom, covered: () => !!this.dialog });
     this.head = this.add.container(0, 0);
     this.chatBox = this.add.container(0, 0);
     this.events.once('shutdown', () => this.off?.());
@@ -113,16 +112,6 @@ export class OnlineLobbyScene extends Scene {
       this.registry.remove('online-notice');
       this.toast(why);
     }
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (!this.dialog && p.y > LIST_TOP && p.y < this.listBottom) this.drag = { y: p.y, start: this.scrollY, moved: false };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.drag || !p.isDown) return;
-      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
-      this.drag.moved = true;
-      this.setScroll(this.drag.start - (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
   }
 
   /** 이름이 없으면 먼저 적음 (연대기의 소환사 이름과 같음) */
@@ -310,8 +299,7 @@ export class OnlineLobbyScene extends Scene {
       return this.drawRooms(s.rooms);
     }
     this.list.removeAll(true);
-    this.maxScroll = 0;
-    this.setScroll(0);
+    this.scroller.resize(0);
     // 다시 붙어 볼 때마다 까닭도 새로 알아봄 (인터넷이 끊겼다가 서버만 안 되는 식으로 바뀔 수 있음)
     if (ask && !this.asking && s.status !== 'connecting' && !s.refused) {
       this.asking = true;
@@ -344,8 +332,7 @@ export class OnlineLobbyScene extends Scene {
     if (all.length === 0) this.drawCamp();
     const friends = new Set(loadFriends());
     rooms.forEach((r, i) => this.roomCard(r, LIST_TOP + i * (ROW_H + 10), friends));
-    this.maxScroll = Math.max(0, rooms.length * (ROW_H + 10) + 10 - (this.listBottom - LIST_TOP));
-    this.setScroll(this.scrollY);
+    this.scroller.resize(rooms.length * (ROW_H + 10) + 10 - (this.listBottom - LIST_TOP));
   }
 
   /** 방 한 칸: 왼쪽에 맵 그림, 오른쪽에 제목과 자리 등불(찬 자리는 밝게) */
@@ -357,7 +344,7 @@ export class OnlineLobbyScene extends Scene {
     const playing = r.status === 'playing';
     const full = r.players >= r.max;
     const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x1d1410 : 0x2f2016, 0.97).setOrigin(0);
-    put(onPress(bg.setInteractive({ useHandCursor: true }), () => !this.drag?.moved && this.pickRoom(r)));
+    put(onPress(bg.setInteractive({ useHandCursor: true }), () => this.pickRoom(r)));
     const map = MAPS.find((m) => m.name === r.mapName);
     const key = map ? assetId.map(map.id) : '';
     if (key && this.textures.exists(key)) put(coverImage(this, key, 12, y, 196, ROW_H, 0.45).setAlpha(playing ? 0.55 : 1));
@@ -398,11 +385,6 @@ export class OnlineLobbyScene extends Scene {
     put(text(this, W / 2, mid - 226, '아직 열린 방이 없어요', 36, COLOR.gold, { fontStyle: '900', stroke: '#160a08', strokeThickness: 7 }).setOrigin(0.5));
     put(text(this, W / 2, mid - 178, '「빠른 입장」을 누르면 방이 열리고, 봇과 두며 기다릴 수 있어요', 20, COLOR.ink, { fontStyle: 'bold', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0.5));
     put(text(this, W / 2, mid + 168, '누가 들어오면 알려 드려요', 20, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
-  }
-
-  private setScroll(v: number): void {
-    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
-    this.list.setY(-this.scrollY);
   }
 
   private drawChat(s: LobbySession): void {

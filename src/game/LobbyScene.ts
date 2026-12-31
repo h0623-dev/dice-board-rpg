@@ -67,6 +67,7 @@ import { LOBBY_GAP, lobbySpots } from './layout';
 import { SLOT_COLORS, SLOT_NAMES, mapBanner, ruleChips, seatPanel, teamCards, teamFaces, type Chip } from './roomParts';
 import { chessmanPortrait } from './portrait';
 import { seatStrip } from './seatMark';
+import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text, onPress } from './theme';
 import { onBack } from './backKey';
 
@@ -120,7 +121,6 @@ export class LobbyScene extends Scene {
   /** 고르기 창에서 찾는 말 [제안 2026-12-27] (창을 닫으면 지움) */
   private pickFind = '';
   private pickUsable = false;
-  private pickList: GameObjects.Container | null = null;
   /** 편성 중인 자리와 칸 (팀 4줄 × 공격·방어·지력) */
   private editing = 0;
   private owned: ReadonlySet<string> = new Set();
@@ -129,9 +129,6 @@ export class LobbyScene extends Scene {
   /** 되돌리기 [제안 2026-12-29]: 마지막으로 저장한 칸들과 그 전 모습들 (편성 화면을 닫으면 지움) */
   private kept = '';
   private past: string[] = [];
-  private scrollY = 0;
-  private maxScroll = 0;
-  private drag: { y: number; start: number; moved: boolean } | null = null;
 
   constructor() {
     super('lobby');
@@ -162,26 +159,12 @@ export class LobbyScene extends Scene {
     if (!saved && !this.editOnly) for (const s of this.st.seats) if (s.kind === 'human') s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.owned);
     this.editor = null;
     this.picker = null;
-    this.pickList = null;
     leather(this, 0, 0, this.scale.width, this.scale.height);
     this.main = this.add.container(0, 0);
     // 「뒤로」: 체스맨 고르기 → 편성 화면 → 대기방 → 처음 화면 순서로 하나씩
     onBack(this, () => (this.picker ? this.closePicker() : this.editor ? this.closeEditor() : this.scene.start('title')));
     if (this.editOnly) this.openEditor(0);
     else this.drawMain();
-
-    // 고르기 목록 위아래 밀기
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (this.picker && p.y > PICK_TOP) this.drag = { y: p.y, start: this.scrollY, moved: false };
-    });
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.drag || !p.isDown) return;
-      if (!this.drag.moved && Math.abs(p.y - this.drag.y) < 10) return;
-      this.drag.moved = true;
-      this.setScroll(this.drag.start - (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => this.time.delayedCall(0, () => (this.drag = null)));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.picker && this.setScroll(this.scrollY + dy));
   }
 
   private save(): void {
@@ -686,6 +669,7 @@ export class LobbyScene extends Scene {
     const parts: GameObjects.GameObject[] = [];
     parts.push(this.add.rectangle(0, 0, W, H, COLOR.bg, 1).setOrigin(0).setInteractive());
     const list = this.add.container(0, 0);
+    const scroller = new Scroller(this, list, { top: PICK_TOP - 8, depth: 201 });
     parts.push(list);
     // 머리 줄은 목록 위에 덮음 (밀어 올린 카드가 비치지 않게)
     parts.push(this.add.rectangle(0, 0, W, PICK_TOP - 8, COLOR.bg).setOrigin(0).setInteractive());
@@ -735,9 +719,8 @@ export class LobbyScene extends Scene {
         list.add(this.pickCard(c, x, y, slot, c.id === current, why(c), foundNote(f), () => this.choose(r, j, c.id)));
       });
       const rows = Math.ceil(shown.length / PICK_COLS);
-      this.maxScroll = Math.max(0, PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
-      this.pickList = list;
-      this.setScroll(0);
+      scroller.resize(PICK_TOP + rows * (PICK_H + PICK_GAP) + 24 - H);
+      scroller.set(0);
     };
     fill();
     this.picker = this.add.container(0, 0, parts).setDepth(200);
@@ -762,8 +745,7 @@ export class LobbyScene extends Scene {
     const hit = this.add.rectangle(0, 0, PICK_W, PICK_H, 0x000000, 0).setOrigin(0);
     if (!reason) {
       hit.setInteractive({ useHandCursor: true });
-      // 밀어서 넘기는 중이면 고르지 않음
-      onPress(hit, () => !this.drag?.moved && onPick());
+      onPress(hit, onPick);
     }
     parts.push(hit);
     return this.add.container(x, y, parts);
@@ -779,12 +761,6 @@ export class LobbyScene extends Scene {
   private closePicker(): void {
     this.picker?.destroy();
     this.picker = null;
-    this.pickList = null;
     this.pickFind = '';
-  }
-
-  private setScroll(v: number): void {
-    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
-    this.pickList?.setY(-this.scrollY);
   }
 }

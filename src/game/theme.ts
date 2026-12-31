@@ -125,9 +125,18 @@ function buttonBase(color: number): number {
   return color;
 }
 
+/** 이것이 들어 있는 밀기 목록 (scroller.ts가 목록에 달아 둠) */
+function scrollerOf(o: GameObjects.GameObject): { moved: boolean } | null {
+  for (let c = o.parentContainer; c; c = c.parentContainer) {
+    const s = c.getData('scroller') as { moved: boolean } | undefined;
+    if (s) return s;
+  }
+  return null;
+}
+
 /**
  * 누름: 이 위에서 누르기 시작해 이 위에서 뗐을 때만. pointerup만 들으면, 위에 덮인 창이 누르는 순간 닫힐 때
- * 손을 떼는 순간 뒤에 있던 것이 눌림. 목록을 민 것인지는 부르는 쪽이 따로 봄.
+ * 손을 떼는 순간 뒤에 있던 것이 눌림. 밀어 보는 목록(scroller.ts) 안이면 민 것은 누름으로 치지 않음.
  */
 export function onPress<T extends GameObjects.GameObject>(o: T, fn: (p: Input.Pointer) => void): T {
   let pressed = false;
@@ -138,7 +147,7 @@ export function onPress<T extends GameObjects.GameObject>(o: T, fn: (p: Input.Po
   o.on('pointerup', (p: Input.Pointer) => {
     if (!pressed) return;
     pressed = false;
-    fn(p);
+    if (!scrollerOf(o)?.moved) fn(p);
   });
   return o;
 }
@@ -182,13 +191,16 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
     g.y = 0;
     t.y = ly;
   };
+  // 밀어 보는 목록 안의 단추는 손을 뗄 때 (단추 위에서 밀기 시작해도 눌리지 않게)
+  let late = false;
   hit.on('pointerdown', () => {
     g.y = 2;
     t.y = ly + 2;
     scene.time.delayedCall(110, up);
-    if (!o.onRelease) onClick();
+    late = !!o.onRelease || !!scrollerOf(hit);
+    if (!late) onClick();
   });
-  if (o.onRelease) onPress(hit, () => onClick());
+  onPress(hit, () => late && onClick());
   hit.on('pointerout', up);
   return c;
 }
@@ -206,12 +218,23 @@ export function pillLabel(scene: Scene, x: number, y: number, label: string, siz
 
 /** 글자가 너비를 넘으면 조금 줄이고, 그래도 넘으면 끝을 '…'로 */
 export function fitText(t: GameObjects.Text, width: number, minSize = 13): GameObjects.Text {
+  if (t.width <= width) return t;
   let size = parseInt(String(t.style.fontSize), 10);
+  // 줄일 크기를 먼저 재고 한 번만 다시 그림 (크기를 하나씩 내리며 그리면 글자 많은 화면이 늦게 열림)
+  const st = t.style as unknown as { fontStyle: string; fontFamily: string; strokeThickness: number };
+  const ctx = t.context;
+  const wide = (value: string, at: number): number => {
+    ctx.font = `${st.fontStyle} ${at}px ${st.fontFamily}`;
+    return Math.ceil(Math.max(...value.split('\n').map((l) => ctx.measureText(l).width)) + st.strokeThickness);
+  };
+  const from = size;
+  while (size > minSize && wide(t.text, size) > width) size--;
+  if (size !== from) t.setFontSize(size);
   while (t.width > width && size > minSize) t.setFontSize(--size);
   if (t.width <= width) return t;
-  let value = t.text;
-  while (value.length > 1 && t.width > width) t.setText((value = value.slice(0, -1)) + '…');
-  return t;
+  let n = t.text.length;
+  while (n > 1 && wide(`${t.text.slice(0, n)}…`, size) > width) n--;
+  return t.setText(`${t.text.slice(0, n)}…`);
 }
 
 /** 체스맨 이름에서 개인 이름 (예: '검은 결투가 라겐' → '라겐') */

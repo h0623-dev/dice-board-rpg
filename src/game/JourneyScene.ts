@@ -1,4 +1,4 @@
-import { GameObjects, Input, Scene } from 'phaser';
+import { GameObjects, Scene } from 'phaser';
 import { BOT_LEVEL_NAMES, JOURNEY, chessman, foeUnits, formationProblems, goalTexts, STORY, journeyConfig, journeyRoom, mapById, openStages, tellStages, totalStars, untold, type JourneyLog, type JourneyStage, type UnitConfig } from '../rules';
 import { assetId } from './assets';
 import { onBack } from './backKey';
@@ -14,6 +14,7 @@ import { chessmanFace, faceTexture } from './portrait';
 import { loadLobby, loadSave, storeSave } from './save';
 import { sfx } from './sfx';
 import type { StoryData } from './StoryScene';
+import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, text } from './theme';
 
 /** 지도에서 구간 표지의 반지름 */
@@ -28,26 +29,27 @@ export class JourneyScene extends Scene {
   private panel: GameObjects.Container | null = null;
   private map!: GameObjects.Container;
   private lay!: ReturnType<typeof trailLayout>;
-  /** 지도를 민 거리 (0 = 맨 위 탑, 최대 = 맨 아래 국경) */
-  private scroll = 0;
-  private drag: { y: number; from: number; moved: boolean; v: number } | null = null;
-  private glide = 0;
+  /** 아직 만들지 않은 구간 얼굴 */
+  private pending: { i: number; put: () => void }[] = [];
+  /** 지도를 민 거리는 scroller.at (0 = 맨 위 탑, 최대 = 맨 아래 국경) */
+  private scroller!: Scroller;
 
   constructor() {
     super('journey');
   }
 
   create(data?: { open?: string; walk?: string }): void {
+    this.pending = [];
     if (this.tellPending()) return;
     const { width: W, height: H } = this.scale;
     this.panel = null;
-    this.drag = null;
-    this.glide = 0;
     const log = loadSave().journey;
     const open = openStages(log);
     const lay = (this.lay = trailLayout(H, W));
     const here = open - 1;
     this.map = this.add.container(0, 0);
+    this.scroller = new Scroller(this, this.map, { top: lay.top, bottom: H - lay.foot, base: lay.top, covered: () => !!this.panel });
+    this.scroller.resize(lay.mapH - lay.view);
     this.drawMap(open, here);
     this.drawFrame(log, open);
     onBack(this, () => this.scene.start('title'));
@@ -61,36 +63,15 @@ export class JourneyScene extends Scene {
     };
     const walk = from >= 0 && here === from + 1;
     token.setPosition(stand(walk ? from : here).x, stand(walk ? from : here).y);
-    this.setScroll(this.centerOn(walk ? from : here));
+    this.scroller.set(this.centerOn(walk ? from : here));
     if (walk) {
       const to = stand(here);
-      const o = { s: this.scroll };
-      this.tweens.add({ targets: o, s: this.centerOn(here), delay: 500, duration: 1300, ease: 'Sine.easeInOut', onUpdate: () => !this.drag && this.setScroll(o.s) });
+      const o = { s: this.scroller.at };
+      this.tweens.add({ targets: o, s: this.centerOn(here), delay: 500, duration: 1300, ease: 'Sine.easeInOut', onUpdate: () => !this.scroller.held && this.scroller.set(o.s) });
       this.tweens.add({ targets: token, x: to.x, delay: 500, duration: 1300, ease: 'Sine.easeInOut', onUpdate: (tw) => (token.y = stand(from).y + (to.y - stand(from).y) * tw.progress - Math.abs(Math.sin(tw.progress * Math.PI * 5)) * 16), onComplete: () => sfx.slam(this, 0.4) });
       [0, 1, 2, 3, 4].forEach((k) => this.time.delayedCall(500 + k * 260, () => sfx.step(this, k)));
     }
     if (data) data.walk = undefined;
-
-    this.input.on('pointerdown', (p: Input.Pointer) => {
-      if (this.panel || p.y < lay.top || p.y > H - lay.foot) return;
-      this.glide = 0;
-      this.drag = { y: p.y, from: this.scroll, moved: false, v: 0 };
-    });
-    this.input.on('pointermove', (p: Input.Pointer) => {
-      const d = this.drag;
-      if (!d || !p.isDown) return;
-      if (!d.moved && Math.abs(p.y - d.y) < 10) return;
-      d.moved = true;
-      const was = this.scroll;
-      this.setScroll(d.from - (p.y - d.y));
-      d.v = d.v * 0.6 + (this.scroll - was) * 0.4;
-    });
-    this.input.on('pointerup', () => {
-      const d = this.drag;
-      if (d?.moved) this.glide = d.v;
-      this.time.delayedCall(0, () => (this.drag = null));
-    });
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => !this.panel && this.setScroll(this.scroll + dy));
 
     // 편성 화면에서 돌아왔으면 그 편성을 받아 구간 창을 다시 엶
     const units = this.registry.get(ONLINE_UNITS_KEY) as UnitConfig[] | undefined;
@@ -106,9 +87,7 @@ export class JourneyScene extends Scene {
   }
 
   update(): void {
-    if (Math.abs(this.glide) < 0.4 || this.drag) return;
-    this.setScroll(this.scroll + this.glide);
-    this.glide *= 0.93;
+    this.pending.shift()?.put();
   }
 
   /** 이겼는데 아직 이야기를 보지 않은 구간이 있으면 동료를 받고 이야기부터. 예전 기록처럼 여럿이면 마지막 이야기만 */
@@ -129,11 +108,6 @@ export class JourneyScene extends Scene {
 
   private centerOn(i: number): number {
     return trailSpot(i, this.lay).y - this.lay.view * 0.56;
-  }
-
-  private setScroll(v: number): void {
-    this.scroll = Math.max(0, Math.min(this.lay.mapH - this.lay.view, v));
-    this.map.setY(this.lay.top - this.scroll);
   }
 
   /** 지도 그림 · 길 · 앞길의 어둠 · 구간 표지 */
@@ -172,6 +146,8 @@ export class JourneyScene extends Scene {
     if (!calm()) this.map.add(embers(this, 0, W, Math.max(0, at[here].y - 100), mapH));
     this.map.add(glow(this, at[here].x, at[here].y, 420, 420, 0xffc060, 0.5));
     JOURNEY.forEach((stage, i) => this.node(stage, i, at[i], i < open, i === here));
+    this.pending.sort((a, b) => Math.abs(a.i - here) - Math.abs(b.i - here));
+    this.pending.splice(0, 2).forEach((f) => f.put());
   }
 
   private node(stage: JourneyStage, i: number, at: { x: number; y: number }, open: boolean, now: boolean): void {
@@ -187,9 +163,13 @@ export class JourneyScene extends Scene {
     }
     c.add(this.add.circle(0, 5, r + 6, 0x000000, 0.45));
     c.add(this.add.circle(0, 0, r + 5, open ? (won ? COLOR.goldN : 0xf08a2a) : 0x4a4250).setStrokeStyle(3, 0x1a0f08));
-    const face = faceTexture(this, STORY[stage.id].boss);
-    if (face) c.add(this.add.image(0, 0, face).setDisplaySize(r * 2, r * 2).setTint(open ? 0xffffff : 0x2c2636));
-    else c.add(this.add.circle(0, 0, r, open ? 0x8a3a1c : 0x2c2636));
+    const blank = this.add.circle(0, 0, r, open ? 0x8a3a1c : 0x2c2636);
+    c.add(blank);
+    // 얼굴은 지금 자리에서 가까운 구간부터 한 장면에 하나씩 (한꺼번에 만들면 화면이 늦게 열림)
+    this.pending.push({ i, put: () => {
+      const face = faceTexture(this, STORY[stage.id].boss);
+      if (face) c.addAt(this.add.image(0, 0, face).setDisplaySize(r * 2, r * 2).setTint(open ? 0xffffff : 0x2c2636), c.getIndex(blank) + 1);
+    } });
     if (!open) {
       // 자물쇠
       const g = this.add.graphics();
@@ -206,7 +186,7 @@ export class JourneyScene extends Scene {
     }
     const hit = this.add.circle(0, 0, r + 16, 0x000000, 0).setInteractive({ useHandCursor: true });
     onPress(hit, () => {
-      if (this.panel || this.drag?.moved) return;
+      if (this.panel) return;
       if (open) this.openStage(stage);
       else this.note(`앞 구간을 이기면 열려요 · ${openStages(loadSave().journey)}구간부터 차례로`);
     });
@@ -262,7 +242,6 @@ export class JourneyScene extends Scene {
   /** 구간 창: 상대 얼굴과 제목 · 상대 편성 · 별 셋 · 내 편성 · 출발 */
   private openStage(stage: JourneyStage): void {
     this.panel?.destroy();
-    this.glide = 0;
     const { width: W, height: H } = this.scale;
     const no = JOURNEY.indexOf(stage) + 1;
     const rec = loadSave().journey?.[stage.id];

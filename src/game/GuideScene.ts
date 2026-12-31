@@ -4,6 +4,7 @@ import { findBar, type FindBar } from './findBar';
 import { guideArt } from './guideArt';
 import { ABILITY_ENTRIES, CARD_ENTRIES, GUIDE_KIND_NAMES, TILE_ENTRIES, searchGuide, whoText, type GuideEntry } from './guideSearch';
 import { chessmanFace } from './portrait';
+import { Scroller } from './scroller';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
@@ -22,9 +23,7 @@ export class GuideScene extends Scene {
   private tab: Tab = 'rules';
   private list!: GameObjects.Container;
   private tabs!: GameObjects.Container;
-  private scrollY = 0;
-  private maxScroll = 0;
-  private drag: { y: number; start: number } | null = null;
+  private scroller!: Scroller;
   private from: string | undefined;
   private query = '';
   /** 펼친 규칙 장 */
@@ -48,6 +47,7 @@ export class GuideScene extends Scene {
     // 판 위에 띄웠을 때 뒤가 비치지 않게 바탕을 칠함
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0).setInteractive();
     this.list = this.add.container(0, 0);
+    this.scroller = new Scroller(this, this.list, { top: TOP - 8 });
     this.add.rectangle(0, 0, W, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
     onBack(this, () => this.close());
     button(this, 12, 12, this.from === 'quiz' ? '◀ 퀴즈로' : this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
@@ -62,10 +62,6 @@ export class GuideScene extends Scene {
     this.bar.box.setDepth(11);
     this.drawTabs();
     this.draw();
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.y > TOP && (this.drag = { y: p.y, start: this.scrollY }));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.drag && p.isDown && this.setScroll(this.drag.start - (p.y - this.drag.y)));
-    this.input.on('pointerup', () => (this.drag = null));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
   }
 
   private close(): void {
@@ -73,11 +69,6 @@ export class GuideScene extends Scene {
       this.scene.resume(this.from);
       this.scene.stop();
     } else this.scene.start('title');
-  }
-
-  private setScroll(v: number): void {
-    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
-    this.list.setY(-this.scrollY);
   }
 
   private drawTabs(): void {
@@ -97,7 +88,6 @@ export class GuideScene extends Scene {
   }
 
   private draw(keepScroll = false): void {
-    const keep = this.scrollY;
     this.list.removeAll(true);
     const W = this.scale.width;
     let y = TOP;
@@ -118,8 +108,8 @@ export class GuideScene extends Scene {
     } else {
       for (const e of CARD_ENTRIES) y = this.row(y, e);
     }
-    this.maxScroll = Math.max(0, y + 24 - this.scale.height);
-    this.setScroll(keepScroll ? keep : 0);
+    this.scroller.resize(y + 24 - this.scale.height);
+    if (!keepScroll) this.scroller.set(0);
   }
 
   /** 규칙 한 장 [제안 2026-12-31]: 왼쪽 그림, 오른쪽 제목과 한 줄. 누르면 아래로 펼쳐짐 (한 번에 한 장만) */
@@ -150,7 +140,6 @@ export class GuideScene extends Scene {
     }
     put(this.add.rectangle(16, y, W - 32, h).setOrigin(0).setStrokeStyle(open ? 3 : 2, open ? COLOR.goldN : COLOR.brass));
     onPress(box.setInteractive({ useHandCursor: true }), () => {
-      if (this.drag && Math.abs(this.drag.start - this.scrollY) > 10) return;
       this.opened = open ? null : i;
       this.draw(true);
     });
@@ -213,7 +202,6 @@ export class GuideScene extends Scene {
         const box = add(this.add.rectangle(x0 + (d - 1) * cell + 2, y + 2, cell - 4, 48, fill, 0.85).setOrigin(0));
         if (a === c.a && d === c.d) box.setStrokeStyle(4, COLOR.goldN);
         onPress(box.setInteractive({ useHandCursor: true }), () => {
-          if (this.drag && Math.abs(this.drag.start - this.scrollY) > 10) return;
           c.a = a;
           c.d = d;
           this.draw(true);

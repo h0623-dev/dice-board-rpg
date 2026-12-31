@@ -32,13 +32,15 @@ import { startUpdateCheck } from './game/update';
 import { startMusic } from './game/music';
 import { installRescue } from './game/rescue';
 import { installFastShapes } from './game/fastShapes';
+import { keepMetrics } from './game/textMetrics';
 import { GAME_W, gameHeight } from './game/layout';
 
 // 오프라인 저장용으로 받은 파일 목록을 넉넉히 기억 (기본 250개는 그림 수보다 적음)
 performance.setResourceTimingBufferSize?.(5000);
 
 // 화면 글꼴(Pretendard) 글자를 게임 코드가 뜨는 동안 미리 받기 시작
-void loadFonts();
+// 글꼴이 늦게 오면 기본 글꼴의 높이를 기억하지 않게, 정말 온 뒤에만
+void loadFonts('', 120_000).then(() => document.fonts?.check('700 32px "Pretendard Variable"', '가') && keepMetrics());
 
 // 단추와 판 모양을 매 장면 다시 계산하지 않게
 installFastShapes();

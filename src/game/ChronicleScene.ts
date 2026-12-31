@@ -20,6 +20,7 @@ import { loadFriends, toggleFriend } from './friends';
 import { lookBackLine, lookBackPanel, yearSeen } from './lookBackPanel';
 import { myCardPanel, nameCardLine } from './nameCard';
 import { mapPreview } from './mapPreview';
+import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, button, fitText, mix, onPress, personalName, text } from './theme';
 import { facePlace } from './bigCard';
 import { sfx } from './sfx';
@@ -49,14 +50,7 @@ export class ChronicleScene extends Scene {
   private panel: GameObjects.Container | null = null;
   /** 판 시각 → 받아 둔 다시보기 주소 (같은 판을 두 번 올리지 않음) */
   private shared = new Map<string, string>();
-  private scrollY = 0;
-  private maxScroll = 0;
-  private drag: { y: number; start: number; moved?: boolean } | null = null;
-
-  /** 목록을 끌어 밀던 중이면 누르기로 치지 않음 */
-  private get dragMoved(): boolean {
-    return this.drag?.moved === true;
-  }
+  private scroller!: Scroller;
 
   constructor() {
     super('chronicle');
@@ -66,8 +60,6 @@ export class ChronicleScene extends Scene {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
     this.replays = loadReplays();
-    this.scrollY = 0;
-    this.drag = null;
     this.panel = null;
     this.add.rectangle(0, 0, W, H, COLOR.bg).setOrigin(0);
     sceneArt(this, 'screen-bg-chronicle', 0x7a7076);
@@ -79,7 +71,9 @@ export class ChronicleScene extends Scene {
     const page = (this.registry.get('chronicle-page') as number | undefined) ?? 0;
     const add = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
     const end = [this.pageMe, this.pageGames, this.pageRecords, this.pageFeats][page].call(this, page ? TOP + 14 : 0, W, save, add);
-    this.maxScroll = Math.max(0, end + 24 + TABS_H - H);
+    // 자랑하기 창이 열려 있으면 뒤 목록은 그대로
+    this.scroller = new Scroller(this, this.list, { top: page ? TOP : 90, bottom: H - TABS_H, covered: () => !!this.panel?.active });
+    this.scroller.resize(end + 24 + TABS_H - H);
 
     // 머리 줄: 「나」 쪽은 그림 위에 뜨고, 나머지는 목록 위에 덮음
     if (page) this.add.rectangle(0, 0, W, TOP, 0x1a0f0a, 0.97).setOrigin(0).setDepth(10);
@@ -108,15 +102,7 @@ export class ChronicleScene extends Scene {
       });
     });
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = p.y < H - TABS_H ? { y: p.y, start: this.scrollY } : null));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.drag || !p.isDown) return;
-      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
-      this.setScroll(this.drag.start - (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => (this.drag = null));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
-    this.setScroll(data?.scroll ?? 0);
+    this.scroller.set(data?.scroll ?? 0);
     if (data?.toast) this.toast(data.toast);
     if (data?.lookBack) {
       this.openLookBack(data.lookBack);
@@ -132,7 +118,7 @@ export class ChronicleScene extends Scene {
     const def = chessman(star);
     // 키 큰 폰에서는 그림이 남는 자리를 채움
     const [heroH, color] = [Math.min(760, Math.max(560, this.scale.height - 770)), ATTR_COLORS[def.attribute]];
-    const again = () => this.scene.restart({ scroll: this.scrollY });
+    const again = () => this.scene.restart({ scroll: this.scroller.at });
     const key = assetId.card(star);
     if (this.textures.exists(key)) {
       const img = this.add.image(0, 0, key).setOrigin(0);
@@ -145,7 +131,7 @@ export class ChronicleScene extends Scene {
     veil.fillGradientStyle(ink, ink, ink, ink, 0, 0, 1, 1).fillRect(0, heroH - 300, W, 302);
     add(veil);
     const hit = add(this.add.rectangle(0, 100, W, heroH - 280, 0xffffff, 0.001).setOrigin(0));
-    onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && !this.panel?.active && this.scene.start('collection', { open: star, back: 'chronicle' }));
+    onPress(hit.setInteractive({ useHandCursor: true }), () => !this.panel?.active && this.scene.start('collection', { open: star, back: 'chronicle' }));
     if (p) {
       const tag = text(this, W - 28, 122, `${p.tier} · ${personalName(def.name)}`, 20, '#ffffff', { fontStyle: '800' }).setOrigin(1, 0.5);
       const g = this.add.graphics();
@@ -179,7 +165,7 @@ export class ChronicleScene extends Scene {
 
     // 꾸미기와 돌아보기 여섯 칸 (한 줄에 둘)
     const open = (make: () => GameObjects.Container | null) => () => {
-      if (!this.dragMoved && !this.panel?.active) this.panel = make();
+      if (!this.panel?.active) this.panel = make();
     };
     const tiles: [string, number, () => void][] = [
       [nameCardLine(), 0x1f5a6a, open(() => myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: again }))],
@@ -203,8 +189,8 @@ export class ChronicleScene extends Scene {
       ],
     ];
     const back = lookBackLine();
-    if (back) tiles.push([back, 0x7a3b1c, () => !this.dragMoved && this.openLookBack()]);
-    else tiles.push([`불씨 보관소 · 가진 카드 ${Object.values(save.cards).reduce((n, k) => n + k, 0)}장`, 0x8a5a18, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' })]);
+    if (back) tiles.push([back, 0x7a3b1c, () => this.openLookBack()]);
+    else tiles.push([`불씨 보관소 · 가진 카드 ${Object.values(save.cards).reduce((n, k) => n + k, 0)}장`, 0x8a5a18, () => this.scene.start('shop', { back: 'chronicle' })]);
     const tw = (W - 32 - 12) / 2;
     tiles.forEach(([line, tone, go], i) => {
       const [x, ty] = [16 + (i % 2) * (tw + 12), y + Math.floor(i / 2) * 112];
@@ -232,14 +218,13 @@ export class ChronicleScene extends Scene {
       add(fitText(text(this, x + bw / 2, y + 88, o.name, 17, on ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), bw - 8));
       const hit = add(this.add.rectangle(x, y, bw, 112, 0xffffff, 0.001).setOrigin(0));
       onPress(hit.setInteractive({ useHandCursor: true }), () => {
-        if (this.dragMoved) return;
         storeSave(withOrder(loadSave(), on ? null : i));
         this.scene.restart();
       });
     });
     y += 128;
 
-    add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => !this.dragMoved && this.scene.start('prologue'), { w: W - 32, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
+    add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
     return add(text(this, W / 2, y + 82, signedIn() ? '이 기록은 구글 계정에도 저장돼요' : '이 기록은 이 기기에만 저장돼요', 17, COLOR.muted).setOrigin(0.5)).y + 10;
   }
 
@@ -261,9 +246,8 @@ export class ChronicleScene extends Scene {
     add(text(this, 20, y + 22, `최근 판 (${shown.length}${fi ? `/${save.entries.length}` : ''})`, 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     if (save.entries.length > 0)
       add(button(this, W - 216, y, `${filter.name} ▶`, () => {
-        if (this.dragMoved) return;
         this.registry.set('chronicle-filter', (fi + 1) % FILTERS.length);
-        this.scene.restart({ scroll: this.scrollY });
+        this.scene.restart({ scroll: this.scroller.at });
       }, { w: 200, h: 48, size: 18, align: 'center', color: fi ? 0x2f6fd6 : COLOR.subtle }));
     y += 60;
     if (save.entries.length > 0 && shown.length === 0) {
@@ -291,16 +275,15 @@ export class ChronicleScene extends Scene {
     if (ranked.length > 0) {
       add(text(this, 20, y + 4, '체스맨별 전적 · 누르면 도감', 19, COLOR.muted, { fontStyle: 'bold' }));
       add(button(this, W - 216, y - 10, bySort === 'games' ? '많이 낸 순 ▶' : `승률 순 (${RATE_MIN_GAMES}판 이상) ▶`, () => {
-        if (this.dragMoved) return;
         this.registry.set('chronicle-chess-sort', bySort === 'games' ? 'rate' : 'games');
-        this.scene.restart({ scroll: this.scrollY });
+        this.scene.restart({ scroll: this.scroller.at });
       }, { w: 200, h: 44, size: 16, align: 'center', color: bySort === 'rate' ? 0x2f6fd6 : COLOR.subtle }));
       y += 44;
       for (const { id, stat } of ranked) {
         const def = chessman(id);
         add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
         const hit = add(this.add.rectangle(16, y, W - 32, 56, 0xffffff, 0.001).setOrigin(0));
-        onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
+        onPress(hit.setInteractive({ useHandCursor: true }), () => this.scene.start('collection', { open: id, back: 'chronicle' }));
         for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
         add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
         const rate = Math.round((stat.wins / stat.games) * 100);
@@ -321,7 +304,7 @@ export class ChronicleScene extends Scene {
       // 줄을 누르면 맵 미리보기 + 내 기록 [제안]
       const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
       onPress(hit.setInteractive({ useHandCursor: true }), () => {
-        if (!this.dragMoved) mapPreview(this, m, `내 기록 · ${record}`);
+        mapPreview(this, m, `내 기록 · ${record}`);
       });
       add(fitText(text(this, 32, y + 24, `${m.name} ▸`, 19, COLOR.ink).setOrigin(0, 0.5), W - 330));
       add(text(this, W - 32, y + 24, record, 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
@@ -341,9 +324,8 @@ export class ChronicleScene extends Scene {
         // 줄을 누르면 친구 넣기·빼기
         const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
         onPress(hit.setInteractive({ useHandCursor: true }), () => {
-          if (this.dragMoved) return;
           const added = toggleFriend(name);
-          this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scrollY });
+          this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scroller.at });
         });
         add(fitText(text(this, 32, y + 24, `${friend ? '★ ' : ''}${name}`, 19, friend ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
         const lose = stat.games - stat.wins;
@@ -373,10 +355,9 @@ export class ChronicleScene extends Scene {
       add(tile);
       // 이룬 칭호를 누르면 대표 칭호로 달기·떼기 [제안 2026-12-16]
       onPress(tile.setInteractive(), () => {
-        if (this.dragMoved) return;
         if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
         storeSave(withBadge(loadSave(), worn ? null : f.id, STORY_MAPS.map((m) => m.id)));
-        this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scrollY });
+        this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scroller.at });
       });
       add(fitText(text(this, x + fw / 2, fy + 22, `${worn ? '◆ ' : done ? '★ ' : ''}${f.name}`, 23, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
       add(fitText(text(this, x + fw / 2, fy + 52, f.how, 18, COLOR.muted).setOrigin(0.5), fw - 12));
@@ -393,13 +374,6 @@ export class ChronicleScene extends Scene {
     if (this.panel?.active) return;
     if (period) yearSeen(period);
     this.panel = lookBackPanel(this, { period, toast: (msg) => this.toast(msg), onClose: () => undefined });
-  }
-
-  private setScroll(v: number): void {
-    // 자랑하기 창이 열려 있으면 뒤 목록은 그대로
-    if (this.panel?.active) return;
-    this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
-    this.list.setY(-this.scrollY);
   }
 
   /** 오늘의 도전 달력: 월요일부터 7칸 × 4주, 오늘이 든 주가 맨 아래 */
@@ -480,28 +454,27 @@ export class ChronicleScene extends Scene {
     // 연대기 글귀 줄을 누르면 판 이야기 [제안 2026-12-29]
     if (rec) {
       this.list.add(text(this, W - 32, y + 58, '이야기 ▶', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-      this.list.add(onPress(this.add.rectangle(18, y + 36, W - 36, 42, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.openTale(e, rec)));
+      this.list.add(onPress(this.add.rectangle(18, y + 36, W - 36, 42, 0xffffff, 0.001).setOrigin(0).setInteractive({ useHandCursor: true }), () => this.openTale(e, rec)));
     }
     // 최근 판은 다시보기 (처음 설정 + 행동 목록이 저장된 판만)
     if (rec) {
-      const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
+      const b = button(this, W - 200, y + h - 52, '▶ 다시 보기', () => this.scene.start('field', { humans: [], replay: rec }), { w: 172, h: 48, size: 18, align: 'center' });
       this.list.add(b);
     }
     // 보관 [제안]: ☆ 누르면 최근 판에서 밀려나도 남김
     if (rec) this.list.add(this.keepButton(rec, W - 396, y + h - 52));
     // 지난 판도 결과 그림·다시보기 주소로 자랑 [제안 2026-12-15, 그림 2026-12-28]
-    if (rec) this.list.add(button(this, W - 312, y + h - 52, '자랑 ↗', () => !this.dragMoved && this.openShare(e, rec), { w: 104, h: 48, size: 18, align: 'center', color: COLOR.subtle, onRelease: true }));
+    if (rec) this.list.add(button(this, W - 312, y + h - 52, '자랑 ↗', () => this.openShare(e, rec), { w: 104, h: 48, size: 18, align: 'center', color: COLOR.subtle, onRelease: true }));
     return y + h;
   }
 
   /** 보관 단추: ★ 보관함 / ☆ 보관 */
   private keepButton(rec: ReplayRecord, x: number, y: number): GameObjects.Container {
     return button(this, x, y, rec.kept ? '★ 보관' : '☆ 보관', () => {
-      if (this.dragMoved) return;
       const next = toggleKeep(this.replays, rec.at);
       if (typeof next === 'string') return this.toast(next);
       storeReplays(next);
-      this.scene.restart({ scroll: this.scrollY, toast: rec.kept ? '보관을 풀었어요' : '이 판을 보관했어요 · 최근 판에서 밀려나도 남아요' });
+      this.scene.restart({ scroll: this.scroller.at, toast: rec.kept ? '보관을 풀었어요' : '이 판을 보관했어요 · 최근 판에서 밀려나도 남아요' });
     }, { w: 84, h: 48, size: 17, align: 'center', color: rec.kept ? 0x8a5a1c : COLOR.subtle });
   }
 
@@ -515,7 +488,7 @@ export class ChronicleScene extends Scene {
     this.list.add(fitText(text(this, 32, y + 28, `${when} · ${map}`, 17, COLOR.muted).setOrigin(0, 0.5), W - 330));
     this.list.add(fitText(text(this, 32, y + 64, r.players.map((p) => p.name).join(' · '), 18, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
     this.list.add(this.keepButton(r, W - 296, y + 24));
-    this.list.add(button(this, W - 200, y + 24, '▶ 다시 보기', () => !this.dragMoved && this.scene.start('field', { humans: [], replay: r }), { w: 172, h: 48, size: 18, align: 'center' }));
+    this.list.add(button(this, W - 200, y + 24, '▶ 다시 보기', () => this.scene.start('field', { humans: [], replay: r }), { w: 172, h: 48, size: 18, align: 'center' }));
     return y + h;
   }
 

@@ -1,4 +1,4 @@
-import { GameObjects, Scene } from 'phaser';
+import { Display, GameObjects, Scene } from 'phaser';
 import { chessman } from '../rules';
 import { assetId } from './assets';
 import { ATTR_COLORS, personalName, text } from './theme';
@@ -71,9 +71,8 @@ export function faceTexture(scene: Scene, id: string): string | null {
   if (!scene.textures.exists(card)) return null;
   const src = scene.textures.get(card).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
   const size = 160;
-  const tex = scene.textures.createCanvas(key, size, size);
-  if (!tex) return null;
-  const ctx = tex.getContext();
+  const canvas = Display.Canvas.CanvasPool.create2D(scene, size, size);
+  const ctx = canvas.getContext('2d')!;
   // 카드 구도(허리 위 상반신)에서 얼굴은 가로 가운데, 세로 25% 근처
   const side = src.width * 0.5;
   const [sx, sy] = [src.width * 0.5 - side / 2, src.height * 0.26 - side / 2];
@@ -83,6 +82,7 @@ export function faceTexture(scene: Scene, id: string): string | null {
   ctx.clip();
   ctx.drawImage(src, sx, sy, side, side, 0, 0, size, size);
   ctx.restore();
-  tex.refresh();
+  // 다 그린 뒤에 한 번만 그림 장치로 보냄
+  scene.textures.addCanvas(key, canvas);
   return key;
 }
