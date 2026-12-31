@@ -36,15 +36,24 @@ export function glow(scene: Scene, x: number, y: number, w: number, h: number, c
 }
 
 /**
- * 전투 배경 [제안 2026-12-31]: 싸우는 자리의 지형 그림을 크게 당겨 초점이 흐린 뒷배경으로 깔고,
+ * 전투 배경 [제안 2026-12-31]: 맵마다 그린 싸움터 풍경(view)을 깔고, 아직 없으면 싸우는 자리의 지형 그림을 크게 당겨 초점이 흐린 뒷배경으로 깔고,
  * 왼쪽은 공격 쪽 색, 오른쪽은 방어 쪽 색 빛으로 물들임. 불티가 떠오르고 배경은 천천히 다가옴 (움직임 줄이기면 멈춤).
  * x·y = 화면 왼쪽 위, 돌려주는 것들은 아래에서 위 순서
  */
-export function battleBackdrop(scene: Scene, w: number, top: number, h: number, ground: BattleGround | null, colors: [number, number]): GameObjects.GameObject[] {
+export function battleBackdrop(scene: Scene, w: number, top: number, h: number, ground: BattleGround | null, colors: [number, number], view?: string): GameObjects.GameObject[] {
   ensure(scene);
   const out: GameObjects.GameObject[] = [scene.add.rectangle(0, top, w, h, 0x1a1020).setOrigin(0)];
   const cy = top + h * 0.42;
-  if (ground && scene.textures.exists(ground.key)) {
+  if (view && scene.textures.exists(view)) {
+    // 싸움터 풍경 그림: 화면을 채우고 아주 천천히 다가옴
+    const img = scene.add.image(w / 2, top + h / 2, view);
+    const s = Math.max(w / img.width, h / img.height) * 1.03;
+    const trim = () => img.setCrop(0, (top - (img.y - (img.height * img.scaleY) / 2)) / img.scaleY, img.width, h / img.scaleY);
+    img.setScale(s).setTint(0xe2dae8);
+    trim();
+    out.push(img);
+    if (!calm()) scene.tweens.add({ targets: img, scale: s * 1.06, duration: 9000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1, onUpdate: trim });
+  } else if (ground && scene.textures.exists(ground.key)) {
     const img = scene.add.image(w / 2, cy, ground.key);
     const s = Math.max(2, (w * 1.15) / img.width, (h * 1.15) / img.height);
     // 싸우는 칸이 인물 발밑에 오게, 그러면서 그림 밖은 보이지 않게

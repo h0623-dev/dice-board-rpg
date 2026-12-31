@@ -41,6 +41,8 @@ export const assetId = {
   tile: (kind: TileKind) => (kind.startsWith('gate-') ? 'tile-icon-warp' : kind === 'dash3' || kind === 'dash4' ? 'tile-icon-dash' : `tile-icon-${kind}`),
   /** 내 맵은 바탕 맵의 지형 그림 */
   map: (map: string) => `map-bg-${baseMapId(map)}`,
+  /** 싸울 때 뒤에 펼치는 풍경 */
+  battleScene: (map: string) => `battle-bg-${baseMapId(map)}`,
   keyArt: 'title-keyart',
 };
 

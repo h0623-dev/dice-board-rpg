@@ -145,8 +145,8 @@ export class BattleStage {
     this.root.setPosition(area.x + area.w / 2, area.y + area.h / 2).setScale(scale);
   }
 
-  /** ground = 싸우는 자리의 풍경 */
-  show(attacker: Fighter, defender: Fighter, title: string, ground: BattleGround | null): void {
+  /** ground = 싸우는 자리의 맵 그림, view = 싸움터 풍경 그림 (있으면 이것을 씀) */
+  show(attacker: Fighter, defender: Fighter, title: string, ground: BattleGround | null, view?: string): void {
     const sc = this.scene;
     sc.tweens.killTweensOf(this.layer);
     this.root.removeAll(true);
@@ -161,7 +161,7 @@ export class BattleStage {
     this.fit({ x: 0, y: TOP_H, w: GAME_W, h: sc.scale.height - TOP_H });
     this.layer.setVisible(true).setAlpha(1);
 
-    this.back.add(battleBackdrop(sc, GAME_W, TOP_H, sc.scale.height - TOP_H, ground, this.sideColors));
+    this.back.add(battleBackdrop(sc, GAME_W, TOP_H, sc.scale.height - TOP_H, ground, this.sideColors, view));
     const dim = sc.add.rectangle(0, TOP_H, GAME_W, sc.scale.height - TOP_H, 0x000000, 0.001).setOrigin(0).setInteractive();
     this.back.add(dim);
     // 전투 빨리 보기: 굴리기 단추가 아닌 곳을 누르면 켜고, 다시 누르면 끔

@@ -2,9 +2,9 @@ import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from '../art/manifest.json';
-import { ASSET_URLS } from '../src/game/assets';
-import { BATTLE_ART_MB, battleArtOf, bumpFront, isBattleArt, staleArt } from '../src/game/battleArt';
-import { CHESSMEN, KEEPERS } from '../src/rules';
+import { ASSET_URLS, assetId } from '../src/game/assets';
+import { BATTLE_ART_MB, battleArtOf, bumpFront, isBattleArt, isLateArt, staleArt } from '../src/game/battleArt';
+import { CHESSMEN, KEEPERS, MAPS } from '../src/rules';
 
 const root = resolve(__dirname, '..');
 const size = (keep: (id: string) => boolean) =>
@@ -16,12 +16,12 @@ describe('전투 그림 나눠 받기', () => {
   });
 
   it('싸울 때만 쓰는 그림은 모두 어느 체스맨이나 수문장의 것이라 빠짐없이 받게 된다', () => {
-    const all = new Set(battleArtOf(CHESSMEN.map((c) => c.id), KEEPERS.map((k) => k.id)));
+    const all = new Set([...battleArtOf(CHESSMEN.map((c) => c.id), KEEPERS.map((k) => k.id)), ...MAPS.map((m) => assetId.battleScene(m.id))]);
     expect([...ASSET_URLS.keys()].filter((id) => isBattleArt(id) && !all.has(id))).toEqual([]);
   });
 
   it('처음에 받는 그림은 15메가를 넘지 않고, 설정에 적은 전투 그림 용량은 실제와 맞는다', () => {
-    expect(size((id) => !isBattleArt(id))).toBeLessThan(15);
+    expect(size((id) => !isLateArt(id))).toBeLessThan(15);
     expect(Math.abs(size(isBattleArt) - BATTLE_ART_MB)).toBeLessThan(2);
   });
 

@@ -9,8 +9,11 @@ import { POSES } from './chessmanInfo';
  * 아직 안 온 그림은 전투 화면이 서 있는 말 그림과 공용 효과로 대신한다 (BattleStage).
  */
 
-/** 싸울 때만 쓰는 그림인지 */
-export const isBattleArt = (id: string): boolean => id.startsWith('chessman-pose-') || id.startsWith('fx-hit-');
+/** 싸울 때만 쓰는 그림인지 (동작, 타격, 전투 배경) */
+export const isBattleArt = (id: string): boolean => /^(chessman-pose|fx-hit|battle-bg)-/.test(id);
+
+/** 처음에 받지 않고 쓸 때 받는 그림인지: 전투 그림과 화면 배경, 결말 그림 [제안 2026-12-31] */
+export const isLateArt = (id: string): boolean => isBattleArt(id) || /^(screen-bg|ending)-/.test(id);
 
 /** 전투 그림을 모두 받을 때의 용량 (메가). 시험이 실제 파일과 맞춰 봄 */
 export const BATTLE_ART_MB = 35;
@@ -106,6 +109,15 @@ export function fetchBattleArt(scene: Scene, ids: readonly string[], tidy = fals
   queue = bumpFront(queue, need.filter((id) => !busy.has(id)));
   pump(textures);
   return Promise.all(all).then(() => undefined);
+}
+
+/**
+ * 화면 배경을 미리 받아 이 기기에 둠 (메모리에는 올리지 않음). 처음 화면이 다 뜬 뒤 한가할 때 한 번.
+ * 데이터 아끼기를 켠 휴대폰에서는 하지 않음
+ */
+export async function warmScreens(): Promise<void> {
+  if ((navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  for (const [id, url] of ASSET_URLS) if (id.startsWith('screen-bg-')) await fetch(url).then((r) => r.blob(), () => undefined);
 }
 
 /** 전투 그림의 주소 모두 (설정 「전투 그림 미리 받기」) */

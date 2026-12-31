@@ -1,4 +1,6 @@
 import { GameObjects, Geom, Scene, type Types } from 'phaser';
+import { ASSET_URLS } from './assets';
+import { fetchBattleArt } from './battleArt';
 import { COLOR, text } from './theme';
 
 /**
@@ -32,12 +34,32 @@ export function leather(scene: Scene, x: number, y: number, w: number, h: number
   return scene.add.rectangle(x, y, w, h, COLOR.panel).setOrigin(0);
 }
 
+/**
+ * 쓸 때 받는 그림 (battleArt.ts). 자리를 먼저 잡아 두고, 그림이 오면 place로 크기를 맞춘 뒤 서서히 나타남.
+ * 이미 있으면 바로 보임. 그림이 아예 없는 항목이면 null
+ */
+export function lateImage(scene: Scene, key: string, place: (img: GameObjects.Image) => void): GameObjects.Image | null {
+  if (!ASSET_URLS.has(key)) return null;
+  const ready = has(scene, key);
+  const img = scene.add.image(0, 0, ready ? key : '__DEFAULT');
+  if (ready) place(img);
+  else {
+    img.setVisible(false);
+    void fetchBattleArt(scene, [key]).then(() => {
+      // 기다리는 사이 화면을 떠났으면 그만
+      if (!img.scene || !has(scene, key)) return;
+      place(img.setTexture(key).setVisible(true));
+      const to = img.alpha;
+      scene.tweens.add({ targets: img.setAlpha(0), alpha: to, duration: 260 });
+    });
+  }
+  return img;
+}
+
 /** 화면을 채우는 배경 그림 (아직 없으면 그리지 않음). tint로 어둡게 눌러 글이 잘 보이게 */
 export function sceneArt(scene: Scene, key: string, tint = 0x8a7f86): GameObjects.Image | null {
-  if (!scene.textures.exists(key)) return null;
   const { width: W, height: H } = scene.scale;
-  const img = scene.add.image(W / 2, H / 2, key);
-  return img.setScale(Math.max(W / img.width, H / img.height)).setTint(tint);
+  return lateImage(scene, key, (img) => img.setPosition(W / 2, H / 2).setScale(Math.max(W / img.width, H / img.height)).setTint(tint));
 }
 
 /** 바랜 양피지 바탕 */

@@ -570,6 +570,8 @@ export class FieldScene extends Scene {
     this.timePace();
     const asked = performance.now();
     const art = battleArtOf(config.players.flatMap((p) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper));
+    // 싸움터 풍경이 가장 먼저 (어느 싸움에나 나옴)
+    art.unshift(assetId.battleScene(state.map.id));
     const had = art.every((id) => !ASSET_URLS.has(id) || this.textures.exists(id));
     this.artMs = had ? 0 : null;
     const meter = this.pace;
@@ -2713,7 +2715,7 @@ export class FieldScene extends Scene {
             const rival = bond?.bond.title;
             const line = battleLine(before.turn.number, atk.name, def.name, e.text?.includes('무조건'));
             // 관계 짝이면 제목줄이 길어지지 않게 「제목」 · 등불 전쟁 ○년 (이름은 양쪽 이름표에 있음)
-            this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.board.ground(this.battleTile(before, e.target)));
+            this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.board.ground(this.battleTile(before, e.target)), assetId.battleScene(this.state.map.id));
             this.syncStage();
             this.renderPanel(this.waitingMenu(null), before);
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김

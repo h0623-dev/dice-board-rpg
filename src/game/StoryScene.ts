@@ -1,6 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
 import { CHAPTERS, STINGER, chessman, staging, type Staging, type StoryLine } from '../rules';
 import { assetId } from './assets';
+import { fetchBattleArt } from './battleArt';
+import { lateImage } from './chrome';
 import { onBack } from './backKey';
 import { cardGet, facePlace, type CardGet } from './bigCard';
 import { calm } from './calm';
@@ -101,12 +103,20 @@ export class StoryScene extends Scene {
   private backdrop(): void {
     const { width: W, height: H } = this.scale;
     this.add.rectangle(0, 0, W, H, 0x120a10).setOrigin(0);
-    const key = [`battle-bg-${this.data0.mapId}`, assetId.map(this.data0.mapId), assetId.keyArt].find((k) => this.textures.exists(k));
-    if (!key) return;
-    const img = this.add.image(W / 2, this.panelH / 2, key);
-    const s = Math.max(W / img.width, (this.panelH + 60) / img.height) * 1.04;
-    img.setScale(s).setTint(0xb8aec4);
-    if (!calm()) this.tweens.add({ targets: img, scale: s * 1.08, duration: 14000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    const place = (img: GameObjects.Image): void => {
+      const s = Math.max(W / img.width, (this.panelH + 60) / img.height) * 1.04;
+      img.setPosition(W / 2, this.panelH / 2).setScale(s).setTint(0xb8aec4);
+      if (!calm()) this.tweens.add({ targets: img, scale: s * 1.08, duration: 14000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    };
+    // 풍경 그림이 아직 안 왔으면 맵 그림을 먼저 깔아 둠
+    const scene = assetId.battleScene(this.data0.mapId);
+    if (!this.textures.exists(scene)) {
+      const key = [assetId.map(this.data0.mapId), assetId.keyArt].find((k) => this.textures.exists(k));
+      if (key) place(this.add.image(0, 0, key));
+    }
+    lateImage(this, scene, place);
+    // 이 이야기에 나올 큰 그림을 미리 받음
+    void fetchBattleArt(this, this.data0.lines.flatMap((l) => l[2] ?? []));
   }
 
   private side(): Side {

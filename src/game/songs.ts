@@ -1,3 +1,5 @@
+import { baseMapId } from '../rules';
+
 /**
  * 배경 음악 악보 [제안 2026-12-31]. 모두 이 게임용으로 새로 지은 곡 (원작 음악은 옮기지 않음).
  * 연주는 music.ts. 여기는 순수한 글자 악보라 시험으로 박자와 어울림을 확인함 (tests/songs.test.ts).
@@ -263,11 +265,8 @@ const FIELD: Readonly<Record<string, Track>> = {
   'three-beacons': 'garden',
 };
 
-/** 맵에 어울리는 곡. 직접 만든 맵은 이름에 따라 늘 같은 곡 */
-export function fieldSong(mapId: string): Track {
-  const all: Track[] = ['march', 'garden', 'gate', 'arena'];
-  return FIELD[mapId] ?? all[[...mapId].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % all.length];
-}
+/** 맵에 어울리는 곡 (직접 만든 맵은 바탕 맵의 곡) */
+export const fieldSong = (mapId: string): Track => FIELD[baseMapId(mapId)] ?? 'march';
 
 const PITCH: Readonly<Record<string, number>> = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
 

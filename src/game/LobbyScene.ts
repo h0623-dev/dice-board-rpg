@@ -47,7 +47,7 @@ import {
   type Slot,
   type UnitConfig,
 } from '../rules';
-import { leather } from './chrome';
+import { leather, sceneArt } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import { mapPreview } from './mapPreview';
 import { searchPanel } from './searchPanel';
@@ -160,6 +160,7 @@ export class LobbyScene extends Scene {
     this.editor = null;
     this.picker = null;
     leather(this, 0, 0, this.scale.width, this.scale.height);
+    sceneArt(this, 'screen-bg-lobby', 0x6a6068);
     this.main = this.add.container(0, 0);
     // 「뒤로」: 체스맨 고르기 → 편성 화면 → 대기방 → 처음 화면 순서로 하나씩
     onBack(this, () => (this.picker ? this.closePicker() : this.editor ? this.closeEditor() : this.scene.start('title')));

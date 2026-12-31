@@ -49,10 +49,10 @@ describe('배경 음악 악보', () => {
         }
   });
 
-  it('기본 맵마다 곡이 정해져 있고 네 곡이 모두 쓰임. 직접 만든 맵도 늘 같은 곡', () => {
+  it('기본 맵마다 곡이 정해져 있고 네 곡이 모두 쓰임. 직접 만든 맵은 바탕 맵의 곡', () => {
     const used = new Set(MAPS.map((m) => fieldSong(m.id)));
     expect(used.size).toBe(4);
-    expect(fieldSong('my-1')).toBe(fieldSong('my-1'));
+    expect(fieldSong(`my.crimson-arena.x`)).toBe('arena');
   });
 
   it('곡을 이어 읽음', () => {

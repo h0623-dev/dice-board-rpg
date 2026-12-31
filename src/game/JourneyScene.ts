@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { BOT_LEVEL_NAMES, JOURNEY, chessman, foeUnits, formationProblems, goalTexts, STORY, journeyConfig, journeyRoom, mapById, openStages, tellStages, totalStars, untold, type JourneyLog, type JourneyStage, type UnitConfig } from '../rules';
 import { assetId } from './assets';
+import { lateImage } from './chrome';
 import { onBack } from './backKey';
 import { facePlace, type CardGet } from './bigCard';
 import { calm } from './calm';
@@ -115,7 +116,8 @@ export class JourneyScene extends Scene {
     const { width: W } = this.scale;
     const { mapH, mapW } = this.lay;
     const key = 'screen-bg-journey';
-    if (this.textures.exists(key)) this.map.add(this.add.image(W / 2, 0, key).setOrigin(0.5, 0).setDisplaySize(mapW, mapH));
+    const paint = lateImage(this, key, (img) => img.setPosition(W / 2, 0).setOrigin(0.5, 0).setDisplaySize(mapW, mapH));
+    if (paint) this.map.add(paint);
     else {
       const g = this.add.graphics();
       g.fillGradientStyle(0x2a2048, 0x2a2048, 0x5a4a3a, 0x5a4a3a, 1, 1, 1, 1).fillRect(0, 0, W, mapH / 2);
