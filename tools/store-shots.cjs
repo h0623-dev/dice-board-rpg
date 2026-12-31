@@ -97,7 +97,9 @@ const SHOTS = [
       await x.skip(50, 50);
       if (await x.g(() => { const o = window.game.scene.getScene('field').overlay; return !!o?.scores?.every((t) => t.text !== '00'); })) break;
     }
-    await x.skip(3450, 50);
+    await x.skip(3440, 50);
+    // 「자동 진행 중」 표시를 빼고
+    await x.g(() => window.game.scene.getScene('field').autoTag?.setVisible(false));
     return x.shot();
   } },
   { id: '2-board', title: '함정과 보물의 일곱 전장', sub: '갈림길을 고르고, 가장 먼저 성문에 닿으세요', async take(x) {
@@ -158,9 +160,19 @@ const SHOTS = [
     await x.live(1500);
     return x.shot();
   } },
-  { id: '8-guide', title: '처음이어도 3분이면', sub: '그림으로 보는 규칙과 배우기 판', async take(x) {
-    await x.start('guide');
-    await x.live(1200);
+  { id: '8-guide', title: '처음이어도 3분이면', sub: '기억 서기관이 옆에서 한 수씩 알려 줘요', async take(x) {
+    // 배우기 판의 셋째 걸음(싸움 걸기)까지
+    await x.g(() => window.game.scene.getScene('title').openLesson());
+    await x.live(2600);
+    await x.g(() => { const f = window.game.scene.getScene('field'); f.children.list.filter((o) => o.depth === 970).forEach((o) => o.destroy()); f.refresh(); });
+    for (let step = 0; step < 3; step++) {
+      for (let t = 0; t < 300; t++) {
+        await x.skip(100, 100);
+        if (await x.g(() => { const f = window.game.scene.getScene('field'); return !!f.tipBox?.active && !!f.lessonWant(); })) break;
+      }
+      if (step < 2) await x.g(() => { const f = window.game.scene.getScene('field'); f.act(f.lessonWant()); });
+    }
+    await x.live(900);
     return x.shot();
   } },
 ];
@@ -226,7 +238,8 @@ async function banner(page) {
     const c = Object.assign(document.createElement('canvas'), { width: 1024, height: 500 });
     const k = c.getContext('2d');
     k.imageSmoothingQuality = 'high';
-    k.drawImage(img, 0, 470, 1024, 500, 0, 0, 1024, 500);
+    const z = img.width / 1024;
+    k.drawImage(img, 0, 470 * z, 1024 * z, 500 * z, 0, 0, 1024, 500);
     const dark = k.createLinearGradient(0, 210, 0, 500);
     dark.addColorStop(0, 'rgba(20,8,16,0)');
     dark.addColorStop(0.55, 'rgba(20,8,16,0.72)');

@@ -37,6 +37,8 @@ BIG = {'map-bg': (2, 76), 'chessman-piece': (1.5, 84), 'keeper': (1.5, 84), 'che
 SAME = {'chessman-pose': (1.5, 82), 'scene-bg': (1.5, 76)}
 SAME_IDS = ('title-keyart', 'prologue-', 'ending-')
 SMALL = {'chessman-card': (384, 512, 84)}
+# 사슬 갑옷이 많은 그림은 되돌리는 기준을 느슨하게 (mend)
+MAIL = ('-bram',)
 K, T, P = 4, 160, 28
 S = T + 2 * P
 
@@ -115,6 +117,37 @@ def load_model():
     return ov.Core().compile_model(ov.Model([op.result(last)], [inp], 'sharpen'), 'CPU', {'PERFORMANCE_HINT': 'THROUGHPUT', 'INFERENCE_PRECISION_HINT': 'bf16'})
 
 
+def soft(x, r):
+    """가우스 흐리기 비슷하게: 상자 흐리기 세 번 (가로세로)"""
+    for _ in range(3):
+        for ax in (0, 1):
+            pad = np.pad(x, [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode='edge')
+            c = np.cumsum(pad, ax, dtype=np.float64)
+            n = 2 * r + 1
+            x = ((c[n:] - c[:-n]) if ax == 0 else (c[:, n:] - c[:, :-n])).astype(np.float32) / n
+    return x
+
+
+def mend(src, out, mail=False):
+    """
+    사슬 갑옷, 돌바닥처럼 촘촘한 무늬는 모델이 뭉개거나 다른 무늬로 바꿀 때가 있음.
+    원본과 견줘 무늬의 세기가 줄었거나 밝기가 달라진 자리는 원본을 그냥 키운 것으로 부드럽게 되돌림. 반환: 되돌린 넓이(0~1)
+    """
+    gray = lambda im: (lambda a: a[..., :3].mean(2) * a[..., 3])(np.asarray(im.convert('RGBA')).astype(np.float32) / 255)
+    a, b = gray(src), gray(out.resize(src.size, Image.LANCZOS))
+    power = lambda x: np.sqrt(soft((x - soft(x, 1)) ** 2, 4))
+    pa, pb = power(a), power(b)
+    keep, far = (0.62, 0.075) if mail else (0.55, 0.105)
+    lost = ((pa > 0.03) & (pb < pa * keep)) | (soft(np.abs(a - b), 4) > far)
+    if lost.sum() < 60:
+        return out, 0.0
+    # 찾은 자리보다 조금 넓게, 가장자리는 서서히
+    m = (soft((soft(lost.astype(np.float32), 5) > 0.04).astype(np.float32), 5) * 255).clip(0, 255).astype(np.uint8)
+    m = Image.fromarray(m).resize(out.size, Image.BICUBIC)
+    plain = src.convert(out.mode).resize(out.size, Image.LANCZOS)
+    return Image.composite(plain, out, m), float(lost.mean())
+
+
 class Sharpener:
     def __init__(self):
         self.store = {}
@@ -157,7 +190,7 @@ class Sharpener:
             c[w == 0] = c[w > 0].mean(0)
         return c
 
-    def __call__(self, src, scale):
+    def __call__(self, src, scale, mail=False):
         im = Image.open(src)
         im.load()
         a = np.asarray(im.convert('RGBA')).astype(np.float32) / 255
@@ -165,10 +198,17 @@ class Sharpener:
         shrink = lambda x: Image.fromarray((x * 255 + 0.5).astype(np.uint8)).resize(size, Image.LANCZOS)
         al = a[..., 3]
         if al.min() == 1:
-            return shrink(self.run(a[..., :3], np.ones(al.shape, bool)))
+            return self.check(im, shrink(self.run(a[..., :3], np.ones(al.shape, bool))), mail)
         r = shrink(self.run(self.bleed(a[..., :3], al), al > 0))
         r.putalpha(shrink(self.run(np.repeat(al[..., None], 3, 2), (al > 0.004) & (al < 0.996)).mean(2)))
-        return r
+        return self.check(im, r, mail)
+
+    @staticmethod
+    def check(im, out, mail):
+        out, back = mend(im, out, mail)
+        if back:
+            print(f'  원본 무늬로 되돌린 넓이 {back * 100:.1f}%')
+        return out
 
 
 def main():
@@ -198,7 +238,7 @@ def main():
             continue
         sharpen = sharpen or Sharpener()
         buf = io.BytesIO()
-        sharpen(path, scale).save(buf, 'WEBP', quality=q, method=6, alpha_quality=90)
+        sharpen(path, scale, any(m in a['id'] for m in MAIL)).save(buf, 'WEBP', quality=q, method=6, alpha_quality=90)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'wb').write(buf.getvalue())
         if big:

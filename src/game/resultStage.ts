@@ -132,33 +132,54 @@ function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: num
 
   const id = w.chessman;
   const still = sharpest(scene, assetId.piece(id ?? ''));
-  const keys = !id ? [] : order === 0 && cheer ? [`chessman-pose-${id}-jump`, still] : [still];
-  const key = keys.find((k) => scene.textures.exists(k));
-  if (key) {
-    const img = scene.add.image(0, -pillar + 8, key).setOrigin(0.5, order === 0 && key.includes('-jump') ? 1 : 0.94);
-    const size = (tall * step.hero) / img.height;
-    img.setScale(size);
-    if (order > 0 || !cheer) img.setTint(0xc9c2d6);
+  const jump = `chessman-pose-${id}-jump`;
+  if (id && scene.textures.exists(still)) {
+    const img = scene.add.image(0, -pillar + 8, still);
+    let size = 1;
+    /** 그림 갈아입기: 보이는 키는 같게. 뛰는 그림은 발이 이미 떠 있음 */
+    const wear = (key: string): void => {
+      img.setTexture(key).setOrigin(0.5, key === jump ? 1 : 0.94);
+      size = (tall * step.hero) / img.height;
+      img.setScale(size);
+    };
+    const happy = order === 0 && cheer;
+    wear(happy && scene.textures.exists(jump) ? jump : still);
+    if (!happy) img.setTint(0xc9c2d6);
     c.add(img);
     const y = img.y;
+    /** 내려앉음: 바로 서면서 살짝 눌렸다 펴짐. 이긴 사람은 잠깐 섰다가 다시 뜀 */
+    const land = (): void => {
+      if (!img.active) return;
+      wear(scene.textures.exists(still) ? still : assetId.piece(id));
+      scene.tweens.add({ targets: img, scaleX: size * 1.06, scaleY: size * 0.93, duration: 80, yoyo: true });
+      if (happy && !calm()) scene.time.delayedCall(HOP_REST, hop);
+    };
+    const hop = (): void => {
+      if (!img.active) return;
+      // 웅크렸다가 뛰어오르고, 가장 높은 곳에서 잠깐 머묾
+      scene.tweens.add({
+        targets: img,
+        scaleX: size * 1.05,
+        scaleY: size * 0.9,
+        duration: 130,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          if (!img.active) return;
+          wear(scene.textures.exists(jump) ? jump : img.texture.key);
+          scene.tweens.add({ targets: img, y: y - 58, duration: 300, ease: 'Cubic.easeOut', yoyo: true, hold: 110, onComplete: land });
+        },
+      });
+    };
     img.setY(y - 60).setAlpha(0);
-    scene.tweens.add({
-      targets: img,
-      y,
-      alpha: 1,
-      delay: 260 + (2 - order) * 130,
-      duration: 260,
-      ease: 'Quad.easeIn',
-      onComplete: () => {
-        scene.tweens.add({ targets: img, scaleX: size * 1.06, scaleY: size * 0.93, duration: 80, yoyo: true });
-        if (order === 0 && cheer && !calm()) scene.tweens.add({ targets: img, y: y - 12, duration: 950, delay: 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-      },
-    });
+    scene.tweens.add({ targets: img, y, alpha: 1, delay: 260 + (2 - order) * 130, duration: 260, ease: 'Quad.easeIn', onComplete: land });
   }
   const tag = text(scene, 0, r * SQUASH - 2, w.mine ? `${w.name} (나)` : w.name, order === 0 ? 24 : 20, '#ffffff', { fontStyle: '800', backgroundColor: `#${mix(w.color, 0x000000, 0.45).toString(16).padStart(6, '0')}`, padding: { x: 12, y: 5 } }).setOrigin(0.5, 0.5);
   c.add(fitText(tag, r * 2 + 20));
   return c;
 }
+
+/** 이긴 사람이 내려앉아 서 있다가 다시 뛸 때까지 */
+const HOP_REST = 1250;
 
 /** 이긴 사람들 색의 색종이: 한 번 터지고 그침 */
 function confetti(scene: Scene, w: number, colors: number[]): GameObjects.Particles.ParticleEmitter {

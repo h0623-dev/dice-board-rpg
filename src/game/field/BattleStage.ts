@@ -1,7 +1,7 @@
 import { dieSize, PER_ROW, stageSpots, type StageSpots } from '../layout';
 import { GameObjects, Scene } from 'phaser';
 import { judgeBattle, type BattleRoll, type DiceSkin, type SideRoll } from '../../rules';
-import { battleArtOf, fetchBattleArt, hitArt } from '../battleArt';
+import { battleArtOf, fetchBattleArt, hitArt, trimArt } from '../battleArt';
 import { bigId, sharpest, wantSharp } from '../sharpArt';
 import { assetId } from '../assets';
 import { calm } from '../calm';
@@ -195,7 +195,10 @@ export class BattleStage {
     // 아직 못 받은 그림이 있으면 이 싸움 것부터, 그중에서도 달려 나가는(주사위를 굴리는) 체스맨 먼저
     const crew = [attacker, defender].flatMap((f) => f.members).sort((a, b) => Number(b.roller) - Number(a.roller));
     const keepers = [attacker, defender].flatMap((f) => (f.keeper ? [bigId(f.keeper), hitArt(f.keeper)] : []));
-    void fetchBattleArt(this.scene, [...keepers, ...battleArtOf(crew.map((m) => m.chessman))]);
+    const art = [...keepers, ...battleArtOf(crew.map((m) => m.chessman))];
+    // 앞의 싸움에서 쓴 그림이 많이 쌓였으면 오래된 것부터 내림
+    trimArt(this.scene, art);
+    void fetchBattleArt(this.scene, art);
     // 끼어드는 얼굴에 쓰는 또렷한 카드 그림
     for (const m of crew) wantSharp(this.scene, assetId.card(m.chessman), () => undefined);
     this.cutDone = [false, false];

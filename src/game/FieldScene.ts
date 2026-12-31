@@ -135,7 +135,7 @@ import {
   withTeamGame,
 } from '../rules';
 import { ASSET_URLS, assetId } from './assets';
-import { battleArtOf, fetchBattleArt } from './battleArt';
+import { battleArtOf, fetchMatchArt } from './battleArt';
 import { PaceMeter, storePace } from './pace';
 import { abilityText } from './chessmanInfo';
 import { BATTLE_BOOST, BattleStage, attackStyleOf, type Fighter } from './field/BattleStage';
@@ -573,13 +573,15 @@ export class FieldScene extends Scene {
     // 이 판에 나오는 체스맨과 수문장의 전투 그림을 뒤에서 받음 (안 쓰는 앞 판 그림은 내림)
     this.timePace();
     const asked = performance.now();
-    const art = battleArtOf(config.players.flatMap((p) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper));
+    // 내 체스맨부터 (여섯 명 판은 메모리에 다 못 올림)
+    const mineFirst = config.players.map((p, i) => ({ p, i })).sort((a, b) => Number(this.data0.humans.includes(b.i)) - Number(this.data0.humans.includes(a.i)));
+    const art = battleArtOf(mineFirst.flatMap(({ p }) => p.units.flatMap((u) => u.members.map((m) => m.chessman))), [...state.map.keepers, ...state.keepers].map((k) => k.keeper));
     // 싸움터 풍경이 가장 먼저 (어느 싸움에나 나옴)
     art.unshift(assetId.battleScene(state.map.id));
     const had = art.every((id) => !ASSET_URLS.has(id) || this.textures.exists(id));
     this.artMs = had ? 0 : null;
     const meter = this.pace;
-    void fetchBattleArt(this, art, true).then(() => !had && this.pace === meter && (this.artMs = performance.now() - asked));
+    void fetchMatchArt(this, art).then(() => !had && this.pace === meter && (this.artMs = performance.now() - asked));
     this.board = new BoardView(this, state.map, this.BOARD, this.scale.height);
     this.board.shade = this.shadeSeat();
     this.board.onTileClick = (id) => {
@@ -3277,7 +3279,11 @@ export class FieldScene extends Scene {
     else parts.push(fitText(text(this, cx, at.note2, duel ? `${duel.tries}번째 도전 · 등유·연대기·순위표에는 남지 않아요` : practice ? '연습 판이라 등유·연대기·순위표에는 남지 않아요' : guess ? '맞힌 기록만 남고 등유·전적에는 들어가지 않아요' : own ? '내 맵 판이라 등유·전적·칭호에는 들어가지 않아요' : '등유 = 1위 100% · 2위 70% · 3위 50% · 그 외 30% + 전투 승마다 2', 17, COLOR.muted).setOrigin(0.5), bw));
     this.gameOver = this.add.container(0, 0, [...parts, ...late.flat()]).setDepth(600);
     // 순위 줄은 아래에서부터 하나씩 미끄러져 들어옴
-    late.forEach((row, i) => this.tweens.add({ targets: row, alpha: { from: 0, to: 1 }, delay: 420 + (rows.length - 1 - i) * 90, duration: 200 }));
+    late.forEach((row, i) => {
+      // 늦게 시작하는 움직임이라 처음부터 감춰 둠 (안 그러면 다 보였다가 사라졌다 다시 나옴)
+      for (const o of row) (o as GameObjects.Text).setAlpha(0).x -= 46;
+      this.tweens.add({ targets: row, alpha: 1, x: '+=46', delay: 420 + (rows.length - 1 - i) * 90, duration: 240, ease: 'Cubic.easeOut' });
+    });
     // 봇의 한마디: 시상대와 순위 줄 사이
     const bye = this.botTalk && loadBotTalk() ? this.botTalk.farewell(s) : null;
     if (bye && !guess) this.gameOver.add(this.byeLine(bye.player, bye.say, at.bye));

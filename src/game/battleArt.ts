@@ -1,4 +1,4 @@
-import type { Scene, Textures } from 'phaser';
+import type { GameObjects, Scene, Textures } from 'phaser';
 import { ASSET_URLS } from './assets';
 import { POSES } from './chessmanInfo';
 
@@ -18,8 +18,20 @@ export const isLateArt = (id: string): boolean => isBattleArt(id) || /^(screen-b
 /** 전투 그림을 모두 받을 때의 용량 (메가). 시험이 실제 파일과 맞춰 봄 */
 export const BATTLE_ART_MB = 31;
 
-/** 그래픽 메모리에 함께 올려 두는 전투 그림 수. 넘으면 오래 안 쓴 것부터 내림 (한 장에 1~2메가) */
-export const BATTLE_ART_KEEP = 64;
+/**
+ * 나중에 받는 그림을 그래픽 메모리에 올려 두는 양 (메가). 넘으면 오래 안 쓴 것부터 내림.
+ * 한 싸움에 여섯 명이 나오면 풍경까지 60메가쯤 듦. 기기 메모리를 알려 주지 않는 휴대폰(아이폰)은 가운데로
+ */
+export const artRoom = (deviceMemory?: number): number => (deviceMemory === undefined ? 110 : deviceMemory <= 2 ? 50 : deviceMemory <= 4 ? 80 : 140);
+const room = (): number => artRoom((navigator as unknown as { deviceMemory?: number }).deviceMemory);
+
+/** 그림 한 장이 그래픽 메모리에서 차지하는 크기 (메가). 받기 전에는 종류로 어림 */
+export const guessMb = (id: string): number => (id.startsWith('chessman-pose') ? 1.9 : id.startsWith('battle-bg') ? 11.4 : 1.3);
+function sizeMb(textures: Textures.TextureManager, id: string): number {
+  if (!textures.exists(id)) return guessMb(id);
+  const { width, height } = textures.get(id).source[0];
+  return (width * height * 4) / 1048576;
+}
 
 /** 체스맨(수문장은 keeper-…)의 전용 타격 그림 id */
 export const hitArt = (key: string): string => `fx-hit-${key}`;
@@ -34,10 +46,21 @@ export function battleArtOf(chessmen: Iterable<string>, keepers: Iterable<string
   return [...out];
 }
 
-/** 내려도 되는 그림: 오래 안 쓴 것부터, 지금 쓸 것(keep)은 빼고 limit장만 남게 */
-export function staleArt(used: readonly string[], keep: ReadonlySet<string>, limit: number): string[] {
-  const over = used.length - Math.max(limit, keep.size);
-  return over > 0 ? used.filter((id) => !keep.has(id)).slice(0, over) : [];
+/** 내려도 되는 그림: 오래 안 쓴 것(앞)부터, 남길 것(keep)은 빼고 모두 합쳐 limit메가 아래가 될 때까지 */
+export function staleArt(used: readonly string[], keep: ReadonlySet<string>, limit: number, mb: (id: string) => number): string[] {
+  let over = used.reduce((n, id) => n + mb(id), 0) - limit;
+  return used.filter((id) => {
+    if (over <= 0 || keep.has(id)) return false;
+    over -= mb(id);
+    return true;
+  });
+}
+
+/** 판이 시작될 때 메모리에 올려 둘 것과, 받아만 두고 싸움이 시작되면 올릴 것으로 나눔 (앞에서부터 limit메가까지) */
+export function splitArt(ids: readonly string[], limit: number): [now: string[], later: string[]] {
+  let sum = 0;
+  const cut = ids.findIndex((id) => (sum += guessMb(id)) > limit);
+  return cut < 0 ? [[...ids], []] : [ids.slice(0, cut), ids.slice(cut)];
 }
 
 /** 받을 차례: 새로 찾은 것이 맨 앞 (싸움이 시작된 체스맨, 지금 펼친 도감). 이미 기다리던 것도 앞으로 옮김 */
@@ -82,9 +105,54 @@ function pump(textures: Textures.TextureManager): void {
   }
 }
 
+/** 어느 장면에서든 화면 물체가 쓰고 있는 그림 */
+export function shownArt(scene: Scene): Set<string> {
+  const shown = new Set<string>();
+  const look = (list: readonly GameObjects.GameObject[]): void => {
+    for (const o of list) {
+      const { texture, list: inner } = o as unknown as { texture?: { key: string }; list?: GameObjects.GameObject[] };
+      if (texture) shown.add(texture.key);
+      if (Array.isArray(inner)) look(inner);
+    }
+  };
+  for (const s of scene.game.scene.scenes) look(s.children?.list ?? []);
+  return shown;
+}
+
+/** 정한 양이 넘으면 오래 안 쓴 그림을 메모리에서 내림. 이제 쓸 것(ids)과 지금 보이는 것은 남김 */
+export function trimArt(scene: Scene, ids: Iterable<string>): void {
+  const { textures } = scene;
+  const keep = new Set(ids);
+  const list = [...used].filter((k) => textures.exists(k) || keep.has(k));
+  const mb = (id: string): number => sizeMb(textures, id);
+  if (!staleArt(list, keep, room(), mb).length) return;
+  for (const id of shownArt(scene)) keep.add(id);
+  for (const id of staleArt(list, keep, room(), mb)) {
+    used.delete(id);
+    textures.remove(id);
+  }
+}
+
+/** 받아만 두는 차례 (새로 시작하면 앞의 것은 그만둠) */
+let stashing = 0;
+/** 그림을 이 기기에 받아만 둠. 메모리에는 올리지 않음 */
+async function stash(ids: readonly string[]): Promise<void> {
+  const mine = ++stashing;
+  for (const id of ids) {
+    if (mine !== stashing) return;
+    await fetch(ASSET_URLS.get(id)!).then((r) => r.blob(), () => undefined);
+  }
+}
+
+/** 판에 나올 그림: 앞의 것부터 메모리에 올리고, 넘치는 것은 받아만 두었다가 그 싸움이 시작될 때 올림 */
+export function fetchMatchArt(scene: Scene, ids: readonly string[]): Promise<void> {
+  const [now, later] = splitArt(ids.filter((id) => ASSET_URLS.has(id)), room());
+  return fetchBattleArt(scene, now, true).then(() => void stash(later.filter((id) => !scene.textures.exists(id))));
+}
+
 /**
  * 전투 그림을 뒤에서 받음. 다 끝나면(못 받은 것이 있어도) 약속이 끝남 — 쓰는 쪽은 그림이 있는지 다시 확인.
- * tidy: 화면이 막 바뀌어 다른 전투 그림을 아무도 쓰지 않을 때만 켬. 오래 안 쓴 그림을 메모리에서 내리고, 기다리던 다른 그림은 그만둠
+ * tidy: 화면이 막 바뀌었을 때 켬. 오래 안 쓴 그림을 메모리에서 내리고, 기다리던 다른 그림은 그만둠
  */
 export function fetchBattleArt(scene: Scene, ids: readonly string[], tidy = false): Promise<void> {
   const textures = scene.textures;
@@ -98,10 +166,7 @@ export function fetchBattleArt(scene: Scene, ids: readonly string[], tidy = fals
     const drop = queue.filter((id) => !now.has(id));
     queue = queue.filter((id) => now.has(id));
     drop.forEach(settle);
-    for (const id of staleArt([...used].filter((k) => textures.exists(k) || now.has(k)), now, BATTLE_ART_KEEP)) {
-      used.delete(id);
-      textures.remove(id);
-    }
+    trimArt(scene, now);
   }
   const need = [...now].filter((id) => !textures.exists(id));
   if (!need.length) return Promise.resolve();

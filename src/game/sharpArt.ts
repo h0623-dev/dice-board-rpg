@@ -1,6 +1,6 @@
 import type { GameObjects, Scene } from 'phaser';
 import { ASSET_URLS } from './assets';
-import { fetchBattleArt } from './battleArt';
+import { fetchBattleArt, shownArt } from './battleArt';
 import { sharpOn } from './sharp';
 
 /**
@@ -26,15 +26,7 @@ const CARD = 'big-chessman-card-';
 export function trimCards(scene: Scene, keep = 6): void {
   const cards = scene.textures.getTextureKeys().filter((k) => k.startsWith(CARD));
   if (cards.length <= keep) return;
-  const shown = new Set<string>();
-  const look = (list: readonly GameObjects.GameObject[]): void => {
-    for (const o of list) {
-      const { texture, list: inner } = o as unknown as { texture?: { key: string }; list?: GameObjects.GameObject[] };
-      if (texture) shown.add(texture.key);
-      if (Array.isArray(inner)) look(inner);
-    }
-  };
-  for (const s of scene.game.scene.scenes) look(s.children?.list ?? []);
+  const shown = shownArt(scene);
   for (const k of cards.slice(0, cards.length - keep)) if (!shown.has(k)) scene.textures.remove(k);
 }
 
