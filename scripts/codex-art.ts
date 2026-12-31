@@ -145,7 +145,7 @@ async function refToJpeg(id: string): Promise<void> {
 async function mapToWebp(id: string): Promise<void> {
   const m = readManifest(root);
   const e = entry(m, id);
-  if ((e.kind !== 'map-bg' && e.kind !== 'key-art' && e.kind !== 'battle-concept') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
+  if ((e.kind !== 'map-bg' && e.kind !== 'key-art' && e.kind !== 'battle-concept' && e.kind !== 'scene-bg') || !e.path.endsWith('.png') || !fileExists(root, e.path)) return;
   const [w, h] = String(e.size ?? '1536x1024').split('x').map(Number);
   const src = join(root, e.path);
   const next = e.path.replace(/\.png$/, '.webp');

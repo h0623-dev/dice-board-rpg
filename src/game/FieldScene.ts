@@ -73,6 +73,7 @@ import {
   isMyMap,
   isWeekMap,
   readNameCard,
+  STAR_OIL,
   journeyStage,
   journeyStars,
   openStages,
@@ -631,7 +632,7 @@ export class FieldScene extends Scene {
     this.rival = this.net || replay || practice || this.humans.size !== 1 ? null : bestRun(save, loadReplays(), state.map.id);
     this.rivalHome = !!this.rival && !!runTile(this.rival, turnsDone(state, this.data0.humans[0]))?.arrived;
     const chapter = CHAPTERS[state.map.id];
-    if (chapter && this.humans.size > 0 && !this.resumeFrom && !this.net && !practice && !save.seenChapters.includes(state.map.id)) {
+    if (chapter && !this.data0.journey && this.humans.size > 0 && !this.resumeFrom && !this.net && !practice && !save.seenChapters.includes(state.map.id)) {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
@@ -769,8 +770,9 @@ export class FieldScene extends Scene {
       const stars = journeyStars(stage, this.state, this.config, this.actions, this.data0.humans[0]);
       after = { ...after, journey: addJourney(after.journey, stage.id, stars, entry.turns) };
       const fresh = totalStars(after.journey) - totalStars(before.journey);
+      after = { ...after, oil: after.oil + fresh * STAR_OIL };
       const opened = openStages(after.journey) > openStages(before.journey) ? JOURNEY[openStages(after.journey) - 1] : null;
-      trail = { stars, line: fresh ? `★ 원정길 새 별 ${fresh}개 · 모두 ${totalStars(after.journey)}/${JOURNEY.length * 3}${opened ? ` · 다음 구간 「${opened.title}」 열림` : ''}` : null };
+      trail = { stars, line: fresh ? `★ 새 별 ${fresh}개 · 등유 +${fresh * STAR_OIL}${opened ? ` · 다음 구간 「${opened.title}」 열림` : ''}` : null };
     }
     // 인연 이야기: 이 판에서 만난 짝
     let bond: string | null = null;

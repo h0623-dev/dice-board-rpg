@@ -292,3 +292,28 @@ export function lobbySpots(H: number): LobbySpots {
   const rules = seats.y + seats.h * 3 + LOBBY_GAP * 2 + 12;
   return { map, mine, seats, rules, warn: H - 118, start: H - 100 };
 }
+
+/**
+ * 원정길 지도 [제안 2026-12-31]: 세로 그림(2:3) 위 열두 구간의 자리 (가로·세로 0~1, 아래 국경에서 위 첫 등불 탑까지).
+ * 그림도 이 자리에 맞춰 그림 (`npm run map-guide -- journey`)
+ */
+export const TRAIL_SPOTS: readonly [number, number][] = [
+  [0.3, 0.91], [0.52, 0.86], [0.72, 0.8], [0.54, 0.73], [0.35, 0.69], [0.26, 0.57],
+  [0.5, 0.52], [0.73, 0.485], [0.64, 0.38], [0.42, 0.36], [0.33, 0.26], [0.52, 0.15],
+];
+
+/** 원정길 화면: 지도가 보이는 창과 지도 크기. 지도는 창보다 길어 위아래로 밀어 봄 */
+export function trailLayout(H: number, W = GAME_W): { top: number; view: number; foot: number; mapW: number; mapH: number; cropX: number } {
+  const top = 84;
+  const foot = 186;
+  const view = H - top - foot;
+  const mapH = Math.max(Math.round(view * 1.45), Math.ceil(W / (2 / 3)));
+  const mapW = Math.round((mapH * 864) / 1536);
+  return { top, view, foot, mapW, mapH, cropX: Math.round((mapW - W) / 2) };
+}
+
+/** 구간 자리 (지도 왼쪽 위 기준, 화면 너비 안) */
+export function trailSpot(i: number, t: ReturnType<typeof trailLayout>): { x: number; y: number } {
+  const [u, v] = TRAIL_SPOTS[i];
+  return { x: Math.round(u * t.mapW - t.cropX), y: Math.round(v * t.mapH) };
+}

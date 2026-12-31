@@ -232,6 +232,28 @@ export const sfx = {
     tone(ctx, t, freq * 2, 'sine', 0.22, 0.05);
   },
 
+  /** 이야기에서 말할 때의 짧은 목소리. 사람마다 높이가 다름 */
+  talk(scene: Scene, who: string): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    let seed = 7;
+    for (const ch of who) seed = (seed * 31 + ch.charCodeAt(0)) % 997;
+    const freq = 190 + (seed % 12) * 26 + Math.random() * 22;
+    tone(ctx, ctx.currentTime, freq, 'triangle', 0.07, 0.09);
+    tone(ctx, ctx.currentTime, freq * 2.02, 'sine', 0.05, 0.03);
+  },
+
+  /** 카드가 앞면으로 뒤집히는 순간: 쾅 + 오르는 종소리 (영웅이면 금관을 더함) */
+  reveal(scene: Scene, hero = false): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    thump(ctx, t, 150, 0.55);
+    burst(ctx, t, 3200, 0.7, 0.16, 0.4);
+    [0, 4, 7, 12, 16, 19].forEach((n, i) => tone(ctx, t + 0.05 + i * 0.055, 523 * Math.pow(2, n / 12), 'triangle', 0.5, 0.1, echo(ctx)));
+    if (hero) [0, 4, 7, 12].forEach((n, i) => brass(ctx, t + 0.12 + (i > 1 ? 0.16 : 0), 262 * Math.pow(2, n / 12), 1.1, 0.07));
+  },
+
   /** 승부를 가르는 주사위: 심장 소리 두근두근 (ms 동안) */
   heart(scene: Scene, ms: number): void {
     const ctx = context(scene);

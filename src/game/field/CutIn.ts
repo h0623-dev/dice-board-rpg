@@ -1,6 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import { calm } from '../calm';
 import { sfx } from '../sfx';
+import { eyeSpot } from '../faces';
 import { text } from '../theme';
 
 /**
@@ -9,40 +10,6 @@ import { text } from '../theme';
  * 평소엔 짧게(약 0.6초), 영웅이 싸우거나 큰 점수 차로 이길 때는 길게(약 1.1초, 이름 표시).
  * 얼굴은 체스맨 카드 일러스트에서 눈 둘레를 잘라 씀 (새 그림 없음).
  */
-
-/** 카드 일러스트(576×768)에서 눈 사이 가운데 자리 (가로, 세로 비율). 없으면 [0.5, 0.2] */
-const EYES: Record<string, [number, number]> = {
-  astel: [0.47, 0.17],
-  bael: [0.5, 0.17],
-  bardos: [0.5, 0.15],
-  'belfry-gargoyle': [0.45, 0.2],
-  belk: [0.42, 0.15],
-  dol: [0.46, 0.18],
-  escar: [0.5, 0.18],
-  giselle: [0.45, 0.2],
-  graum: [0.52, 0.15],
-  gren: [0.48, 0.14],
-  haran: [0.42, 0.22],
-  kay: [0.5, 0.2],
-  luciel: [0.42, 0.25],
-  mariel: [0.48, 0.2],
-  mirel: [0.52, 0.18],
-  nia: [0.42, 0.2],
-  ophel: [0.42, 0.2],
-  orsi: [0.35, 0.24],
-  ragen: [0.45, 0.2],
-  rokan: [0.47, 0.15],
-  'scorched-hand': [0.5, 0.35],
-  sel: [0.5, 0.15],
-  serin: [0.5, 0.15],
-  toan: [0.45, 0.17],
-  'trainee-mage': [0.5, 0.2],
-  'trainee-scout': [0.42, 0.2],
-  'trainee-shield': [0.47, 0.17],
-  'trainee-spear': [0.5, 0.2],
-  ur: [0.5, 0.17],
-  vivian: [0.44, 0.25],
-};
 
 export interface CutInFace {
   /** 그림 키 (체스맨 카드, 없으면 말 그림이나 수문장 그림) */
@@ -101,7 +68,7 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
     const img = scene.add.image(0, 0, f.texture).setOrigin(0);
     const tw = img.width;
     const th = img.height;
-    const [ex, ey] = f.chessman ? (EYES[f.chessman] ?? [0.5, 0.2]) : [0.5, 0.4];
+    const [ex, ey] = f.chessman ? eyeSpot(f.chessman) : [0.5, 0.4];
     // 눈 둘레가 칸을 채우게: 카드 높이의 약 1/4(긴 컷인은 조금 더 넓게)을 칸 높이에 맞춤
     let s = slotH / (th * (o.long ? 0.3 : 0.26));
     if (sw / s > tw) s = sw / tw;

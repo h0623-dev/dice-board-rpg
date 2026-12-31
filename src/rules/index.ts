@@ -28,6 +28,8 @@ export * from './runs';
 export * from './data/intros';
 export * from './data/journey';
 export * from './journey';
+export * from './data/story';
+export * from './story';
 export * from './data/guide';
 export * from './shop';
 export * from './series';

@@ -11,6 +11,8 @@ export interface JourneyRecord {
   stars: number;
   turns?: number;
   tries: number;
+  /** 이긴 뒤 이야기를 보고 동료가 합류함 */
+  told?: true;
 }
 export type JourneyLog = Record<string, JourneyRecord>;
 
@@ -107,7 +109,7 @@ export function starCount(stars: number): number {
 export function addJourney(log: JourneyLog | undefined, id: string, stars: number, turns: number): JourneyLog {
   const old = log?.[id] ?? { stars: 0, tries: 0 };
   const best = stars & 1 ? Math.min(old.turns ?? turns, turns) : old.turns;
-  return { ...log, [id]: { stars: old.stars | stars, tries: old.tries + 1, ...(best === undefined ? {} : { turns: best }) } };
+  return { ...log, [id]: { stars: old.stars | stars, tries: old.tries + 1, ...(best === undefined ? {} : { turns: best }), ...(old.told ? { told: true as const } : {}) } };
 }
 
 export function journeyStage(id: unknown): JourneyStage | undefined {
@@ -137,7 +139,7 @@ export function parseJourney(v: unknown): JourneyLog | null {
     if (!r || typeof r !== 'object' || !count(r.tries)) continue;
     // 이기지 않은 판의 별은 없음
     const stars = typeof r.stars === 'number' && Number.isInteger(r.stars) && r.stars & 1 ? r.stars & 7 : 0;
-    out[x.id] = { stars, tries: r.tries, ...(stars && count(r.turns) ? { turns: r.turns } : {}) };
+    out[x.id] = { stars, tries: r.tries, ...(stars && count(r.turns) ? { turns: r.turns } : {}), ...(stars && r.told === true ? { told: true as const } : {}) };
   }
   return Object.keys(out).length ? out : null;
 }

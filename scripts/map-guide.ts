@@ -2,16 +2,28 @@
  * 맵 배경 그림용 배치 안내도: Codex가 지형을 그릴 때 길(발판 자리)이 어디인지 알 수 있게
  * 맵 좌표를 게임과 똑같이 옮겨 선과 점만 그린 PNG를 만든다 (그림이 아니라 위치 안내용 도형).
  *   npm run map-guide -- <맵 id...>   (생략하면 전부)
+ *   npm run map-guide -- journey          (원정길 세로 지도)
  * 결과: art/refs/maps/<맵 id>-layout.png (1536×1024, 게임에서 배경을 꽉 채워 놓는 방식과 같은 좌표)
  */
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
-import { coverFit, worldLayout } from '../src/game/layout';
+import { TRAIL_SPOTS, coverFit, worldLayout } from '../src/game/layout';
 import { MAPS } from '../src/rules';
 
 const root = resolve(import.meta.dirname, '..');
 const [W, H] = [1536, 1024];
+
+/** 원정길 세로 지도(1024×1536)의 길과 구간 자리 */
+async function trail(): Promise<string> {
+  const [w, h] = [1024, 1536];
+  const at = TRAIL_SPOTS.map(([u, v]) => [Math.round(u * w), Math.round(v * h)]);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="#cfd6c4"/><polyline points="${at.map((p) => p.join()).join(' ')}" fill="none" stroke="#9a8460" stroke-width="52" stroke-linejoin="round" stroke-linecap="round"/><g fill="#7a6648">${at.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="62" ry="44"/>`).join('')}</g></svg>`;
+  mkdirSync(join(root, 'art/refs/maps'), { recursive: true });
+  const out = 'art/refs/maps/journey-layout.png';
+  await sharp(Buffer.from(svg)).png().toFile(join(root, out));
+  return out;
+}
 
 async function guide(mapId: string): Promise<string> {
   const map = MAPS.find((m) => m.id === mapId);
@@ -44,4 +56,4 @@ async function guide(mapId: string): Promise<string> {
 }
 
 const ids = process.argv.slice(2).filter((a) => !a.startsWith('-'));
-for (const id of ids.length ? ids : MAPS.map((m) => m.id)) console.log(`${id} → ${await guide(id)}`);
+for (const id of ids.length ? ids : MAPS.map((m) => m.id)) console.log(`${id} → ${id === 'journey' ? await trail() : await guide(id)}`);

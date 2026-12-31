@@ -76,7 +76,7 @@ function baseReferences(root: string, m: Manifest, e: ManifestEntry): string[] {
     // A안 화면 시안 2장으로 장식 모양·색을 맞춤
     return ['art/concepts/theme-a-screen.png', 'art/concepts/theme-a-battle.png'].filter((r) => fileExists(root, r));
   }
-  if ((e.kind === 'key-art' || e.kind === 'battle-concept') && Array.isArray(e.references)) {
+  if ((e.kind === 'key-art' || e.kind === 'battle-concept' || e.kind === 'scene-bg') && Array.isArray(e.references)) {
     // 타이틀 키 아트: 앞선 테마 시안 + 등장인물 카드 (인물 얼굴·옷을 맞춤)
     return (e.references as string[]).filter((r) => fileExists(root, r));
   }
@@ -179,6 +179,11 @@ export function codexPrompt(e: ManifestEntry, refs: readonly string[]): string {
       ...(refs[2] ? [`- 세 번째 첨부 그림(${refs[2].split('/').pop()})은 이 효과를 쓰는 캐릭터야. 그 캐릭터의 색·무기·능력 소재를 효과에 담되, 캐릭터·사람·손·무기 전체는 그리지 말고 타격이 터지는 효과만 그려.`] : []),
       '- 배경은 반드시 투명(알파 채널)이어야 해. 검은 바탕·흰 바탕·체크무늬 바탕을 그리면 안 돼. 효과가 그림 가장자리에서 잘리지 않게 여백을 조금 둬.',
     );
+  } else if (e.kind === 'scene-bg' && refs.length) {
+    if (refs[0].endsWith('-layout.png')) lines.push(`- 첫 첨부 그림(${refs[0].split('/').pop()})은 길 배치 안내도야. 갈색 띠와 점의 자리에 똑같이 길과 빈터를 그리고, 점 자리는 게임이 표지를 얹으니 평평하게 비워 둬. 안내도의 단색 선·점 자체는 그리지 마.`);
+    const looks = refs.filter((r) => !r.endsWith('-layout.png'));
+    if (looks.length) lines.push(`- 첨부한 그림(${looks.map((r) => r.split('/').pop()).join(', ')})은 이 게임의 완성된 그림이야. 화풍(선, 셀 채색, 색감, 빛)과 장소의 건물·소재만 맞추고, 구도와 시점은 manifest prompt대로 새로 그려.`);
+    lines.push('- 게임 화면 뒤에 깔리는 배경이야. 사람·동물·괴물은 그리지 마. 화면이 좁으면 양옆이 잘리니 중요한 것은 가로 가운데 70% 안에 둬.');
   } else if (e.kind === 'key-art' && refs.length) {
     lines.push(
       `- 첨부한 그림(${refs.map((r) => r.split('/').pop()).join(', ')}) 중 체스맨 카드는 등장인물이야 (테마 시안이 함께 있으면 분위기·빛·색만 가져와). 인물은 카드와 같은 얼굴·머리색·옷·무기로 그려. manifest prompt의 세로 구도(제목 자리·단추 자리 비우기)를 꼭 지키고, 글자·로고는 넣지 마.`,
