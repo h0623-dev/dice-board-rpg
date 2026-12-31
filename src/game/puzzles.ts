@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { legalActions, puzzleResult, puzzleRight, puzzleScore, replayStateAt, type Action, type GameState, type Puzzle } from '../rules';
 import { loadPuzzles, loadSave } from './save';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 문제 하나 + 손으로 쓴 풀이 */
 export interface PuzzleItem extends Puzzle {
@@ -37,7 +38,7 @@ export function puzzleListPanel(scene: Scene, list: readonly PuzzleItem[], onClo
   const h = 292 + rows * 82;
   const top = Math.max(16, (H - h) / 2);
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(290);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, top + h / 2, W - 32, h)]).setDepth(290);
   const close = () => {
     c.destroy();
     onClose();
@@ -77,7 +78,7 @@ export function puzzleAnswerPanel(
   const rowH = 78;
   const h = 116 + acts.length * rowH + note.height + 204;
   const top = Math.max(16, (H - h) / 2);
-  const c = scene.add.container(0, 0, [scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive(), scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN)]).setDepth(985);
+  const c = scene.add.container(0, 0, [scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive(), panel(scene, W / 2, top + h / 2, W - 32, h)]).setDepth(985);
   c.add(text(scene, W / 2, top + 40, right ? '가장 좋은 수예요!' : '더 좋은 수가 있어요', 30, right ? '#9be37a' : '#ff9a8a', { fontStyle: '900' }).setOrigin(0.5));
   c.add(text(scene, W / 2, top + 80, `문제 ${o.index + 1}/${o.total} · 수마다 1위를 할 확률`, 18, COLOR.muted).setOrigin(0.5));
   const best = Math.max(...item.rates);

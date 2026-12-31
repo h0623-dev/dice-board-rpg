@@ -24,6 +24,7 @@ import { chessmanPortrait } from './portrait';
 import { loadSave, storeSave } from './save';
 import { sendImageButton } from './sharePanel';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 명함 그림 크기. 보내는 파일은 1.5배 */
 const CW = 720;
@@ -119,7 +120,7 @@ function cardFrame(scene: Scene, title: string, f: Face, foot: number, o: PanelO
   const h = 72 + CH * view + 14 + foot;
   const top = (H - h) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 20, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth ?? 985);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 20, h)]).setDepth(o.depth ?? 985);
   const close = () => {
     c.destroy();
     o.onClose?.();

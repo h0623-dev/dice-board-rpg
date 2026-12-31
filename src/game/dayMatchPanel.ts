@@ -9,13 +9,14 @@ import { chessmanFace, coverImage } from './portrait';
 import { loadSave, storeSave } from './save';
 import { seatStrip } from './seatMark';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, personalName, pillLabel, text } from './theme';
+import { panel } from './panel';
 
 /**
  * 오늘의 승부 [제안 2026-12-30]: 날마다 모두에게 같은 봇끼리의 판에서 누가 이길지 고르고 구경함.
  * 거는 것도 받는 것도 없음. 셈은 src/rules/day-match.ts
  */
 const SITE = 'https://h0623-dev.github.io/dice-board-rpg/';
-const W0 = 680;
+const W0 = 660;
 const CARD_H = 196;
 const FACE = 88;
 const SLOTS = { attack: '공격', defense: '방어', intellect: '지원' } as const;
@@ -39,7 +40,7 @@ export function dayMatchPanel(scene: Scene, day: string, free: () => void): Game
   const top = Math.round((H - h) / 2);
   const x = (W - W0) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 12, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(985);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 12, h)]).setDepth(985);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add([

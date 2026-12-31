@@ -6,6 +6,7 @@ import type { FieldData } from './FieldScene';
 import { lateText, sendWaiting, waitingOf, type SendResult } from './dailyWait';
 import { getDailyBoard, getDailyReplay } from './net';
 import { COLOR, button, fitText, text } from './theme';
+import { panelAt } from './panel';
 
 const DEPTH = 900;
 const WAIT = '순위표를 받는 중…';
@@ -18,7 +19,7 @@ export function showDailyBoard(scene: Scene, day: string, view?: BoardView): voi
   const ph = Math.min(H - 120, 940);
   const [px, py] = [30, (H - ph) / 2];
   c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
-  c.add(scene.add.rectangle(px, py, pw, ph, 0x24170e, 0.98).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+  c.add(panelAt(scene, px, py, pw, ph, { alpha: 0.98 }));
   c.add(text(scene, W / 2, py + 40, `☀ 오늘의 도전 순위표`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
   const sub = text(scene, W / 2, py + 78, '', 17, COLOR.muted).setOrigin(0.5);
   c.add(sub);

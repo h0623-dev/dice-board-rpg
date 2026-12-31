@@ -5,6 +5,7 @@ import { abilityText, costOf, moveDiceText, rankLabel } from './chessmanInfo';
 import { chessmanPortrait } from './portrait';
 import { loadSave } from './save';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { panelAt } from './panel';
 
 /** 도감 「불씨 명부」: 79종을 큰 카드로 보고, 누르면 상세 장면. 두 체스맨을 나란히 비교할 수도 있음 */
 export class CollectionScene extends CardListScene {
@@ -100,7 +101,7 @@ export class CollectionScene extends CardListScene {
     const pw = width - 24;
     const ph = Math.min(height - 40, 1240);
     const [px, py] = [12, (height - ph) / 2];
-    parts.push(this.add.rectangle(px, py, pw, ph, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.line).setInteractive());
+    parts.push(panelAt(this, px, py, pw, ph));
     const colW = (pw - 60) / 2;
     const colX = [px + 20, px + 40 + colW];
     const pair = [a, b];

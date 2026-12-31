@@ -17,6 +17,7 @@ import { sfx } from './sfx';
 import type { StoryData } from './StoryScene';
 import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, text } from './theme';
+import { panel } from './panel';
 
 /** 지도에서 구간 표지의 반지름 */
 const NODE_R = 38;
@@ -258,7 +259,7 @@ export class JourneyScene extends Scene {
     const h = artH + body;
     const top = Math.round((H - h) / 2);
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0).setInteractive();
-    const c = this.add.container(0, 0, [shade, this.add.rectangle(W / 2, top + h / 2, W - 28, h, 0x24170e).setStrokeStyle(4, COLOR.goldN).setInteractive()]).setDepth(900);
+    const c = this.add.container(0, 0, [shade, panel(this, W / 2, top + h / 2, W - 28, h)]).setDepth(900);
     this.panel = c;
     const close = () => {
       c.destroy();

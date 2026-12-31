@@ -55,6 +55,7 @@ import { LOBBY_GAP, roomSpots } from './layout';
 import { mapBanner, ruleChips, seatPanel, teamCards, teamFaces, type Chip } from './roomParts';
 import { COLOR, PLAYER_COLORS, button, fitText, onPress, text } from './theme';
 import { onBack } from './backKey';
+import { panelAt } from './panel';
 
 const BUSY_NAMES = { game: '봇과 두는 중', replay: '기록 보는 중' } as const;
 const BAD = '#ff8a8a';
@@ -271,7 +272,7 @@ export class OnlineRoomScene extends Scene {
     const c = this.add.container(0, 0).setDepth(60);
     this.sheet = c;
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.66).setOrigin(0).setInteractive().on('pointerdown', () => this.closeSheet()));
-    c.add(this.add.rectangle(20, y0, W - 40, h, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(this, 20, y0, W - 40, h));
     c.add(text(this, W / 2, y0 + 44, host ? '방 설정' : '방 규칙', 32, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
     ruleChips(this, (o) => c.add(o), chips, 40, y0 + 88, W - 80, 2);
     let y = y0 + 88 + 4 * 72 + 20;
@@ -402,7 +403,7 @@ export class OnlineRoomScene extends Scene {
     const c = this.add.container(0, 0).setDepth(60);
     this.sheet = c;
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.66).setOrigin(0).setInteractive().on('pointerdown', () => this.closeSheet()));
-    c.add(this.add.rectangle(40, y0, W - 80, h, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(this, 40, y0, W - 80, h));
     c.add(fitText(text(this, W / 2, y0 + 44, seat.name, 32, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), W - 140));
     c.add(fitText(text(this, W / 2, y0 + 84, [seat.badge ? `「${seat.badge}」` : '', this.formationLine(seat, v)].filter(Boolean).join(' · '), 19, this.formationOk(seat, v) ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(0.5), W - 140));
     teamCards(this, (o) => c.add(o), seat.units, 70, W - 60, y0 + 116, 190);
@@ -575,7 +576,7 @@ export class OnlineRoomScene extends Scene {
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', close));
     const boxH = head + (rows.length ? 44 + rows.length * 62 : 0) + 96;
     const y0 = (H - boxH) / 2;
-    c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(this, 20, y0, W - 40, boxH));
     c.add(text(this, 40, y0 + 36, '친구 부르기', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(button(this, W - 132, y0 + 12, '닫기', close, { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
     const square = scanSquare(this, W / 2, y0 + 76, size, roomInviteUrl(this.session));

@@ -3,6 +3,7 @@ import { onBack } from './backKey';
 import { leather } from './chrome';
 import { PROMISES } from './terms';
 import { COLOR, button, text } from './theme';
+import { panelAt } from './panel';
 
 const KEY = 'dbr-promise';
 /** 약속 내용이 크게 바뀌면 올림 (다시 물어봄) */
@@ -31,7 +32,7 @@ export function askPromise(scene: Scene, leave: () => void): boolean {
   const c = scene.add.container(0, 0).setDepth(1200);
   c.add([
     scene.add.rectangle(0, 0, W, H, 0x000000, 0.45).setOrigin(0).setInteractive(),
-    scene.add.rectangle(36, y0, W - 72, h, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive(),
+    panelAt(scene, 36, y0, W - 72, h),
     text(scene, W / 2, y0 + 62, '함께 노는 약속', 40, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5),
     text(scene, W / 2, y0 + 112, '온라인에서는 이것만 지켜 주세요', 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5),
   ]);

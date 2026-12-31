@@ -4,6 +4,7 @@ import { haptics } from './device';
 import { DieView } from './field/Dice';
 import { loadSave, storeSave } from './save';
 import { COLOR, button, fitText, onPress, text } from './theme';
+import { panel } from './panel';
 
 const LEFT = 36;
 const COLS = 4;
@@ -28,7 +29,7 @@ export function dicePanel(scene: Scene, onClose: () => void): GameObjects.Contai
   const h = 276 + rows * CELL_H;
   const top = Math.max(12, (H - h) / 2);
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, top + h / 2, W - 28, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(985);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, top + h / 2, W - 28, h)]).setDepth(985);
   const close = () => {
     c.destroy();
     onClose();

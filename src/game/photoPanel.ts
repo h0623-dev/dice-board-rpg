@@ -4,6 +4,7 @@ import { PHOTO_SCALE, photoBand, photoCols, type PhotoInfo } from './photo';
 import { seatBadge } from './seatMark';
 import { sendImageButton } from './sharePanel';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 사진 아래 띠: 게임 이름 · 맵과 턴 · 날짜, 그 밑에 플레이어마다 남은 칸 */
 function drawBand(scene: Scene, w: number, h: number, info: PhotoInfo): GameObjects.Container {
@@ -46,7 +47,7 @@ export function photoPanel(scene: Scene, board: BoardView, info: PhotoInfo, o: {
   const h = vh + 212;
   const top = (H - h) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 24, h)]).setDepth(o.depth);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add(text(scene, 36, top + 38, '판 사진', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));

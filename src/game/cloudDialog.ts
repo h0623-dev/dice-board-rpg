@@ -3,6 +3,7 @@ import type { CloudHead } from '../net/account';
 import { summarizeTransfer, packTransfer } from '../net/transfer';
 import { push, resolveConflict, useCloud } from './cloud';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 function when(at: number): string {
   const d = new Date(at);
@@ -19,7 +20,7 @@ export function askWhichRecord(scene: Scene, head: CloudHead, mode: 'login' | 'c
   const H = scene.scale.height;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.7).setOrigin(0).setInteractive();
   const top = H / 2 - 260;
-  const box = scene.add.rectangle(W / 2, H / 2, 660, 520, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+  const box = panel(scene, W / 2, H / 2, 660, 520);
   const c = scene.add.container(0, 0, [shade, box]).setDepth(80);
   const title = mode === 'login' ? '어느 기록으로 이어 할까요?' : '두 기기의 기록이 엇갈렸어요';
   c.add(text(scene, W / 2, top + 46, title, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));

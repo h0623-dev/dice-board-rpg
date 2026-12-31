@@ -3,6 +3,7 @@ import { OUTLOOK_NOW, OUTLOOK_PASSES, outlookPercent, type Action, type GameConf
 import { runOutlook } from './outlookRun';
 import { drawSeatShape, seatBadge } from './seatMark';
 import { COLOR, button, fitText, onPress, playerColor, playerSeat, text } from './theme';
+import { panelAt } from './panel';
 
 const LEFT = 40;
 const HEAD = 128;
@@ -35,7 +36,7 @@ export function outlookPanel(scene: Scene, o: OutlookPanelOptions): GameObjects.
   const h = HEAD + 44 + sides.length * ROW + 24 + GRAPH_H + 44 + 68 + (o.onWatch ? 88 : 10);
   const top = Math.max(12, Math.floor((H - h) / 2));
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(16, top, W - 32, h, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth);
+  const c = scene.add.container(0, 0, [shade, panelAt(scene, 16, top, W - 32, h)]).setDepth(o.depth);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add(text(scene, LEFT, top + 38, '판세', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));

@@ -13,6 +13,7 @@ import { browserOf, checkAdvice, checkLines, checkText, type Facts, type Mark } 
 import { sfx } from './sfx';
 import { shake } from './shake';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /**
  * 휴대폰 점검 [제안 2026-12-30]: 이 기기에서 화면이 끊기는지, 어떤 기능이 되는지 한눈에.
@@ -95,7 +96,7 @@ export function checkPanel(scene: Scene, changed: () => void): void {
   const top = Math.round((H - h) / 2);
   const x = (W - W0) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 12, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(60);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 12, h)]).setDepth(60);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add([

@@ -7,6 +7,7 @@ import { seatBadge } from './seatMark';
 import { sendImageButton } from './sharePanel';
 import { gameTale, taleText, trimTale, type Tale, type TaleBeat } from './tale';
 import { COLOR, button, fitText, onPress, personalName, playerColor, text, usePlayerColors } from './theme';
+import { panel } from './panel';
 
 /** 이야기 한 쪽 크기 (그리는 자리). 보내는 파일은 1.5배 */
 const PW = 720;
@@ -112,7 +113,7 @@ export function talePanel(scene: Scene, o: TalePanelOptions): GameObjects.Contai
   const h = 72 + vh + foot;
   const top = (H - h) / 2;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 24, h)]).setDepth(o.depth);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add(text(scene, 36, top + 38, '판 이야기', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));

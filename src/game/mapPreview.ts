@@ -1,79 +1,98 @@
-// 맵 미리보기 창 [제안 2026-12-17]: 대기방·온라인 방에서 고른 맵의 길 모양과 수치
-import type { Scene } from 'phaser';
+// 맵 미리보기 창 [제안 2026-12-17, 2026-12-31 맵 그림 위로]: 고른 맵의 그림 위에 길과 칸을 그대로 줄여 보여 주고, 수치를 아래에 적음
+import type { GameObjects, Scene } from 'phaser';
 import { isWeekMap, keeper, mapOverview, readMyMap, type MapDef } from '../rules';
-import { COLOR, TILE_STYLE, button, fitText, text } from './theme';
+import { assetId } from './assets';
+import { statBox } from './fieldPanels';
+import { coverFit, fitWorldToImage, worldLayout } from './layout';
+import { COLOR, TILE_STYLE, fitText, text } from './theme';
+import { openWindow } from './window';
+
+/** 맵 그림 위의 길과 칸. 왼쪽 위가 x·y, 너비 w에 맞추고 실제 높이를 돌려줌 */
+function mapPicture(scene: Scene, map: MapDef, x: number, y: number, w: number): { items: GameObjects.GameObject[]; h: number } {
+  const key = assetId.map(map.id);
+  const pic = scene.textures.exists(key) ? scene.textures.get(key).getSourceImage() : null;
+  const l = pic ? fitWorldToImage(worldLayout(map), pic.width, pic.height) : worldLayout(map);
+  const s = w / l.width;
+  const h = Math.round(l.height * s);
+  const items: GameObjects.GameObject[] = [scene.add.rectangle(x - 3, y - 3, w + 6, h + 6, COLOR.brass).setOrigin(0)];
+  if (pic) {
+    const f = coverFit(l.width, l.height, pic.width, pic.height);
+    const k = f.scale * s;
+    items.push(scene.add.image(x + f.x * s, y + f.y * s, key).setOrigin(0).setScale(k).setCrop(-f.x / f.scale, -f.y / f.scale, l.width / f.scale, l.height / f.scale).setTint(0xb8b0a8));
+  } else items.push(scene.add.rectangle(x, y, w, h, 0x2e4a32).setOrigin(0));
+  const at = (id: string) => ({ x: x + l.pos[id].x * s, y: y + l.pos[id].y * s });
+  const g = scene.add.graphics();
+  items.push(g);
+  for (const [width, color, alpha] of [[9, 0x1a1009, 0.7], [4, 0xfff1cf, 0.9]] as const) {
+    g.lineStyle(width, color, alpha);
+    for (const t of map.tiles) for (const n of t.next) {
+      const [a, b] = [at(t.id), at(n)];
+      g.lineBetween(a.x, a.y, b.x, b.y);
+    }
+  }
+  // 관문은 이어진 곳까지 옅은 선
+  g.lineStyle(2.5, 0x7ff0e4, 0.7);
+  for (const t of map.tiles) if (t.warpTo) {
+    const [a, b] = [at(t.id), at(t.warpTo)];
+    g.lineBetween(a.x, a.y, b.x, b.y);
+  }
+  const guarded = new Set(map.keepers.map((k) => k.tile));
+  const dot = (id: string, r: number, color: number) => {
+    const p = at(id);
+    g.fillStyle(0x1a1009, 1).fillCircle(p.x, p.y, r + 2.5).fillStyle(color, 1).fillCircle(p.x, p.y, r);
+  };
+  const forks = map.tiles.filter((t) => t.next.length > 1);
+  for (const t of map.tiles) dot(t.id, t.kind === 'empty' || t.kind === 'deco' ? 4 : 6, TILE_STYLE[t.kind].color);
+  for (const t of forks) if (t.kind !== 'start') dot(t.id, 7, 0xffffff);
+  for (const t of map.tiles) if (guarded.has(t.id)) dot(t.id, 9, 0xe0432f);
+  for (const t of map.tiles) if (t.kind === 'start' || t.kind === 'goal') {
+    dot(t.id, 11, t.kind === 'goal' ? COLOR.goldN : 0x5fb8ff);
+    const p = at(t.id);
+    // 이름표는 그림 밖으로 나가지 않게
+    const tag = text(scene, p.x, p.y - 30, t.kind === 'goal' ? '도착' : '출발', 17, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120ae6', padding: { x: 8, y: 3 } }).setOrigin(0.5);
+    tag.setPosition(Math.max(x + tag.width / 2 + 4, Math.min(x + w - tag.width / 2 - 4, p.x)), p.y - 30 < y + 18 ? p.y + 30 : p.y - 30);
+    items.push(tag);
+  }
+  return { items, h };
+}
 
 /** 길 모양 + 출발·도착·갈림길·수문장·관문 표시 + 칸 수·수문장 이름·기본 등유. 바깥이나 닫기를 누르면 닫힘 */
 export function mapPreview(scene: Scene, map: MapDef, mine?: string, act?: { label: string; run: () => void }): void {
-  const { width: W, height: H } = scene.scale;
   const st = mapOverview(map);
-  const bw = W - 40;
-  const gh = 420;
   const own = readMyMap(map.id);
-  const bh = gh + (own ? 390 : 330);
-  const top = (H - bh) / 2;
-  const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
-  const box = scene.add.rectangle(W / 2, H / 2, bw, bh, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
-  const c = scene.add.container(0, 0, [shade, box]).setDepth(1000);
-  c.add(fitText(text(scene, W / 2, top + 34, map.name, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), bw - 40));
-  // 길 모양: 칸 좌표를 상자에 맞춰 줄임
-  const xs = map.tiles.map((t) => t.pos[0]);
-  const ys = map.tiles.map((t) => t.pos[1]);
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-  const spanX = Math.max(1, Math.max(...xs) - x0);
-  const spanY = Math.max(1, Math.max(...ys) - y0);
-  const area = { x: 40, y: top + 70, w: bw - 40, h: gh - 20 };
-  const s = Math.min(area.w / spanX, area.h / spanY);
-  const ox = area.x + (area.w - spanX * s) / 2;
-  const oy = area.y + (area.h - spanY * s) / 2;
-  const at = new Map(map.tiles.map((t) => [t.id, { x: ox + (t.pos[0] - x0) * s, y: oy + (t.pos[1] - y0) * s }]));
-  const g = scene.add.graphics();
-  c.add(g);
-  g.lineStyle(4, 0xe8dcc0, 0.7);
-  for (const t of map.tiles) for (const n of t.next) {
-    const [a, b] = [at.get(t.id)!, at.get(n)!];
-    g.lineBetween(a.x, a.y, b.x, b.y);
-  }
-  // 관문은 이어진 곳까지 옅은 선
-  g.lineStyle(2, 0x5fd3c8, 0.6);
-  for (const t of map.tiles) if (t.warpTo) {
-    const [a, b] = [at.get(t.id)!, at.get(t.warpTo)!];
-    g.lineBetween(a.x, a.y, b.x, b.y);
-  }
-  const keeperTiles = new Set(map.keepers.map((k) => k.tile));
-  for (const t of map.tiles) {
-    const p = at.get(t.id)!;
-    if (t.kind === 'goal') g.fillStyle(COLOR.goldN, 1).fillCircle(p.x, p.y, 11);
-    else if (t.kind === 'start') g.fillStyle(0x5fa8d3, 1).fillCircle(p.x, p.y, 10);
-    else if (keeperTiles.has(t.id)) g.fillStyle(0xd04a3a, 1).fillCircle(p.x, p.y, 9);
-    else if (t.warpTo) g.fillStyle(0x5fd3c8, 1).fillCircle(p.x, p.y, 7);
-    else if (t.next.length > 1) g.fillStyle(0xffffff, 1).fillCircle(p.x, p.y, 7);
-    else if (own && t.kind !== 'empty') g.fillStyle(TILE_STYLE[t.kind].color, 1).fillCircle(p.x, p.y, 7);
-    else g.fillStyle(0xb8a888, 1).fillCircle(p.x, p.y, 4);
-  }
-  // 표시 설명
-  const legend: [number, string][] = [[0x5fa8d3, '출발'], [COLOR.goldN, '도착'], [0xffffff, '갈림길'], [0xd04a3a, '수문장'], [0x5fd3c8, '관문']];
-  let lx = 44;
-  const ly = top + gh + 72;
-  for (const [col, label] of legend) {
-    c.add(scene.add.circle(lx + 8, ly, 8, col));
-    const tx = text(scene, lx + 22, ly, label, 17, COLOR.ink).setOrigin(0, 0.5);
-    c.add(tx);
-    lx += 40 + tx.width;
-  }
-  const keepers = map.keepers.map((k) => keeper(k.keeper).name);
-  const lines = [
-    `도착까지 가장 짧게 ${st.shortest}칸 · 칸 ${st.tiles}개`,
-    `도착 칸 ${st.goals}개 · 갈림길 ${st.forks}곳 · 관문 ${st.gates}개`,
-    `수문장 ${st.keepers}${keepers.length ? ` (${keepers.join(', ')})` : ''}`,
-    ...(own && isWeekMap(map.id, new Date()) ? [`이번 주의 맵 · ${own.base.name}에서 ${Object.keys(own.edits).length}칸 바뀜`, `기본 등유 ${map.baseGp} · 보통 맵처럼 전적과 칭호에 들어가요`] : own ? [`${own.base.name}에서 ${Object.keys(own.edits).length}칸 바꾼 내 맵`, '내 맵 판은 등유·전적·칭호에 들어가지 않아요'] : [`기본 등유 ${map.baseGp}`]),
-    ...(mine ? [mine] : []),
-  ];
-  c.add(text(scene, 44, ly + 30, lines.join('\n'), 19, COLOR.ink, { lineSpacing: 8, wordWrap: { width: bw - 48, useAdvancedWrap: true } }));
-  const close = () => c.destroy();
-  if (act) {
-    c.add(button(scene, W / 2 - 230, top + bh - 66, act.label, () => (close(), act.run()), { w: 270, h: 52, size: 20, align: 'center' }));
-    c.add(button(scene, W / 2 + 50, top + bh - 66, '닫기', close, { w: 180, h: 52, size: 20, align: 'center', color: COLOR.subtle }));
-  } else c.add(button(scene, W / 2 - 100, top + bh - 66, '닫기', close, { w: 200, h: 52, size: 20, align: 'center' }));
-  shade.on('pointerdown', close);
+  const week = own && isWeekMap(map.id, new Date());
+  openWindow(scene, {
+    title: map.name,
+    depth: 1000,
+    foot: act ? [act] : undefined,
+    build: (put, w) => {
+      const view = mapPicture(scene, map, 3, 3, w - 6);
+      put(view.items);
+      let y = view.h + 24;
+      let x = 4;
+      for (const [color, label] of [[0xffffff, '갈림길'], [0xe0432f, '수문장'], [0x7ff0e4, '관문이 잇는 길']] as [number, string][]) {
+        const t = text(scene, x + 24, y, label, 17, COLOR.muted).setOrigin(0, 0.5);
+        put([scene.add.circle(x + 9, y, 8, color), t]);
+        x += 52 + t.width;
+      }
+      y += 26;
+      const bw = (w - 36) / 4;
+      const boxes: [string, string][] = [['가장 짧은 길', `${st.shortest}칸`], ['갈림길', `${st.forks}곳`], ['관문', `${st.gates}개`], ['도착 칸', `${st.goals}개`]];
+      boxes.forEach(([label, value], i) => put(statBox(scene, i * (bw + 12), y, bw, 88, label, value)));
+      y += 106;
+      const keepers = map.keepers.map((k) => keeper(k.keeper).name);
+      const lines = [
+        `칸은 모두 ${st.tiles}개예요`,
+        keepers.length ? `지키는 수문장: ${keepers.join(', ')}` : '수문장이 없는 맵이에요',
+        ...(own ? [`${week ? '이번 주의 맵 · ' : ''}${own.base.name}에서 ${Object.keys(own.edits).length}칸 바뀌었어요`] : []),
+        own && !week ? '내 맵 판은 등유·전적·칭호에 들어가지 않아요' : `기본 등유 ${map.baseGp}`,
+        ...(mine ? [mine] : []),
+      ];
+      for (const line of lines) {
+        put(fitText(text(scene, 4, y + 14, line, 19, COLOR.ink).setOrigin(0, 0.5), w - 8));
+        y += 32;
+      }
+      return y;
+    },
+  });
 }

@@ -1,6 +1,7 @@
 import type { GameObjects, Scene } from 'phaser';
 import { chessman, type FormationSlot, type UnitConfig } from '../rules';
 import { COLOR, button, personalName, text } from './theme';
+import { panel } from './panel';
 
 /** 편성 창들(주고받기·받은 편성·저장 칸)이 함께 쓰는 것 */
 export const LEFT = 40;
@@ -26,7 +27,7 @@ export function frame(scene: Scene, h: number, title: string, onClose: () => voi
   const { width: W, height: H } = scene.scale;
   const top = Math.max(16, (H - h) / 2);
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(DEPTH);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, top + h / 2, W - 32, h)]).setDepth(DEPTH);
   const close = () => {
     c.destroy();
     onClose();

@@ -3,6 +3,7 @@ import { legalActions, playerDistance, replayStateAt, type ReplayRecord, type Re
 import { choiceText } from './advice';
 import { reviewed, runReview, type ReviewResult } from './reviewRun';
 import { COLOR, button, fitText, playerColor, text } from './theme';
+import { panel } from './panel';
 
 const LEFT = 40;
 const CARD = 166;
@@ -33,7 +34,7 @@ export function reviewPanel(scene: Scene, r: ReplayRecord, o: { seat: number | n
     body.destroy();
     body = scene.add.container(0, 0);
     c.add(body);
-    body.add(scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    body.add(panel(scene, W / 2, top + h / 2, W - 32, h));
     body.add(text(scene, LEFT, top + 38, '되짚기', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     body.add(button(scene, W - 136, top + 12, '닫기', close, { w: 100, h: 48, size: 19, align: 'center', color: COLOR.subtle }));
     body.add(fitText(text(scene, LEFT, top + 86, '다른 수를 뒀다면 1위를 했을 확률과 견줘, 이 판에서 가장 아쉬웠던 수를 찾아요', 18, COLOR.ink).setOrigin(0, 0.5), inner));

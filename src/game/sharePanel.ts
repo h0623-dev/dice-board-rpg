@@ -6,6 +6,7 @@ import { chessmanFace, chessmanPortrait, coverImage } from './portrait';
 import type { ResultCard } from './resultView';
 import { seatBadge } from './seatMark';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 그림 크기 (그리는 자리). 보내는 파일은 1.5배인 1080×1350 — 메신저·사회관계망에서 잘리지 않는 4:5 */
 const CW = 720;
@@ -160,7 +161,7 @@ export function sharePanel(scene: Scene, o: SharePanelOptions): GameObjects.Cont
   const [vw, vh] = [CW * view, CH * view];
   const h = vh + 250 + extra;
   const top = (H - h) / 2;
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth ?? 700);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 24, h)]).setDepth(o.depth ?? 700);
   const close = () => c.destroy();
   shade.on('pointerdown', close);
   c.add(text(scene, 36, top + 38, '결과 자랑하기', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));

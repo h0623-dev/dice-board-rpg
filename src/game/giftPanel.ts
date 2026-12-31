@@ -8,6 +8,7 @@ import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
 import { textInput } from './textInput';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 카드 선물 [개선: 기획서 15절 「친구에게 카드 선물 주 3회」]. 도감과 불씨 보관소의 카드 상세에서 보내고, 보관소에서 받음 */
 export interface GiftHooks {
@@ -22,7 +23,7 @@ let busy = false;
 function dialog(scene: Scene, h: number): { c: GameObjects.Container; top: number; close: () => void } {
   const { width: W, height: H } = scene.scale;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const box = scene.add.rectangle(W / 2, H / 2, 660, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+  const box = panel(scene, W / 2, H / 2, 660, h);
   const c = scene.add.container(0, 0, [shade, box]).setDepth(400);
   const close = () => c.destroy();
   shade.on('pointerdown', close);

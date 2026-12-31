@@ -3,6 +3,7 @@ import { FormationSearch, SLOT_ORDER, TRIAL_GAMES, chessman, formationKey, mapBy
 import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, personalName, text } from './theme';
 import { GRADE, compareWord, rememberTrial, runSliced, trialOf } from './trialPanel';
+import { panel } from './panel';
 
 /** 한 장면에서 겨루기에 쓰는 시간 (밀리초). 시험보다 판이 많아 조금 더 씀 */
 const SLICE = 24;
@@ -43,7 +44,7 @@ export function searchPanel(scene: Scene, room: RoomSettings, o: { allowed?: Rea
   const left = 40;
   const inner = W - 80;
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const box = scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+  const box = panel(scene, W / 2, top + h / 2, W - 32, h);
   const c = scene.add.container(0, 0, [shade, box]).setDepth(300);
   const close = (found: UnitConfig[] | null = null) => {
     c.destroy();

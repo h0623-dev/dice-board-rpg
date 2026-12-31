@@ -470,17 +470,27 @@ export class BoardView {
     const [bx, by] = [mini.x, mini.y];
     const x = bx + MINI.pad + (MINI.w - MINI.pad * 2 - width * s) / 2;
     const y = by + MINI.pad + (MINI.h - MINI.pad * 2 - height * s) / 2;
-    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setInteractive();
+    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.92).setOrigin(0).setStrokeStyle(3, COLOR.brass).setInteractive();
     const g = this.scene.add.graphics();
-    g.lineStyle(3, 0xe8dcc0, 0.8);
-    for (const t of this.map.tiles) {
-      for (const n of t.next) {
-        const [a, b] = [this.layout.pos[t.id], this.layout.pos[n]];
-        g.lineBetween(x + a.x * s, y + a.y * s, x + b.x * s, y + b.y * s);
+    // 길: 어두운 테 위에 밝은 선, 그 위에 칸마다 제 색의 점
+    for (const [w, color, alpha] of [[6, 0x1a1009, 0.75], [3, 0xfff1cf, 0.95]] as const) {
+      g.lineStyle(w, color, alpha);
+      for (const t of this.map.tiles) {
+        for (const n of t.next) {
+          const [a, b] = [this.layout.pos[t.id], this.layout.pos[n]];
+          g.lineBetween(x + a.x * s, y + a.y * s, x + b.x * s, y + b.y * s);
+        }
       }
     }
+    for (const t of this.map.tiles) {
+      if (t.kind === 'empty' || t.kind === 'deco' || t.kind === 'goal') continue;
+      g.fillStyle(TILE_STYLE[t.kind].color, 1).fillCircle(x + this.layout.pos[t.id].x * s, y + this.layout.pos[t.id].y * s, 2.6);
+    }
     const goal = this.map.tiles.filter((t) => t.kind === 'goal');
-    for (const t of goal) g.fillStyle(COLOR.goldN, 1).fillCircle(x + this.layout.pos[t.id].x * s, y + this.layout.pos[t.id].y * s, 5);
+    for (const t of goal) {
+      const [gx, gy] = [x + this.layout.pos[t.id].x * s, y + this.layout.pos[t.id].y * s];
+      g.fillStyle(0x1a1009, 1).fillCircle(gx, gy, 7).fillStyle(COLOR.goldN, 1).fillCircle(gx, gy, 5);
+    }
     const start = this.layout.pos[this.map.start];
     g.fillStyle(0x5fa8d3, 1).fillCircle(x + start.x * s, y + start.y * s, 4);
     const dots = this.scene.add.graphics();
@@ -497,9 +507,45 @@ export class BoardView {
       align: 'center',
       color: COLOR.subtle,
     });
-    const box = this.scene.add.container(0, 0, [bg, g, ghost, dots, frame, zoomBtn]).setDepth(150);
+    const land = this.miniLand(MINI.w - 6, MINI.h - 6, { x: x - bx - 3, y: y - by - 3, s });
+    const box = this.scene.add.container(0, 0, [bg, ...(land ? [land.setPosition(bx + 3, by + 3)] : []), g, ghost, dots, frame, zoomBtn]).setDepth(150);
     this.mini = { box, dots, ghost, frame, s, x, y, zoomBtn };
     bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - box.y - y) / s));
+  }
+
+  /**
+   * 작은 지도에 까는 맵 그림. 큰 그림을 그대로 줄이면 자글거려서 작은 텍스처로 한 번만 곱게 줄여 둠.
+   * 맵이 상자보다 좁으면 남는 양옆도 같은 그림으로 채움
+   */
+  private miniLand(w: number, h: number, at: { x: number; y: number; s: number }): GameObjects.Image | null {
+    const src = assetId.map(this.map.id);
+    const tex = this.scene.textures;
+    if (!tex.exists(src)) return null;
+    const key = `mini-${this.map.id}`;
+    if (!tex.exists(key)) {
+      const canvas = tex.createCanvas(key, w * 2, h * 2);
+      if (!canvas) return null;
+      const c = canvas.context;
+      const pic = tex.get(src).getSourceImage() as HTMLImageElement;
+      const fit = coverFit(this.layout.width, this.layout.height, pic.width, pic.height);
+      const k = at.s * 2;
+      const draw = (scale: number, dx: number, dy: number) => c.drawImage(pic, dx, dy, pic.width * scale, pic.height * scale);
+      c.imageSmoothingQuality = 'high';
+      const cover = Math.max((w * 2) / pic.width, (h * 2) / pic.height);
+      draw(cover, (w * 2 - pic.width * cover) / 2, (h * 2 - pic.height * cover) / 2);
+      c.fillStyle = 'rgba(20,12,6,0.6)';
+      c.fillRect(0, 0, w * 2, h * 2);
+      c.save();
+      c.beginPath();
+      c.rect(at.x * 2, at.y * 2, this.layout.width * k, this.layout.height * k);
+      c.clip();
+      draw(fit.scale * k, at.x * 2 + fit.x * k, at.y * 2 + fit.y * k);
+      c.restore();
+      c.fillStyle = 'rgba(20,12,6,0.28)';
+      c.fillRect(0, 0, w * 2, h * 2);
+      canvas.refresh();
+    }
+    return this.scene.add.image(0, 0, key).setOrigin(0).setDisplaySize(w, h);
   }
 
   /** 굴리기 자리를 바꾼 뒤 전체 지도와 보기 단추를 반대쪽에 다시 그림 (잔상 점은 setGhost가 다시) */

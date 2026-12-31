@@ -6,6 +6,7 @@ import { chessmanFace, chessmanPortrait, coverImage } from './portrait';
 import { loadSave } from './save';
 import { sendImageButton } from './sharePanel';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, text } from './theme';
+import { panel } from './panel';
 
 /**
  * 돌아보기 [제안 2026-12-30]: 한 달 또는 한 해 동안 둔 판을 책장처럼 다섯 장으로 보여 줌.
@@ -231,7 +232,7 @@ export function lookBackPanel(scene: Scene, o: { period?: string; toast: (msg: s
   const x0 = (W - PW) / 2;
 
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.75).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 20, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth ?? 985);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 20, h)]).setDepth(o.depth ?? 985);
   const close = () => {
     c.destroy();
     o.onClose();

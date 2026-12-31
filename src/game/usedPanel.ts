@@ -4,6 +4,7 @@ import { assetId } from './assets';
 import { seatBadge } from './seatMark';
 import { COLOR, button, fitText, onPress, text } from './theme';
 import { USED_GAP, usedKinds, usedLayout, usedWhen, type UsedCard, type UsedKind } from './usedCards';
+import { panelAt } from './panel';
 
 const LEFT = 36;
 const DETAIL_H = 122;
@@ -23,7 +24,7 @@ export function usedPanel(scene: Scene, list: readonly UsedCard[], people: reado
   };
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive();
   shade.on('pointerdown', close);
-  c.add([shade, scene.add.rectangle(16, top, W - 32, h, 0x24170e).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive()]);
+  c.add([shade, panelAt(scene, 16, top, W - 32, h)]);
   c.add(text(scene, LEFT, top + 32, '쓴 카드', 27, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
   c.add(text(scene, LEFT, top + 64, '최근에 쓴 것부터 · 붉은 테두리는 전투에서 낸 카드', 17, COLOR.muted).setOrigin(0, 0.5));
 
@@ -69,7 +70,7 @@ export function usedPanel(scene: Scene, list: readonly UsedCard[], people: reado
 }
 
 /** 카드 그림의 가운데를 네모로 잘라 (그림이 없으면 이름 두 글자) */
-function cardFace(scene: Scene, id: ItemId, x: number, y: number, size: number): GameObjects.GameObject[] {
+export function cardFace(scene: Scene, id: ItemId, x: number, y: number, size: number): GameObjects.GameObject[] {
   const edge = item(id).timing === 'turn' ? COLOR.brass : 0xd05a4a;
   const out: GameObjects.GameObject[] = [scene.add.rectangle(x, y, size, size, COLOR.panel).setOrigin(0)];
   const key = assetId.item(id);

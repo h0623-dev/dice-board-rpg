@@ -3,6 +3,7 @@ import { BONDS, INTROS, bondsOf, chessman, josa, readBond, type Bond } from '../
 import { chessmanFace, chessmanPortrait } from './portrait';
 import { loadSave, storeSave } from './save';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, personalName, text } from './theme';
+import { panel } from './panel';
 
 const LEFT = 32;
 const COLS = 2;
@@ -40,7 +41,7 @@ export function bondPanel(scene: Scene, onClose: () => void, who?: string): Game
     c.add(page);
     const top = Math.max(12, (H - h) / 2);
     const put = <T extends GameObjects.GameObject>(o: T): T => (page.add(o), o);
-    put(scene.add.rectangle(W / 2, top + h / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    put(panel(scene, W / 2, top + h / 2, W - 24, h));
     put(fitText(text(scene, LEFT, top + 40, title, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), inner - 116));
     put(button(scene, W - 132, top + 14, '닫기', close, { w: 100, h: 50, size: 19, align: 'center', color: COLOR.subtle }));
     return { top, put };

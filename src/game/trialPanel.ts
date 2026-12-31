@@ -3,6 +3,7 @@ import { FormationTrial, TRIAL_GAMES, TRIAL_PLAYERS, mapById, roomRule, trialGra
 import { stayAwake } from './calm';
 import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 /** 한 장면에서 시험에 쓰는 시간 (밀리초). 나머지는 화면 그리기에 남겨 멈춘 것처럼 보이지 않게. 화면이 느린 기기는 조금 더 */
 const slice = (delta: number) => Math.min(30, Math.max(9, delta * 0.6));
@@ -79,7 +80,7 @@ export function trialPanel(scene: Scene, units: readonly UnitConfig[], room: Roo
   const inner = W - 80;
 
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const box = scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+  const box = panel(scene, W / 2, top + h / 2, W - 32, h);
   const c = scene.add.container(0, 0, [shade, box]).setDepth(300);
   const close = () => {
     c.destroy();

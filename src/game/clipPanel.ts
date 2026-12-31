@@ -5,6 +5,7 @@ import { music } from './music';
 import { sfx } from './sfx';
 import { sendFileButton } from './sharePanel';
 import { COLOR, button, fitText, text } from './theme';
+import { panel } from './panel';
 
 export interface ClipControl {
   readonly on: boolean;
@@ -111,7 +112,7 @@ function clipPanel(scene: Scene, clip: Clip, o: { layout: Pick<PortraitLayout, '
   const top = (H - h) / 2;
   const url = URL.createObjectURL(clip.blob);
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.72).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, H / 2, W - 24, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(o.depth);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, H / 2, W - 24, h)]).setDepth(o.depth);
   c.once('destroy', () => URL.revokeObjectURL(url));
   const by = top + 72 + vh + 18;
   const note = text(scene, W / 2, by + 122, '', 17, COLOR.muted).setOrigin(0.5);

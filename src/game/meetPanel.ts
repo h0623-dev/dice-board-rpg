@@ -3,6 +3,7 @@ import { MEET_MAX, meetSlots } from '../net/meet';
 import type { MeetView } from '../net/protocol';
 import { isNow, mainMeet, meetName } from './meet';
 import { COLOR, button, fitText, text } from './theme';
+import { panelAt } from './panel';
 
 const COLS = 4;
 const CELL_H = 62;
@@ -27,7 +28,7 @@ export function meetPanel(scene: Scene, o: MeetPanelOptions): GameObjects.Contai
   const top = Math.round((H - boxH) / 2);
   const c = scene.add.container(0, 0).setDepth(100);
   c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.66).setOrigin(0).setInteractive().on('pointerdown', o.close));
-  c.add(scene.add.rectangle(14, top, W - 28, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+  c.add(panelAt(scene, 14, top, W - 28, boxH));
   c.add(text(scene, 34, top + 36, '모임 시간', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
   c.add(button(scene, W - 136, top + 12, '닫기', o.close, { w: 104, h: 48, size: 19, align: 'center', color: COLOR.subtle }));
   c.add(fitText(text(scene, 34, top + 82, `올 수 있는 시간을 눌러 두세요. 모두에게 보여요 (${MEET_MAX}개까지)`, 18, COLOR.ink).setOrigin(0, 0.5), W - 68));

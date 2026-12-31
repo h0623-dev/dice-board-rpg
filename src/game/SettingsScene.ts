@@ -28,6 +28,7 @@ import { loadNight, storeNight } from './night';
 import { loadGhostOn, storeGhostOn } from './ghost';
 import { calm, readCalm, saverOn, setCalm, setSaver } from './calm';
 import { loadThumbLeft, storeThumbLeft } from './thumb';
+import { panel } from './panel';
 
 const TOP = 104;
 
@@ -378,7 +379,7 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-    const box = this.add.rectangle(W / 2, H / 2, 640, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const box = panel(this, W / 2, H / 2, 640, h);
     const c = this.add.container(0, 0, [shade, box]).setDepth(60);
     const close = () => c.destroy();
     shade.on('pointerdown', close);
@@ -477,7 +478,7 @@ export class SettingsScene extends Scene {
     const W = this.scale.width;
     const H = this.scale.height;
     const shade = this.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-    const box = this.add.rectangle(W / 2, H / 2, 600, 270, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive();
+    const box = panel(this, W / 2, H / 2, 600, 270);
     const msg = text(this, W / 2, H / 2 - 70, '연대기·등유·가진 카드·다시보기·편성·친구 목록까지\n이 기기의 기록을 모두 지울까요?\n되돌릴 수 없어요.', 20, COLOR.ink, { fontStyle: 'bold', align: 'center', lineSpacing: 6 }).setOrigin(0.5);
     const c = this.add.container(0, 0, [shade, box, msg]).setDepth(60);
     c.add(

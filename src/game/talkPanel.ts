@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { loadMutes, toggleMute } from './mutes';
 import { COMPLAINT_REASONS } from '../net/complaint';
 import { COLOR, button, fitText, text } from './theme';
+import { panelAt } from './panel';
 
 /** 눌러서 바로 보내는 말 [제안]. 앞의 넷은 채팅 창에도 있음 */
 export const QUICK_WORDS = ['잘 부탁해요', '좋은 수!', '아깝다', '수고했어요', '고마워요', '미안해요', '잠깐만요', '한 판 더 해요'] as const;
@@ -19,7 +20,7 @@ export function talkMenu(scene: Scene, x: number, y: number, on: { say: (v: stri
   shade.on('pointerdown', () => c.destroy());
   const w = bw * 2 + gap * 3;
   const h = (rows + 1) * (bh + gap) + gap * 2 + 6;
-  c.add([shade, scene.add.rectangle(x, y, w, h, 0x24170e, 0.98).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive()]);
+  c.add([shade, panelAt(scene, x, y, w, h, { alpha: 0.98 })]);
   const at = (i: number, row: number) => [x + gap + i * (bw + gap), y + gap + row * (bh + gap)] as const;
   QUICK_WORDS.forEach((q, i) => {
     const [bx, by] = at(i % 2, Math.floor(i / 2));
@@ -58,7 +59,7 @@ export function mutePanel(scene: Scene, people: readonly string[], on: { change:
     const h = 190 + COMPLAINT_REASONS.length * 66;
     const top = (H - h) / 2;
     c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive());
-    c.add(scene.add.rectangle(40, top, W - 80, h, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(scene, 40, top, W - 80, h));
     c.add(fitText(text(scene, W / 2, top + 42, `${name} 님을 왜 신고하나요?`, 26, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5), W - 140));
     c.add(text(scene, W / 2, top + 78, '최근에 한 말이 함께 전해지고, 상대는 누가 신고했는지 몰라요', 17, COLOR.muted).setOrigin(0.5));
     COMPLAINT_REASONS.forEach((r, i) => c.add(button(scene, 70, top + 102 + i * 66, r, () => {
@@ -75,7 +76,7 @@ export function mutePanel(scene: Scene, people: readonly string[], on: { change:
     if (asking) return reasons(asking);
     const muted = loadMutes();
     c.add(scene.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', close));
-    c.add(scene.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(scene, 20, y0, W - 40, boxH));
     c.add(text(scene, 40, y0 + 34, '말 가리기 · 신고', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(button(scene, W - 132, y0 + 10, '닫기', close, { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
     if (!people.length) c.add(text(scene, 40, y0 + 102, '여기에는 다른 사람이 없어요', 19, COLOR.muted).setOrigin(0, 0.5));

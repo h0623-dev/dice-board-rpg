@@ -10,6 +10,7 @@ import { myTeam } from './myTeam';
 import { chessmanFace } from './portrait';
 import { loadReplays, loadSave, storeSave } from './save';
 import { ATTR_COLORS, COLOR, button, fitText, text } from './theme';
+import { panelAt } from './panel';
 
 const LEFT = 36;
 /** 막대 색: 말투·기사단 색과 같은 갈래 */
@@ -58,7 +59,7 @@ export function stylePanel(scene: Scene, onClose: () => void): GameObjects.Conta
     c.add(page);
     const top = Math.max(12, (H - h) / 2);
     const put = <T extends GameObjects.GameObject>(o: T): T => (page.add(o), o);
-    put(scene.add.rectangle(W / 2, top + h / 2, W - 24, h, 0x1d1830).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    put(panelAt(scene, 12, top, W - 24, h));
     put(text(scene, LEFT, top + 40, '내 버릇', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     put(button(scene, W - 136, top + 14, '닫기', close, { w: 100, h: 50, size: 19, align: 'center', color: COLOR.subtle }));
     return { top, put };

@@ -12,18 +12,24 @@ export interface BattleGround {
 
 const GLOW = 'fx-battle-glow';
 const VEIL = 'fx-battle-veil';
+const THIN_VEIL = 'fx-battle-thin-veil';
 const EMBER = 'fx-battle-ember';
 
 /** 부드러운 빛·그늘 그림을 한 번만 만들어 둠 (그림 파일 없음) */
 function ensure(scene: Scene): void {
   softCircle(scene, GLOW, 256, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');
   softCircle(scene, EMBER, 16, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)');
-  if (scene.textures.exists(VEIL)) return;
-  const t = scene.textures.createCanvas(VEIL, 8, 256);
+  // 위아래는 어둡고 인물이 서는 가운데는 밝게. 싸움터 풍경 그림은 스스로 가운데가 밝으므로 얇게만 덮음
+  shadeStrip(scene, VEIL, [[0, 0.86], [0.2, 0.5], [0.42, 0.16], [0.56, 0.3], [0.7, 0.74], [1, 0.94]]);
+  shadeStrip(scene, THIN_VEIL, [[0, 0.4], [0.16, 0.16], [0.36, 0], [0.54, 0.06], [0.68, 0.44], [1, 0.84]]);
+}
+
+function shadeStrip(scene: Scene, key: string, stops: readonly (readonly [number, number])[]): void {
+  if (scene.textures.exists(key)) return;
+  const t = scene.textures.createCanvas(key, 8, 256);
   if (!t) return;
-  // 위아래는 어둡고 인물이 서는 가운데는 밝게
   const g = t.context.createLinearGradient(0, 0, 0, 256);
-  for (const [at, a] of [[0, 0.86], [0.2, 0.5], [0.42, 0.16], [0.56, 0.3], [0.7, 0.74], [1, 0.94]] as const) g.addColorStop(at, `rgba(14,7,18,${a})`);
+  for (const [at, a] of stops) g.addColorStop(at, `rgba(14,7,18,${a})`);
   t.context.fillStyle = g;
   t.context.fillRect(0, 0, 8, 256);
   t.refresh();
@@ -44,12 +50,13 @@ export function battleBackdrop(scene: Scene, w: number, top: number, h: number, 
   ensure(scene);
   const out: GameObjects.GameObject[] = [scene.add.rectangle(0, top, w, h, 0x1a1020).setOrigin(0)];
   const cy = top + h * 0.42;
-  if (view && scene.textures.exists(view)) {
+  const painted = view !== undefined && scene.textures.exists(view);
+  if (painted) {
     // 싸움터 풍경 그림: 화면을 채우고 아주 천천히 다가옴
     const img = scene.add.image(w / 2, top + h / 2, view);
     const s = Math.max(w / img.width, h / img.height) * 1.03;
     const trim = () => img.setCrop(0, (top - (img.y - (img.height * img.scaleY) / 2)) / img.scaleY, img.width, h / img.scaleY);
-    img.setScale(s).setTint(0xe2dae8);
+    img.setScale(s);
     trim();
     out.push(img);
     if (!calm()) scene.tweens.add({ targets: img, scale: s * 1.06, duration: 9000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1, onUpdate: trim });
@@ -70,9 +77,9 @@ export function battleBackdrop(scene: Scene, w: number, top: number, h: number, 
   colors.forEach((c, i) => {
     const x = i === 0 ? 0 : w;
     const side = mix(c, 0xffffff, 0.12);
-    out.push(glow(scene, x, cy, w * 1.25, h * 0.85, side, 0.5), glow(scene, x, cy + h * 0.12, w * 0.9, h * 0.35, side, 0.35));
+    out.push(glow(scene, x, cy, w * 1.25, h * 0.85, side, painted ? 0.26 : 0.5), glow(scene, x, cy + h * 0.12, w * 0.9, h * 0.35, side, painted ? 0.26 : 0.35));
   });
-  out.push(scene.add.image(w / 2, top + h / 2, VEIL).setDisplaySize(w, h));
+  out.push(scene.add.image(w / 2, top + h / 2, painted ? THIN_VEIL : VEIL).setDisplaySize(w, h));
   // 인물 발밑에 고인 빛
   out.push(glow(scene, w / 2, top + h * 0.56, w * 1.15, h * 0.2, 0xffd9a0, 0.22));
   if (!calm()) out.push(embers(scene, 0, w, top + h * 0.55, top + h));

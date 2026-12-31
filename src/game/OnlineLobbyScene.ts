@@ -21,6 +21,7 @@ import { mutePanel } from './talkPanel';
 import { Scroller } from './scroller';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
+import { panelAt } from './panel';
 
 const MEET_TOP = 76;
 const LIST_TOP = 194;
@@ -454,7 +455,7 @@ const lines = s.chat.filter((l) => heard(l, s.name, muted)).slice(-CHAT_LINES);
     c.add(this.add.rectangle(0, 0, W, H, 0x000000, 0.6).setOrigin(0).setInteractive().on('pointerdown', () => this.closeDialog()));
     const boxH = Math.min(H - 80, 130 + Math.max(1, rows.length) * 62);
     const y0 = (H - boxH) / 2;
-    c.add(this.add.rectangle(20, y0, W - 40, boxH, COLOR.panelDark).setOrigin(0).setStrokeStyle(3, COLOR.goldN).setInteractive());
+    c.add(panelAt(this, 20, y0, W - 40, boxH));
     c.add(text(this, 40, y0 + 34, `접속자 ${s.users.length}명 · 친구 ${friends.length}명`, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
     c.add(button(this, W - 132, y0 + 10, '닫기', () => this.closeDialog(), { w: 96, h: 48, size: 18, align: 'center', color: COLOR.subtle }));
     c.add(button(this, W - 272, y0 + 10, '말 가리기', () => this.muteDialog(), { w: 132, h: 48, size: 18, align: 'center', color: COLOR.subtle }));

@@ -3,6 +3,7 @@ import { SIDE_NAMES, gameResult, practiceSeat, replayRanks, replayStateAt, type 
 import { chessmanFace } from './portrait';
 import { seatStrip } from './seatMark';
 import { COLOR, button, fitText, onPress, playerColor, playerSeat, text } from './theme';
+import { panel } from './panel';
 
 const ROW = 88;
 const LEFT = 40;
@@ -25,7 +26,7 @@ export function practicePanel(scene: Scene, r: ReplayRecord, at: number, myName:
   const isMine = r.players[mine]?.name === myName;
 
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, scene.add.rectangle(W / 2, top + h / 2, W - 32, h, 0x24170e).setStrokeStyle(3, COLOR.goldN).setInteractive()]).setDepth(985);
+  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, top + h / 2, W - 32, h)]).setDepth(985);
   const close = () => {
     c.destroy();
     onClose();
