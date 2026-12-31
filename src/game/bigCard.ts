@@ -41,32 +41,39 @@ export function bigCard(scene: Scene, id: string, x: number, y: number, w: numbe
   const base = scene.add.graphics();
   base.fillStyle(0x000000, 0.4).fillRoundedRect(l + 3 * k, t + 8 * k, w, h, r);
   base.fillStyle(mix(dark, 0x000000, 0.72), 1).fillRoundedRect(l, t, w, h, r);
-  base.fillStyle(dark, 1).fillRoundedRect(l + 2, t + 2, w - 4, h - 4, r - 1);
-  base.fillStyle(light, 1).fillRoundedRect(l + 2, t + 2, w - 4, h * 0.34, { tl: r - 1, tr: r - 1, bl: 0, br: 0 });
+  // 테두리: 위에서 아래로 어두워지는 띠를 겹쳐 금속처럼
+  const tone = (p: number) => (o.dim ? mix(mix(light, dark, p), 0x1a1414, 0.45) : mix(light, dark, p));
+  base.fillStyle(tone(0), 1).fillRoundedRect(l + 2, t + 2, w - 4, h - 4, r - 1);
+  const [steps, span] = [16, h - r * 2 - 4];
+  for (let i = 1; i < steps; i++) base.fillStyle(tone(i / steps), 1).fillRect(l + 2, t + 2 + r + (span * (i - 1)) / (steps - 1), w - 4, span / (steps - 1) + 1);
+  base.fillStyle(tone(1), 1).fillRoundedRect(l + 2, t + h - 2 - r * 2, w - 4, r * 2, { tl: 0, tr: 0, bl: r - 1, br: r - 1 });
   base.fillStyle(ATTR_COLORS[def.attribute], 1).fillRect(l + edge, t + edge, w - edge * 2, h - edge * 2);
   out.push(base);
   const card = assetId.card(id);
   const [iw, ih] = [w - edge * 2, h - edge * 2];
-  if (scene.textures.exists(card)) out.push(coverImage(scene, card, l + edge, t + edge, iw, ih, 0).setTint(o.dim ? 0x4a4652 : 0xffffff));
+  if (scene.textures.exists(card)) out.push(coverImage(scene, card, l + edge, t + edge, iw, ih, 0).setTint(o.dim ? 0x86818e : 0xffffff));
   // 아래 글 자리
   const shade = scene.add.graphics();
-  const foot = o.stats === false ? 0.3 : 0.42;
+  const foot = o.stats === false ? 0.3 : 0.46;
   const ink = mix(ATTR_COLORS[def.attribute], 0x0c0608, 0.86);
   shade.fillGradientStyle(ink, ink, ink, ink, 0, 0, 0.97, 0.97).fillRect(l + edge, t + h * (1 - foot), iw, h * foot - edge);
   shade.lineStyle(Math.max(1.5, 2 * k), light, 0.9).strokeRect(l + edge, t + edge, iw, ih);
   out.push(shade);
   const name = personalName(def.name);
   const epithet = def.name === name ? '' : def.name.slice(0, -name.length).trim();
-  const ny = o.stats === false ? h / 2 - edge - 24 * k : h / 2 - edge - 76 * k;
-  if (epithet) out.push(fitText(text(scene, 0, ny - 29 * k, epithet, Math.max(13, Math.round(17 * k)), '#e8d6b0', { fontStyle: 'bold', stroke: '#160a08', strokeThickness: 3 }).setOrigin(0.5), iw - 12 * k, 11));
-  out.push(fitText(text(scene, 0, ny, name, Math.max(17, Math.round(33 * k)), o.dim ? '#b9b2a8' : '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: Math.max(3, 6 * k) }).setOrigin(0.5), iw - 12 * k, 12));
+  // 작은 카드에서도 글자가 17보다 작아지지 않게 자리를 px로 잡음
+  const [nameSize, epSize, labSize, valSize] = [Math.max(25, Math.round(33 * k)), Math.max(17, Math.round(17 * k)), Math.max(17, Math.round(15 * k)), Math.max(23, Math.round(27 * k))];
+  const vy = h / 2 - edge - valSize * 0.62;
+  const ly = vy - valSize * 0.5 - labSize * 0.52;
+  const ny = o.stats === false ? h / 2 - edge - 24 * k : ly - labSize * 0.6 - nameSize * 0.58;
+  if (epithet) out.push(fitText(text(scene, 0, ny - nameSize * 0.52 - epSize * 0.55, epithet, epSize, '#f0dfba', { fontStyle: 'bold', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0.5), iw - 8 * k, 13));
+  out.push(fitText(text(scene, 0, ny, name, nameSize, o.dim ? '#d5cec4' : '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: Math.max(4, 6 * k) }).setOrigin(0.5), iw - 8 * k, 16));
   if (o.stats !== false) {
     const cell = iw / 4;
-    const sy = h / 2 - edge - 28 * k;
     ([['이동', def.move], ['공격', def.attack], ['방어', def.defense], ['지력', def.intellect]] as const).forEach(([label, v], i) => {
       const cx = l + edge + cell * (i + 0.5);
-      out.push(text(scene, cx, sy - 12 * k, label, Math.max(12, Math.round(14 * k)), '#d8c49c', { fontStyle: 'bold' }).setOrigin(0.5));
-      out.push(text(scene, cx, sy + 11 * k, `${v}`, Math.max(17, Math.round(27 * k)), v >= 4 ? '#ffd257' : '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0.5));
+      out.push(text(scene, cx, ly, label, labSize, '#d8c49c', { fontStyle: 'bold' }).setOrigin(0.5));
+      out.push(text(scene, cx, vy, `${v}`, valSize, v >= 4 ? '#ffd257' : '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0.5));
     });
   }
   // 왼쪽 위 속성 보석 · 오른쪽 위 소환수치
@@ -77,7 +84,7 @@ export function bigCard(scene: Scene, id: string, x: number, y: number, w: numbe
   out.push(gem);
   const icon = def.attribute === 'none' ? null : `tile-icon-attr-${def.attribute}`;
   if (icon && scene.textures.exists(icon)) out.push(scene.add.image(gx, gy, icon).setDisplaySize(gr * 1.75, gr * 1.75));
-  const cost = text(scene, w / 2 - 14 * k, t + 28 * k, `${costOf(def)}`, Math.max(14, Math.round(21 * k)), '#fff3cf', { fontStyle: '900', stroke: '#160a08', strokeThickness: Math.max(3, 5 * k) }).setOrigin(1, 0.5);
+  const cost = text(scene, w / 2 - 14 * k, t + 28 * k, `${costOf(def)}`, Math.max(19, Math.round(21 * k)), '#fff3cf', { fontStyle: '900', stroke: '#160a08', strokeThickness: Math.max(3, 5 * k) }).setOrigin(1, 0.5);
   out.push(cost);
   return scene.add.container(x, y, out).setSize(w, h);
 }
@@ -115,7 +122,7 @@ export function cardGet(scene: Scene, o: CardGet, done: () => void): GameObjects
   const color = hero ? FRAME[def.tier][0] : ATTR_COLORS[def.attribute];
   const w = Math.min(440, W * 0.62);
   const cy = H * 0.46;
-  const shade = scene.add.rectangle(0, 0, W, H, 0x0a0508, 0.97).setOrigin(0).setInteractive();
+  const shade = scene.add.rectangle(0, 0, W, H, 0x0a0508, 0.95).setOrigin(0).setInteractive();
   const c = scene.add.container(0, 0, [shade]).setDepth(960);
   const halo = glow(scene, W / 2, cy, W * 1.7, W * 1.9, color, 0);
   const rays = scene.add.graphics({ x: W / 2, y: cy }).setAlpha(0);

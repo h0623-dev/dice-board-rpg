@@ -50,7 +50,18 @@ export interface Fighter {
  */
 export type AttackStyle = 'sword' | 'magic' | 'smash' | 'rush' | 'jab' | 'claw' | 'shot';
 /** 공격 모양마다 맞는 소리 */
-const HIT_KINDS: Record<AttackStyle, HitKind> = { sword: 'blade', claw: 'blade', magic: 'magic', smash: 'heavy', rush: 'heavy', jab: 'pierce', shot: 'pierce' };
+export const HIT_KINDS: Record<AttackStyle, HitKind> = { sword: 'blade', claw: 'blade', magic: 'magic', smash: 'heavy', rush: 'heavy', jab: 'pierce', shot: 'pierce' };
+
+/** 체스맨의 휘두르는 동작: 마물은 할퀴기, 기본형(무 속성)은 찌르기, 나머지는 속성마다 (BattleStage AttackStyle) */
+/** 총·활을 든 캐릭터는 달려들지 않고 제자리에서 쏨 */
+const SHOOTERS = new Set(['vivian', 'trainee-scout', 'trainee-archer']);
+
+export function attackStyleOf(id: string): AttackStyle {
+  const def = chessman(id);
+  if (SHOOTERS.has(def.id)) return 'shot';
+  if (def.tier === 'monster') return 'claw';
+  return ({ sword: 'sword', cup: 'magic', wand: 'smash', disk: 'rush', none: 'jab' } as const)[def.attribute];
+}
 
 const SIDE_X = 178;
 const PLATFORM_R = 152;

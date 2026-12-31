@@ -116,7 +116,6 @@ import {
   tilePlace,
   unitsAt,
   type Action,
-  type ChessmanDef,
   SIDE_NAMES,
   type GameConfig,
   type GameEvent,
@@ -139,7 +138,7 @@ import { ASSET_URLS, assetId } from './assets';
 import { battleArtOf, fetchBattleArt } from './battleArt';
 import { PaceMeter, storePace } from './pace';
 import { abilityText } from './chessmanInfo';
-import { BATTLE_BOOST, BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
+import { BATTLE_BOOST, BattleStage, attackStyleOf, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
 import { Dock, type DockMode, type MenuButton, type MenuGroup } from './field/Dock';
@@ -2778,7 +2777,7 @@ export class FieldScene extends Scene {
       attrColor: ATTR_COLORS[def.attribute],
       human: this.humans.has(u.owner),
       shade: u.owner === this.board.shade,
-      style: attackStyle(def),
+      style: attackStyleOf(def.id),
       dice: this.diceOf(u.owner),
     };
   }
@@ -3488,14 +3487,4 @@ function groupBy<T>(list: T[], key: (x: T) => string): Map<string, T[]> {
   const m = new Map<string, T[]>();
   for (const x of list) m.set(key(x), [...(m.get(key(x)) ?? []), x]);
   return m;
-}
-
-/** 체스맨의 휘두르는 동작: 마물은 할퀴기, 기본형(무 속성)은 찌르기, 나머지는 속성마다 (BattleStage AttackStyle) */
-/** 총·활을 든 캐릭터는 달려들지 않고 제자리에서 쏨 */
-const SHOOTERS = new Set(['vivian', 'trainee-scout', 'trainee-archer']);
-
-function attackStyle(def: ChessmanDef): AttackStyle {
-  if (SHOOTERS.has(def.id)) return 'shot';
-  if (def.tier === 'monster') return 'claw';
-  return ({ sword: 'sword', cup: 'magic', wand: 'smash', disk: 'rush', none: 'jab' } as const)[def.attribute];
 }
