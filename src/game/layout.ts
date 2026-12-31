@@ -267,7 +267,10 @@ export function resultSpots(H: number, players: number, series: boolean): Result
   const last = series ? note - 74 : note - 26;
   const rows = last - players * rowH;
   const bye = rows - 34;
-  return { head: TOP_H + 70, sub: TOP_H + 134, stage: TOP_H + 184, floor: bye - 82, bye, rows, rowH, series: note - 44, note, note2, main, minor };
+  const floor = bye - 82;
+  // 시상대 자리는 잠깐 뜨는 알림 줄(「다음 칭호」 등) 아래부터. 줄이 아주 많은 판만 인물 키를 지키려고 조금 올라감
+  const stage = Math.min(TOP_H + 226, floor - 304);
+  return { head: TOP_H + 70, sub: TOP_H + 134, stage, floor, bye, rows, rowH, series: note - 44, note, note2, main, minor };
 }
 
 /** 대기방 자리 [제안 2026-12-31]: 맵 그림 → 내 기사단 → 다른 자리(두 줄로) → 룰 칸 여섯 → 전투 시작 */

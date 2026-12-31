@@ -83,10 +83,13 @@ export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: st
   out.push(glow(scene, cx, mid, 760, (at.floor - at.stage) * 1.5, look.light, 0.42));
 
   // 시상대: 2·3위부터 그리고 1위를 맨 앞에
-  const tall = Math.min(520, at.floor - at.stage - STEPS[0].pillar + 34);
+  const room1 = at.floor - at.stage - STEPS[0].pillar + 34;
+  const tall = Math.min(520, room1);
+  // 작은 휴대폰에서는 위쪽 글을 가리지 않게 낮게 뜀
+  const leap = Math.min(58, 26 + room1 - tall);
   // 둘만 서면 (두 명 판, 2:2 팀전) 둘이 함께 가운데에 오게 오른쪽으로 조금 옮김
   const shift = winners.length === 2 ? 96 : 0;
-  [...winners.slice(0, STEPS.length).entries()].reverse().forEach(([i, w]) => out.push(pedestal(scene, w, STEPS[i], cx + shift, at.floor, tall, i, tone !== 'timeout')));
+  [...winners.slice(0, STEPS.length).entries()].reverse().forEach(([i, w]) => out.push(pedestal(scene, w, STEPS[i], cx + shift, at.floor, tall, i, tone !== 'timeout', leap)));
 
   const title = fitText(scene.add.existing(text(scene, cx, at.head, head, 92, '#ffffff', { fontStyle: '900', stroke: look.edge, strokeThickness: 14 }).setOrigin(0.5)), W - 40);
   const g = title.context.createLinearGradient(0, 0, 0, title.height / 2);
@@ -113,7 +116,7 @@ export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: st
 }
 
 /** 육각 기둥 하나와 그 위에 선 사람. cheer면 1위가 뛰어오르고, 아무도 도착하지 못했으면 그냥 서 있음 */
-function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: number, floor: number, tall: number, order: number, cheer: boolean): GameObjects.Container {
+function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: number, floor: number, tall: number, order: number, cheer: boolean, leap: number): GameObjects.Container {
   const { r, pillar } = step;
   const c = scene.add.container(cx + step.x, floor);
   const g = scene.add.graphics();
@@ -166,7 +169,7 @@ function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: num
         onComplete: () => {
           if (!img.active) return;
           wear(scene.textures.exists(jump) ? jump : img.texture.key);
-          scene.tweens.add({ targets: img, y: y - 58, duration: 300, ease: 'Cubic.easeOut', yoyo: true, hold: 110, onComplete: land });
+          scene.tweens.add({ targets: img, y: y - leap, duration: 300, ease: 'Cubic.easeOut', yoyo: true, hold: 110, onComplete: land });
         },
       });
     };

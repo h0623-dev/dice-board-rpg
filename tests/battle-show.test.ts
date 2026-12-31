@@ -107,6 +107,8 @@ describe('결과 화면 자리', () => {
           expect(at.main + RESULT_MAIN_H).toBeLessThan(at.minor);
           expect(at.minor + RESULT_MINOR_H).toBeLessThan(H);
           expect(at.floor - at.stage).toBeGreaterThan(300);
+          // 네 명까지는 어느 휴대폰에서든 1위의 머리가 알림 줄에 가리지 않음
+          if (n <= 4 && !series) expect(at.stage).toBeGreaterThanOrEqual(TOP_H + 226);
         }
   });
 });
