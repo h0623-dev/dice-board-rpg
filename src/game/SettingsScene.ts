@@ -121,7 +121,7 @@ export class SettingsScene extends Scene {
       this.draw();
     });
     // 배경 음악 [제안 2026-12-17]: 끔 → 작게 → 보통
-    row('배경 음악', MUSIC_VOLUMES[music.level].name, '처음 화면·판·전투마다 다른 곡 · 누를 때마다 크기가 바뀜', () => (music.nextLevel(), this.draw()));
+    row('배경 음악', MUSIC_VOLUMES[music.level].name, '맵과 전투마다 다른 곡 · 누를 때마다 크기가 바뀜', () => (music.nextLevel(), this.draw()));
     row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
     // 흔들어 굴리기 [제안 2026-12-29]: 처음에는 꺼져 있음
     row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴림 · 단추도 그대로 씀', shake.supported ? () => void this.toggleShake() : null);

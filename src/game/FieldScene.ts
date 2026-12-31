@@ -197,6 +197,7 @@ import { hardMove } from './hardBot';
 import { advice, branchText, choiceText, dangerLevel, dangerLines, peekText, postText, reachText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
+import { fieldSong, type Track } from './songs';
 
 export interface FieldData {
   /** 사람이 조작하는 플레이어 번호. 비우면 봇끼리 */
@@ -850,10 +851,10 @@ export class FieldScene extends Scene {
   }
 
   /**
-   * 배경 음악 고르기 (music.ts가 자주 물어봄): 전투 연출 중이면 격돌, 아니면 행군.
+   * 배경 음악 고르기 (music.ts가 자주 물어봄): 전투 연출 중이면 격돌, 아니면 맵에 어울리는 곡.
    * 판이 끝나면 이 기기 사람(팀전이면 그 편)이 이겼을 때 승리 가락, 졌을 때 아쉬운 가락 (구경 판·몰수는 처음 화면 곡)
    */
-  bgmMood(): 'field' | 'battle' | 'title' | 'victory' | 'defeat' {
+  bgmMood(): Track {
     if (this.overlay?.open) return 'battle';
     if (this.state?.pending.kind === 'over') {
       if (this.humans.size === 0 || this.data0.replay || this.state.forfeit) return 'title';
@@ -863,7 +864,12 @@ export class FieldScene extends Scene {
       const won = this.teamMode() ? [...this.humans].some((h) => this.state.players[h]?.alliance === first.alliance) : this.humans.has(first.player);
       return won ? 'victory' : 'defeat';
     }
-    return 'field';
+    return this.state ? fieldSong(this.state.map.id) : 'title';
+  }
+
+  /** 누군가 도착이 가까우면 판 위 곡에 긴장이 붙음 */
+  bgmHeat(): boolean {
+    return !!this.state && this.state.pending.kind !== 'over' && this.state.players.some((p) => playerDistance(this.state, p.id) <= 9);
   }
 
   /** 팀전인가 (같은 편 번호를 나눠 가진 플레이어가 있음) */
