@@ -34,6 +34,20 @@ export function leather(scene: Scene, x: number, y: number, w: number, h: number
   return scene.add.rectangle(x, y, w, h, COLOR.panel).setOrigin(0);
 }
 
+/** 글이 많은 화면(설정·소식·처리방침)의 바탕: 어두운 가죽. 위에 얹을 머리 줄은 headBar */
+export function pageBack(scene: Scene): void {
+  const { width: W, height: H } = scene.scale;
+  leather(scene, 0, 0, W, H);
+  scene.add.rectangle(0, 0, W, H, 0x0c0604, 0.42).setOrigin(0);
+}
+
+/** 목록이 뒤로 밀려 들어가는 머리 줄: 가죽 + 금줄 + 아래로 옅은 그늘. depth 10 */
+export function headBar(scene: Scene, h: number): void {
+  const W = scene.scale.width;
+  const bar = scene.add.container(0, 0, [leather(scene, 0, 0, W, h), scene.add.rectangle(0, h - 3, W, 3, COLOR.goldN, 0.8).setOrigin(0)]).setDepth(10);
+  bar.add(scene.add.graphics().fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0.45, 0.45, 0, 0).fillRect(0, h, W, 16));
+}
+
 /**
  * 쓸 때 받는 그림 (battleArt.ts). 자리를 먼저 잡아 두고, 그림이 오면 place로 크기를 맞춘 뒤 서서히 나타남.
  * 이미 있으면 바로 보임. 그림이 아예 없는 항목이면 null

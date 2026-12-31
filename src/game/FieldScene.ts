@@ -144,6 +144,7 @@ import { DieView } from './field/Dice';
 import { Dock, type DockMode, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { CasterBox } from './field/CasterBox';
+import { chapterOpening } from './chapterOpen';
 import { chatBubble } from './field/ChatBubble';
 import { loadFriends, toggleFriend } from './friends';
 import { theirCardPanel } from './nameCard';
@@ -180,7 +181,7 @@ import { outlookPanel } from './outlookPanel';
 import { reviewPanel } from './reviewPanel';
 import { countUsed, type UsedCount } from './usedCards';
 import { cardFace, usedPanel } from './usedPanel';
-import { lessonBox, lessonIntro, lessonOutro } from './lesson';
+import { lessonBox, lessonIntro, lessonOutro, tipBox } from './lesson';
 import { pointer } from './pointer';
 import { loadPuzzleItems, pickIndex, puzzleAnswerPanel, startPuzzle } from './puzzles';
 import { chatColor, chatText } from './OnlineLobbyScene';
@@ -641,7 +642,7 @@ export class FieldScene extends Scene {
       storeSave(markChapterSeen(save, state.map.id));
       this.drawTurnPill();
       this.playerBar.render(state, this.humans, this.flagCuts());
-      this.showChapter(() => this.refresh());
+      chapterOpening(this, state.map.id, state.map.name, () => this.refresh());
     } else if (practice?.lesson) {
       this.renderPanel({ ...this.waitingMenu(null), hint: '' });
       this.drawTurnPill();
@@ -666,41 +667,12 @@ export class FieldScene extends Scene {
     }
   }
 
-  /** 장 첫머리: 맵 배경 위에 장 번호·제목·글귀 3줄 [제안: 기획서 2-4절] */
-  private showChapter(done: () => void): void {
-    const ch = CHAPTERS[this.state.map.id];
-    const { x, y, w, h } = this.BOARD;
-    const shade = this.add.rectangle(0, 0, w, h, 0x0c0705, 0.82).setOrigin(0).setInteractive();
-    const parts: GameObjects.GameObject[] = [shade];
-    const cy = h / 2 - 120;
-    parts.push(text(this, w / 2, cy, ch.no === 0 ? '외전' : `제${ch.no}장`, 22, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
-    parts.push(text(this, w / 2, cy + 44, ch.title, 36, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
-    parts.push(fitText(text(this, w / 2, cy + 86, this.state.map.name, 19, COLOR.ink).setOrigin(0.5), w - 60));
-    parts.push(this.add.rectangle(w / 2 - 120, cy + 112, 240, 2, COLOR.brass).setOrigin(0));
-    const lines = ch.lines.map((l, i) => text(this, w / 2, cy + 150 + i * 44, l, 19, COLOR.ink, { align: 'center', wordWrap: { width: w - 64 } }).setOrigin(0.5).setAlpha(0));
-    parts.push(...lines);
-    const c = this.add.container(x, y, parts).setDepth(980).setAlpha(0);
-    this.tweens.add({ targets: c, alpha: 1, duration: 300 });
-    lines.forEach((t, i) => this.tweens.add({ targets: t, alpha: 1, delay: 400 + i * 700, duration: 500 }));
-    let closed = false;
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      this.tweens.add({ targets: c, alpha: 0, duration: 250, onComplete: () => (c.destroy(), done()) });
-    };
-    c.add(button(this, w / 2 - 120, cy + 300, '시작', close, { w: 240, h: 60, align: 'center', size: 24 }));
-    onPress(shade, close);
-  }
-
   /** 규칙 안내를 판 위에 띄움 (판과 턴 시계는 멈춤) */
   private openGuide(): void {
     this.scene.pause();
     this.scene.launch('guide', { from: 'field' });
   }
 
-  /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
-  /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
-  /** 진행 시간: 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만) */
   /** 판 빠르기 재기 (설정 「휴대폰 점검」의 「지난 판」). 이 기기에만 적음 */
   private timePace(): void {
     const meter = (this.pace = new PaceMeter());
@@ -717,6 +689,7 @@ export class FieldScene extends Scene {
     // 절전: 사람이 고르기를 기다릴 때와 판이 끝난 뒤에만 쉼
     if (this.state && !this.gameOver && !this.waitingForTouch()) stayAwake();
     if (!this.state || this.data0.replay || this.state.pending.kind === 'over') return;
+    // 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만)
     this.playedMs += Math.min(delta, 1000);
   }
 
@@ -727,6 +700,7 @@ export class FieldScene extends Scene {
     return !this.busy && !this.netWait && !this.auto && who !== null && this.humans.has(who);
   }
 
+  /** 사람이 있는 판이면 지금까지를 저장 (창이 닫혀도 이어 하기). 끝난 판은 지움 */
   private saveOngoing(): void {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice || this.net) return;
     if (this.state.pending.kind === 'over') return storeOngoing(null);
@@ -746,6 +720,7 @@ export class FieldScene extends Scene {
     });
   }
 
+  /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
   private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null; run: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
@@ -2312,16 +2287,8 @@ export class FieldScene extends Scene {
     seen.add(key);
     storeTipsSeen(seen);
     const { x, y, w } = this.BOARD;
-    const bw = w - 32;
-    const lines = text(this, 0, 0, body, 18, COLOR.ink, { wordWrap: { width: bw - 40, useAdvancedWrap: true }, lineSpacing: 6 });
-    const bh = lines.height + 96;
-    const bg = panelAt(this, 0, 0, bw, bh, { still: true });
-    lines.setPosition(20, 16);
-    // 굴리기 단추(판 오른쪽 아래)를 가리지 않게 판 위쪽에
-    const c = this.add.container(x + 16, y + 16, [bg, lines]).setDepth(650);
-    c.add(button(this, bw - 156, bh - 64, '알겠어요', () => this.closeTip(), { w: 140, h: 52, size: 18, align: 'center' }));
-    c.add(text(this, 20, bh - 38, '도움말 · 메뉴에서 다시 켤 수 있음', 17, COLOR.muted).setOrigin(0, 0.5));
-    this.tipBox = c;
+    this.bubbles.forEach((b) => b.destroy());
+    this.tipBox = tipBox(this, x + 12, y + 12, w - 24, body, () => this.closeTip());
   }
 
   private closeTip(): void {
@@ -2638,7 +2605,8 @@ export class FieldScene extends Scene {
     if (call && !call.fight) this.cast(call);
     this.busy = false;
     const word = this.botTalk && loadBotTalk() ? this.botTalk.hear(this.steps) : null;
-    if (word) this.bubbleAt(word.player, word.say);
+    // 처음 하는 사람이 도움말을 읽는 동안에는 봇이 떠들지 않음
+    if (word && !this.tipBox) this.bubbleAt(word.player, word.say);
     this.refresh();
   }
 

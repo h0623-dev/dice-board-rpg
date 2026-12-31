@@ -2,6 +2,7 @@ import { GameObjects, Input, Scene } from 'phaser';
 import { chessman, keeper as keeperDef, kindAt, tile as tileDef, type DiceSkin, type GameState, type MapDef, type TileId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { calm } from '../calm';
+import { bigId, dress, wantSharp } from '../sharpArt';
 import { clampScroll, coverFit, fitWorldToImage, MINI_H, MINI_W, thumbLayout, TICKER_H, worldLayout, type Rect, type WorldLayout } from '../layout';
 import { loadThumbLeft } from '../thumb';
 import { faceTexture } from '../portrait';
@@ -205,6 +206,7 @@ export class BoardView {
   private setScroll(s: { x: number; y: number }): void {
     this.scroll = s;
     this.world.setPosition(Math.round(this.area.x - s.x), Math.round(this.area.y - s.y)).setScale(this.zoom);
+    this.fitLand();
     this.around?.setVisible(this.layout.width * this.zoom < this.view.w + 4 || this.layout.height * this.zoom < this.view.h + 4);
     this.placeFrame();
   }
@@ -423,11 +425,34 @@ export class BoardView {
       const fit = coverFit(width, height, img.width, img.height);
       img.setScale(fit.scale).setPosition(fit.x, fit.y);
       this.world.add(img);
+      this.sharpGround(key, img, fit.scale);
     } else {
       // 지형 그림이 오기 전: 단색 땅
       this.world.add(this.scene.add.rectangle(0, 0, width, height, 0x2e4a32).setOrigin(0));
       this.world.add(text(this.scene, 16, 12, '지형 그림 대기 중 (map-bg)', 15, '#7f9f86'));
     }
+  }
+
+  /** 가까이 볼 때 덮는 또렷한 지형 그림. 멀리 볼 때는 큰 그림이 자글거려서 원래 그림을 씀 */
+  private land: { img: GameObjects.Image; base: number } | null = null;
+
+  private sharpGround(key: string, under: GameObjects.Image, base: number): void {
+    // 다른 맵의 큰 그림은 메모리에서 내림 (한 장에 25메가)
+    for (const k of this.scene.textures.getTextureKeys()) if (k.startsWith(bigId('map-bg-')) && k !== bigId(key)) this.scene.textures.remove(k);
+    const lay = (big: string, fade: boolean) => {
+      if (!under.active) return;
+      const img = this.scene.add.image(under.x, under.y, big).setOrigin(0);
+      img.setScale((under.width * under.scaleX) / img.width);
+      this.world.addAt(img, this.world.getIndex(under) + 1);
+      this.land = { img, base };
+      this.fitLand();
+      if (fade && img.visible) this.scene.tweens.add({ targets: img.setAlpha(0), alpha: 1, duration: 300 });
+    };
+    if (wantSharp(this.scene, key, (big) => lay(big, true))) lay(bigId(key), false);
+  }
+
+  private fitLand(): void {
+    this.land?.img.setVisible((this.land.base * this.zoom * this.scene.game.canvas.width) / this.scene.scale.width > 1.15);
   }
 
   /** 발판 아래로 이어지는 흙길 */
@@ -878,7 +903,7 @@ export class BoardView {
   private pose(o: GameObjects.Image, name: 'run' | 'jump' | null): GameObjects.Image {
     const id = o.getData('chessman') as string;
     const key = name ? `chessman-pose-${id}-${name}` : assetId.piece(id);
-    return this.scene.textures.exists(key) ? o.setTexture(key) : o;
+    return this.scene.textures.exists(key) ? dress(o, key) : o;
   }
 
   /** 마지막 칸에 내려앉을 때 퍼지는 고리와 흙먼지 */

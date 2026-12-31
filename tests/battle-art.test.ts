@@ -1,18 +1,17 @@
-import { existsSync, statSync } from 'node:fs';
+import { statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import manifest from '../art/manifest.json';
 import { ASSET_URLS, assetId } from '../src/game/assets';
 import { BATTLE_ART_MB, battleArtOf, bumpFront, isBattleArt, isLateArt, staleArt } from '../src/game/battleArt';
 import { CHESSMEN, KEEPERS, MAPS } from '../src/rules';
 
 const root = resolve(__dirname, '..');
-const size = (keep: (id: string) => boolean) =>
-  manifest.assets.filter((a) => ASSET_URLS.has(a.id) && keep(a.id) && existsSync(resolve(root, a.path))).reduce((n, a) => n + statSync(resolve(root, a.path)).size, 0) / 1e6;
+/** 게임에 들어가는 파일 그대로 잼 (또렷한 큰 판과 작은 카드 포함) */
+const size = (keep: (id: string) => boolean) => [...ASSET_URLS].filter(([id]) => keep(id)).reduce((n, [, url]) => n + statSync(resolve(root, `.${url.split('?')[0]}`)).size, 0) / 1e6;
 
 describe('전투 그림 나눠 받기', () => {
   it('체스맨마다 동작 셋과 전용 타격, 수문장은 전용 타격을 받고 겹치는 것은 한 번만', () => {
-    expect(battleArtOf(['brann', 'brann'], ['wisp'])).toEqual(['chessman-pose-brann-run', 'chessman-pose-brann-strike', 'chessman-pose-brann-jump', 'fx-hit-brann', 'fx-hit-keeper-wisp']);
+    expect(battleArtOf(['brann', 'brann'], ['wisp'])).toEqual(['big-chessman-piece-brann', 'chessman-pose-brann-run', 'chessman-pose-brann-strike', 'chessman-pose-brann-jump', 'fx-hit-brann', 'big-keeper-wisp', 'fx-hit-keeper-wisp']);
   });
 
   it('싸울 때만 쓰는 그림은 모두 어느 체스맨이나 수문장의 것이라 빠짐없이 받게 된다', () => {

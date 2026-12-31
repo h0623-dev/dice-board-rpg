@@ -111,7 +111,9 @@ export function startClip(scene: Scene, area: Rect, caption: () => string, floor
     last = now;
     const words = caption();
     if (words !== said) paintHead(words);
-    g.drawImage(game.canvas, area.x, area.y, area.w, area.h, 0, CLIP_HEAD, area.w, area.h);
+    // 실제 그림판은 휴대폰 해상도라 게임 좌표보다 클 수 있음 (sharp.ts)
+    const k = game.canvas.width / game.scale.width;
+    g.drawImage(game.canvas, area.x * k, area.y * k, area.w * k, area.h * k, 0, CLIP_HEAD, area.w, area.h);
     // 올라온 아래 칸(내 손패)은 담지 않음
     const cut = Math.max(0, area.y + area.h - Math.round(floor()));
     if (cut > 0) {

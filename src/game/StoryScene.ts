@@ -11,6 +11,7 @@ import { playCredits } from './credits';
 import { eyeSpot } from './faces';
 import { loadSave } from './save';
 import { sfx } from './sfx';
+import { sharpest, wantSharp } from './sharpArt';
 import { ATTR_COLORS, COLOR, button, fitText, hex, mix, onPress, text } from './theme';
 
 export interface StoryData {
@@ -200,7 +201,10 @@ export class StoryScene extends Scene {
     if (!id) return;
     const key = [assetId.card(id), assetId.piece(id)].find((k) => this.textures.exists(k));
     if (!key) return;
-    s.img = this.add.image(0, 0, key).setOrigin(0).setDepth(1).setMask(s.shape.createGeometryMask());
+    const img = this.add.image(0, 0, sharpest(this, key)).setOrigin(0).setDepth(1).setMask(s.shape.createGeometryMask());
+    s.img = img;
+    // 크기는 draw가 그림 크기에 맞춰 다시 잡음
+    wantSharp(this, key, (big) => img.active && img.setTexture(big));
     s.lit = 0;
     s.slip = i === 0 ? -160 : 160;
   }

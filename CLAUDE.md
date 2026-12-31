@@ -17,6 +17,7 @@
 - Codex: **이미지** (체스맨 카드 일러스트, 수문장, 아이템, 발판, 맵 배경, 체스맨 전신 기준 그림, 앱 아이콘). Claude는 PNG/JPG/WebP 아트나 일러스트 SVG를 코드로 직접 그리지 않습니다.
 - **Claude가 Codex를 직접 불러 그리게 합니다** (사용자 지시 2026-12-10 "CODEX로 그릴 수 있게 연결"): `npm run codex-art -- list | <id...> | --all [--kind ...]`. 사용자 PC에서는 Codex 앱의 `codex.exe`를, **클라우드 대화에서는 `npm i -g @openai/codex`로 설치한 `codex`를** ChatGPT 로그인으로 써서 `codex exec`로 AGENTS.md 절차를 한 항목씩 실행합니다 (클라우드 설정은 [docs/handoff.md](docs/handoff.md) 4-1절, 2026-12-11 연결 확인). **Codex 모델은 GPT-6.3-Astra(`gpt-6.3-astra`)** 를 씁니다 (사용자 지시 2026-12-12 「아스트라 6.3」, `codex-art`의 기본값). 이미 만든 카드 일러스트를 참고 그림으로 함께 보내 화풍을 맞춥니다. 그림 1장에 몇 분 걸리고 사용자의 ChatGPT 사용량을 씁니다.
 - 화풍은 [art/STYLE_GUIDE.md](art/STYLE_GUIDE.md) 2절 **애니메이션풍** (사용자 지시 2026-12-10 "만화 애니메이션 같은 게임 캐릭터"). 처음 카드 8종은 Claude가 Hugging Face Z-Image Turbo로 만들었습니다 (`producer: "z-image"`, 시드 20261210).
+- 크게 보이는 그림은 `tools/sharpen.py`로 점 수만 1.5~2배로 늘려 또렷하게 합니다 (새로 그리는 것이 아님, 2026-12-31). Codex가 그림을 다시 그리면 `tests/big-art.test.ts`가 「낡음」으로 알려 주니 그때 이 도구를 다시 돌립니다.
 - **지금은 그림을 Codex로만 만듭니다** (사용자 결정 2026-12-10, 2026-12-17 3D 제외). 필드 말 그림(`chessman-piece`)도 Codex가 2D로 그립니다 (카드 + 전신 기준 그림을 참고 그림으로).
 - **게임에 3D는 넣지 않습니다** (사용자 결정 2026-12-17 「게임에 3D를 넣지 않을꺼야」). 체스맨 3D 모델(Tripo)과 렌더 도구는 지웠고, 말 그림은 Codex가 그린 2D 그림을 씁니다.
 - 개발 중 임시 표시는 코드로 그린 단색 도형과 텍스트 플레이스홀더만 허용합니다.

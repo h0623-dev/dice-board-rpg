@@ -5,7 +5,7 @@ import { calm } from './calm';
 import { costOf } from './chessmanInfo';
 import { embers, glow } from './field/BattleBackdrop';
 import { eyeSpot } from './faces';
-import { coverImage } from './portrait';
+import { cardCover } from './portrait';
 import { sfx } from './sfx';
 import { ATTR_COLORS, COLOR, fitText, mix, personalName, text } from './theme';
 
@@ -51,7 +51,7 @@ export function bigCard(scene: Scene, id: string, x: number, y: number, w: numbe
   out.push(base);
   const card = assetId.card(id);
   const [iw, ih] = [w - edge * 2, h - edge * 2];
-  if (scene.textures.exists(card)) out.push(coverImage(scene, card, l + edge, t + edge, iw, ih, 0).setTint(o.dim ? 0x86818e : 0xffffff));
+  if (scene.textures.exists(card)) out.push(cardCover(scene, card, l + edge, t + edge, iw, ih, 0).setTint(o.dim ? 0x86818e : 0xffffff));
   // 아래 글 자리
   const shade = scene.add.graphics();
   const foot = o.stats === false ? 0.3 : 0.46;

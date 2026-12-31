@@ -21,6 +21,8 @@ import { COLOR, button, fitText, text, toggle } from './theme';
 import { checkPanel } from './checkPanel';
 import { GAME_SITE, scanPanel } from './scanPanel';
 import { GAME_KEYS } from './storedKeys';
+import { headBar, pageBack } from './chrome';
+import { SHARP_MAX, readSharp, refreshSharp, setSharpCap, sharpOn } from './sharp';
 import { BATTLE_ART_MB, canStoreArt, missingArt, storeArt } from './battleArt';
 import { onBack } from './backKey';
 import { loadBotTalk, storeBotTalk } from './botTalk';
@@ -62,9 +64,8 @@ export class SettingsScene extends Scene {
   create(data?: { code?: string; ready?: boolean }): void {
     // 브라우저에서 로그인하고 앱으로 돌아온 참이면 이 화면이 맨 처음이라 글꼴부터 기다림
     if (data?.code && !data.ready) return void loadFonts().then(() => this.scene.isActive() && this.scene.restart({ code: data.code, ready: true }));
-    const { width: W } = this.scale;
     this.busy = false;
-    this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0);
+    pageBack(this);
     this.panel = this.add.container(0, 0);
     // 위에 창이 떠 있으면 (누른 것이 목록 밖의 것이면) 밀지 않음
     this.scroller = new Scroller(this, this.panel, { top: TOP - 10, covered: (over) => !over.every((o) => this.inPanel(o)) });
@@ -72,7 +73,7 @@ export class SettingsScene extends Scene {
     if (!this.art.busy) this.art.left = null;
     this.tryShake();
     this.events.once('shutdown', () => this.shakeOff());
-    this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
+    headBar(this, TOP - 10);
     onBack(this, () => this.scene.start('title'));
     button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 138, 42, '설정', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
@@ -167,7 +168,9 @@ export class SettingsScene extends Scene {
     });
     group('화면과 배터리');
     // 절전 · 움직임 줄이기 [제안 2026-12-29]
-    row('절전', saverOn() ? '켬' : '끔', '화면을 덜 자주 그려 배터리를 아껴요', () => (setSaver(!saverOn()), this.draw()));
+    // 또렷한 화면 [제안 2026-12-31]
+    row('또렷한 화면', sharpOn() ? '켬' : '끔', '휴대폰 화면에 꼭 맞게 그려요. 버거우면 저절로 낮춰요', () => (setSharpCap(sharpOn() ? 1 : SHARP_MAX), this.draw()));
+    row('절전', saverOn() ? '켬' : '끔', '화면을 덜 자주 그려 배터리를 아껴요', () => (setSaver(!saverOn()), refreshSharp(), this.draw()));
     row('움직임 줄이기', calm() ? '켬' : '끔', '흔들림, 번쩍임, 떠다니는 빛을 꺼요', () => (setCalm(!calm()), this.draw()));
     // 돋보기 [제안 2026-12-29]: 끔 → 오른쪽 → 왼쪽
     row('돋보기', LENS_NAMES[lensSide()], '화면 옆 손잡이를 끌면 두 배로 보여요', () => {
@@ -241,7 +244,8 @@ export class SettingsScene extends Scene {
     c.add(button(this, 16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));
     c.add(button(this, 28 + half, y, '개인정보 처리방침', () => this.scene.start('privacy', { back: 'settings', doc: 'privacy' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
     y += 72;
-    c.add(button(this, 16, y, '이용 약속', () => this.scene.start('privacy', { back: 'settings', doc: 'terms' }), { w: W - 32, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    c.add(button(this, 16, y, '이용 약속', () => this.scene.start('privacy', { back: 'settings', doc: 'terms' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    c.add(button(this, 28 + half, y, '쓴 도구와 글꼴', () => this.scene.start('privacy', { back: 'settings', doc: 'licenses' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
     this.scroller.resize(y + 60 + 20 - this.scale.height);
   }
 
@@ -297,7 +301,7 @@ export class SettingsScene extends Scene {
     const c = this.panel;
     const on = signedIn();
     const h = on ? 168 : 176;
-    c.add(this.add.rectangle(16, y0, W - 32, h, 0x1f3a4a, 0.45).setOrigin(0).setStrokeStyle(2, COLOR.goldN));
+    c.add(this.add.graphics().fillStyle(0x17384a, 0.72).fillRoundedRect(14, y0, W - 28, h, 14).lineStyle(2, COLOR.goldN, 0.9).strokeRoundedRect(14, y0, W - 28, h, 14));
     c.add(text(this, 34, y0 + 30, on ? '구글 계정 · 연결됨' : '구글 계정', 21, on ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
     c.add(
       fitText(
@@ -518,6 +522,7 @@ export class SettingsScene extends Scene {
         haptics.enabled = true;
         setLensSide('off');
         readCalm();
+        readSharp();
         c.destroy();
         this.draw();
         this.toast('기록을 지웠어요');

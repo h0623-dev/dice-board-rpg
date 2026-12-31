@@ -7,6 +7,7 @@ import { chessmanFace } from './portrait';
 import { Scroller } from './scroller';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
+import { headBar, pageBack } from './chrome';
 
 type Tab = 'rules' | 'tiles' | 'cards' | 'abilities' | 'calc';
 const TOP = 210;
@@ -46,9 +47,10 @@ export class GuideScene extends Scene {
     const W = this.scale.width;
     // 판 위에 띄웠을 때 뒤가 비치지 않게 바탕을 칠함
     this.add.rectangle(0, 0, W, this.scale.height, COLOR.bg).setOrigin(0).setInteractive();
+    pageBack(this);
     this.list = this.add.container(0, 0);
     this.scroller = new Scroller(this, this.list, { top: TOP - 8 });
-    this.add.rectangle(0, 0, W, TOP - 8, COLOR.bg).setOrigin(0).setDepth(10);
+    headBar(this, TOP - 8);
     onBack(this, () => this.close());
     button(this, 12, 12, this.from === 'quiz' ? '◀ 퀴즈로' : this.from ? '◀ 판으로' : '◀ 처음', () => this.close(), { w: 130, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
     text(this, 160, 38, '규칙 안내', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);

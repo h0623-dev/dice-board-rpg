@@ -25,7 +25,8 @@ import { TitleScene } from './game/TitleScene';
 import { loadFonts } from './game/fonts';
 import { installBackKey } from './game/backKey';
 import { packedApp } from './game/device';
-import { installSaver } from './game/calm';
+import { installSaver, saverOn } from './game/calm';
+import { installSharp } from './game/sharp';
 import { startMeetWatch } from './game/meet';
 import { startDailyRetry } from './game/dailyWait';
 import { startUpdateCheck } from './game/update';
@@ -58,6 +59,8 @@ const game = new Game({
   scene: [BootScene, TitleScene, LobbyScene, MapScene, FieldScene, CollectionScene, ChronicleScene, QuizScene, GuideScene, PrologueScene, SettingsScene, ShopScene, OnlineLobbyScene, OnlineRoomScene, NewsScene, PrivacyScene, JourneyScene, StoryScene, AppLoginScene, RescueScene, LensScene, RotateScene],
   // 여러 손가락 터치 (두 손가락 벌리기로 판 확대)
   input: { activePointers: 3 },
+  // 휴대폰 화면의 점 수에 맞춰 또렷하게 (sharp.ts)
+  callbacks: { postBoot: (g) => installSharp(g, saverOn) },
 });
 
 // 코드를 받는 동안 보이던 그림판(index.html #boot)은 첫 화면이 다 그려지면 지움 (빈 화면이 잠깐 보이지 않게).

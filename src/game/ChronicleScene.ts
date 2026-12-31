@@ -24,6 +24,7 @@ import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, button, fitText, mix, onPress, personalName, text } from './theme';
 import { facePlace } from './bigCard';
 import { sfx } from './sfx';
+import { wideCard } from './sharpArt';
 import { assetId } from './assets';
 import { onBack } from './backKey';
 
@@ -120,12 +121,13 @@ export class ChronicleScene extends Scene {
     const [heroH, color] = [Math.min(760, Math.max(560, this.scale.height - 770)), ATTR_COLORS[def.attribute]];
     const again = () => this.scene.restart({ scroll: this.scroller.at });
     const key = assetId.card(star);
-    if (this.textures.exists(key)) {
-      const img = this.add.image(0, 0, key).setOrigin(0);
+    const art = wideCard(this, key, (img) => {
       const k = (W / img.width) * 1.04;
       const at = facePlace(star, k, { w: img.width, h: img.height }, { l: 0, r: W, t: 0, b: heroH }, heroH * 0.42);
-      add(img.setScale(k).setPosition(at.x, at.y).setCrop(0, -at.y / k, img.width, heroH / k));
-    } else add(this.add.rectangle(0, 0, W, heroH, mix(color, 0x000000, 0.4)).setOrigin(0));
+      img.setScale(k).setPosition(at.x, at.y).setCrop(0, -at.y / k, img.width, heroH / k);
+    });
+    if (art) add(art);
+    else add(this.add.rectangle(0, 0, W, heroH, mix(color, 0x000000, 0.4)).setOrigin(0));
     const veil = this.add.graphics();
     const ink = COLOR.bg;
     veil.fillGradientStyle(ink, ink, ink, ink, 0, 0, 1, 1).fillRect(0, heroH - 300, W, 302);

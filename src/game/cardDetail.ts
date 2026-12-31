@@ -36,6 +36,7 @@ import { giveGift } from './giftPanel';
 import { serverUrl } from './net';
 import { loadSave, storeSave } from './save';
 import { sfx } from './sfx';
+import { sharpest, wantSharp } from './sharpArt';
 import { ATTR_COLORS, COLOR, button, fitText, mix, onPress, personalName, text } from './theme';
 
 export interface CardDetailOptions {
@@ -147,10 +148,16 @@ export class CardDetail {
     // 그림: 위를 가득
     const key = assetId.card(c.id);
     if (s.textures.exists(key)) {
-      const img = put(s.add.image(0, 0, key).setOrigin(0));
-      const k = Math.max(W / img.width, (at.art + 40) / img.height) * 1.02;
-      const p = facePlace(c.id, k, { w: img.width, h: img.height }, { l: 0, r: W, t: 0, b: at.art }, at.art * 0.36);
-      img.setScale(k).setPosition(p.x, p.y).setCrop(0, -p.y / k, img.width, at.art / k);
+      const img = put(s.add.image(0, 0, sharpest(s, key)).setOrigin(0));
+      const place = () => {
+        const k = Math.max(W / img.width, (at.art + 40) / img.height) * 1.02;
+        const p = facePlace(c.id, k, { w: img.width, h: img.height }, { l: 0, r: W, t: 0, b: at.art }, at.art * 0.36);
+        img.setScale(k).setPosition(p.x, p.y).setCrop(0, -p.y / k, img.width, at.art / k);
+        return p;
+      };
+      const p = place();
+      // 또렷한 그림은 넘기는 움직임이 끝난 뒤에 갈아입힘
+      wantSharp(s, key, (big) => s.time.delayedCall(260, () => img.active && (img.setTexture(big), place())));
       if (!calm() && d) {
         img.setX(p.x + d * 130).setAlpha(0.3);
         s.tweens.add({ targets: img, x: p.x, alpha: 1, duration: 240, ease: 'Cubic.easeOut' });

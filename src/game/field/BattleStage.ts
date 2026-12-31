@@ -2,6 +2,7 @@ import { dieSize, PER_ROW, stageSpots, type StageSpots } from '../layout';
 import { GameObjects, Scene } from 'phaser';
 import { judgeBattle, type BattleRoll, type DiceSkin, type SideRoll } from '../../rules';
 import { battleArtOf, fetchBattleArt, hitArt } from '../battleArt';
+import { bigId, sharpest, wantSharp } from '../sharpArt';
 import { assetId } from '../assets';
 import { calm } from '../calm';
 import { faceTexture } from '../portrait';
@@ -193,8 +194,10 @@ export class BattleStage {
     this.fightersNow = [attacker, defender];
     // 아직 못 받은 그림이 있으면 이 싸움 것부터, 그중에서도 달려 나가는(주사위를 굴리는) 체스맨 먼저
     const crew = [attacker, defender].flatMap((f) => f.members).sort((a, b) => Number(b.roller) - Number(a.roller));
-    const keepers = [attacker, defender].flatMap((f) => (f.keeper ? [hitArt(f.keeper)] : []));
+    const keepers = [attacker, defender].flatMap((f) => (f.keeper ? [bigId(f.keeper), hitArt(f.keeper)] : []));
     void fetchBattleArt(this.scene, [...keepers, ...battleArtOf(crew.map((m) => m.chessman))]);
+    // 끼어드는 얼굴에 쓰는 또렷한 카드 그림
+    for (const m of crew) wantSharp(this.scene, assetId.card(m.chessman), () => undefined);
     this.cutDone = [false, false];
     this.supports = [null, null];
     this.crews = [this.platform(attacker, -SIDE_X, '공격', true), this.platform(defender, SIDE_X, '방어', false)];
@@ -302,7 +305,7 @@ export class BattleStage {
   private fighters(f: Fighter, faceRight: boolean): GameObjects.GameObject[] {
     const out: GameObjects.GameObject[] = [];
     if (f.keeper && this.scene.textures.exists(f.keeper)) {
-      const img = this.scene.add.image(0, this.at.floorY + 18, f.keeper).setOrigin(0.5, 0.92);
+      const img = this.scene.add.image(0, this.at.floorY + 18, sharpest(this.scene, f.keeper)).setOrigin(0.5, 0.92);
       img.setScale(this.at.heroH / img.height);
       return [img];
     }
@@ -333,9 +336,9 @@ export class BattleStage {
   }
 
   private figure(id: string, x: number, y: number, h: number, alpha: number): GameObjects.GameObject[] {
-    const key = assetId.piece(id);
+    const key = sharpest(this.scene, assetId.piece(id));
     if (this.scene.textures.exists(key)) {
-      const img = this.scene.add.image(x, y, key).setOrigin(0.5, 0.92).setAlpha(alpha).setData('chessman', id);
+      const img = this.scene.add.image(x, y, key).setOrigin(0.5, 0.92).setAlpha(alpha).setData('chessman', id).setData('still', key);
       img.setScale(h / img.height);
       return [img];
     }
@@ -532,7 +535,7 @@ export class BattleStage {
       : [...f.members]
           .sort((a, b) => Number(b.roller) - Number(a.roller))
           .map((m) => {
-            const card = assetId.card(m.chessman);
+            const card = sharpest(this.scene, assetId.card(m.chessman));
             return { texture: this.scene.textures.exists(card) ? card : assetId.piece(m.chessman), chessman: m.chessman, name: personalName(chessman(m.chessman).name) };
           });
     const long = force || f.hero;
@@ -785,7 +788,9 @@ export class BattleStage {
   /** 동작 그림 id (말 그림에 기록한 체스맨 id 기준) */
   private canPose(o: unknown, name: 'run' | 'strike' | 'jump'): boolean {
     const id = o instanceof GameObjects.Image ? (o.getData('chessman') as string | undefined) : undefined;
-    return !!id && this.scene.textures.exists(`chessman-pose-${id}-${name}`);
+    const key = `chessman-pose-${id}-${name}`;
+    // 또렷한 말 그림이 아직이면 동작 그림과 크기가 달라 서 있는 채로 싸움
+    return !!id && this.scene.textures.exists(key) && this.scene.textures.getFrame(key).height === (o as GameObjects.Image).height;
   }
 
   /** 말 그림을 동작 그림으로 바꿈 (null = 서 있는 말 그림). 동작 그림은 말 그림과 높이가 같아 크기·발 위치가 그대로 */
@@ -793,8 +798,8 @@ export class BattleStage {
     if (!(o instanceof GameObjects.Image)) return;
     const id = o.getData('chessman') as string | undefined;
     if (!id) return;
-    const key = name ? `chessman-pose-${id}-${name}` : assetId.piece(id);
-    if (this.scene.textures.exists(key)) o.setTexture(key);
+    if (!name) return void o.setTexture(o.getData('still') as string);
+    if (this.canPose(o, name)) o.setTexture(`chessman-pose-${id}-${name}`);
   }
 
   /** 돌아서서 달려 제자리로 돌아간 뒤 다시 상대를 보고 섬 */
@@ -1043,6 +1048,8 @@ export class BattleStage {
 
   /** 결과 글 + 점수 아래 승리·패배 도장 (무효·결사 돌격은 양쪽 같은 도장) */
   async finish(value: string, speed = 1): Promise<void> {
+    // 같은 자리라 앞의 알림(지원 효과 등)은 치움
+    this.say('');
     this.result.setText(value).setVisible(true);
     if (!this.lastRoll || this.stamps.length) return;
     const out = judgeBattle(this.lastRoll);

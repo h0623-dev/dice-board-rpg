@@ -1,6 +1,7 @@
 import { Display, GameObjects, Scene } from 'phaser';
 import { chessman } from '../rules';
 import { assetId } from './assets';
+import { wideCard } from './sharpArt';
 import { ATTR_COLORS, personalName, text } from './theme';
 
 /**
@@ -10,19 +11,29 @@ import { ATTR_COLORS, personalName, text } from './theme';
 
 /** 그림을 상자에 꽉 차게 (가로 가운데, 세로는 focusY 비율 위치를 기준으로 잘라냄) */
 export function coverImage(scene: Scene, key: string, x: number, y: number, w: number, h: number, focusY = 0): GameObjects.Image {
-  const img = scene.add.image(x, y, key).setOrigin(0, 0);
+  return cover(scene.add.image(0, 0, key).setOrigin(0), x, y, w, h, focusY);
+}
+
+function cover(img: GameObjects.Image, x: number, y: number, w: number, h: number, focusY: number): GameObjects.Image {
   const s = Math.max(w / img.width, h / img.height);
   const [cw, ch] = [w / s, h / s];
   const [cx, cy] = [(img.width - cw) / 2, (img.height - ch) * focusY];
-  img.setCrop(cx, cy, cw, ch).setScale(s);
-  return img.setPosition(x - cx * s, y - cy * s);
+  return img.setCrop(cx, cy, cw, ch).setScale(s).setPosition(x - cx * s, y - cy * s);
+}
+
+/** 이보다 넓게 보이는 카드 그림은 큰 판을 씀 (목록용 작은 판은 너비 384점) */
+const WIDE = 250;
+
+/** 카드 일러스트를 상자에 꽉 차게. 넓은 상자면 큰 판을 받아 갈아입힘 */
+export function cardCover(scene: Scene, card: string, x: number, y: number, w: number, h: number, focusY = 0): GameObjects.Image {
+  return (w > WIDE && wideCard(scene, card, (img) => cover(img, x, y, w, h, focusY))) || coverImage(scene, card, x, y, w, h, focusY);
 }
 
 /** 카드 일러스트 크기 상자 (도감, 상세, 전투 창) */
 export function chessmanPortrait(scene: Scene, id: string, x: number, y: number, w: number, h: number): GameObjects.GameObject[] {
   const def = chessman(id);
   const card = assetId.card(id);
-  if (scene.textures.exists(card)) return [coverImage(scene, card, x, y, w, h, 0.1)];
+  if (scene.textures.exists(card)) return [cardCover(scene, card, x, y, w, h, 0.1)];
   const piece = assetId.piece(id);
   const out: GameObjects.GameObject[] = [scene.add.rectangle(x, y, w, h, ATTR_COLORS[def.attribute]).setOrigin(0)];
   if (scene.textures.exists(piece)) {

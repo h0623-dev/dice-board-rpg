@@ -6,6 +6,7 @@ import { lateImage, leather, sceneArt } from './chrome';
 import { haptics } from './device';
 import { QUIZ_SIZE, loadQuizBest, makeQuiz, quizGrade, storeQuizBest, type QuizItem } from './quiz';
 import { sfx } from './sfx';
+import { dress, sharpest, wantSharp } from './sharpArt';
 import { COLOR, button, fitText, mix, onPress, text } from './theme';
 
 const LEFT = 24;
@@ -43,7 +44,9 @@ export class QuizScene extends Scene {
     leather(this, 0, 0, W, H);
     sceneArt(this, 'screen-bg-chronicle', 0xd8ccd0);
     this.add.graphics().fillGradientStyle(0x0c0604, 0x0c0604, 0x0c0604, 0x0c0604, 0, 0, 0.88, 0.88).fillRect(0, H * 0.4, W, H * 0.6);
-    this.host = lateImage(this, assetId.piece(HOST), (img) => this.place(img));
+    const host = sharpest(this, assetId.piece(HOST));
+    this.host = lateImage(this, host, (img) => this.place(img));
+    wantSharp(this, assetId.piece(HOST), (big) => this.host?.active && this.host.visible && dress(this.host, big));
     this.add.rectangle(0, 0, W, 68, 0x1a0e08, 0.92).setOrigin(0);
     this.add.rectangle(0, 68, W, 3, COLOR.goldN, 0.8).setOrigin(0);
     onBack(this, () => this.scene.start('guide'));

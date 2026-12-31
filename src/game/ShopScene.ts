@@ -6,6 +6,7 @@ import { CardListScene } from './cardList';
 import { askGift } from './giftPanel';
 import { serverUrl } from './net';
 import { loadSave } from './save';
+import { wideCard } from './sharpArt';
 import { ATTR_COLORS, COLOR, fitText, mix, personalName, text } from './theme';
 
 export interface ShopData {
@@ -108,16 +109,19 @@ export class ShopScene extends CardListScene {
         const color = ATTR_COLORS[c.attribute];
         box.add(this.add.rectangle(l, t, r - l, BANNER_H, mix(color, 0x000000, 0.5)).setOrigin(0));
         const key = assetId.card(c.id);
-        if (this.textures.exists(key)) {
-          const img = this.add.image(0, 0, key).setOrigin(0);
+        let from = 0;
+        const art = wideCard(this, key, (img) => {
           // 얼굴은 오른쪽 반에, 글은 왼쪽에
           const s = ((r - l) * 0.72) / img.width;
           const p = facePlace(c.id, s, { w: img.width, h: img.height }, { l: r - img.width * s, r, t, b }, t + BANNER_H * 0.4);
           img.setScale(s).setPosition(p.x, p.y).setCrop(0, (t - p.y) / s, img.width, BANNER_H / s);
-          box.add(img);
+          from = p.x;
+        });
+        if (art) {
+          box.add(art);
           const fade = this.add.graphics();
           const ink = mix(color, 0x0c0608, 0.72);
-          fade.fillStyle(ink, 1).fillRect(l, t, p.x - l + 1, BANNER_H).fillGradientStyle(ink, ink, ink, ink, 1, 0, 1, 0).fillRect(p.x, t, 240, BANNER_H);
+          fade.fillStyle(ink, 1).fillRect(l, t, from - l + 1, BANNER_H).fillGradientStyle(ink, ink, ink, ink, 1, 0, 1, 0).fillRect(from, t, 240, BANNER_H);
           box.add(fade);
         }
         const name = personalName(c.name);

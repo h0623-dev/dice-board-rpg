@@ -4,6 +4,7 @@ import { calm } from './calm';
 import { lateImage } from './chrome';
 import { embers, glow } from './field/BattleBackdrop';
 import { TOP_H, type ResultSpots } from './layout';
+import { sharpest } from './sharpArt';
 import { fitText, mix, text } from './theme';
 
 /** 시상대에 서는 한 사람 */
@@ -130,7 +131,8 @@ function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: num
   c.add(text(scene, 0, face, `${w.place}위`, Math.min(44, pillar * 0.52), medal, { fontStyle: '900', stroke: '#1c120a', strokeThickness: 7 }).setOrigin(0.5));
 
   const id = w.chessman;
-  const keys = !id ? [] : order === 0 && cheer ? [`chessman-pose-${id}-jump`, assetId.piece(id)] : [assetId.piece(id)];
+  const still = sharpest(scene, assetId.piece(id ?? ''));
+  const keys = !id ? [] : order === 0 && cheer ? [`chessman-pose-${id}-jump`, still] : [still];
   const key = keys.find((k) => scene.textures.exists(k));
   if (key) {
     const img = scene.add.image(0, -pillar + 8, key).setOrigin(0.5, order === 0 && key.includes('-jump') ? 1 : 0.94);

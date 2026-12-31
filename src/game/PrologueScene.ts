@@ -2,6 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import { NAME_MAX, PROLOGUE, SEAT_NAMES, cleanName, withName } from '../rules';
 import { ASSET_URLS, FIRST_LOOK, assetId } from './assets';
 import { onBack } from './backKey';
+import { fetchBattleArt } from './battleArt';
 import { calm } from './calm';
 import { embers, glow } from './field/BattleBackdrop';
 import { loadFonts } from './fonts';
@@ -37,6 +38,10 @@ export class PrologueScene extends Scene {
     const { width: W, height: H } = this.scale;
     this.add.rectangle(0, 0, W, H, COLOR.bg).setOrigin(0);
     this.art = this.add.container(0, 0);
+    // 그림 넷은 이 화면에서만 메모리에 둠. 처음 실행이면 BootScene이 가장 먼저 받고 있음
+    const arts = PROLOGUE.map((p) => p.art);
+    if (loadSave().prologueSeen) void fetchBattleArt(this, arts);
+    this.events.once('shutdown', () => arts.forEach((id) => this.textures.exists(id) && this.textures.remove(id)));
     if (!calm()) embers(this, 0, W, H * 0.3, H);
     // 아래 글 자리로 갈수록 어둡게
     const g = this.add.graphics();

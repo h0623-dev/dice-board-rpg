@@ -10,16 +10,16 @@ import { POSES } from './chessmanInfo';
  */
 
 /** 싸울 때만 쓰는 그림인지 (동작, 타격, 전투 배경) */
-export const isBattleArt = (id: string): boolean => /^(chessman-pose|fx-hit|battle-bg)-/.test(id);
+export const isBattleArt = (id: string): boolean => /^(chessman-pose|fx-hit|battle-bg|big-chessman-piece|big-keeper)-/.test(id);
 
-/** 처음에 받지 않고 쓸 때 받는 그림인지: 전투 그림과 화면 배경, 결말 그림 [제안 2026-12-31] */
-export const isLateArt = (id: string): boolean => isBattleArt(id) || /^(screen-bg|ending)-/.test(id);
+/** 처음에 받지 않고 쓸 때 받는 그림인지: 전투 그림과 화면 배경, 머리말과 결말 그림, 크게 볼 때 쓰는 또렷한 그림 [제안 2026-12-31] */
+export const isLateArt = (id: string): boolean => isBattleArt(id) || /^(screen-bg|ending|prologue|big)-/.test(id);
 
 /** 전투 그림을 모두 받을 때의 용량 (메가). 시험이 실제 파일과 맞춰 봄 */
-export const BATTLE_ART_MB = 35;
+export const BATTLE_ART_MB = 31;
 
-/** 그래픽 메모리에 함께 올려 두는 전투 그림 수. 넘으면 오래 안 쓴 것부터 내림 (한 장에 1메가쯤) */
-export const BATTLE_ART_KEEP = 80;
+/** 그래픽 메모리에 함께 올려 두는 전투 그림 수. 넘으면 오래 안 쓴 것부터 내림 (한 장에 1~2메가) */
+export const BATTLE_ART_KEEP = 64;
 
 /** 체스맨(수문장은 keeper-…)의 전용 타격 그림 id */
 export const hitArt = (key: string): string => `fx-hit-${key}`;
@@ -29,8 +29,8 @@ export const poseArt = (chessman: string): string[] => POSES.map((p) => `chessma
 /** 체스맨과 수문장이 싸울 때 쓰는 그림 id (겹치는 것은 한 번만) */
 export function battleArtOf(chessmen: Iterable<string>, keepers: Iterable<string> = []): string[] {
   const out = new Set<string>();
-  for (const c of chessmen) for (const id of [...poseArt(c), hitArt(c)]) out.add(id);
-  for (const k of keepers) out.add(hitArt(`keeper-${k}`));
+  for (const c of chessmen) for (const id of [`big-chessman-piece-${c}`, ...poseArt(c), hitArt(c)]) out.add(id);
+  for (const k of keepers) for (const id of [`big-keeper-${k}`, hitArt(`keeper-${k}`)]) out.add(id);
   return [...out];
 }
 

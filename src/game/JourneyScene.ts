@@ -14,6 +14,7 @@ import { trailLayout, trailSpot } from './layout';
 import { chessmanFace, faceTexture } from './portrait';
 import { loadLobby, loadSave, storeSave } from './save';
 import { sfx } from './sfx';
+import { wideCard } from './sharpArt';
 import type { StoryData } from './StoryScene';
 import { Scroller } from './scroller';
 import { ATTR_COLORS, COLOR, button, fitText, onPress, text } from './theme';
@@ -271,12 +272,12 @@ export class JourneyScene extends Scene {
     const boss = STORY[stage.id].boss;
     const key = assetId.card(boss);
     const box = { l: 16, r: W - 16, t: top + 2, b: top + artH };
-    if (this.textures.exists(key)) {
-      const img = put(this.add.image(0, 0, key).setOrigin(0));
+    const art = wideCard(this, key, (img) => {
       const s = ((box.r - box.l) / img.width) * 1.02;
       const p = facePlace(boss, s, { w: img.width, h: img.height }, box, box.t + artH * 0.44);
       img.setScale(s).setPosition(p.x, p.y).setCrop((box.l - p.x) / s, (box.t - p.y) / s, (box.r - box.l) / s, (artH - 6) / s);
-    }
+    });
+    if (art) put(art);
     const veil = put(this.add.graphics());
     veil.fillGradientStyle(0x24170e, 0x24170e, 0x24170e, 0x24170e, 0, 0, 1, 1).fillRect(box.l, box.b - 170, box.r - box.l, 170);
     put(text(this, L, box.b - 92, `${no}구간`, 22, '#ffd9a0', { fontStyle: 'bold', stroke: '#160a08', strokeThickness: 5 }).setOrigin(0, 0.5));

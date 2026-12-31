@@ -1,33 +1,42 @@
 import { GameObjects, Scene } from 'phaser';
 import { onBack } from './backKey';
+import { headBar, pageBack } from './chrome';
 import { FIRST_LOOK } from './assets';
 import { loadFonts } from './fonts';
 import { PRIVACY, PRIVACY_DATE, PRIVACY_ISSUES, isPrivacyPath } from './privacy';
+import { LICENSES, LICENSE_FILE } from './licenses';
+import { GAME_SITE } from './scanPanel';
 import { Scroller } from './scroller';
 import { TERMS, TERMS_DATE } from './terms';
 import { COLOR, button, text } from './theme';
 
 const TOP = 116;
 
-/** 개인정보 처리방침(설정에서, 또는 privacy.html 주소로 바로)과 이용 약속. 위아래로 밀어 봄 */
+const PAGES = {
+  privacy: { title: '개인정보 처리방침', date: ` · 시행일 ${PRIVACY_DATE}`, body: PRIVACY },
+  terms: { title: '이용 약속', date: ` · 시행일 ${TERMS_DATE}`, body: TERMS },
+  licenses: { title: '쓴 도구와 글꼴', date: '', body: LICENSES },
+} as const;
+
+/** 개인정보 처리방침(설정에서, 또는 privacy.html 주소로 바로)과 이용 약속, 쓴 도구 안내. 위아래로 밀어 봄 */
 export class PrivacyScene extends Scene {
   private list!: GameObjects.Container;
-  private terms = false;
+  private doc: 'privacy' | 'terms' | 'licenses' = 'privacy';
 
   constructor() {
     super('privacy');
   }
 
-  create(data?: { back?: string; doc?: 'privacy' | 'terms' }): void {
+  create(data?: { back?: string; doc?: 'privacy' | 'terms' | 'licenses' }): void {
     // 장면에 넘긴 값은 다음에 들어올 때도 남으므로 정해 둠
-    this.terms = data?.doc === 'terms';
+    this.doc = data?.doc ?? 'privacy';
     const leave = () => {
       // 처리방침 주소로 들어왔으면 게임 주소로 바꿈 (새로 고침하면 게임이 열리게)
       if (isPrivacyPath(location.pathname)) history.replaceState(history.state, '', './');
       this.scene.start(data?.back ?? 'title');
     };
     onBack(this, leave);
-    this.add.rectangle(0, 0, this.scale.width, this.scale.height, COLOR.bg).setOrigin(0);
+    pageBack(this);
     // 이 화면이 맨 처음일 수 있어 글꼴부터 기다림
     void loadFonts().then(() => {
       if (!this.scene.isActive()) return;
@@ -39,14 +48,15 @@ export class PrivacyScene extends Scene {
   private draw(backLabel: string, leave: () => void): void {
     const { width: W, height: H } = this.scale;
     this.list = this.add.container(0, 0);
-    this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
+    headBar(this, TOP - 10);
     button(this, 12, 16, backLabel, leave, { w: 150, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
-    text(this, 180, 34, this.terms ? '이용 약속' : '개인정보 처리방침', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
-    text(this, 180, 70, `굴려라 기사단 — 등불 전쟁 연대기 · 시행일 ${this.terms ? TERMS_DATE : PRIVACY_DATE}`, 17, COLOR.muted).setOrigin(0, 0.5).setDepth(11);
+    text(this, 180, 34, PAGES[this.doc].title, 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, 180, 70, `굴려라 기사단 — 등불 전쟁 연대기${PAGES[this.doc].date}`, 17, COLOR.muted).setOrigin(0, 0.5).setDepth(11);
 
     let y = TOP;
-    for (const s of this.terms ? TERMS : PRIVACY) y = this.section(s, y, W) + 12;
-    this.list.add(button(this, 16, y + 4, '문의 게시판 열기 ↗', () => window.open(PRIVACY_ISSUES, '_blank'), { w: W - 32, h: 64, size: 20, align: 'center', color: COLOR.subtle, onRelease: true }));
+    for (const s of PAGES[this.doc].body) y = this.section(s, y, W) + 12;
+    const [more, url] = this.doc === 'licenses' ? ['이용 허락 전문 열기 ↗', `${GAME_SITE}${LICENSE_FILE}`] : ['문의 게시판 열기 ↗', PRIVACY_ISSUES];
+    this.list.add(button(this, 16, y + 4, more, () => window.open(url, '_blank'), { w: W - 32, h: 64, size: 20, align: 'center', color: COLOR.subtle, onRelease: true }));
     new Scroller(this, this.list, { top: TOP - 10 }).resize(y + 92 - H);
   }
 
@@ -81,7 +91,7 @@ export class PrivacyScene extends Scene {
       }
     }
     y += 6;
-    this.list.add([this.add.rectangle(16, top, W - 32, y - top, COLOR.panelDark).setOrigin(0).setStrokeStyle(1, COLOR.line), ...parts]);
+    this.list.add([this.add.graphics().fillStyle(0x000000, 0.36).fillRoundedRect(14, top, W - 28, y - top, 14).lineStyle(1.5, COLOR.brass, 0.55).strokeRoundedRect(14, top, W - 28, y - top, 14), ...parts]);
     return y;
   }
 }

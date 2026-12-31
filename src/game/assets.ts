@@ -23,10 +23,16 @@ export function resolveAssets(entries: readonly AssetEntry[], files: Readonly<Re
   return out;
 }
 
-/** 시안 그림(concepts)은 기획 문서에만 쓰므로 게임에 넣지 않음 */
-const FILES = import.meta.glob<string>(['/assets/images/**/*.{png,jpg,jpeg,webp}', '!/assets/images/concepts/**'], { eager: true, query: '?url', import: 'default' });
+/** 시안 그림(concepts)은 기획 문서에만 쓰므로 게임에 넣지 않음. 카드 원본도 (아래 작은 판과 큰 판을 씀) */
+const FILES = import.meta.glob<string>(['/assets/images/**/*.{png,jpg,jpeg,webp}', '!/assets/images/concepts/**', '!/assets/images/chessmen/cards/**'], { eager: true, query: '?url', import: 'default' });
 
 export const ASSET_URLS = resolveAssets(manifest.assets, FILES);
+// tools/sharpen.py가 만든 것: 크게 보일 때 쓰는 또렷한 판은 assets/images/big/<id>.webp → big-<id> (sharpArt.ts),
+// 목록에 쓰는 작은 카드는 assets/images/small/<id>.webp → 원래 id (79장을 늘 올려 두므로 보이는 크기만큼만)
+for (const [path, url] of Object.entries(FILES)) {
+  const [, dir, id] = /^\/assets\/images\/(big|small)\/(.+)\.webp$/.exec(path) ?? [];
+  if (id) ASSET_URLS.set(dir === 'big' ? `big-${id}` : id, url);
+}
 
 /** 게임 화면에 들어가는 그림 항목 수 (3D 모델·기준 그림 제외) */
 export const IMAGE_TOTAL = manifest.assets.filter((a) => a.path.startsWith('assets/images/')).length;

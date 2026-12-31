@@ -49,6 +49,11 @@
 - `src/` 등 게임 코드는 아트 연결에 꼭 필요한 경우가 아니면 수정하지 않습니다.
 - built-in `image_gen`을 쓸 수 없으면 파일을 바꾸지 말고 그 사실을 보고합니다. CLI 폴백(`gpt-image-2`, `OPENAI_API_KEY` 필요)은 사용자가 명시적으로 허락했을 때만 씁니다.
 
+## 또렷하게 키운 그림
+
+- `assets/images/big/`와 `art/big-sources.json`은 `tools/sharpen.py`가 만듭니다. 직접 그리거나 고치지 않습니다.
+- manifest의 `sharpened`는 다 그린 뒤 점 수를 그만큼 늘려 두었다는 표시입니다. `size`는 처음 그린 크기 그대로입니다. 다시 그릴 때는 `size`대로 그리고 `sharpened`는 그대로 둡니다 (도구를 다시 돌리면 키워집니다).
+
 ## manifest 항목 형식
 
 ```json
