@@ -330,7 +330,7 @@ function tick(): void {
       out.gain.setTargetAtTime(1, c.currentTime, 0.35);
       out.connect(bus);
       // 한 번짜리 곡은 결과 나팔(효과음)이 끝난 뒤에
-      playing = { track: target, out, next: c.currentTime + (SONGS[target].once ? 1.6 : 0.1), step: 0 };
+      playing = { track: target, out, next: c.currentTime + (SONGS[target].once ? 2.4 : 0.1), step: 0 };
     }
   }
   if (!playing || c.state !== 'running') return;

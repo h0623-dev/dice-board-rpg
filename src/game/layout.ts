@@ -228,3 +228,64 @@ export function titleSpots(height: number): TitleSpots {
   const go = pair - GO_H - 22;
   return { nav, tip, pair, go, strip: go - 80 };
 }
+
+/**
+ * 결과 화면 자리 [제안 2026-12-31]. 위에서부터: 큰 글 → 시상대 → 순위 줄 → 등유·안내 글 → 큰 단추 둘 → 작은 단추 줄.
+ * 시상대가 남는 높이를 모두 씀
+ */
+export interface ResultSpots {
+  head: number;
+  sub: number;
+  /** 시상대 자리의 위쪽 끝과 바닥 */
+  stage: number;
+  floor: number;
+  /** 봇의 한마디 */
+  bye: number;
+  /** 첫 순위 줄의 위쪽 끝 */
+  rows: number;
+  rowH: number;
+  /** 연전 표 */
+  series: number;
+  note: number;
+  note2: number;
+  main: number;
+  minor: number;
+}
+
+export const RESULT_MAIN_H = 84;
+export const RESULT_MINOR_H = 56;
+
+export function resultSpots(H: number, players: number, series: boolean): ResultSpots {
+  const rowH = players > 4 ? 46 : 54;
+  const minor = H - RESULT_MINOR_H - 16;
+  const main = minor - RESULT_MAIN_H - 16;
+  const note2 = main - 28;
+  const note = note2 - 32;
+  const last = series ? note - 74 : note - 26;
+  const rows = last - players * rowH;
+  const bye = rows - 34;
+  return { head: TOP_H + 70, sub: TOP_H + 134, stage: TOP_H + 184, floor: bye - 82, bye, rows, rowH, series: note - 44, note, note2, main, minor };
+}
+
+/** 대기방 자리 [제안 2026-12-31]: 맵 그림 → 내 기사단 → 다른 자리(두 줄로) → 룰 칸 여섯 → 전투 시작 */
+export interface LobbySpots {
+  map: { y: number; h: number };
+  mine: { y: number; h: number };
+  /** 다른 자리 여섯 칸: 가로 2 × 세로 3 */
+  seats: { y: number; h: number };
+  rules: number;
+  warn: number;
+  start: number;
+}
+
+export const LOBBY_GAP = 8;
+export const RULE_H = 64;
+
+export function lobbySpots(H: number): LobbySpots {
+  const more = Math.max(0, H - 1280);
+  const map = { y: 76, h: Math.round(286 + more * 0.56) };
+  const mine = { y: map.y + map.h + 12, h: Math.round(226 + more * 0.2) };
+  const seats = { y: mine.y + mine.h + 38, h: Math.round(108 + more * 0.06) };
+  const rules = seats.y + seats.h * 3 + LOBBY_GAP * 2 + 12;
+  return { map, mine, seats, rules, warn: H - 118, start: H - 100 };
+}

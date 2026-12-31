@@ -3,7 +3,6 @@ import {
   ATTRIBUTE_NAMES,
   CHESSMEN,
   DEFAULT_ROOM,
-  MAPS,
   MAX_DEPLOY,
   MAX_PLAYERS,
   MODE_NAMES,
@@ -33,6 +32,7 @@ import {
   formationProblems,
   gridFromUnits,
   mapById,
+  mapOverview,
   roomConfig,
   roomProblems,
   seatsForMode,
@@ -48,7 +48,7 @@ import {
   type Slot,
   type UnitConfig,
 } from '../rules';
-import { bannerChip, leather } from './chrome';
+import { leather } from './chrome';
 import { cardRulesPanel } from './cardRules';
 import { mapPreview } from './mapPreview';
 import { searchPanel } from './searchPanel';
@@ -64,9 +64,11 @@ import { teamLogPanel, teamRecordLine } from './teamLogPanel';
 import { ONLINE_UNITS_KEY } from './net';
 import { freshWeekMap, mapChoices, mapLabel, weekMapSeen } from './myMaps';
 import { LOBBY_KEY } from './myTeam';
-import { chessmanFace, chessmanPortrait } from './portrait';
+import { assetId } from './assets';
+import { LOBBY_GAP, RULE_H, lobbySpots } from './layout';
+import { chessmanFace, chessmanPortrait, coverImage } from './portrait';
 import { drawSeatShape, seatStrip } from './seatMark';
-import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, personalName, text, onPress } from './theme';
+import { ATTR_COLORS, COLOR, PLAYER_COLORS, button, fitText, mix, personalName, text, onPress } from './theme';
 import { onBack } from './backKey';
 
 export { LOBBY_KEY };
@@ -84,8 +86,9 @@ const SLOT_INK: Record<Slot, string> = { attack: '#ff9a8a', defense: '#9cc4ff', 
 /** 자리마다 전투에서 하는 일 [원작] */
 const SLOT_ROLES: Record<Slot, string> = { attack: '공격할 때 굴림', defense: '방어할 때 굴림', intellect: '지력을 최종값에 더함' };
 const KIND_NAMES: Record<SeatKind, string> = { human: '사람', bot: '봇', empty: '빈 자리' };
-const KIND_COLORS: Record<SeatKind, number> = { human: COLOR.button, bot: 0x2f6fd6, empty: COLOR.subtle };
 const NEXT_KIND: Record<SeatKind, SeatKind> = { human: 'bot', bot: 'empty', empty: 'human' };
+/** 금빛 「전투 시작」 말고 자주 누르는 단추들의 색 */
+const PAIR = 0x35528f;
 const BAD = '#ff8a7a';
 
 /** 고르기 목록 카드 */
@@ -199,6 +202,7 @@ export class LobbyScene extends Scene {
     const { width: W, height: H } = this.scale;
     const { room, seats } = this.st;
     const c = this.main;
+    const at = lobbySpots(H);
     const active = seats.filter((s) => s.kind !== 'empty');
     const team = room.mode !== 'solo';
     const limit = room.mode === 'solo' ? MAX_PLAYERS : MODE_SIZE[room.mode];
@@ -206,57 +210,115 @@ export class LobbyScene extends Scene {
     c.add(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
     c.add(button(this, 10, 8, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 }));
     c.add(text(this, 136, 32, '대기방', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
-    c.add(text(this, W - 16, 32, `인원 ${active.length}/${limit}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    // 경기 방식: 누를 때마다 개인전 → 2:2 → 3:3
+    c.add(button(this, W - 262, 8, `${MODE_NAMES[room.mode]} · ${active.length}/${limit}명 ▸`, () => this.cycleMode(), { w: 252, h: 48, size: 20, align: 'center', color: PAIR }));
 
-    // 방 정보: 누를 때마다 다음 값으로
-    c.add(text(this, 18, 76, '방 정보', 18, COLOR.muted, { fontStyle: 'bold' }));
-    const map = mapById(room.mapId);
-    const capText = room.summonCap === null ? '무제한' : `1장당 ${room.summonCap} 이하`;
-    const turnText = room.turnTime ? `${room.turnTime}초 (넘기면 자동 굴림)` : '없음';
-    const settings: [string, () => void][] = [
-      [`경기 방식 · ${MODE_NAMES[room.mode]}${team ? ` (${SIDE_NAMES[0]} 대 ${SIDE_NAMES[1]})` : ' (2~6명)'}`, () => this.cycleMode()],
-      [`맵 · ${room.randomMap ? '무작위 (시작할 때 정함)' : mapLabel(room.mapId)}`, () => this.cycleMap()],
-      [`소환수치 상한 · ${capText}`, () => this.cycleCap()],
-      [`룰 · ${roomRule(room).name}`, () => this.cycleRule()],
-      [`턴 제한 시간 · ${turnText}`, () => this.cycleTurnTime()],
-      [`봇 실력 · ${BOT_LEVEL_NAMES[room.botLevel ?? 'normal']}`, () => this.cycleBotLevel()],
-      [`상대와 전투 · ${room.noBattle ? '없음 (달리기만, 수문장은 싸움)' : '있음'}`, () => this.toggleNoBattle()],
-    ];
-    settings.forEach(([label, go], i) => {
-      // 사용자 지정 룰이면 룰 줄 오른쪽에 카드 고르기 단추
-      const split = i === 3 && room.rule === 'custom';
-      // 맵 줄 오른쪽에 미리보기 [제안] (무작위면 없음)
-      const mapRow = i === 1 && !room.randomMap;
-      // 봇 실력 줄 오른쪽에 연전 판 수 [제안]
-      const seriesRow = i === 5;
-      c.add(button(this, 12, 102 + i * 60, `${label}   ▶`, go, { w: split || seriesRow ? W - 254 : i === 1 ? W - 24 - 108 - (mapRow ? 118 : 0) : W - 24, h: 52, color: COLOR.subtle, size: 19 }));
-      if (seriesRow) {
-        const n = room.series ?? 1;
-        c.add(button(this, W - 232, 102 + i * 60, n === 1 ? '연전 · 한 판만' : `연전 · ${n}판`, () => this.cycleSeries(), { w: 220, h: 52, size: 19, align: 'center', color: n === 1 ? COLOR.subtle : 0x6a4a18 }));
-      }
-      if (mapRow) c.add(button(this, W - 230, 102 + i * 60, '미리보기', () => mapPreview(this, map), { w: 110, h: 52, size: 18, align: 'center' }));
-      // 내 맵 만들기 [제안 2026-12-30]
-      if (i === 1) c.add(button(this, W - 112, 102 + i * 60, '내 맵', () => this.scene.start('maps'), { w: 100, h: 52, size: 18, align: 'center', color: 0x1f5a6a }));
-      // 이번 주의 맵을 아직 안 봤으면 단추 귀퉁이에 표시
-      if (i === 1 && !weekMapSeen()) c.add([this.add.rectangle(W - 34, 102 + i * 60, 60, 24, 0xb03a2a).setStrokeStyle(2, COLOR.goldN), text(this, W - 34, 102 + i * 60, '새 맵', 17, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5)]);
-      if (split) c.add(button(this, W - 232, 102 + i * 60, `카드 고르기 ${roomRule(room).itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: 220, h: 52, size: 19, align: 'center' }));
-    });
-    c.add(fitText(text(this, 18, 522, `${roomRule(room).name}: ${roomRule(room).summary}`, 17, COLOR.muted), W - 36));
+    this.mapCard(at.map.y, at.map.h);
 
-    // 플레이어 칸 (개인전 6칸, 팀전은 그 인원만)
+    // 첫 사람 자리는 크게, 나머지는 두 줄로
+    const shown = (team ? seats.slice(0, limit) : seats).map((s, i) => ({ s, i }));
+    const mine = shown.find(({ s }) => s.kind === 'human');
+    if (mine) this.myCard(mine.s, mine.i, at.mine.y, at.mine.h, team);
+    else this.noHuman(at.mine.y, at.mine.h);
     const humans = active.filter((s) => s.kind === 'human').length;
-    const how = team ? '편 단추로 편 바꾸기' : '칸을 눌러 사람·봇·빈 자리';
-    c.add(fitText(text(this, 18, 554, `플레이어 (사람 ${humans} · 봇 ${active.length - humans})   ${how}`, 17, COLOR.muted, { fontStyle: 'bold' }), W - 36));
-    const shown = team ? seats.slice(0, limit) : seats;
-    // 긴 화면은 칸 사이를 넓힘
-    const step = Math.max(90, Math.min(112, Math.floor((H - 150 - 582) / seats.length)));
-    shown.forEach((s, i) => this.seatRow(s, i, 582 + i * step, team));
+    c.add(fitText(text(this, 18, at.seats.y - 28, `함께 겨룰 자리 · 사람 ${humans} · 봇 ${active.length - humans}`, 18, COLOR.muted, { fontStyle: 'bold' }), W - 36));
+    const cw = (W - 24 - LOBBY_GAP) / 2;
+    const cell = (k: number): [number, number] => [12 + (k % 2) * (cw + LOBBY_GAP), at.seats.y + Math.floor(k / 2) * (at.seats.h + LOBBY_GAP)];
+    const others = shown.filter((x) => x !== mine);
+    others.forEach(({ s, i }, k) => this.seatCell(s, i, ...cell(k), cw, at.seats.h, team));
+    // 남는 칸에 지금 룰 설명
+    if (others.length < 6) this.ruleNote(...cell(others.length), others.length % 2 ? cw : W - 24, at.seats.h);
+
+    this.ruleChips(at.rules);
 
     // 시작
     const problems = roomProblems(room, seats, this.owned);
-    if (problems.length) c.add(fitText(text(this, 20, H - 132, `⚠ ${problems[0]}`, 17, BAD, { fontStyle: 'bold' }), W - 40));
-    else c.add(text(this, 20, H - 132, `${room.randomMap ? '무작위 맵' : map.name} · ${capText} · ${roomRule(room).name}${room.noBattle ? ' · 전투 없음' : ''}${room.series ? ` · 연전 ${room.series}판` : ''}`, 17, COLOR.muted));
-    c.add(button(this, 20, H - 100, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 32, align: 'center', disabled: problems.length > 0 }));
+    if (problems.length) c.add(fitText(text(this, W / 2, at.warn, `⚠ ${problems[0]}`, 18, BAD, { fontStyle: 'bold' }).setOrigin(0.5), W - 40));
+    c.add(button(this, 20, at.start, '전투 시작!', () => this.start(), { w: W - 40, h: 84, size: 34, align: 'center', disabled: problems.length > 0 }));
+  }
+
+  /** 맨 위: 고른 맵의 그림을 크게, 양옆 화살표로 바꿈 */
+  private mapCard(y: number, h: number): void {
+    const c = this.main;
+    const W = this.scale.width;
+    const { room } = this.st;
+    const map = mapById(room.mapId);
+    const [x, w] = [12, W - 24];
+    const key = assetId.map(map.id);
+    if (!room.randomMap && this.textures.exists(key)) c.add(coverImage(this, key, x, y, w, h, 0.45));
+    else {
+      c.add(this.add.rectangle(x, y, w, h, 0x2c2038).setOrigin(0));
+      if (room.randomMap) c.add(text(this, W / 2, y + h * 0.42, '?', 150, '#ffd98a', { fontStyle: '900', stroke: '#1a0e08', strokeThickness: 14 }).setOrigin(0.5).setAlpha(0.9));
+    }
+    const veil = this.add.graphics();
+    veil.fillGradientStyle(0x140a08, 0x140a08, 0x140a08, 0x140a08, 0, 0, 0.94, 0.94).fillRect(x, y + h - 150, w, 150);
+    veil.lineStyle(4, 0x2a1709, 1).strokeRect(x, y, w, h).lineStyle(2, COLOR.goldN, 1).strokeRect(x, y, w, h);
+    c.add(veil);
+    const st = room.randomMap ? null : mapOverview(map);
+    c.add(fitText(text(this, x + 18, y + h - 62, room.randomMap ? '무작위 맵' : mapLabel(room.mapId), 34, '#ffffff', { fontStyle: '900', stroke: '#1a0e08', strokeThickness: 7 }).setOrigin(0, 0.5), w - 270));
+    c.add(fitText(text(this, x + 18, y + h - 24, st ? `가장 빠른 길 ${st.shortest}칸 · 갈림길 ${st.forks} · 수문장 ${st.keepers}` : '시작할 때 하나를 정해요', 19, '#f3e2c0', { fontStyle: '600' }).setOrigin(0, 0.5), w - 270));
+    const ay = y + (h - 150) / 2 + 6;
+    c.add(button(this, x + 12, ay, '◀', () => this.cycleMap(-1), { w: 60, h: 88, size: 30, align: 'center', color: COLOR.subtle }));
+    c.add(button(this, x + w - 72, ay, '▶', () => this.cycleMap(1), { w: 60, h: 88, size: 30, align: 'center', color: COLOR.subtle }));
+    if (!room.randomMap) c.add(button(this, x + w - 238, y + h - 62, '미리보기', () => mapPreview(this, map), { w: 114, h: 50, size: 19, align: 'center', color: PAIR }));
+    // 내 맵 만들기 [제안 2026-12-30]
+    c.add(button(this, x + w - 114, y + h - 62, '내 맵', () => this.scene.start('maps'), { w: 102, h: 50, size: 19, align: 'center', color: PAIR }));
+    // 이번 주의 맵을 아직 안 봤으면 단추 귀퉁이에 표시
+    if (!weekMapSeen()) c.add([this.add.rectangle(x + w - 40, y + h - 66, 60, 24, 0xb03a2a).setStrokeStyle(2, COLOR.goldN), text(this, x + w - 40, y + h - 66, '새 맵', 17, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5)]);
+  }
+
+  /** 자리 바탕: 그 자리의 색 띠와 무늬 */
+  private seatPanel(x: number, y: number, w: number, h: number, seat: number, empty = false): void {
+    const g = this.add.graphics();
+    g.fillStyle(mix(PLAYER_COLORS[seat], 0x160c06, empty ? 0.92 : 0.74), 0.96).fillRoundedRect(x, y, w, h, 14);
+    g.fillStyle(PLAYER_COLORS[seat], empty ? 0.35 : 1).fillRoundedRect(x, y, 12, h, { tl: 14, bl: 14, tr: 0, br: 0 });
+    g.lineStyle(2, mix(PLAYER_COLORS[seat], 0xffffff, 0.25), empty ? 0.25 : 0.8).strokeRoundedRect(x, y, w, h, 14);
+    if (!empty) drawSeatShape(g, seat, x + 34, y + 28, 11, 0xffffff);
+    this.main.add(g);
+  }
+
+  /** 내 기사단: 출전할 체스맨을 카드 그림으로 크게 */
+  private myCard(s: Seat, i: number, y: number, h: number, team: boolean): void {
+    const c = this.main;
+    const [x, w] = [12, this.scale.width - 24];
+    this.seatPanel(x, y, w, h, this.seatNo(s, i));
+    const problems = formationProblems(s.units, this.st.room.summonCap);
+    const count = s.units.reduce((n, u) => n + u.members.length, 0);
+    c.add(fitText(text(this, x + 54, y + 28, s.name, 26, '#ffffff', { fontStyle: '900' }).setOrigin(0, 0.5), 160));
+    c.add(fitText(text(this, x + 226, y + 28, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 19, problems.length ? BAD : '#f3e2c0', { fontStyle: '700' }).setOrigin(0, 0.5), team ? 190 : 330));
+    c.add(button(this, x + w - 102, y + 6, KIND_NAMES[s.kind], () => this.setKind(i, 'bot'), { w: 92, h: 46, size: 19, align: 'center', color: COLOR.subtle }));
+    if (team) c.add(button(this, x + w - 222, y + 6, SIDE_NAMES[s.side], () => this.toggleSide(i), { w: 112, h: 46, size: 19, align: 'center', color: PLAYER_COLORS[s.side] }));
+    const bx = x + w - 152;
+    const [cy, ch] = [y + 60, h - 72];
+    // 적게 데려가면 카드를 넓게
+    const cw = Math.floor(Math.min(156, (bx - 12 - (x + 24) - s.units.length * 10 - count * 4) / Math.max(1, count)));
+    let cx = x + 24;
+    for (const u of s.units) {
+      for (const slot of SLOT_ORDER) {
+        const m = u.members.find((mm) => mm.slot === slot);
+        if (!m) continue;
+        c.add(chessmanPortrait(this, m.chessman, cx, cy, cw, ch));
+        const g = this.add.graphics();
+        g.fillStyle(SLOT_COLORS[slot], 0.94).fillRect(cx, cy + ch - 28, cw, 28);
+        g.lineStyle(3, ATTR_COLORS[chessman(m.chessman).attribute], 1).strokeRect(cx, cy, cw, ch);
+        c.add([g, fitText(text(this, cx + cw / 2, cy + ch - 14, `${SLOT_NAMES[slot]} · ${personalName(chessman(m.chessman).name)}`, 17, '#ffffff', { fontStyle: '700' }).setOrigin(0.5), cw - 8)]);
+        cx += cw + 4;
+      }
+      cx += 10;
+    }
+    c.add(button(this, bx, cy, '편성', () => this.openEditor(i), { w: 142, h: ch, size: 28, align: 'center', color: PAIR }));
+    // 카드 그림을 눌러도 편성으로
+    const hit = this.add.rectangle(x + 14, cy, bx - x - 26, ch, 0, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+    onPress(hit, () => this.openEditor(i));
+    c.add(hit);
+  }
+
+  /** 사람 자리가 하나도 없을 때: 봇끼리 두는 판이라고 알리고 앉을 수 있게 */
+  private noHuman(y: number, h: number): void {
+    const [x, w] = [12, this.scale.width - 24];
+    this.main.add(this.add.rectangle(x, y, w, h, 0x160c06, 0.8).setOrigin(0).setStrokeStyle(2, COLOR.line));
+    this.main.add(text(this, x + w / 2, y + h / 2 - 44, '봇끼리 두는 판이에요 · 구경만 해요', 24, '#f3e2c0', { fontStyle: '700' }).setOrigin(0.5));
+    this.main.add(button(this, x + w / 2 - 150, y + h / 2 - 8, '나도 앉기', () => this.setKind(0, 'human'), { w: 300, h: 68, size: 26, align: 'center', color: PAIR }));
   }
 
   /** 팀전이면 편, 개인전이면 자리 번호 (판 위 말의 색·무늬와 같음) */
@@ -264,54 +326,85 @@ export class LobbyScene extends Scene {
     return this.st.room.mode === 'solo' ? i : s.side;
   }
 
-  private seatRow(s: Seat, i: number, y: number, team: boolean): void {
+  /** 다른 자리 한 칸: 위는 이름과 사람·봇, 아래는 얼굴들 (누르면 편성) */
+  private seatCell(s: Seat, i: number, x: number, y: number, w: number, h: number, team: boolean): void {
     const c = this.main;
-    const W = this.scale.width;
     const empty = s.kind === 'empty';
-    const row: GameObjects.GameObject[] = [];
-    row.push(this.add.rectangle(12, y, W - 24, 84, COLOR.panelDark, empty ? 0.5 : 0.92).setOrigin(0).setStrokeStyle(1, COLOR.line));
-    const seat = this.seatNo(s, i);
-    const flag = bannerChip(this, 20, y + 8, 40, 68, PLAYER_COLORS[seat], false).setAlpha(empty ? 0.4 : 1);
-    drawSeatShape(flag, seat, 40, y + 40, 11, 0xffffff);
-    row.push(flag);
-    row.push(text(this, 72, y + 6, s.name, 20, empty ? COLOR.muted : COLOR.ink, { fontStyle: 'bold' }));
-    row.push(button(this, 72, y + 34, KIND_NAMES[s.kind], () => this.cycleKind(i), { w: 112, h: 44, size: 18, align: 'center', color: KIND_COLORS[s.kind] }));
-    if (!empty) {
-      // 팀마다 얼굴, 팀 사이는 띄움
-      // 팀전은 편 단추 자리를 내려고 얼굴을 조금 작게
-      const face = team ? 40 : 46;
-      let x = 198;
-      s.units.forEach((u) => {
-        for (const slot of SLOT_ORDER) {
-          const m = u.members.find((mm) => mm.slot === slot);
-          if (!m) continue;
-          row.push(...chessmanFace(this, m.chessman, x, y + 8, face, ATTR_COLORS[chessman(m.chessman).attribute]));
-          x += face + 4;
-        }
-        x += team ? 8 : 12;
-      });
-      if (team) row.push(button(this, 420, y + 14, SIDE_NAMES[s.side], () => this.toggleSide(i), { w: 136, h: 56, size: 20, align: 'center', color: PLAYER_COLORS[s.side] }));
-      const problems = formationProblems(s.units, this.st.room.summonCap);
-      const count = s.units.reduce((n, u) => n + u.members.length, 0);
-      const sum = text(this, 198, y + 60, problems.length ? '⚠ 편성을 고쳐 주세요' : `${count}장 · 팀 ${s.units.length} · 합 ${formationCost(s.units)}`, 17, problems.length ? BAD : COLOR.muted, { fontStyle: 'bold' });
-      row.push(sum);
-      // 봇의 버릇 [제안 2026-12-30]: 봇 실력이 「저마다 다르게」면 대표 체스맨으로 정해짐
-      if (s.kind === 'bot' && this.st.room.botLevel === 'habit' && !problems.length) row.push(text(this, sum.x + sum.width + 12, y + 60, HABIT_NAMES[habitOfUnits(s.units)], 17, COLOR.gold, { fontStyle: 'bold' }));
-      row.push(button(this, W - 150, y + 14, '편성', () => this.openEditor(i), { w: 132, h: 56, size: 21, align: 'center' }));
+    this.seatPanel(x, y, w, h, this.seatNo(s, i), empty);
+    if (empty) {
+      const bw = (w - 44) / 2;
+      const by = y + (h - 64) / 2;
+      c.add(button(this, x + 24, by, '+ 봇', () => this.setKind(i, 'bot'), { w: bw, h: 64, size: 23, align: 'center', color: COLOR.subtle }).setAlpha(0.85));
+      c.add(button(this, x + 32 + bw, by, '+ 사람', () => this.setKind(i, 'human'), { w: bw, h: 64, size: 23, align: 'center', color: COLOR.subtle }).setAlpha(0.85));
+      return;
     }
-    c.add(row);
+    const problems = formationProblems(s.units, this.st.room.summonCap);
+    const right = x + w - 8;
+    c.add(button(this, right - 78, y + 6, KIND_NAMES[s.kind], () => this.cycleKind(i), { w: 78, h: 46, size: 19, align: 'center', color: s.kind === 'human' ? 0xb87414 : COLOR.subtle }));
+    if (team) c.add(button(this, right - 78 - 94, y + 6, SIDE_NAMES[s.side], () => this.toggleSide(i), { w: 88, h: 46, size: 18, align: 'center', color: PLAYER_COLORS[s.side] }));
+    const name = fitText(text(this, x + 54, y + 28, s.name, 22, '#ffffff', { fontStyle: '800' }).setOrigin(0, 0.5), team ? 100 : 118);
+    c.add(name);
+    // 봇의 버릇 [제안 2026-12-30]: 봇 실력이 「저마다 다르게」면 대표 체스맨으로 정해짐
+    if (s.kind === 'bot' && this.st.room.botLevel === 'habit' && !problems.length && !team) c.add(fitText(text(this, name.x + name.displayWidth + 10, y + 29, HABIT_NAMES[habitOfUnits(s.units)], 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5), right - 88 - name.x - name.displayWidth - 10));
+    const face = Math.min(46, h - 62);
+    const fy = y + h - face - 7;
+    let fx = x + 24;
+    for (const u of s.units) {
+      for (const slot of SLOT_ORDER) {
+        const m = u.members.find((mm) => mm.slot === slot);
+        if (!m) continue;
+        c.add(chessmanFace(this, m.chessman, fx, fy, face, ATTR_COLORS[chessman(m.chessman).attribute]));
+        fx += face + 3;
+      }
+      fx += 8;
+    }
+    c.add(text(this, right - 6, fy + face / 2, problems.length ? '⚠ 고치기 ▸' : '편성 ▸', 19, problems.length ? BAD : '#f3e2c0', { fontStyle: '700' }).setOrigin(1, 0.5));
+    const hit = this.add.rectangle(x + 12, y + 54, w - 12, h - 54, 0, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+    onPress(hit, () => this.openEditor(i));
+    c.add(hit);
   }
 
-  private cycleMap(): void {
-    // 맵 1 → … → 맵 7 → 이번 주의 맵 → 내 맵들 → 무작위 → 맵 1
+  /** 자리가 남는 칸: 지금 룰이 무엇인지. 사용자 지정이면 카드 고르기 단추 */
+  private ruleNote(x: number, y: number, w: number, h: number): void {
+    const c = this.main;
+    const rule = roomRule(this.st.room);
+    c.add(this.add.rectangle(x, y, w, h, 0x160c06, 0.55).setOrigin(0).setStrokeStyle(1, COLOR.line));
+    if (this.st.room.rule === 'custom') return void c.add(button(this, x + 14, y + (h - 64) / 2, `카드 고르기 ${rule.itemPool.length}/${ITEM_IDS.length}`, () => this.drawCards(), { w: w - 28, h: 64, size: 21, align: 'center', color: PAIR }));
+    c.add(text(this, x + 16, y + 14, rule.name, 20, COLOR.gold, { fontStyle: '800' }));
+    c.add(text(this, x + 16, y + 44, rule.summary, 17, '#e8d6b4', { wordWrap: { width: w - 32, useAdvancedWrap: true }, lineSpacing: 3 }));
+  }
+
+  /** 룰 칸 여섯: 위에 이름, 아래에 지금 값. 누를 때마다 다음 값으로 */
+  private ruleChips(y: number): void {
+    const { room } = this.st;
+    const n = room.series ?? 1;
+    const chips: [string, string, () => void, boolean][] = [
+      ['룰', roomRule(room).name, () => this.cycleRule(), room.rule !== DEFAULT_ROOM.rule],
+      ['소환수치 상한', room.summonCap === null ? '무제한' : `${room.summonCap} 이하`, () => this.cycleCap(), room.summonCap !== null],
+      ['턴 제한 시간', room.turnTime ? `${room.turnTime}초` : '없음', () => this.cycleTurnTime(), false],
+      ['봇 실력', BOT_LEVEL_NAMES[room.botLevel ?? 'normal'], () => this.cycleBotLevel(), (room.botLevel ?? 'normal') !== 'normal'],
+      ['연전', n === 1 ? '한 판만' : `${n}판`, () => this.cycleSeries(), n > 1],
+      ['상대와 전투', room.noBattle ? '없음' : '있음', () => this.toggleNoBattle(), !!room.noBattle],
+    ];
+    const w = (this.scale.width - 24 - LOBBY_GAP * 2) / 3;
+    chips.forEach(([name, value, go, changed], i) => {
+      const x = 12 + (i % 3) * (w + LOBBY_GAP);
+      const cy = y + Math.floor(i / 3) * (RULE_H + LOBBY_GAP);
+      // 보통과 다르게 바꾼 것은 금빛 글자로
+      const b = button(this, x, cy, value, go, { w, h: RULE_H, size: 22, align: 'center', color: changed ? 0x8a5a1c : 0x4a3526, labelY: 43 });
+      b.addAt(text(this, w / 2, 17, name, 17, '#e8c98a', { fontStyle: '700' }).setOrigin(0.5), 2);
+      this.main.add(b);
+    });
+  }
+
+  private cycleMap(step: 1 | -1): void {
+    // 맵 1 → … → 맵 7 → 이번 주의 맵 → 내 맵들 → 무작위 → 맵 1 (왼쪽 화살표는 거꾸로)
     const room = this.st.room;
     const maps = mapChoices();
-    const i = maps.indexOf(room.mapId);
-    if (room.randomMap) {
-      room.randomMap = false;
-      room.mapId = MAPS[0].id;
-    } else if (i === maps.length - 1) room.randomMap = true;
-    else room.mapId = maps[i + 1];
+    const n = maps.length + 1;
+    const next = ((room.randomMap ? maps.length : Math.max(0, maps.indexOf(room.mapId))) + step + n) % n;
+    room.randomMap = next === maps.length;
+    if (!room.randomMap) room.mapId = maps[next];
     this.changed();
   }
 
@@ -391,7 +484,12 @@ export class LobbyScene extends Scene {
   private cycleKind(i: number): void {
     const s = this.st.seats[i];
     // 팀전은 인원이 정해져 있어 사람·봇만 바꿈
-    s.kind = this.st.room.mode === 'solo' ? NEXT_KIND[s.kind] : s.kind === 'human' ? 'bot' : 'human';
+    this.setKind(i, this.st.room.mode === 'solo' ? NEXT_KIND[s.kind] : s.kind === 'human' ? 'bot' : 'human');
+  }
+
+  private setKind(i: number, kind: SeatKind): void {
+    const s = this.st.seats[i];
+    s.kind = kind;
     if (s.kind !== 'empty' && (formationProblems(s.units, this.st.room.summonCap).length || (s.kind === 'human' && unownedInFormation(s.units, this.owned).length))) {
       s.units = autoFormation(new Rng(Date.now() % 1_000_000_000), this.st.room.summonCap, this.allowedFor(s));
     }

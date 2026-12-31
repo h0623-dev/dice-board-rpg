@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { clutchOf, clutchText } from '../src/game/clutch';
 import { cubeFaces, spin, unitVec } from '../src/game/cube';
-import { PER_ROW, STAGE_MAX, STAGE_MIN, TOP_H, dieSize, stageSpots, titleSpots } from '../src/game/layout';
+import { LOBBY_GAP, PER_ROW, RESULT_MAIN_H, RESULT_MINOR_H, RULE_H, STAGE_MAX, STAGE_MIN, TOP_H, dieSize, lobbySpots, resultSpots, stageSpots, titleSpots } from '../src/game/layout';
 import type { BattleRoll } from '../src/rules';
 
 const side = (dice: number[], total: number, extra: object = {}) => ({ dice, total, fixed: null, removed: [], ...extra });
@@ -89,6 +89,34 @@ describe('처음 화면 자리', () => {
       expect([...rows].sort((a, b) => a - b)).toEqual(rows);
       expect(at.strip + 62).toBeLessThanOrEqual(at.go);
       expect(at.strip).toBeGreaterThan(H / 2);
+    }
+  });
+});
+
+describe('결과 화면 자리', () => {
+  it('두 명이든 여섯 명 연전이든 위에서부터 겹치지 않고, 시상대에 인물이 설 높이가 남음', () => {
+    for (let H = 1280; H <= 1600; H += 40)
+      for (const n of [2, 3, 4, 5, 6])
+        for (const series of [false, true]) {
+          const at = resultSpots(H, n, series);
+          const rows = [at.head, at.sub, at.stage, at.floor, at.bye, at.rows, at.rows + n * at.rowH, ...(series ? [at.series] : []), at.note, at.note2, at.main, at.minor];
+          expect([...rows].sort((a, b) => a - b)).toEqual(rows);
+          expect(at.main + RESULT_MAIN_H).toBeLessThan(at.minor);
+          expect(at.minor + RESULT_MINOR_H).toBeLessThan(H);
+          expect(at.floor - at.stage).toBeGreaterThan(300);
+        }
+  });
+});
+
+describe('대기방 자리', () => {
+  it('룰 칸까지 모두 「전투 시작」 위에 들어감', () => {
+    for (let H = 1280; H <= 1600; H += 20) {
+      const at = lobbySpots(H);
+      expect(at.map.y + at.map.h).toBeLessThan(at.mine.y);
+      expect(at.mine.y + at.mine.h).toBeLessThan(at.seats.y - 28);
+      expect(at.seats.y + at.seats.h * 3 + LOBBY_GAP * 2).toBeLessThan(at.rules);
+      expect(at.rules + RULE_H * 2 + LOBBY_GAP).toBeLessThan(at.warn - 14);
+      expect(at.warn + 14).toBeLessThanOrEqual(at.start);
     }
   });
 });

@@ -5,7 +5,7 @@ import { battleArtOf, fetchBattleArt, hitArt } from '../battleArt';
 import { assetId } from '../assets';
 import { calm } from '../calm';
 import { faceTexture } from '../portrait';
-import { sfx } from '../sfx';
+import { sfx, type HitKind } from '../sfx';
 import { haptics } from '../device';
 import { drum, drumPress, ribbon, waxSeal } from '../chrome';
 import { clutchOf, clutchText, type Clutch } from '../clutch';
@@ -49,6 +49,8 @@ export interface Fighter {
  * 맞는 순간에는 때린 캐릭터의 전용 타격 효과(fx-hit-<id>)와 효과음이 터짐
  */
 export type AttackStyle = 'sword' | 'magic' | 'smash' | 'rush' | 'jab' | 'claw' | 'shot';
+/** 공격 모양마다 맞는 소리 */
+const HIT_KINDS: Record<AttackStyle, HitKind> = { sword: 'blade', claw: 'blade', magic: 'magic', smash: 'heavy', rush: 'heavy', jab: 'pierce', shot: 'pierce' };
 
 const SIDE_X = 178;
 const PLATFORM_R = 152;
@@ -848,7 +850,7 @@ export class BattleStage {
     const out = t === 0 ? -1 : 1;
     const x = (t === 0 ? -1 : 1) * SIDE_X - out * 86;
     const hy = this.at.chestY;
-    sfx.clack(this.scene, 1);
+    sfx.hit(this.scene, HIT_KINDS[this.styles[1 - t]], 0.9, true);
     if (!this.fx.sprite(FX.sparks, x, hy, { width: 330, angle: out * 25, hold: 90 }, speed)) this.spark(x, hy, 0xffffff, speed);
     const shield = this.scene.add.ellipse(x + out * 14, hy, 76, 270, 0x9fd8ff, 0.4).setStrokeStyle(9, 0xe6f6ff, 0.95).setScale(0.5);
     this.root.add(shield);
@@ -896,7 +898,7 @@ export class BattleStage {
   private hit(t: 0 | 1, power: number, speed: number): void {
     const crew = this.crews?.[t];
     if (!crew) return;
-    sfx.clack(this.scene, Math.min(1.4, power));
+    sfx.hit(this.scene, HIT_KINDS[this.styles[1 - t]], power);
     const imgs = crew.list.filter((o): o is GameObjects.Image => o instanceof GameObjects.Image);
     imgs.forEach((o) => o.setTintFill(0xffffff));
     this.scene.time.delayedCall(70 / speed, () => imgs.forEach((o) => crew.alpha > 0 && (o.getData('tint') ? o.setTint(o.getData('tint') as number) : o.clearTint())));
