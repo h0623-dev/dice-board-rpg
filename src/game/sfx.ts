@@ -19,6 +19,7 @@ export const SFX_VOLUMES = [
 
 let noise: AudioBuffer | null = null;
 let master: GainNode | null = null;
+let last: GainNode | null = null;
 let hall: ConvolverNode | null = null;
 
 /** 모든 소리가 지나가는 크기 조절 마디 */
@@ -31,7 +32,10 @@ function out(ctx: AudioContext): AudioNode {
     soft.ratio.value = 12;
     soft.attack.value = 0.001;
     soft.release.value = 0.16;
-    master.connect(soft).connect(ctx.destination);
+    // 배경 음악과 겹쳐도 한계를 넘지 않게 조금 낮춰 내보냄
+    last = ctx.createGain();
+    last.gain.value = 0.85;
+    master.connect(soft).connect(last).connect(ctx.destination);
   }
   master.gain.value = SFX_VOLUMES[sfx.volume].gain;
   return master;
@@ -40,7 +44,9 @@ function out(ctx: AudioContext): AudioNode {
 /** 효과음이 모두 지나가는 마디 (판 영상에 소리를 담을 때). 소리를 못 내는 기기면 null */
 export function sfxOut(scene: Scene): AudioNode | null {
   const ctx = (scene.sound as unknown as { context?: AudioContext }).context;
-  return ctx ? out(ctx) : null;
+  if (!ctx) return null;
+  out(ctx);
+  return last;
 }
 
 /** 넓은 곳에서 울리는 여운 (큰 순간에만 씀). 울림 모양은 한 번만 만듦 */
