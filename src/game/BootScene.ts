@@ -2,6 +2,8 @@ import { Scene } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, ASSET_URLS, assetId, preloadAssets } from './assets';
 import { isBattleArt } from './battleArt';
 import { isPrivacyPath } from './privacy';
+import { loadSave } from './save';
+import { PROLOGUE } from '../rules';
 
 /**
  * 시작: 타이틀을 바로 띄우고, 그림은 이 장면이 뒤에서 받는다 (휴대폰 첫 로딩 대기 줄이기).
@@ -25,15 +27,25 @@ export class BootScene extends Scene {
   create(): void {
     this.registry.set(ASSETS_READY, false);
     this.registry.set(ASSETS_PROGRESS, 0);
+    // 처음 실행이면 프롤로그 그림 넷을 먼저 받고, 그다음 나머지 (첫 장면부터 그림이 보이게)
+    const first = loadSave().prologueSeen ? [] : PROLOGUE.map((p) => p.art);
+    for (const id of first) if (ASSET_URLS.has(id) && !this.textures.exists(id)) this.load.image(id, ASSET_URLS.get(id)!);
+    if (this.load.list.size > 0) {
+      this.load.once('complete', () => this.loadRest());
+      this.load.start();
+    } else this.loadRest();
+    // 처리방침 주소로 들어왔으면 그 화면부터
+    this.scene.launch(isPrivacyPath(location.pathname) ? 'privacy' : 'title');
+  }
+
+  private loadRest(): void {
     this.load.on('progress', (v: number) => this.registry.set(ASSETS_PROGRESS, v));
-    this.load.once('complete', () => this.registry.set(ASSETS_READY, true));
     const queued = preloadAssets(this.load, (id) => isBattleArt(id) || this.textures.exists(id));
+    if (queued === 0) return void this.registry.set(ASSETS_READY, true);
+    this.load.once('complete', () => this.registry.set(ASSETS_READY, true));
     // 한꺼번에 요청: Phaser는 동시 요청 수(기본 32)를 넘는 파일을 화면이 그려질 때만 꺼내므로,
     // 그리기가 멈추면(앱 전환·가려진 창) 받기도 멈춤. 모두 바로 보내면 끝까지 이벤트로 진행 (GitHub Pages는 HTTP/2)
     this.load.maxParallelDownloads = Math.max(this.load.maxParallelDownloads, queued);
-    // 처리방침 주소로 들어왔으면 그 화면부터
-    this.scene.launch(isPrivacyPath(location.pathname) ? 'privacy' : 'title');
-    if (queued === 0) this.registry.set(ASSETS_READY, true);
-    else this.load.start();
+    this.load.start();
   }
 }

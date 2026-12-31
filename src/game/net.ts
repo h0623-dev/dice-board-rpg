@@ -64,6 +64,12 @@ export function takeInvite(): Invite | null {
   return v;
 }
 
+/** 초대·공유 주소로 들어왔고 아직 그 일을 하지 않았는지 (첫 실행 안내를 줄이려고 봄) */
+export function cameByLink(): boolean {
+  readLink();
+  return !!invite || !!watch || team !== null || map !== null;
+}
+
 /** 주소창에 온 판 다시보기 번호 (?watch=…)와, 도전장이면 겨룰 자리(&duel=…). 한 번 읽으면 지움 */
 export function takeWatch(): { id: string; duel: number | null } | null {
   readLink();

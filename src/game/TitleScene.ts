@@ -1,6 +1,6 @@
 import { hasNewNews } from './news';
 import { Scene, type GameObjects } from 'phaser';
-import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
+import { ASSETS_PROGRESS, ASSETS_READY, FIRST_LOOK, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
 import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, mapById, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
@@ -120,6 +120,7 @@ export class TitleScene extends Scene {
     void loadFonts().then(() => {
       if (!this.scene.isActive()) return;
       this.menu();
+      this.game.events.emit(FIRST_LOOK);
       this.fullscreenButton();
       this.updateButton();
       this.lateNotes();

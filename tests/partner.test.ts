@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { PARTNER_MIN_GAMES, PARTNER_TIERS, emptySave, partnerOf } from '../src/rules';
+import { PARTNER_MIN_GAMES, PARTNER_TIERS, chronicleFace, emptySave, partnerOf } from '../src/rules';
 
 const withStats = (chessmen: Record<string, { games: number; wins: number }>) => ({ ...emptySave(), chessmen });
+
+describe('연대기 첫 쪽 그림 [제안 2026-12-31]', () => {
+  it('처음 시작한 사람도, 판을 둔 사람도 있는 체스맨이 나옴', () => {
+    const units = [{ members: [{ chessman: 'bram', slot: 'attack' as const }] }];
+    expect(chronicleFace(emptySave(), units)).toBe('bram');
+    expect(chronicleFace(emptySave(), [])).toBe('gren');
+    expect(chronicleFace(withStats({ kay: { games: 1, wins: 0 } }), units)).toBe('kay');
+    expect(chronicleFace(withStats({ 없는이: { games: 9, wins: 0 } }), units)).toBe('gren');
+  });
+});
 
 describe('내 단짝 [제안 2026-12-19]', () => {
   it('3판 미만이면 단짝이 없음', () => {

@@ -163,3 +163,6 @@ export const appInstall = {
 export function inAndroidApp(): boolean {
   return typeof navigator !== 'undefined' && /DiceKnightsApp\//.test(navigator.userAgent);
 }
+
+/** 게임 파일을 앱 안에 담은 판(1.0부터)인지 [제안 2026-12-31]. 그 앱은 오프라인 저장(서비스 워커)이 필요 없음 */
+export const packedApp = (ua = typeof navigator === 'undefined' ? '' : navigator.userAgent): boolean => /DiceKnightsApp\/[1-9]/.test(ua);

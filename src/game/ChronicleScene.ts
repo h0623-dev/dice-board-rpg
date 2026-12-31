@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, badgeName, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type ChronicleSave, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint, type UnitConfig } from '../rules';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, badgeName, chessman, chronicleFace, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type ChronicleSave, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint, type UnitConfig } from '../rules';
 import { bannerChip, sceneArt } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
@@ -128,7 +128,7 @@ export class ChronicleScene extends Scene {
   /** 첫째 쪽 「나」: 단짝 그림이 화면 위를 채우고, 이름과 판 수, 꾸미기 여섯 칸, 기사단 */
   private pageMe(_y: number, W: number, save: ChronicleSave, add: Add): number {
     const p = partnerOf(save);
-    const star = p?.id ?? chessmanRanking(save, 'games')[0]?.id ?? myTeam(this)[0]?.members[0] ?? 'gren';
+    const star = chronicleFace(save, myTeam(this));
     const def = chessman(star);
     // 키 큰 폰에서는 그림이 남는 자리를 채움
     const [heroH, color] = [Math.min(760, Math.max(560, this.scale.height - 770)), ATTR_COLORS[def.attribute]];

@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { onBack } from './backKey';
+import { FIRST_LOOK } from './assets';
 import { loadFonts } from './fonts';
 import { PRIVACY, PRIVACY_DATE, PRIVACY_ISSUES, isPrivacyPath } from './privacy';
 import { COLOR, button, text } from './theme';
@@ -29,7 +30,11 @@ export class PrivacyScene extends Scene {
     onBack(this, leave);
     this.add.rectangle(0, 0, this.scale.width, this.scale.height, COLOR.bg).setOrigin(0);
     // 이 화면이 맨 처음일 수 있어 글꼴부터 기다림
-    void loadFonts().then(() => this.scene.isActive() && this.draw(data?.back ? '◀ 설정' : '◀ 게임으로', leave));
+    void loadFonts().then(() => {
+      if (!this.scene.isActive()) return;
+      this.draw(data?.back ? '◀ 설정' : '◀ 게임으로', leave);
+      this.game.events.emit(FIRST_LOOK);
+    });
   }
 
   private draw(backLabel: string, leave: () => void): void {

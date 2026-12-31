@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 휴대폰이 동그라미·네모로 오리는 아이콘: 보이는 자리(가운데 72/108)에 그림 전체가 들어오게 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_back" />
+    <foreground android:drawable="@drawable/icon_front" />
+</adaptive-icon>

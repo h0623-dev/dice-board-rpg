@@ -1,3 +1,4 @@
+import { CHESSMEN } from './data/chessmen';
 // 내 연대기 · 등유 지갑 · 장 첫머리 [제안: 기획서 2-4절 엔딩·장, 15절 등유]
 // 한 기기 안에 저장 (온라인 계정은 서버 단계). 저장소 접근은 화면 쪽(src/game/save.ts)이 하고 여기는 순수 계산만.
 import { parseBonds, type BondLog } from './bonds';
@@ -450,6 +451,12 @@ export function partnerOf(save: ChronicleSave): Partner | null {
   const tier = [...PARTNER_TIERS].reverse().find((t) => top.stat.games >= t.games)!;
   const next = PARTNER_TIERS.find((t) => top.stat.games < t.games);
   return { id: top.id, stat: top.stat, tier: tier.name, next: next ? { name: next.name, left: next.games - top.stat.games } : null };
+}
+
+/** 연대기 첫 쪽을 채울 체스맨 [제안 2026-12-31]: 가장 많이 낸 체스맨 → 아직 없으면 내 편성 맨 앞 → 그렌 */
+export function chronicleFace(save: ChronicleSave, units: readonly UnitConfig[]): string {
+  const top = chessmanRanking(save, 'games')[0]?.id ?? units[0]?.members[0]?.chessman;
+  return typeof top === 'string' && CHESSMEN.some((c) => c.id === top) ? top : 'gren';
 }
 
 /** 연대기 한 쪽에 적히는 글 (기획서 2-4절 엔딩 「○○, ○턴 만에 첫 등불을 밝혔다」) */

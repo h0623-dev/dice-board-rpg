@@ -47,6 +47,8 @@ export const assetId = {
 /** 그림 불러오기 상태 (game.registry). 타이틀을 먼저 띄우고 그림은 BootScene이 뒤에서 받음 */
 export const ASSETS_READY = 'assetsReady';
 export const ASSETS_PROGRESS = 'assetsProgress';
+/** 첫 화면을 다 그렸음 (game.events). 그때 「불러오는 중」 그림판을 걷음 */
+export const FIRST_LOOK = 'firstLook';
 
 /** 받을 그림을 loader에 넣음. skip이 참인 id(이미 받은 것)는 건너뜀. 반환: 넣은 수 */
 export function preloadAssets(load: Loader.LoaderPlugin, skip: (id: string) => boolean = () => false): number {

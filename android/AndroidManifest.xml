@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 안드로이드 앱 포장 [제안 2026-12-17]: 공개 사이트를 전체 화면 웹뷰로 여는 얇은 앱 (tools/build-apk.sh) -->
+<!-- 안드로이드 앱 포장 [제안 2026-12-17]: 게임을 앱 안에 담아 전체 화면 웹뷰로 엶 (tools/build-app.sh). 목표 안드로이드 16은 구글 플레이의 2026-08-31 이후 조건 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.h0623dev.diceknights"
-    android:versionCode="2"
-    android:versionName="0.2.0">
-    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34" />
+    android:versionCode="3"
+    android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -13,6 +13,8 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="false"
+        android:appCategory="game"
         android:hardwareAccelerated="true"
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
         <activity
@@ -25,6 +27,13 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- 초대·다시보기 주소를 앱으로 열기 (휴대폰 설정에서 허용한 사람만) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="h0623-dev.github.io" android:pathPrefix="/dice-board-rpg/" />
             </intent-filter>
         </activity>
     </application>
