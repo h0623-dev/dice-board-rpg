@@ -1089,7 +1089,7 @@ export class FieldScene extends Scene {
       this.bubbles.get(i)?.destroy();
       if (this.ticker?.text.startsWith(`💬 ${name}:`)) this.ticker.setText('');
     };
-    mutePanel(this, talkers(n.chat, here, this.talkName(), loadMutes()), { change, close: () => back?.() }).setDepth(985);
+    mutePanel(this, talkers(n.chat, here, this.talkName(), loadMutes()), { change, complain: (name, reason) => n.send({ t: 'complain', name, reason }), close: () => back?.() }).setDepth(985);
   }
 
   private drawChatLines(): void {

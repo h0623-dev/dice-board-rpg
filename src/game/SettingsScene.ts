@@ -222,7 +222,9 @@ export class SettingsScene extends Scene {
     y += 88;
     const half = (W - 44) / 2;
     c.add(this.listButton(16, y, '기록 모두 지우기', () => this.confirmWipe(), { w: half, h: 60, size: 19, align: 'center', color: 0xb23a48 }));
-    c.add(this.listButton(28 + half, y, '개인정보 처리방침', () => this.scene.start('privacy', { back: 'settings' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    c.add(this.listButton(28 + half, y, '개인정보 처리방침', () => this.scene.start('privacy', { back: 'settings', doc: 'privacy' }), { w: half, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
+    y += 72;
+    c.add(this.listButton(16, y, '이용 약속', () => this.scene.start('privacy', { back: 'settings', doc: 'terms' }), { w: W - 32, h: 60, size: 19, align: 'center', color: COLOR.subtle }));
     this.maxScroll = Math.max(0, y + 60 + 20 - this.scale.height);
     this.setScroll(this.scrollY);
   }

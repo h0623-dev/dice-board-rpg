@@ -423,6 +423,9 @@ export class LobbySession {
       case 'invite':
         this.invite = m;
         break;
+      case 'complained':
+        this.error = `${m.name} 님을 신고했어요. 운영자가 살펴볼게요`;
+        break;
       case 'error':
         this.error = m.text;
         break;
@@ -507,6 +510,9 @@ export class RoomSession {
       case 'chat':
         this.chat.push(m.line);
         if (this.chat.length > 80) this.chat.shift();
+        break;
+      case 'complained':
+        this.error = `${m.name} 님을 신고했어요. 운영자가 살펴볼게요`;
         break;
       case 'error':
         this.error = m.text;

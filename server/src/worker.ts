@@ -8,6 +8,7 @@ import { TRANSFER_BYTES, TRANSFER_CODE, TRANSFER_TTL, checkTransfer, codeFrom, n
 import { GIFT_MAX, GIFT_TTL, checkGift, parseGift } from '../../src/net/gift';
 import { WATCH_ID, checkSharedReplay, parseSharedIndex, pruneShared } from '../../src/net/shared-replay';
 import { addEntry, boardView, clientAt, dayAccepted, parseBoard, replayKey, verifyDaily } from '../../src/net/daily-board';
+import { COMPLAINT_REASONS, blockedClient, pruneComplaints, type Complaint } from '../../src/net/complaint';
 import { nextExpiry, parseMeets, pruneMeets, type Pledge } from '../../src/net/meet';
 import { NAME_MAX, TITLE_MAX, cleanChat, cleanText, parseMessage, type LobbyIn, type RoomIn, type RoomSummary } from '../../src/net/protocol';
 
@@ -17,6 +18,10 @@ export interface Env {
   ACCOUNT: DurableObjectNamespace<Account>;
   /** 구글 클라이언트 아이디를 바꿀 때 (비어 있으면 src/net/account.ts의 값) */
   GOOGLE_CLIENT_ID?: string;
+  /** 들어온 신고를 볼 때 쓰는 운영자 열쇠 (클라우드플레어 비밀 값. 없으면 신고 보기 주소가 닫혀 있음) */
+  OPERATOR_KEY?: string;
+  /** 온라인을 막은 기기 번호의 앞 6자 이상을 쉼표로 (신고 보기에 나오는 값) */
+  BLOCKED_CLIENTS?: string;
   /** 내 컴퓨터 시험용 공개 열쇠 (wrangler dev --var로만 넣음. 공개 서버에는 없음) */
   TEST_GOOGLE_JWKS?: string;
 }
@@ -37,14 +42,25 @@ export default {
     if (url.pathname === '/' || url.pathname === '/health') return new Response('ok', { headers: HEADERS });
     if (url.pathname === '/lobby' || url.pathname === '/meets' || url.pathname === '/daily' || url.pathname === '/daily/replay' || url.pathname === '/replay' || url.pathname === '/move' || url.pathname === '/gift') return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch(req);
     if (url.pathname.startsWith('/account/')) return account(req, url, env);
+    if (url.pathname === '/complaints') return complaints(req, env);
     const m = url.pathname.match(/^\/room\/([^/]+)$/);
     if (m && ROOM_ID.test(m[1])) return env.ROOM.get(env.ROOM.idFromName(m[1])).fetch(req);
     return new Response('없는 주소', { status: 404, headers: HEADERS });
   },
 };
 
+/** 들어온 신고 보기 [제안 2026-12-31]: 운영자 열쇠를 머리말(authorization)에 넣은 사람만. scripts/complaints.ts가 부름 */
+async function complaints(req: Request, env: Env): Promise<Response> {
+  if (!env.OPERATOR_KEY || env.OPERATOR_KEY.length < 16) return new Response('없는 주소', { status: 404, headers: HEADERS });
+  const hash = async (v: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  const [a, b] = await Promise.all([hash(`Bearer ${env.OPERATOR_KEY}`), hash(req.headers.get('authorization') ?? '')]);
+  // 걸린 시간으로 열쇠를 짐작하지 못하게 끝까지 견줌
+  if (a.reduce((d, x, i) => d | (x ^ b[i]), 0) !== 0) return json({ error: '열쇠가 맞지 않습니다' }, 401);
+  return env.LOBBY.get(env.LOBBY.idFromName('main')).fetch('https://lobby/complaints');
+}
+
 /** 웹소켓 연결 받기: 주소의 client(기기 번호)·name을 검사 */
-function accept(req: Request): { client: string; name: string; badge: string; card: string; socket: WebSocket; response: Response } | Response {
+function accept(req: Request, env: Env): { client: string; name: string; badge: string; card: string; socket: WebSocket; response: Response } | Response {
   if (req.headers.get('upgrade') !== 'websocket') return new Response('웹소켓으로 연결해 주세요', { status: 426, headers: HEADERS });
   const url = new URL(req.url);
   const client = url.searchParams.get('client') ?? '';
@@ -52,6 +68,11 @@ function accept(req: Request): { client: string; name: string; badge: string; ca
   const pair = new WebSocketPair();
   const [mine, theirs] = [pair[1], pair[0]];
   mine.accept();
+  // 운영자가 막은 기기: 연결은 받되 까닭을 알려 주고 바로 닫음 (게임이 그 글을 보여 줌)
+  if (blockedClient(client, env.BLOCKED_CLIENTS)) {
+    mine.close(4003, '운영자가 온라인 이용을 막은 기기예요');
+    return new Response(null, { status: 101, webSocket: theirs });
+  }
   return { client, name: cleanText(url.searchParams.get('name'), NAME_MAX), badge: cleanText(url.searchParams.get('badge'), 40), card: cleanText(url.searchParams.get('card'), 120), socket: mine, response: new Response(null, { status: 101, webSocket: theirs }) };
 }
 
@@ -77,6 +98,7 @@ export class Lobby extends DurableObject<Env> {
     now: () => Date.now(),
     randomId: () => crypto.randomUUID().replace(/-/g, '').slice(0, 12),
     saveMeets: (list) => void this.storeMeets(list),
+    saveComplaint: (c) => void this.keepComplaint(c),
   });
 
   constructor(ctx: DurableObjectState, env: Env) {
@@ -84,7 +106,15 @@ export class Lobby extends DurableObject<Env> {
     // 모임 시간 약속은 대기실이 잠들었다 깨도 남음
     void ctx.blockConcurrencyWhile(async () => {
       this.core.meets = parseMeets(await ctx.storage.get('meets'), Date.now());
+      // 30일 지난 신고는 깨어날 때마다 지움
+      const old = await ctx.storage.get('complaints');
+      const keep = pruneComplaints(old, Date.now());
+      if (Array.isArray(old) && keep.length !== old.length) await ctx.storage.put('complaints', keep);
     });
+  }
+
+  private async keepComplaint(c: Complaint): Promise<void> {
+    await this.ctx.storage.put('complaints', pruneComplaints([...pruneComplaints(await this.ctx.storage.get('complaints'), Date.now()), c], Date.now()));
   }
 
   /** 모임 시간 약속을 적고, 가장 이른 약속이 지나는 때에 깨어나게 해 둠 */
@@ -109,13 +139,22 @@ export class Lobby extends DurableObject<Env> {
       this.core.report(v.id, v.summary, banned);
       return new Response('ok');
     }
+    // 방 객체가 넘겨 준 신고, 운영자의 신고 보기 (둘 다 바깥 주소로는 바로 못 옴)
+    if (url.pathname === '/complaint' && req.method === 'POST') {
+      await this.keepComplaint((await req.json()) as Complaint);
+      return new Response('ok');
+    }
+    if (url.pathname === '/complaints') {
+      const list = pruneComplaints(await this.ctx.storage.get('complaints'), Date.now());
+      return json({ list: list.reverse().map((c) => ({ ...c, client: c.client.slice(0, 6), reason: COMPLAINT_REASONS[c.reason] })) });
+    }
     if (url.pathname === '/daily' || url.pathname === '/daily/replay') return this.daily(req, url);
     // 모임 시간 [제안 2026-12-30]: GET /meets?client= → {meets} (처음 화면에서 보려고)
     if (url.pathname === '/meets') return json({ meets: this.core.meetsFor(url.searchParams.get('client') ?? '') });
     if (url.pathname === '/replay') return this.sharedReplay(req, url);
     if (url.pathname === '/move') return this.move(req, url);
     if (url.pathname === '/gift') return this.gift(req);
-    const a = accept(req);
+    const a = accept(req, this.env);
     if (a instanceof Response) return a;
     const { client, name, badge, socket } = a;
     // 같은 기기가 새로 연결하면 앞 연결은 닫음 (나간 것으로 치지 않음)
@@ -312,7 +351,7 @@ export class Room extends DurableObject<Env> {
       if (!this.core) this.core = this.makeCore(v.id, v.number, cleanChat(v.title, TITLE_MAX), cleanText(v.password, NAME_MAX));
       return new Response('ok');
     }
-    const a = accept(req);
+    const a = accept(req, this.env);
     if (a instanceof Response) return a;
     const { client, name, socket } = a;
     if (!this.core) {
@@ -355,6 +394,10 @@ export class Room extends DurableObject<Env> {
         if (!summary && this.core === core) this.core = null; // 모두 나간 방은 닫음
         const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('main'));
         this.ctx.waitUntil(lobby.fetch('https://lobby/report', { method: 'POST', body: JSON.stringify({ id, summary, banned }) }).then(() => undefined, () => undefined));
+      },
+      saveComplaint: (c) => {
+        const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName('main'));
+        this.ctx.waitUntil(lobby.fetch('https://lobby/complaint', { method: 'POST', body: JSON.stringify(c) }).then(() => undefined, () => undefined));
       },
       now: () => Date.now(),
       setTimer: (ms) => {

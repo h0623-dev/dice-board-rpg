@@ -1,5 +1,6 @@
 // 온라인 대기방 + 판 진행 (서버 쪽, 플랫폼과 무관한 순수 로직). 클라우드플레어 방 객체가 이 클래스를 감쌈.
 // 판은 서버가 규칙 엔진으로 직접 돌림: 사람은 행동을 보내고, 서버가 검사해 모두에게 같은 행동을 돌려줌.
+import { TalkWatch, hushText, type Complaint } from './complaint';
 import {
   DEFAULT_ROOM,
   MAPS,
@@ -48,6 +49,8 @@ export interface RoomHooks {
   setTimer(ms: number | null): void;
   /** 0 이상 1 미만 */
   random(): number;
+  /** 신고가 들어옴 (서버가 적어 둠) */
+  saveComplaint?(c: Complaint): void;
 }
 
 /** 봇 행동 사이 쉬는 시간 (ms) */
@@ -118,6 +121,7 @@ export class RoomCore {
   private rng: Rng;
   /** 아무도 없어 멈춰 둔 방: 이 시각까지 기다림 */
   private holdUntil: number | null = null;
+  private readonly talk: TalkWatch;
 
   constructor(
     readonly id: string,
@@ -128,6 +132,7 @@ export class RoomCore {
   ) {
     this.seats = SEAT_NAMES.map((name, i) => ({ kind: 'empty', name, units: [], side: i % 2, client: null, ready: false }));
     this.rng = new Rng(Math.floor(hooks.random() * 1_000_000_000));
+    this.talk = new TalkWatch(`${number}번 방`);
   }
 
   get phase(): 'waiting' | 'playing' {
@@ -166,6 +171,7 @@ export class RoomCore {
       this.takeSeat(m);
     }
     this.members.set(client, m);
+    this.talk.seen(client, name);
     if (!this.host && m.seat !== null) this.host = client;
     this.welcome(m);
     this.system(m.seat === null ? `${name} 님이 구경하러 왔습니다` : `${name} 님이 들어왔습니다`);
@@ -294,7 +300,16 @@ export class RoomCore {
         const now = this.hooks.now();
         if (!text || now - m.lastChat < CHAT_GAP) return;
         m.lastChat = now;
+        const hush = this.talk.hushed(client, now);
+        if (hush) return err(hushText(hush));
+        this.talk.heard(client, m.name, text, now);
         return this.say({ from: m.name, text, at: now });
+      }
+      case 'complain': {
+        const c = this.talk.complain(client, msg.name, msg.reason, this.hooks.now());
+        if (typeof c === 'string') return err(c);
+        this.hooks.saveComplaint?.(c);
+        return this.hooks.send(client, { t: 'complained', name: c.target });
       }
       case 'settings': {
         if (!isHost) return err('방장만 바꿀 수 있습니다');

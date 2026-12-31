@@ -16,6 +16,7 @@ import { loadSave } from './save';
 import { textInput, type TextField } from './textInput';
 import { loadFriends, toggleFriend } from './friends';
 import { heard, loadMutes, talkers } from './mutes';
+import { askPromise } from './promise';
 import { mutePanel } from './talkPanel';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
@@ -76,6 +77,7 @@ export class OnlineLobbyScene extends Scene {
     this.fresh = false;
     this.scrollY = 0;
     this.listBottom = H - FOOT_H;
+    if (serverUrl() && askPromise(this, () => this.scene.start('title'))) return;
     leather(this, 0, 0, W, H);
     sceneArt(this, 'screen-bg-online', 0x857a80);
     this.list = this.add.container(0, 0);
@@ -512,7 +514,7 @@ const lines = s.chat.filter((l) => heard(l, s.name, muted)).slice(-CHAT_LINES);
     if (!s) return;
     this.closeDialog();
     const people = talkers(s.chat, s.users, s.name, loadMutes());
-    this.openDialog(mutePanel(this, people, { change: () => this.session && this.drawChat(this.session), close: () => this.usersDialog() }).setDepth(100));
+    this.openDialog(mutePanel(this, people, { change: () => this.session && this.drawChat(this.session), complain: (name, reason) => s.send({ t: 'complain', name, reason }), close: () => this.usersDialog() }).setDepth(100));
   }
 
   private passwordDialog(r: RoomSummary): void {

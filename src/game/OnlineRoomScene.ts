@@ -47,6 +47,7 @@ import { loadOngoing, loadSave } from './save';
 import { waitingAlone, warmGame } from './waitGame';
 import { loadFriends, toggleFriend } from './friends';
 import { heard, loadMutes, talkers } from './mutes';
+import { askPromise } from './promise';
 import { mutePanel } from './talkPanel';
 import { myCardPanel, theirCardPanel } from './nameCard';
 import { textInput, type TextField } from './textInput';
@@ -92,6 +93,7 @@ export class OnlineRoomScene extends Scene {
     const s = online.room;
     if (!s) return void this.scene.start('online');
     this.session = s;
+    if (askPromise(this, () => this.leave())) return;
     this.sentAuto = false;
     this.newArmed = 0;
     const old = loadOngoing();
@@ -376,6 +378,7 @@ export class OnlineRoomScene extends Scene {
         this.draw();
       }]);
     }
+    if (seat.kind === 'human') acts.push(['말 가리기 · 신고', COLOR.subtle, () => (this.closeSheet(), this.openMutes(this.session.view?.seats.find((x) => x.you)?.name ?? ''))]);
     if (host && team && seat.kind === 'bot') acts.push([`${SIDE_NAMES[1 - seat.side]} 편으로`, PLAYER_COLORS[1 - seat.side], () => (this.closeSheet(), this.session.send({ t: 'side', seat: i }))]);
     if (host && seat.kind === 'human' && !seat.host && v.phase === 'waiting') {
       if (seat.connected) acts.push([this.armed(i, 'host') ? '정말 방장을 넘길까요?' : '방장 주기', this.armed(i, 'host') ? 0xb23a48 : COLOR.subtle, () => this.confirmTwice(i, 'host', seat.name)]);
@@ -525,7 +528,7 @@ export class OnlineRoomScene extends Scene {
     this.closeCards();
     this.chatInput?.setVisible(false);
     const here = [...(v?.seats ?? []).filter((x) => x.kind === 'human').map((x) => x.name), ...(v?.spectators ?? [])];
-    mutePanel(this, talkers(this.session.chat, here, me, loadMutes()), { change: () => this.draw(), close: () => this.chatInput?.setVisible(true) }).setDepth(70);
+    mutePanel(this, talkers(this.session.chat, here, me, loadMutes()), { change: () => this.draw(), complain: (name, reason) => this.session.send({ t: 'complain', name, reason }), close: () => this.chatInput?.setVisible(true) }).setDepth(70);
   }
 
   /** 편성은 혼자 하기 대기방의 편성 창을 빌려 씀 (가진 카드만, 저장 칸도 함께) */

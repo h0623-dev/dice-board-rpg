@@ -3,13 +3,15 @@ import { onBack } from './backKey';
 import { FIRST_LOOK } from './assets';
 import { loadFonts } from './fonts';
 import { PRIVACY, PRIVACY_DATE, PRIVACY_ISSUES, isPrivacyPath } from './privacy';
+import { TERMS, TERMS_DATE } from './terms';
 import { COLOR, button, text } from './theme';
 
 const TOP = 116;
 
-/** 개인정보 처리방침 (설정에서, 또는 privacy.html 주소로 바로). 위아래로 밀어 봄 */
+/** 개인정보 처리방침(설정에서, 또는 privacy.html 주소로 바로)과 이용 약속. 위아래로 밀어 봄 */
 export class PrivacyScene extends Scene {
   private list!: GameObjects.Container;
+  private terms = false;
   private scrollY = 0;
   private maxScroll = 0;
   private drag: { y: number; start: number; moved: boolean } | null = null;
@@ -18,7 +20,9 @@ export class PrivacyScene extends Scene {
     super('privacy');
   }
 
-  create(data?: { back?: 'settings' }): void {
+  create(data?: { back?: string; doc?: 'privacy' | 'terms' }): void {
+    // 장면에 넘긴 값은 다음에 들어올 때도 남으므로 정해 둠
+    this.terms = data?.doc === 'terms';
     this.scrollY = 0;
     this.maxScroll = 0;
     this.drag = null;
@@ -32,7 +36,7 @@ export class PrivacyScene extends Scene {
     // 이 화면이 맨 처음일 수 있어 글꼴부터 기다림
     void loadFonts().then(() => {
       if (!this.scene.isActive()) return;
-      this.draw(data?.back ? '◀ 설정' : '◀ 게임으로', leave);
+      this.draw(data?.back === 'settings' ? '◀ 설정' : data?.back ? '◀ 뒤로' : '◀ 게임으로', leave);
       this.game.events.emit(FIRST_LOOK);
     });
   }
@@ -42,11 +46,11 @@ export class PrivacyScene extends Scene {
     this.list = this.add.container(0, 0);
     this.add.rectangle(0, 0, W, TOP - 10, COLOR.bg).setOrigin(0).setDepth(10);
     button(this, 12, 16, backLabel, leave, { w: 150, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
-    text(this, 180, 34, '개인정보 처리방침', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
-    text(this, 180, 70, `굴려라 기사단 — 등불 전쟁 연대기 · 시행일 ${PRIVACY_DATE}`, 17, COLOR.muted).setOrigin(0, 0.5).setDepth(11);
+    text(this, 180, 34, this.terms ? '이용 약속' : '개인정보 처리방침', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, 180, 70, `굴려라 기사단 — 등불 전쟁 연대기 · 시행일 ${this.terms ? TERMS_DATE : PRIVACY_DATE}`, 17, COLOR.muted).setOrigin(0, 0.5).setDepth(11);
 
     let y = TOP;
-    for (const s of PRIVACY) y = this.section(s, y, W) + 12;
+    for (const s of this.terms ? TERMS : PRIVACY) y = this.section(s, y, W) + 12;
     this.list.add(button(this, 16, y + 4, '문의 게시판 열기 ↗', () => !this.drag?.moved && window.open(PRIVACY_ISSUES, '_blank'), { w: W - 32, h: 64, size: 20, align: 'center', color: COLOR.subtle, onRelease: true }));
     this.maxScroll = Math.max(0, y + 92 - H);
 

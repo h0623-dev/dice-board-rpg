@@ -3,6 +3,7 @@
 import { CHAT_KEEP, CHAT_MAX, NAME_MAX, TITLE_MAX, cleanChat, cleanText, type ChatLine, type LobbyIn, type LobbyOut, type MeetView, type RoomSummary } from './protocol';
 import { badgeName } from '../rules';
 import { meetView, setPledge, type Pledge } from './meet';
+import { TalkWatch, hushText, type Complaint } from './complaint';
 
 export interface LobbyHooks {
   send(client: string, msg: LobbyOut): void;
@@ -13,6 +14,8 @@ export interface LobbyHooks {
   randomId(): string;
   /** 모임 시간 약속이 바뀜 (서버가 꺼졌다 켜져도 남게 저장) */
   saveMeets?(list: Pledge[]): void;
+  /** 신고가 들어옴 (서버가 적어 둠) */
+  saveComplaint?(c: Complaint): void;
 }
 
 const CHAT_GAP = 400;
@@ -41,6 +44,7 @@ export class LobbyCore {
   /** 모임 시간 약속 */
   meets: Pledge[] = [];
   private next = 1;
+  private readonly talk = new TalkWatch('대기실');
 
   constructor(private readonly hooks: LobbyHooks) {}
 
@@ -50,6 +54,7 @@ export class LobbyCore {
     const badge = badgeName(badgeId);
     const changed = !prev || prev.badge !== badge;
     this.users.set(client, prev ? { ...prev, badge } : { name, lastChat: 0, lastCreate: 0, badge });
+    this.talk.seen(client, name);
     this.hooks.send(client, { t: 'welcome', name, rooms: this.roomList(), users: this.userList(), chat: this.chat, badges: this.badges(), meets: this.meetsFor(client) });
     if (changed) this.broadcast({ t: 'users', users: this.userList(), badges: this.badges() });
   }
@@ -68,6 +73,9 @@ export class LobbyCore {
         const text = cleanChat(msg.text, CHAT_MAX);
         if (!text || now - u.lastChat < CHAT_GAP) return;
         u.lastChat = now;
+        const hush = this.talk.hushed(client, now);
+        if (hush) return this.hooks.send(client, { t: 'error', text: hushText(hush) });
+        this.talk.heard(client, u.name, text, now);
         const to = cleanChat(msg.to, NAME_MAX);
         if (to) {
           const target = [...this.users.entries()].find(([, x]) => x.name === to);
@@ -81,6 +89,12 @@ export class LobbyCore {
         this.chat.push(line);
         if (this.chat.length > CHAT_KEEP) this.chat.shift();
         return this.broadcast({ t: 'chat', line });
+      }
+      case 'complain': {
+        const c = this.talk.complain(client, msg.name, msg.reason, now);
+        if (typeof c === 'string') return this.hooks.send(client, { t: 'error', text: c });
+        this.hooks.saveComplaint?.(c);
+        return this.hooks.send(client, { t: 'complained', name: c.target });
       }
       case 'create': {
         if (now - u.lastCreate < CREATE_GAP) return this.hooks.send(client, { t: 'error', text: '잠시 뒤에 다시 만들어 주세요' });

@@ -8,7 +8,7 @@ export interface PrivacySection {
   blocks: PrivacyBlock[];
 }
 
-export const PRIVACY_DATE = '2026년 12월 30일';
+export const PRIVACY_DATE = '2026년 12월 31일';
 export const PRIVACY_ISSUES = 'https://github.com/h0623-dev/dice-board-rpg/issues';
 
 /** 이 이름의 주소로 들어오면 처리방침 화면부터 엶 (구글 로그인 설정에 등록한 주소라 바꾸지 않음) */
@@ -54,6 +54,7 @@ export const PRIVACY: readonly PrivacySection[] = [
       {
         rows: [
           { name: '온라인 대전·대기실 채팅', info: '내가 정한 이름, 기기 번호(무작위 값), 소환사 명함(전적·기사단·단짝·버릇·칭호·주사위·한마디), 채팅 글, 판 진행', keep: '대기실·방이 열려 있는 동안(최근 채팅 50줄). 판이 끝나고 방이 닫히면 지움' },
+          { name: '신고', info: '신고당한 사람의 이름·기기 번호와 최근에 한 말 6줄까지(귓속말 포함), 까닭, 때와 곳. 신고한 사람이 누구인지는 적지 않음', keep: '30일. 운영자만 봄' },
           { name: '오늘의 도전 순위표', info: '이름, 기기 번호, 순위·턴 수, 판 기록', keep: '3일' },
           { name: '모임 시간 약속', info: '이름, 기기 번호, 고른 시각', keep: '고른 한 시간이 지날 때까지(길어도 24시간). 다시 누르면 바로 지움' },
           { name: '판 다시보기 공유', info: '판 기록(이름 포함)', keep: '7일' },

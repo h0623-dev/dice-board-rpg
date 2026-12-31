@@ -105,7 +105,9 @@ export type LobbyIn =
   /** 대기실에 있는 사람을 내 방으로 부름 [제안] (비밀방이면 비밀번호도 함께) */
   | { t: 'invite'; to: string; roomId: string; password?: string }
   /** 모임 시간 약속하기·거두기 [제안 2026-12-30] */
-  | { t: 'meet'; at: number; on: boolean };
+  | { t: 'meet'; at: number; on: boolean }
+  /** 신고 [제안 2026-12-31]: 이름과 까닭 번호 (complaint.ts) */
+  | { t: 'complain'; name: string; reason: number };
 
 export type LobbyOut =
   | { t: 'welcome'; name: string; rooms: RoomSummary[]; users: string[]; chat: ChatLine[]; badges?: Record<string, string>; meets?: MeetView[] }
@@ -116,6 +118,8 @@ export type LobbyOut =
   | { t: 'go'; roomId: string; password?: string }
   /** 누가 나를 방으로 부름 [제안] */
   | { t: 'invite'; from: string; roomId: string; number: number; title: string; password?: string }
+  /** 신고를 받았음 */
+  | { t: 'complained'; name: string }
   | { t: 'error'; text: string };
 
 export type RoomIn =
@@ -130,6 +134,7 @@ export type RoomIn =
   | { t: 'ready'; ready: boolean }
   | { t: 'start' }
   | { t: 'chat'; text: string }
+  | { t: 'complain'; name: string; reason: number }
   /** 대기 중에 다른 화면으로 감·돌아옴 [제안 2026-12-30] */
   | { t: 'busy'; what: Busy | null }
   | { t: 'act'; at: number; action: Action }
@@ -138,6 +143,7 @@ export type RoomIn =
 export type RoomOut =
   | { t: 'room'; room: RoomView }
   | { t: 'chat'; line: ChatLine }
+  | { t: 'complained'; name: string }
   | { t: 'error'; text: string }
   | { t: 'game'; game: GameStart }
   | { t: 'action'; at: number; action: Action; auto?: boolean }
