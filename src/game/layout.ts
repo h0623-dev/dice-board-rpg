@@ -293,6 +293,17 @@ export function lobbySpots(H: number): LobbySpots {
   return { map, mine, seats, rules, warn: H - 118, start: H - 100 };
 }
 
+/** 온라인 방 [제안 2026-12-31]: 맵 → 내 기사단 → 다른 자리(두 칸씩 rows줄) → 채팅 → 큰 단추 하나 */
+export function roomSpots(H: number, rows: number): { map: { y: number; h: number }; mine: { y: number; h: number }; seats: { y: number; h: number }; chat: { y: number; h: number }; input: number; start: number } {
+  const more = Math.max(0, H - 1280);
+  const map = { y: 76, h: Math.round(212 + more * 0.3) };
+  const mine = { y: map.y + map.h + 10, h: Math.round(206 + more * 0.12) };
+  const seats = { y: mine.y + mine.h + 10, h: Math.round(94 + more * 0.05) };
+  const input = H - 164;
+  const top = seats.y + rows * (seats.h + LOBBY_GAP) + 4;
+  return { map, mine, seats, chat: { y: top, h: input - 8 - top }, input, start: H - 98 };
+}
+
 /**
  * 원정길 지도 [제안 2026-12-31]: 세로 그림(2:3) 위 열두 구간의 자리 (가로·세로 0~1, 아래 국경에서 위 첫 등불 탑까지).
  * 그림도 이 자리에 맞춰 그림 (`npm run map-guide -- journey`)

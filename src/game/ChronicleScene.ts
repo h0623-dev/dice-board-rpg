@@ -1,7 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
-import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint, type UnitConfig } from '../rules';
-import { calm } from './calm';
-import { bannerChip } from './chrome';
+import { MAPS, STORY_MAPS, ORDERS, SIDE_NAMES, achievements, badgeName, chessman, chessmanRanking, chronicleLine, humanWon, luckAverage, mapById, ownGame, rankTrend, trendWins, dailyCalendar, dayKey, prevDay, rivalRanking, RATE_MIN_GAMES, PARTNER_MIN_GAMES, partnerOf, mapStats, weekStats, withBadge, withOrder, findReplay, toggleKeep, keptReplays, replayConfig, replayToEnd, MAX_KEPT, type ChronicleEntry, type ChronicleSave, type GameState, type ReplayRecord, type ReplaySave, type TrendPoint, type UnitConfig } from '../rules';
+import { bannerChip, sceneArt } from './chrome';
 import { shareText } from './device';
 import { signedIn } from './cloud';
 import { serverUrl, shareReplay } from './net';
@@ -21,12 +20,17 @@ import { loadFriends, toggleFriend } from './friends';
 import { lookBackLine, lookBackPanel, yearSeen } from './lookBackPanel';
 import { myCardPanel, nameCardLine } from './nameCard';
 import { mapPreview } from './mapPreview';
-import { ATTR_COLORS, COLOR, button, fitText, text, onPress } from './theme';
-import { fetchBattleArt } from './battleArt';
+import { ATTR_COLORS, COLOR, button, fitText, mix, onPress, personalName, text } from './theme';
+import { facePlace } from './bigCard';
+import { sfx } from './sfx';
 import { assetId } from './assets';
 import { onBack } from './backKey';
 
-const TOP = 84;
+const TOP = 86;
+/** 아래 책갈피 줄 높이 */
+const TABS_H = 92;
+const PAGES = ['나', '판', '기록', '칭호'] as const;
+type Add = <T extends GameObjects.GameObject>(o: T) => T;
 
 /** 최근 판 거르기 [제안]: 전체 → 온라인 → 혼자 (봇과) */
 const FILTERS = [
@@ -37,7 +41,7 @@ const FILTERS = [
 
 /**
  * 내 연대기 [제안: 기획서 2-4절 엔딩 「이 기록이 내 연대기 화면에 쌓임」]:
- * 등유 지갑, 판 수·승리, 맵별 성적, 최근 판 기록(위아래로 밀어 봄). 이 기기에만 저장.
+ * 네 쪽짜리 책 [제안 2026-12-31]: 나(단짝 그림·이름·꾸미기), 판(다시보기·최근 판), 기록(흐름·달력·맵·체스맨·상대), 칭호. 위아래로 밀어 봄.
  */
 export class ChronicleScene extends Scene {
   private list!: GameObjects.Container;
@@ -58,47 +62,162 @@ export class ChronicleScene extends Scene {
     super('chronicle');
   }
 
-  create(data?: { toast?: string; scroll?: number; /** 열자마자 볼 돌아보기 (해) */ lookBack?: string }): void {
+  create(data?: { toast?: string; scroll?: number; page?: number; /** 열자마자 볼 돌아보기 (해) */ lookBack?: string }): void {
     const { width: W, height: H } = this.scale;
     const save = loadSave();
     this.replays = loadReplays();
     this.scrollY = 0;
+    this.drag = null;
+    this.panel = null;
+    this.add.rectangle(0, 0, W, H, COLOR.bg).setOrigin(0);
+    sceneArt(this, 'screen-bg-chronicle', 0x7a7076);
     this.list = this.add.container(0, 0);
-    let y = TOP + 12;
+    if (data?.page !== undefined) {
+      this.registry.set('chronicle-page', data.page);
+      delete data.page;
+    }
+    const page = (this.registry.get('chronicle-page') as number | undefined) ?? 0;
     const add = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
+    const end = [this.pageMe, this.pageGames, this.pageRecords, this.pageFeats][page].call(this, page ? TOP + 14 : 0, W, save, add);
+    this.maxScroll = Math.max(0, end + 24 + TABS_H - H);
 
-    // 요약: 지갑 · 판 수 · 승률
-    const luck = luckAverage(save);
-    const week = weekStats(save, new Date());
-    const showWeek = week.games > 0 || week.lastGames > 0;
-    add(this.add.rectangle(16, y, W - 32, 128 + (luck ? 40 : 0) + (showWeek ? 40 : 0), COLOR.panelDark).setOrigin(0).setStrokeStyle(2, COLOR.brass));
-    add(text(this, 36, y + 34, save.name ? `소환사 ${save.name} · 등유 지갑` : '등유 지갑', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-    add(text(this, 36, y + 80, `${save.oil}`, 44, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    // 머리 줄: 「나」 쪽은 그림 위에 뜨고, 나머지는 목록 위에 덮음
+    if (page) this.add.rectangle(0, 0, W, TOP, 0x1a0f0a, 0.97).setOrigin(0).setDepth(10);
+    else {
+      const shade = this.add.graphics().setDepth(10);
+      shade.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0.75, 0.75, 0, 0).fillRect(0, 0, W, 120);
+    }
+    onBack(this, () => this.scene.start('title'));
+    button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 112, h: 54, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
+    text(this, 140, 43, '내 연대기', 32, COLOR.gold, { fontStyle: '900', stroke: '#160a08', strokeThickness: 5 }).setOrigin(0, 0.5).setDepth(11);
+    text(this, W - 18, 43, `등유 ${save.oil}`, 25, COLOR.gold, { fontStyle: '900', stroke: '#160a08', strokeThickness: 5 }).setOrigin(1, 0.5).setDepth(11);
+
+    // 아래 책갈피 네 장
+    this.add.rectangle(0, H - TABS_H, W, TABS_H, 0x1a0f0a, 0.98).setOrigin(0).setDepth(10).setInteractive();
+    this.add.rectangle(0, H - TABS_H, W, 3, COLOR.brass).setOrigin(0).setDepth(10);
+    const tw = W / PAGES.length;
+    PAGES.forEach((name, i) => {
+      const on = i === page;
+      if (on) this.add.rectangle(tw * i + 6, H - TABS_H + 3, tw - 12, TABS_H - 14, 0x6a4418).setOrigin(0).setDepth(10);
+      text(this, tw * (i + 0.5), H - TABS_H / 2 - 2, name, on ? 27 : 23, on ? COLOR.gold : COLOR.muted, { fontStyle: '900' }).setOrigin(0.5).setDepth(11);
+      const hit = this.add.rectangle(tw * i, H - TABS_H, tw, TABS_H, 0xffffff, 0.001).setOrigin(0).setDepth(12).setInteractive({ useHandCursor: true });
+      onPress(hit, () => {
+        if (on || this.panel?.active) return;
+        sfx.clack(this, 0.5);
+        this.scene.restart({ page: i });
+      });
+    });
+
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = p.y < H - TABS_H ? { y: p.y, start: this.scrollY } : null));
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (!this.drag || !p.isDown) return;
+      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
+      this.setScroll(this.drag.start - (p.y - this.drag.y));
+    });
+    this.input.on('pointerup', () => (this.drag = null));
+    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
+    this.setScroll(data?.scroll ?? 0);
+    if (data?.toast) this.toast(data.toast);
+    if (data?.lookBack) {
+      this.openLookBack(data.lookBack);
+      // 다음에 연대기를 열 때 또 뜨지 않게
+      delete data.lookBack;
+    }
+  }
+
+  /** 첫째 쪽 「나」: 단짝 그림이 화면 위를 채우고, 이름과 판 수, 꾸미기 여섯 칸, 기사단 */
+  private pageMe(_y: number, W: number, save: ChronicleSave, add: Add): number {
+    const p = partnerOf(save);
+    const star = p?.id ?? chessmanRanking(save, 'games')[0]?.id ?? myTeam(this)[0]?.members[0] ?? 'gren';
+    const def = chessman(star);
+    // 키 큰 폰에서는 그림이 남는 자리를 채움
+    const [heroH, color] = [Math.min(760, Math.max(560, this.scale.height - 770)), ATTR_COLORS[def.attribute]];
+    const again = () => this.scene.restart({ scroll: this.scrollY });
+    const key = assetId.card(star);
+    if (this.textures.exists(key)) {
+      const img = this.add.image(0, 0, key).setOrigin(0);
+      const k = (W / img.width) * 1.04;
+      const at = facePlace(star, k, { w: img.width, h: img.height }, { l: 0, r: W, t: 0, b: heroH }, heroH * 0.42);
+      add(img.setScale(k).setPosition(at.x, at.y).setCrop(0, -at.y / k, img.width, heroH / k));
+    } else add(this.add.rectangle(0, 0, W, heroH, mix(color, 0x000000, 0.4)).setOrigin(0));
+    const veil = this.add.graphics();
+    const ink = COLOR.bg;
+    veil.fillGradientStyle(ink, ink, ink, ink, 0, 0, 1, 1).fillRect(0, heroH - 300, W, 302);
+    add(veil);
+    const hit = add(this.add.rectangle(0, 100, W, heroH - 280, 0xffffff, 0.001).setOrigin(0));
+    onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && !this.panel?.active && this.scene.start('collection', { open: star, back: 'chronicle' }));
+    if (p) {
+      const tag = text(this, W - 28, 122, `${p.tier} · ${personalName(def.name)}`, 20, '#ffffff', { fontStyle: '800' }).setOrigin(1, 0.5);
+      const g = this.add.graphics();
+      g.fillStyle(0x160a08, 0.8).fillRoundedRect(W - 44 - tag.width, 102, tag.width + 32, 40, 20).lineStyle(2, COLOR.goldN, 0.9).strokeRoundedRect(W - 44 - tag.width, 102, tag.width + 32, 40, 20);
+      add(g);
+      add(tag);
+    }
+    // 이름 · 대표 칭호 · 기사단 깃발
+    const say = (x: number, y: number, value: string, size: number, tone: string, o = 0) => add(fitText(text(this, x, y, value, size, tone, { fontStyle: '900', stroke: '#160a08', strokeThickness: Math.max(4, size / 7) }).setOrigin(o, 0.5), W - 180));
+    const order = save.order === null ? null : ORDERS[save.order];
+    if (order) add(bannerChip(this, W - 100, heroH - 214, 68, 92, order.color, true, save.order!));
+    const badge = save.badge ? badgeName(save.badge) : null;
+    if (badge) say(30, heroH - 206, `◆ ${badge}`, 23, '#ffe2b0');
+    say(28, heroH - 158, save.name || '이름 없는 소환사', 54, '#ffffff');
+    // 큰 숫자 세 개
     const rate = save.games ? Math.round((save.wins / save.games) * 100) : 0;
-    add(text(this, W - 36, y + 34, '지금까지', 19, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    add(text(this, W - 36, y + 80, `${save.games}판 · ${save.wins}승 (${rate}%)`, 28, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-    // 주사위 운 평균 (최근 기록) [제안]
-    if (luck) {
-      const tone = luck.avg >= 60 ? '#7ddc6a' : luck.avg <= 40 ? '#ff7a6a' : COLOR.ink;
-      add(text(this, 36, y + 140, `주사위 운 평균 (최근 ${luck.games}판)`, 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-      add(text(this, W - 36, y + 140, `${luck.avg} ${luck.avg >= 60 ? '· 운이 좋은 편' : luck.avg <= 40 ? '· 운이 나쁜 편' : '· 보통'}`, 20, tone, { fontStyle: 'bold' }).setOrigin(1, 0.5));
-      y += 40;
-    }
-    // 이번 주 기록 [제안]: 월요일부터, 지난주와 나란히
-    if (showWeek) {
-      add(text(this, 36, y + 140, '이번 주', 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-      const last = week.lastGames ? ` · 지난주 ${week.lastGames}판 ${week.lastWins}승` : '';
-      add(fitText(text(this, W - 36, y + 140, `${week.games}판 ${week.wins}승 · 등유 +${week.oil}${last}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5), W - 180));
-      y += 40;
-    }
-    y += 140;
-    y = this.drawPartner(y, W, save, add);
-    y = this.drawTrend(y, W, rankTrend(save), add);
-    const cards = Object.values(save.cards).reduce((n, k) => n + k, 0);
-    add(button(this, 16, y, `불씨 보관소 · 가진 카드 ${cards}장`, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' }), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
-    y += 68;
-    add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => this.scene.start('prologue'), { w: W - 32, h: 52, size: 19, align: 'center', color: COLOR.subtle }));
-    y += 72;
+    ([[`${save.games}`, '판'], [`${save.wins}`, '승'], [`${rate}%`, '승률']] as const).forEach(([v, label], i) => {
+      const x = 30 + i * ((W - 60) / 3);
+      const n = say(x, heroH - 82, v, 50, COLOR.gold);
+      say(x + n.width + 8, heroH - 74, label, 22, COLOR.ink);
+    });
+    let y = heroH - 34;
+    const lines: string[] = [];
+    const week = weekStats(save, new Date());
+    if (week.games) lines.push(`이번 주 ${week.games}판 ${week.wins}승 · 등유 +${week.oil}`);
+    const luck = luckAverage(save);
+    if (luck) lines.push(`주사위 운 ${luck.avg}${luck.avg >= 60 ? ' (좋은 편)' : luck.avg <= 40 ? ' (나쁜 편)' : ''}`);
+    if (!lines.length) lines.push(p?.next ? `「${p.next.name}」까지 ${p.next.left}판` : p ? '가장 오래 함께한 사이예요' : save.games ? `같은 체스맨과 ${PARTNER_MIN_GAMES}판을 함께하면 단짝이 돼요` : '첫 판을 두면 여기부터 이야기가 쌓여요');
+    add(fitText(text(this, 30, y, lines.join('   '), 20, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 60));
+    y += 34;
+
+    // 꾸미기와 돌아보기 여섯 칸 (한 줄에 둘)
+    const open = (make: () => GameObjects.Container | null) => () => {
+      if (!this.dragMoved && !this.panel?.active) this.panel = make();
+    };
+    const tiles: [string, number, () => void][] = [
+      [nameCardLine(), 0x1f5a6a, open(() => myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: again }))],
+      [diceLine(), 0x6a4a18, open(() => dicePanel(this, again))],
+      [styleLine(), 0x46407a, open(() => stylePanel(this, again))],
+      [bondLine(), 0x6a3a4a, open(() => bondPanel(this, again))],
+      [
+        teamLogLine(),
+        0x2f5a3a,
+        open(() =>
+          teamLogPanel(this, {
+            current: myTeam(this),
+            depth: 985,
+            onUse: (units: UnitConfig[]) => {
+              keepMyTeam(this, units);
+              this.toast('대기방의 내 편성으로 넣었어요');
+            },
+            onClose: () => undefined,
+          }),
+        ),
+      ],
+    ];
+    const back = lookBackLine();
+    if (back) tiles.push([back, 0x7a3b1c, () => !this.dragMoved && this.openLookBack()]);
+    else tiles.push([`불씨 보관소 · 가진 카드 ${Object.values(save.cards).reduce((n, k) => n + k, 0)}장`, 0x8a5a18, () => !this.dragMoved && this.scene.start('shop', { back: 'chronicle' })]);
+    const tw = (W - 32 - 12) / 2;
+    tiles.forEach(([line, tone, go], i) => {
+      const [x, ty] = [16 + (i % 2) * (tw + 12), y + Math.floor(i / 2) * 112];
+      const cutAt = line.indexOf(' · ');
+      const [head, note] = cutAt < 0 ? [line, ''] : [line.slice(0, cutAt), line.slice(cutAt + 3)];
+      const g = add(this.add.graphics());
+      g.fillStyle(0x000000, 0.4).fillRoundedRect(x + 2, ty + 5, tw, 100, 16).fillStyle(mix(tone, 0x000000, 0.35), 1).fillRoundedRect(x, ty, tw, 100, 16);
+      g.fillStyle(tone, 1).fillRoundedRect(x, ty, tw, 50, { tl: 16, tr: 16, bl: 0, br: 0 }).lineStyle(2, COLOR.brass, 0.9).strokeRoundedRect(x, ty, tw, 100, 16);
+      add(fitText(text(this, x + 18, ty + 32, head, 25, '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0, 0.5), tw - 36));
+      add(fitText(text(this, x + 18, ty + 72, note, 18, '#eadcc0', { fontStyle: 'bold' }).setOrigin(0, 0.5), tw - 36));
+      onPress(add(this.add.rectangle(x, ty, tw, 100, 0xffffff, 0.001).setOrigin(0)).setInteractive({ useHandCursor: true }), go);
+    });
+    y += Math.ceil(tiles.length / 2) * 112 + 14;
 
     // 기사단 고르기 [제안: 기획서 2-5절] — 차례 배너와 내 깃발 모양만 바뀜 (규칙 영향 없음)
     const mine = save.order === null ? null : ORDERS[save.order];
@@ -120,142 +239,12 @@ export class ChronicleScene extends Scene {
     });
     y += 128;
 
-    // 주사위 꾸미기 [제안 2026-12-29]: 칭호를 이루면 하나씩 열림
-    add(button(this, 16, y, `${diceLine()} · 바꾸기`, () => {
-      if (!this.dragMoved && !this.panel?.active) this.panel = dicePanel(this, () => this.scene.restart({ scroll: this.scrollY }));
-    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a4a18 }));
-    y += 68;
-    // 인연 이야기 [제안 2026-12-29]: 사연 있는 둘이 판에서 만나면 열림
-    add(button(this, 16, y, bondLine(), () => {
-      if (!this.dragMoved && !this.panel?.active) this.panel = bondPanel(this, () => this.scene.restart({ scroll: this.scrollY }));
-    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x6a3a4a }));
-    y += 68;
-    // 돌아보기 [제안 2026-12-30]: 달·해마다 둔 판을 책장처럼
-    const back = lookBackLine();
-    if (back) {
-      add(button(this, 16, y, back, () => !this.dragMoved && this.openLookBack(), { w: W - 32, h: 56, size: 20, align: 'center', color: 0x7a3b1c }));
-      y += 68;
-    }
-    // 편성 성적 [제안 2026-12-30]: 써 본 편성마다 이긴 판. 「쓰기」를 누르면 대기방 편성이 바뀜
-    add(button(this, 16, y, teamLogLine(), () => {
-      if (this.dragMoved || this.panel?.active) return;
-      const onUse = (units: UnitConfig[]) => {
-        keepMyTeam(this, units);
-        this.toast('대기방의 내 편성으로 넣었어요');
-      };
-      this.panel = teamLogPanel(this, { current: myTeam(this), depth: 985, onUse, onClose: () => undefined });
-    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x2f5a3a }));
-    y += 68;
-    // 소환사 명함 [제안 2026-12-30]
-    add(button(this, 16, y, nameCardLine(), () => {
-      if (!this.dragMoved && !this.panel?.active) this.panel = myCardPanel(this, { toast: (msg) => this.toast(msg), onClose: () => this.scene.restart({ scroll: this.scrollY }) });
-    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x1f5a6a }));
-    y += 68;
-    // 내 버릇 · 내 그림자 [제안 2026-12-30]
-    add(button(this, 16, y, styleLine(), () => {
-      if (!this.dragMoved && !this.panel?.active) this.panel = stylePanel(this, () => this.scene.restart({ scroll: this.scrollY }));
-    }, { w: W - 32, h: 56, size: 20, align: 'center', color: 0x46407a }));
-    y += 76;
+    add(button(this, 16, y, '프롤로그 다시 보기 · 이름 바꾸기', () => !this.dragMoved && this.scene.start('prologue'), { w: W - 32, h: 56, size: 20, align: 'center', color: COLOR.subtle }));
+    return add(text(this, W / 2, y + 82, signedIn() ? '이 기록은 구글 계정에도 저장돼요' : '이 기록은 이 기기에만 저장돼요', 17, COLOR.muted).setOrigin(0.5)).y + 10;
+  }
 
-    // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
-    const feats = achievements(save, STORY_MAPS.map((m) => m.id));
-    add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length}) · 이룬 칭호를 누르면 대표 칭호로 달아요`, 19, COLOR.muted, { fontStyle: 'bold' }));
-    y += 34;
-    const fw = Math.floor((W - 32 - 2 * 8) / 3);
-    feats.forEach((f, i) => {
-      const x = 16 + (i % 3) * (fw + 8);
-      const fy = y + Math.floor(i / 3) * 112;
-      const done = f.now >= f.goal;
-      const worn = done && save.badge === f.id;
-      const tile = this.add.rectangle(x, fy, fw, 104, worn ? 0x5a3a10 : done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(worn ? 4 : done ? 2 : 1, done ? COLOR.goldN : COLOR.line);
-      add(tile);
-      // 이룬 칭호를 누르면 대표 칭호로 달기·떼기 [제안 2026-12-16]
-      onPress(tile.setInteractive(), () => {
-        if (this.dragMoved) return;
-        if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
-        storeSave(withBadge(loadSave(), worn ? null : f.id, STORY_MAPS.map((m) => m.id)));
-        this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scrollY });
-      });
-      add(fitText(text(this, x + fw / 2, fy + 22, `${worn ? '◆ ' : done ? '★ ' : ''}${f.name}`, 19, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
-      add(fitText(text(this, x + fw / 2, fy + 52, f.how, 17, COLOR.muted).setOrigin(0.5), fw - 12));
-      // 진행 막대
-      add(this.add.rectangle(x + 12, fy + 78, fw - 24, 12, 0x000000, 0.5).setOrigin(0));
-      add(this.add.rectangle(x + 12, fy + 78, Math.max(0, (fw - 24) * (f.now / f.goal)), 12, done ? COLOR.goldN : COLOR.brass).setOrigin(0));
-    });
-    y += Math.ceil(feats.length / 3) * 112 + 16;
-
-    // 오늘의 도전 달력 [제안]: 최근 4주, 한 날은 그날 가장 좋은 순위
-    y = this.drawCalendar(y, W, save.daily, add);
-
-    // 맵별 성적 (최근 기록 기준)
-    add(text(this, 20, y, '맵별 성적 (최근 기록 · 줄을 누르면 맵 보기)', 19, COLOR.muted, { fontStyle: 'bold' }));
-    y += 34;
-    const stats = mapStats(save);
-    for (const m of MAPS) {
-      const v = stats.get(m.id);
-      add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
-      const record = v ? `${v.games}판 ${v.wins}승${v.best ? ` · 최단 ${v.best}턴` : ''}` : '아직 없음';
-      // 줄을 누르면 맵 미리보기 + 내 기록 [제안]
-      const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
-      onPress(hit.setInteractive({ useHandCursor: true }), () => {
-        if (!this.dragMoved) mapPreview(this, m, `내 기록 · ${record}`);
-      });
-      add(fitText(text(this, 32, y + 24, `${m.name} ▸`, 19, COLOR.ink).setOrigin(0, 0.5), W - 330));
-      add(text(this, W - 32, y + 24, record, 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
-      y += 54;
-    }
-    y += 16;
-
-    // 체스맨별 전적 (8장, 기록이 잘려도 셈). 많이 낸 순 ↔ 승률 순 [제안], 줄을 누르면 도감 상세
-    const bySort = (this.registry.get('chronicle-chess-sort') as 'games' | 'rate' | undefined) ?? 'games';
-    const ranked = chessmanRanking(save, bySort).slice(0, 8);
-    if (ranked.length > 0) {
-      add(text(this, 20, y + 4, '체스맨별 전적 · 누르면 도감', 19, COLOR.muted, { fontStyle: 'bold' }));
-      add(button(this, W - 216, y - 10, bySort === 'games' ? '많이 낸 순 ▶' : `승률 순 (${RATE_MIN_GAMES}판 이상) ▶`, () => {
-        if (this.dragMoved) return;
-        this.registry.set('chronicle-chess-sort', bySort === 'games' ? 'rate' : 'games');
-        this.scene.restart({ scroll: this.scrollY });
-      }, { w: 200, h: 44, size: 16, align: 'center', color: bySort === 'rate' ? 0x2f6fd6 : COLOR.subtle }));
-      y += 44;
-      for (const { id, stat } of ranked) {
-        const def = chessman(id);
-        add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
-        const hit = add(this.add.rectangle(16, y, W - 32, 56, 0xffffff, 0.001).setOrigin(0));
-        onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
-        for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
-        add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
-        const rate = Math.round((stat.wins / stat.games) * 100);
-        add(text(this, W - 32, y + 28, `${stat.games}판 ${stat.wins}승 (${rate}%)`, 19, COLOR.ink).setOrigin(1, 0.5));
-        y += 62;
-      }
-      y += 16;
-    }
-
-    // 자주 만난 상대 (온라인, 사람만) [제안]
-    const rivals = rivalRanking(save).slice(0, 8);
-    if (rivals.length > 0) {
-      const friends = new Set(loadFriends());
-      add(text(this, 20, y, '자주 만난 상대 (온라인)', 19, COLOR.muted, { fontStyle: 'bold' }));
-      y += 34;
-      for (const { name, stat } of rivals) {
-        add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
-        const friend = friends.has(name);
-        // 줄을 누르면 친구 넣기·빼기
-        const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
-        onPress(hit.setInteractive({ useHandCursor: true }), () => {
-          if (this.dragMoved) return;
-          const added = toggleFriend(name);
-          this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scrollY });
-        });
-        add(fitText(text(this, 32, y + 24, `${friend ? '★ ' : ''}${name}`, 19, friend ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
-        const lose = stat.games - stat.wins;
-        add(text(this, W - 32, y + 24, `${stat.games}판 · 내가 ${stat.wins}승 ${lose}패`, 19, COLOR.ink).setOrigin(1, 0.5));
-        y += 54;
-      }
-      add(text(this, 20, y, '내 순위가 앞이면 이긴 판 · 줄을 누르면 친구 넣기·빼기', 17, COLOR.muted));
-      y += 46;
-    }
-
+  /** 둘째 쪽 「판」: 보관한 다시보기와 최근 판 */
+  private pageGames(y: number, W: number, save: ChronicleSave, add: Add): number {
     // 보관한 다시보기 [제안]: 최근 판에서 밀려나도 남김
     const kept = keptReplays(this.replays);
     if (kept.length) {
@@ -282,34 +271,122 @@ export class ChronicleScene extends Scene {
       y += 80;
     }
     if (save.entries.length === 0) {
-      add(text(this, W / 2, y + 40, '아직 적힌 판이 없습니다.\n대기방이나 빠른 시작으로 한 판 해 보세요.', 19, COLOR.muted, { align: 'center' }).setOrigin(0.5, 0));
-      y += 120;
+      add(text(this, W / 2, y + 150, '아직 적힌 판이 없어요', 34, COLOR.gold, { fontStyle: '900', stroke: '#160a08', strokeThickness: 6 }).setOrigin(0.5));
+      add(text(this, W / 2, y + 206, '끝낸 판은 여기에 쌓이고, 다시 보거나 자랑할 수 있어요', 20, COLOR.muted).setOrigin(0.5));
+      add(button(this, W / 2 - 170, y + 260, '첫 판 두러 가기', () => this.scene.start('title'), { w: 340, h: 76, size: 26, align: 'center' }));
+      y += 360;
     }
     for (const e of shown) y = this.entry(e, y, W) + 10;
-    this.maxScroll = Math.max(0, y + 24 - H);
+    return y;
+  }
 
-    // 머리 줄 (목록 위에 덮음)
-    this.add.rectangle(0, 0, W, TOP, COLOR.bg).setOrigin(0).setDepth(10);
-    onBack(this, () => this.scene.start('title'));
-    button(this, 12, 16, '◀ 처음', () => this.scene.start('title'), { w: 110, h: 52, color: COLOR.subtle, align: 'center', size: 19 }).setDepth(11);
-    text(this, 138, 42, '내 연대기', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
-    text(this, W - 16, 42, signedIn() ? '구글 계정에도 저장' : '이 기기에만 저장', 17, COLOR.muted).setOrigin(1, 0.5).setDepth(11);
+  /** 셋째 쪽 「기록」: 순위 흐름, 도전 달력, 맵, 체스맨, 자주 만난 상대 */
+  private pageRecords(y: number, W: number, save: ChronicleSave, add: Add): number {
+    y = this.drawTrend(y, W, rankTrend(save), add);
+    y = this.drawCalendar(y, W, save.daily, add);
 
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => (this.drag = { y: p.y, start: this.scrollY }));
-    this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (!this.drag || !p.isDown) return;
-      if (Math.abs(p.y - this.drag.y) > 10) this.drag.moved = true;
-      this.setScroll(this.drag.start - (p.y - this.drag.y));
-    });
-    this.input.on('pointerup', () => (this.drag = null));
-    this.input.on('wheel', (_p: unknown, _o: unknown, _dx: number, dy: number) => this.setScroll(this.scrollY + dy));
-    this.setScroll(data?.scroll ?? 0);
-    if (data?.toast) this.toast(data.toast);
-    if (data?.lookBack) {
-      this.openLookBack(data.lookBack);
-      // 다음에 연대기를 열 때 또 뜨지 않게
-      delete data.lookBack;
+    // 체스맨별 전적 (8장, 기록이 잘려도 셈). 많이 낸 순 ↔ 승률 순 [제안], 줄을 누르면 도감 상세
+    const bySort = (this.registry.get('chronicle-chess-sort') as 'games' | 'rate' | undefined) ?? 'games';
+    const ranked = chessmanRanking(save, bySort).slice(0, 8);
+    if (ranked.length > 0) {
+      add(text(this, 20, y + 4, '체스맨별 전적 · 누르면 도감', 19, COLOR.muted, { fontStyle: 'bold' }));
+      add(button(this, W - 216, y - 10, bySort === 'games' ? '많이 낸 순 ▶' : `승률 순 (${RATE_MIN_GAMES}판 이상) ▶`, () => {
+        if (this.dragMoved) return;
+        this.registry.set('chronicle-chess-sort', bySort === 'games' ? 'rate' : 'games');
+        this.scene.restart({ scroll: this.scrollY });
+      }, { w: 200, h: 44, size: 16, align: 'center', color: bySort === 'rate' ? 0x2f6fd6 : COLOR.subtle }));
+      y += 44;
+      for (const { id, stat } of ranked) {
+        const def = chessman(id);
+        add(this.add.rectangle(16, y, W - 32, 56, 0x000000, 0.18).setOrigin(0));
+        const hit = add(this.add.rectangle(16, y, W - 32, 56, 0xffffff, 0.001).setOrigin(0));
+        onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: id, back: 'chronicle' }));
+        for (const o of chessmanFace(this, id, 26, y + 6, 44, ATTR_COLORS[def.attribute])) add(o);
+        add(fitText(text(this, 82, y + 28, def.name, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
+        const rate = Math.round((stat.wins / stat.games) * 100);
+        add(text(this, W - 32, y + 28, `${stat.games}판 ${stat.wins}승 (${rate}%)`, 19, COLOR.ink).setOrigin(1, 0.5));
+        y += 62;
+      }
+      y += 16;
     }
+
+    // 맵별 성적 (최근 기록 기준)
+    add(text(this, 20, y, '맵별 성적 (최근 기록 · 줄을 누르면 맵 보기)', 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    const stats = mapStats(save);
+    for (const m of MAPS) {
+      const v = stats.get(m.id);
+      add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
+      const record = v ? `${v.games}판 ${v.wins}승${v.best ? ` · 최단 ${v.best}턴` : ''}` : '아직 없음';
+      // 줄을 누르면 맵 미리보기 + 내 기록 [제안]
+      const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
+      onPress(hit.setInteractive({ useHandCursor: true }), () => {
+        if (!this.dragMoved) mapPreview(this, m, `내 기록 · ${record}`);
+      });
+      add(fitText(text(this, 32, y + 24, `${m.name} ▸`, 19, COLOR.ink).setOrigin(0, 0.5), W - 330));
+      add(text(this, W - 32, y + 24, record, 19, v ? COLOR.ink : COLOR.muted).setOrigin(1, 0.5));
+      y += 54;
+    }
+    y += 16;
+
+    // 자주 만난 상대 (온라인, 사람만) [제안]
+    const rivals = rivalRanking(save).slice(0, 8);
+    if (rivals.length > 0) {
+      const friends = new Set(loadFriends());
+      add(text(this, 20, y, '자주 만난 상대 (온라인)', 19, COLOR.muted, { fontStyle: 'bold' }));
+      y += 34;
+      for (const { name, stat } of rivals) {
+        add(this.add.rectangle(16, y, W - 32, 48, 0x000000, 0.18).setOrigin(0));
+        const friend = friends.has(name);
+        // 줄을 누르면 친구 넣기·빼기
+        const hit = add(this.add.rectangle(16, y, W - 32, 48, 0xffffff, 0.001).setOrigin(0));
+        onPress(hit.setInteractive({ useHandCursor: true }), () => {
+          if (this.dragMoved) return;
+          const added = toggleFriend(name);
+          this.scene.restart({ toast: added ? `★ ${name} 님을 친구로 넣었어요` : `${name} 님을 친구에서 뺐어요`, scroll: this.scrollY });
+        });
+        add(fitText(text(this, 32, y + 24, `${friend ? '★ ' : ''}${name}`, 19, friend ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 330));
+        const lose = stat.games - stat.wins;
+        add(text(this, W - 32, y + 24, `${stat.games}판 · 내가 ${stat.wins}승 ${lose}패`, 19, COLOR.ink).setOrigin(1, 0.5));
+        y += 54;
+      }
+      add(text(this, 20, y, '내 순위가 앞이면 이긴 판 · 줄을 누르면 친구 넣기·빼기', 17, COLOR.muted));
+      y += 46;
+    }
+
+    return y;
+  }
+
+  /** 넷째 쪽 「칭호」 [제안] (장식만): 한 줄에 둘, 이룬 칭호가 먼저 */
+  private pageFeats(y: number, W: number, save: ChronicleSave, add: Add): number {
+    // 칭호 [제안] (장식만): 3칸씩, 이룬 칭호는 금빛
+    const feats = achievements(save, STORY_MAPS.map((m) => m.id));
+    add(text(this, 20, y, `칭호 (${feats.filter((f) => f.now >= f.goal).length}/${feats.length}) · 이룬 칭호를 누르면 대표 칭호로 달아요`, 19, COLOR.muted, { fontStyle: 'bold' }));
+    y += 34;
+    const fw = Math.floor((W - 32 - 10) / 2);
+    [...feats].sort((a, b) => Math.min(1, b.now / b.goal) - Math.min(1, a.now / a.goal)).forEach((f, i) => {
+      const x = 16 + (i % 2) * (fw + 10);
+      const fy = y + Math.floor(i / 2) * 112;
+      const done = f.now >= f.goal;
+      const worn = done && save.badge === f.id;
+      const tile = this.add.rectangle(x, fy, fw, 104, worn ? 0x5a3a10 : done ? 0x3a2a14 : 0x000000, done ? 0.95 : 0.22).setOrigin(0).setStrokeStyle(worn ? 4 : done ? 2 : 1, done ? COLOR.goldN : COLOR.line);
+      add(tile);
+      // 이룬 칭호를 누르면 대표 칭호로 달기·떼기 [제안 2026-12-16]
+      onPress(tile.setInteractive(), () => {
+        if (this.dragMoved) return;
+        if (!done) return this.toast(`아직 얻지 않은 칭호예요 — ${f.how}`);
+        storeSave(withBadge(loadSave(), worn ? null : f.id, STORY_MAPS.map((m) => m.id)));
+        this.scene.restart({ toast: worn ? '대표 칭호를 뗐어요' : `「${f.name}」을 대표 칭호로 달았어요 · 온라인에서 이름 옆에 보여요`, scroll: this.scrollY });
+      });
+      add(fitText(text(this, x + fw / 2, fy + 22, `${worn ? '◆ ' : done ? '★ ' : ''}${f.name}`, 23, done ? COLOR.gold : COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5), fw - 12));
+      add(fitText(text(this, x + fw / 2, fy + 52, f.how, 18, COLOR.muted).setOrigin(0.5), fw - 12));
+      // 진행 막대
+      add(this.add.rectangle(x + 12, fy + 78, fw - 24, 12, 0x000000, 0.5).setOrigin(0));
+      add(this.add.rectangle(x + 12, fy + 78, Math.max(0, (fw - 24) * (f.now / f.goal)), 12, done ? COLOR.goldN : COLOR.brass).setOrigin(0));
+    });
+    y += Math.ceil(feats.length / 2) * 112 + 16;
+
+    return y;
   }
 
   private openLookBack(period?: string): void {
@@ -323,47 +400,6 @@ export class ChronicleScene extends Scene {
     if (this.panel?.active) return;
     this.scrollY = Math.max(0, Math.min(this.maxScroll, v));
     this.list.setY(-this.scrollY);
-  }
-
-  /**
-   * 내 단짝 [제안 2026-12-19, 장식만]: 가장 많이 낸 체스맨(3판 이상)을 뛰어오르는 동작 그림으로.
-   * 함께한 판 수로 단계(함께 걷는 길 → 믿음직한 전우 → 평생의 단짝). 누르면 도감 상세
-   */
-  private drawPartner(y: number, W: number, save: ReturnType<typeof loadSave>, add: <T extends GameObjects.GameObject>(o: T) => T): number {
-    const p = partnerOf(save);
-    if (!p) {
-      // 아직 없으면 한 줄 안내 (체스맨을 낸 적이 있을 때만)
-      const top = chessmanRanking(save, 'games')[0];
-      if (!top) return y;
-      add(fitText(text(this, W / 2, y + 22, `같은 체스맨과 ${PARTNER_MIN_GAMES}판을 함께하면 「내 단짝」이 생겨요 · 지금 ${chessman(top.id).name} ${top.stat.games}판`, 17, COLOR.muted).setOrigin(0.5), W - 40));
-      return y + 56;
-    }
-    const def = chessman(p.id);
-    const boxH = 168;
-    add(this.add.rectangle(16, y, W - 32, boxH, 0x2a1c10, 0.95).setOrigin(0).setStrokeStyle(2, ATTR_COLORS[def.attribute]));
-    const hit = add(this.add.rectangle(16, y, W - 32, boxH, 0xffffff, 0.001).setOrigin(0));
-    onPress(hit.setInteractive({ useHandCursor: true }), () => !this.dragMoved && this.scene.start('collection', { open: p.id, back: 'chronicle' }));
-    // 왼쪽: 뛰어오르기 동작 그림 (없으면 말 그림, 그것도 없으면 얼굴)
-    const jump = `chessman-pose-${p.id}-jump`;
-    const key = [jump, assetId.piece(p.id)].find((k) => this.textures.exists(k));
-    const cx = 16 + 120;
-    if (key) {
-      const img = add(this.add.image(cx, y + boxH - 4, key).setOrigin(0.5, 1));
-      const fit = () => img.setScale(Math.min(232 / img.width, (boxH + 10) / img.height));
-      fit();
-      // 뛰는 그림이 아직 없으면 받은 뒤에 바꿈
-      if (key !== jump) void fetchBattleArt(this, [jump]).then(() => img.active && this.textures.exists(jump) && (img.setTexture(jump), fit()));
-      if (!calm()) this.tweens.add({ targets: img, y: img.y - 6, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    } else for (const o of chessmanFace(this, p.id, cx - 60, y + 24, 120, ATTR_COLORS[def.attribute])) add(o);
-    // 오른쪽: 단계 · 이름 · 함께한 판 · 다음 단계
-    const tx = 16 + 250;
-    const tw = W - 32 - 250 - 16;
-    const rate = Math.round((p.stat.wins / p.stat.games) * 100);
-    add(fitText(text(this, tx, y + 30, `내 단짝 · ${p.tier}`, 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5), tw));
-    add(fitText(text(this, tx, y + 68, def.name, 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), tw));
-    add(fitText(text(this, tx, y + 106, `${p.stat.games}판 함께 · ${p.stat.wins}승 (${rate}%)`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), tw));
-    add(fitText(text(this, tx, y + 140, p.next ? `「${p.next.name}」까지 ${p.next.left}판 · 누르면 도감 ▸` : '가장 높은 단계예요 · 누르면 도감 ▸', 17, COLOR.muted).setOrigin(0, 0.5), tw));
-    return y + boxH + 16;
   }
 
   /** 오늘의 도전 달력: 월요일부터 7칸 × 4주, 오늘이 든 주가 맨 아래 */

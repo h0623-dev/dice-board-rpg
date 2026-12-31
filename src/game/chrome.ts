@@ -32,6 +32,14 @@ export function leather(scene: Scene, x: number, y: number, w: number, h: number
   return scene.add.rectangle(x, y, w, h, COLOR.panel).setOrigin(0);
 }
 
+/** 화면을 채우는 배경 그림 (아직 없으면 그리지 않음). tint로 어둡게 눌러 글이 잘 보이게 */
+export function sceneArt(scene: Scene, key: string, tint = 0x8a7f86): GameObjects.Image | null {
+  if (!scene.textures.exists(key)) return null;
+  const { width: W, height: H } = scene.scale;
+  const img = scene.add.image(W / 2, H / 2, key);
+  return img.setScale(Math.max(W / img.width, H / img.height)).setTint(tint);
+}
+
 /** 바랜 양피지 바탕 */
 export function parchment(scene: Scene, x: number, y: number, w: number, h: number): GameObjects.GameObject {
   if (has(scene, UI.parchment)) return scene.add.tileSprite(x, y, w, h, UI.parchment).setOrigin(0).setTileScale(0.5);

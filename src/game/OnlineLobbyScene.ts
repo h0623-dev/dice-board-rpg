@@ -2,9 +2,13 @@ import { haptics, shareText } from './device';
 import { forgetMeets, gotMeets, isNow, lobbyLine, meetInvite } from './meet';
 import { meetPanel } from './meetPanel';
 import { GameObjects, Scene } from 'phaser';
-import { rivalLine } from '../rules';
+import { MAPS, rivalLine } from '../rules';
 import { NAME_MAX, TITLE_MAX, type ChatLine, type MeetView, type RoomSummary } from '../net/protocol';
-import { leather } from './chrome';
+import { leather, sceneArt } from './chrome';
+import { assetId } from './assets';
+import { calm } from './calm';
+import { glow } from './field/BattleBackdrop';
+import { coverImage } from './portrait';
 import { linkPanel, linkWords } from './linkPanel';
 import { LobbySession, RoomSession, findTrouble, online, serverUrl, type LinkTrouble } from './net';
 import { checkUpdateNow } from './update';
@@ -16,10 +20,13 @@ import { mutePanel } from './talkPanel';
 import { COLOR, button, fitText, text, onPress } from './theme';
 import { onBack } from './backKey';
 
-const MEET_TOP = 146;
-const LIST_TOP = 254;
+const MEET_TOP = 76;
+const LIST_TOP = 194;
+/** 아래: 채팅 네 줄 · 적는 칸 · 큰 단추 둘 */
+const CHAT_LINES = 4;
+const FOOT_H = 298;
 const FILTER_KEY = 'dbr-room-filter';
-const ROW_H = 96;
+const ROW_H = 132;
 const BAD = '#ff8a8a';
 
 /**
@@ -68,8 +75,9 @@ export class OnlineLobbyScene extends Scene {
     this.asking = false;
     this.fresh = false;
     this.scrollY = 0;
-    this.listBottom = Math.round(H * 0.5);
+    this.listBottom = H - FOOT_H;
     leather(this, 0, 0, W, H);
+    sceneArt(this, 'screen-bg-online', 0x857a80);
     this.list = this.add.container(0, 0);
     // 목록 밖으로 밀린 방은 가림
     const shape = this.make.graphics({}, false).fillRect(0, LIST_TOP, W, this.listBottom - LIST_TOP);
@@ -153,18 +161,20 @@ export class OnlineLobbyScene extends Scene {
     onBack(this, () => this.leave());
     button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
-    button(this, 12, 76, '방 만들기', () => this.whenOpen(() => this.createDialog()), { w: (W - 36) / 2, h: 60, size: 22, align: 'center' });
-    button(this, 24 + (W - 36) / 2, 76, '빠른 입장', () => this.whenOpen(() => this.session?.send({ t: 'quick', friends: loadFriends() })), { w: (W - 36) / 2, h: 60, size: 22, align: 'center', color: 0x2f6fd6 });
-    text(this, 18, LIST_TOP - 28, '방 목록 — 누르면 들어감', 17, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0, 0.5);
+    // 큰 단추 하나: 빠른 입장. 방 만들기는 그 옆에 작게
+    button(this, 12, H - 98, '방 만들기', () => this.whenOpen(() => this.createDialog()), { w: 214, h: 84, size: 25, align: 'center', color: 0x35528f });
+    button(this, 238, H - 98, '빠른 입장', () => this.whenOpen(() => this.session?.send({ t: 'quick', friends: loadFriends() })), { w: W - 250, h: 84, size: 34, align: 'center' });
+    text(this, 18, LIST_TOP - 32, '열린 방', 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
     try {
       this.waitingOnly = localStorage.getItem(FILTER_KEY) === 'waiting';
     } catch {
       this.waitingOnly = false;
     }
     this.drawFilter();
-    this.add.rectangle(0, this.listBottom, W, 2, COLOR.brass).setOrigin(0);
+    this.add.rectangle(0, this.listBottom, W, FOOT_H, 0x140b07, 0.86).setOrigin(0).setDepth(-1);
+    this.add.rectangle(0, this.listBottom, W, 3, COLOR.brass).setOrigin(0);
     // 채팅 입력: 「@이름 할 말」은 귓속말
-    const input = textInput(this, 12, H - 74, W - 150, 60, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
+    const input = textInput(this, 12, H - 168, W - 150, 58, { max: 200, placeholder: '할 말 (@이름 으로 귓속말)' });
     this.chatField = input;
     const sendChat = () => {
       const v = input.field.value.trim();
@@ -174,7 +184,7 @@ export class OnlineLobbyScene extends Scene {
       input.field.value = '';
     };
     input.field.addEventListener('keydown', (e) => e.key === 'Enter' && sendChat());
-    button(this, W - 128, H - 74, '보내기', sendChat, { w: 116, h: 60, size: 20, align: 'center' });
+    button(this, W - 128, H - 168, '보내기', sendChat, { w: 116, h: 58, size: 20, align: 'center', color: COLOR.subtle });
   }
 
   /** 받은 내용이 바뀔 때마다 */
@@ -189,7 +199,9 @@ export class OnlineLobbyScene extends Scene {
     const { width: W } = this.scale;
     this.head.removeAll(true);
     const status = s.status === 'open' ? `접속 ${s.users.length}명` : s.status === 'closed' ? '연결 끊김' : '연결 중…';
-    this.head.add(text(this, W - 16, 32, status, 19, s.status === 'open' ? COLOR.ink : BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    const pals = s.users.filter((u) => loadFriends().includes(u)).length;
+    if (s.status === 'open') this.head.add(button(this, W - 226, 8, `${status}${pals ? ` · ★${pals}` : ''} ▸`, () => this.usersDialog(), { w: 214, h: 50, size: 19, align: 'center', color: COLOR.subtle }));
+    else this.head.add(text(this, W - 16, 32, status, 19, BAD, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     if (s.error) {
       this.toast(s.error);
       s.error = '';
@@ -327,29 +339,63 @@ export class OnlineLobbyScene extends Scene {
     this.list.removeAll(true);
     const rooms = this.waitingOnly ? all.filter((r) => r.status === 'waiting') : all;
     if (rooms.length === 0 && all.length > 0) this.list.add(text(this, W / 2, LIST_TOP + 60, `대기 중인 방이 없어요 (진행 중 ${all.length}개는 숨김)`, 18, COLOR.muted).setOrigin(0.5));
-    if (all.length === 0) {
-      this.list.add(text(this, W / 2, LIST_TOP + 60, '아직 방이 없어요. 「방 만들기」나 「빠른 입장」을 눌러 보세요', 18, COLOR.muted).setOrigin(0.5));
-      this.list.add(text(this, W / 2, LIST_TOP + 96, '방을 열어 두고 봇과 두다 보면, 누가 들어올 때 알려 드려요', 18, COLOR.gold).setOrigin(0.5));
-    };
+    if (all.length === 0) this.drawCamp();
     const friends = new Set(loadFriends());
-    rooms.forEach((r, i) => {
-      const y = LIST_TOP + i * (ROW_H + 8);
-      // 친구가 있는 방은 금테와 「★ 이름」 [제안]
-      const inRoom = (r.names ?? []).filter((n) => friends.has(n));
-      const playing = r.status === 'playing';
-      const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x2a1c12 : COLOR.panelDark).setOrigin(0).setStrokeStyle(inRoom.length ? 3 : 1, inRoom.length ? COLOR.goldN : COLOR.line);
-      onPress(bg.setInteractive({ useHandCursor: true }), () => !this.drag?.moved && this.pickRoom(r));
-      this.list.add(bg);
-      this.list.add(text(this, 28, y + 14, `${r.number}`, 30, COLOR.gold, { fontStyle: '900' }));
-      this.list.add(fitText(text(this, 100, y + 14, `${r.title}${r.locked ? '  (비밀방)' : ''}`, 21, COLOR.ink, { fontStyle: 'bold' }), W - 300));
-      if (inRoom.length) this.list.add(fitText(text(this, W - 28, y + 2, `★ ${inRoom.join(', ')}`, 15, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0), 170));
-      const cap = r.cap === null ? '상한 없음' : `상한 ${r.cap}`;
-      this.list.add(fitText(text(this, 100, y + 52, `${r.mapName} · ${r.mode} · ${cap} · ${r.rule}`, 17, COLOR.muted), W - 300));
-      this.list.add(text(this, W - 28, y + 22, `${r.players}/${r.max}`, 24, COLOR.ink, { fontStyle: '900' }).setOrigin(1, 0));
-      this.list.add(text(this, W - 28, y + 58, playing ? (r.noWatch ? '진행 중 · 관전 막음' : '진행 중 · 구경') : r.players >= r.max ? '꽉 참' : '대기 중', 17, playing ? '#9fc3ff' : r.players >= r.max ? BAD : '#9be37a', { fontStyle: 'bold' }).setOrigin(1, 0));
-    });
-    this.maxScroll = Math.max(0, rooms.length * (ROW_H + 8) - (this.listBottom - LIST_TOP));
+    rooms.forEach((r, i) => this.roomCard(r, LIST_TOP + i * (ROW_H + 10), friends));
+    this.maxScroll = Math.max(0, rooms.length * (ROW_H + 10) + 10 - (this.listBottom - LIST_TOP));
     this.setScroll(this.scrollY);
+  }
+
+  /** 방 한 칸: 왼쪽에 맵 그림, 오른쪽에 제목과 자리 등불(찬 자리는 밝게) */
+  private roomCard(r: RoomSummary, y: number, friends: ReadonlySet<string>): void {
+    const W = this.scale.width;
+    const put = (o: GameObjects.GameObject) => this.list.add(o);
+    // 친구가 있는 방은 금테와 「★ 이름」 [제안]
+    const inRoom = (r.names ?? []).filter((n) => friends.has(n));
+    const playing = r.status === 'playing';
+    const full = r.players >= r.max;
+    const bg = this.add.rectangle(12, y, W - 24, ROW_H, playing ? 0x1d1410 : 0x2f2016, 0.97).setOrigin(0);
+    put(onPress(bg.setInteractive({ useHandCursor: true }), () => !this.drag?.moved && this.pickRoom(r)));
+    const map = MAPS.find((m) => m.name === r.mapName);
+    const key = map ? assetId.map(map.id) : '';
+    if (key && this.textures.exists(key)) put(coverImage(this, key, 12, y, 196, ROW_H, 0.45).setAlpha(playing ? 0.55 : 1));
+    else put(text(this, 110, y + ROW_H / 2, '?', 84, '#ffd98a', { fontStyle: '900', stroke: '#1a0e08', strokeThickness: 10 }).setOrigin(0.5));
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x2f2016, 0x2f2016, 0x2f2016, 0x2f2016, 0, 1, 0, 1).fillRect(140, y, 69, ROW_H);
+    g.lineStyle(inRoom.length ? 4 : 2, inRoom.length ? COLOR.goldN : COLOR.brass, inRoom.length ? 1 : 0.7).strokeRect(12, y, W - 24, ROW_H);
+    // 자리 등불
+    for (let i = 0; i < r.max; i++) {
+      const [lx, ly] = [234 + i * 30, y + 104];
+      if (i < r.players) g.fillStyle(0xffb44a, 0.28).fillCircle(lx, ly, 15).fillStyle(0xffd98a, 1).fillCircle(lx, ly, 9);
+      else g.fillStyle(0x000000, 0.5).fillCircle(lx, ly, 9).lineStyle(2, 0x7a6248, 1).strokeCircle(lx, ly, 9);
+    }
+    put(g);
+    put(text(this, 26, y + 24, `${r.number}번`, 21, '#ffffff', { fontStyle: '900', stroke: '#160a08', strokeThickness: 6 }).setOrigin(0, 0.5));
+    const [state, tone] = playing ? [r.noWatch ? '진행 중' : '구경하기 ▸', '#9fc3ff'] : full ? ['꽉 참', COLOR.muted] : ['들어가기 ▸', '#9be37a'];
+    const tag = text(this, W - 28, y + 104, state, 21, tone, { fontStyle: '900' }).setOrigin(1, 0.5);
+    put(tag);
+    put(fitText(text(this, 222, y + 30, `${r.locked ? '비밀 · ' : ''}${r.title}`, 27, '#ffffff', { fontStyle: '900' }).setOrigin(0, 0.5), W - 250));
+    const note = inRoom.length ? `★ ${inRoom.join(', ')} 님이 있어요` : `${r.mapName} · ${r.mode} · ${r.rule}${r.cap === null ? '' : ` · 상한 ${r.cap}`}`;
+    put(fitText(text(this, 222, y + 66, note, 19, inRoom.length ? COLOR.gold : '#d9c6a2', { fontStyle: 'bold' }).setOrigin(0, 0.5), W - 250));
+  }
+
+  /** 아직 방이 없을 때: 등불을 둘러싼 셋이 기다리는 자리 */
+  private drawCamp(): void {
+    const W = this.scale.width;
+    const mid = (LIST_TOP + this.listBottom) / 2;
+    const put = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
+    put(glow(this, W / 2, mid + 40, 620, 420, 0xffa040, 0.5));
+    put(this.add.ellipse(W / 2, mid + 112, 520, 96, 0x000000, 0.4));
+    ([['kay', -178, 224, false], ['tessa', 178, 224, true], ['gren', 0, 252, false]] as const).forEach(([id, dx, h, flip], i) => {
+      const key = assetId.piece(id);
+      if (!this.textures.exists(key)) return;
+      const img = put(this.add.image(W / 2 + dx, mid + 112 + (i === 2 ? 14 : 0), key).setOrigin(0.5, 1).setFlipX(flip));
+      img.setScale(h / img.height);
+      if (!calm()) this.tweens.add({ targets: img, scaleY: img.scaleY * 1.025, duration: 900 + i * 130, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    });
+    put(text(this, W / 2, mid - 226, '아직 열린 방이 없어요', 36, COLOR.gold, { fontStyle: '900', stroke: '#160a08', strokeThickness: 7 }).setOrigin(0.5));
+    put(text(this, W / 2, mid - 178, '「빠른 입장」을 누르면 방이 열리고, 봇과 두며 기다릴 수 있어요', 20, COLOR.ink, { fontStyle: 'bold', stroke: '#160a08', strokeThickness: 4 }).setOrigin(0.5));
+    put(text(this, W / 2, mid + 168, '누가 들어오면 알려 드려요', 20, COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5));
   }
 
   private setScroll(v: number): void {
@@ -358,24 +404,17 @@ export class OnlineLobbyScene extends Scene {
   }
 
   private drawChat(s: LobbySession): void {
-    const { width: W, height: H } = this.scale;
+    const W = this.scale.width;
     this.chatBox.removeAll(true);
-    const top = this.listBottom + 10;
+    const top = this.listBottom + 14;
     // 친구가 새로 들어오면 알림
     const friends = new Set(loadFriends());
     if (this.seenUsers && s.status === 'open') for (const u of s.users) if (friends.has(u) && !this.seenUsers.has(u)) this.toast(`★ 친구 ${u} 님이 접속했습니다`);
     if (s.status === 'open' && s.users.length) this.seenUsers = new Set(s.users);
-    // 접속자 줄: 누르면 접속자·친구 창 (친구 먼저, ★)
-    const order = [...s.users].sort((a, b) => Number(friends.has(b)) - Number(friends.has(a)));
-    const names = order.map((u) => (friends.has(u) ? `★${u}` : u)).join(', ');
-    const nf = s.users.filter((u) => friends.has(u)).length;
-    this.chatBox.add(button(this, 12, top - 6, `접속자 ${s.users.length}명${nf ? ` · 친구 ${nf}명` : ''} ▶`, () => this.usersDialog(), { w: 250, h: 48, size: 17, color: COLOR.subtle }));
-    this.chatBox.add(fitText(text(this, 272, top + 18, names, 17, COLOR.muted).setOrigin(0, 0.5), W - 290));
-    const lineH = 28;
-    const area = H - 86 - (top + 50);
-    const fit = Math.max(1, Math.floor(area / lineH));
     const muted = loadMutes();
-    s.chat.filter((l) => heard(l, s.name, muted)).slice(-fit).forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + 50 + i * lineH, chatText(l), 18, chatColor(l, s.name)), W - 36)));
+const lines = s.chat.filter((l) => heard(l, s.name, muted)).slice(-CHAT_LINES);
+    if (!lines.length) this.chatBox.add(text(this, W / 2, top + 52, '여기에 이야기가 올라와요. 먼저 인사해 보세요', 19, COLOR.muted).setOrigin(0.5));
+    lines.forEach((l, i) => this.chatBox.add(fitText(text(this, 18, top + i * 28, chatText(l), 19, chatColor(l, s.name)), W - 36)));
   }
 
   // ─── 방 ────────────────────────────────────────────

@@ -6,6 +6,7 @@ import { CardDetail } from './cardDetail';
 import { ATTRS, SORTS, filterCards, type FoundCard } from './cardFilter';
 import { CardGrid, GRID } from './cardGrid';
 import { TIER_NAMES } from './chessmanInfo';
+import { sceneArt } from './chrome';
 import { findBar, findChessmen, foundNote, type FindBar } from './findBar';
 import { loadSave } from './save';
 import { ATTR_COLORS, COLOR, button, fitText, mix, onPress, text } from './theme';
@@ -81,10 +82,7 @@ export abstract class CardListScene extends Scene {
     this.find = '';
     this.view = { ...this.view, ...(this.registry.get(this.look.viewKey) as CardView | undefined) };
     this.add.rectangle(0, 0, W, H, COLOR.bg).setOrigin(0);
-    if (this.textures.exists(this.look.art)) {
-      const img = this.add.image(W / 2, H / 2, this.look.art);
-      img.setScale(Math.max(W / img.width, H / img.height)).setTint(0x8a7f86);
-    }
+    sceneArt(this, this.look.art);
     this.grid = new CardGrid(this, this.top(), () => this.covered());
     this.head = this.add.container(0, 0).setDepth(10);
     onBack(this, () => (this.detail ? this.detail.close() : this.leave()));

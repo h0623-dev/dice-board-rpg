@@ -1,6 +1,7 @@
 import { Display, GameObjects, Scene } from 'phaser';
 import { GUIDE_SECTIONS, plainWinChance } from '../rules';
 import { findBar, type FindBar } from './findBar';
+import { guideArt } from './guideArt';
 import { ABILITY_ENTRIES, CARD_ENTRIES, GUIDE_KIND_NAMES, TILE_ENTRIES, searchGuide, whoText, type GuideEntry } from './guideSearch';
 import { chessmanFace } from './portrait';
 import { COLOR, button, fitText, text, onPress } from './theme';
@@ -26,6 +27,8 @@ export class GuideScene extends Scene {
   private drag: { y: number; start: number } | null = null;
   private from: string | undefined;
   private query = '';
+  /** 펼친 규칙 장 */
+  private opened: number | null = null;
   private bar!: FindBar;
   /** 전투 계산 탭 값: 공격 주사위·지력, 방어 주사위·지력 */
   private calc = { a: 3, ai: 0, d: 2, di: 0 };
@@ -37,6 +40,7 @@ export class GuideScene extends Scene {
   init(data: GuideData): void {
     this.from = data?.from;
     this.query = data?.query ?? '';
+    this.opened = null;
   }
 
   create(): void {
@@ -104,16 +108,7 @@ export class GuideScene extends Scene {
       if (!found.length) this.list.add(text(this, W / 2, y + 60, `「${query}」을(를) 찾지 못했어요\n「감옥」, 「연막」, 「지력」처럼 짧게 적어 보세요`, 20, COLOR.muted, { align: 'center', lineSpacing: 10, wordWrap: { width: W - 60, useAdvancedWrap: true } }).setOrigin(0.5, 0));
       for (const e of found) y = this.row(y, e, true);
     } else if (this.tab === 'rules') {
-      for (const sec of GUIDE_SECTIONS) {
-        this.list.add(text(this, 20, y, sec.title, 22, COLOR.gold, { fontStyle: 'bold' }));
-        y += 38;
-        for (const l of sec.lines) {
-          const t = text(this, 28, y, l, 18, COLOR.ink, { wordWrap: { width: W - 56 } });
-          this.list.add(t);
-          y += t.height + 8;
-        }
-        y += 16;
-      }
+      GUIDE_SECTIONS.forEach((_, i) => (y = this.chapter(y, i)));
     } else if (this.tab === 'tiles') {
       for (const e of TILE_ENTRIES) y = this.row(y, e);
     } else if (this.tab === 'abilities') {
@@ -125,6 +120,41 @@ export class GuideScene extends Scene {
     }
     this.maxScroll = Math.max(0, y + 24 - this.scale.height);
     this.setScroll(keepScroll ? keep : 0);
+  }
+
+  /** 규칙 한 장 [제안 2026-12-31]: 왼쪽 그림, 오른쪽 제목과 한 줄. 누르면 아래로 펼쳐짐 (한 번에 한 장만) */
+  private chapter(y: number, i: number): number {
+    const W = this.scale.width;
+    const sec = GUIDE_SECTIONS[i];
+    const open = this.opened === i;
+    const [artW, artH] = [264, 168];
+    const put = <T extends GameObjects.GameObject>(o: T): T => (this.list.add(o), o);
+    const box = put(this.add.rectangle(16, y, W - 32, artH, open ? 0x3a2817 : 0x2a1c12).setOrigin(0));
+    guideArt(this, i, 16, y, artW, artH).forEach(put);
+    const tx = 16 + artW + 22;
+    put(text(this, tx, y + 50, `${i + 1}. ${sec.title}`, 32, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+    put(text(this, tx, y + 82, sec.brief, 21, COLOR.ink, { fontStyle: 'bold', wordWrap: { width: W - tx - 30, useAdvancedWrap: true }, lineSpacing: 4 }));
+    put(text(this, W - 34, y + artH - 20, open ? '접기 ▴' : '자세히 ▾', 18, COLOR.muted, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+    let h = artH;
+    if (open) {
+      const start = y + artH + 16;
+      let ly = start;
+      const lines = sec.lines.map((l) => {
+        const t = text(this, 40, ly, l.trim(), 20, COLOR.ink, { wordWrap: { width: W - 84, useAdvancedWrap: true }, lineSpacing: 5 });
+        ly += t.height + 13;
+        return t;
+      });
+      h = ly - y + 4;
+      put(this.add.rectangle(16, y + artH, W - 32, h - artH, 0x1c120b).setOrigin(0));
+      lines.forEach(put);
+    }
+    put(this.add.rectangle(16, y, W - 32, h).setOrigin(0).setStrokeStyle(open ? 3 : 2, open ? COLOR.goldN : COLOR.brass));
+    onPress(box.setInteractive({ useHandCursor: true }), () => {
+      if (this.drag && Math.abs(this.drag.start - this.scrollY) > 10) return;
+      this.opened = open ? null : i;
+      this.draw(true);
+    });
+    return y + h + 14;
   }
 
   /** 전투 계산 [제안]: 주사위 수·지력을 바꾸면 공격 쪽이 이길 확률, 아래는 주사위 수끼리 확률표 */
