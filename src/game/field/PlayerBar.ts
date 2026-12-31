@@ -56,20 +56,23 @@ export class PlayerBar {
       const style = { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 4 };
       // 윗줄: 자리 무늬와 이름 (둘을 함께 가운데로)
       const mid = y + drop + (h - 6) / 2;
-      const name = fitText(text(sc, x + w / 2 + 11, mid - 13, `${p.name}${me}`, 20, '#ffffff', style).setOrigin(0.5), w - 36, 17);
+      // 걸린 효과가 있으면 이름은 왼쪽으로 비켜 섬
+      const room = p.effects.length ? w - 36 - p.effects.length * 58 : w - 36;
+      const name = fitText(text(sc, x + (p.effects.length ? 30 + room / 2 : w / 2 + 11), mid - 13, p.effects.length ? p.name : `${p.name}${me}`, 20, '#ffffff', style).setOrigin(0.5), room, 15);
       const mark = sc.add.graphics();
       drawSeatShape(mark, playerSeat(p.id), name.x - name.width / 2 - 13, name.y, 8, 0xffffff);
       this.root.add([mark, name]);
       this.stats(x, mid + 14, w, playerDistance(s, p.id), p.battleWins, p.hand.length, p.id === lead);
       // 걸린 효과는 이름에 붙이지 않고 깃발 위쪽 모서리에 작은 표로 (이름이 뭉개지지 않게)
-      p.effects.forEach((e, k) => {
-        const label = text(sc, 0, 0, `${EFFECT_NAMES[e.type] ?? e.type} ${e.turns}`, 14, '#ffffff', { fontStyle: 'bold' }).setOrigin(0.5);
+      // (깃발 위로 삐져나오면 전투 무대 위에서도 꼬리만 보이므로 깃발 안에)
+      let tail = x + w - 4;
+      for (const e of p.effects) {
+        const label = text(sc, 0, 0, `${EFFECT_NAMES[e.type] ?? e.type} ${e.turns}`, 15, '#ffe9b0', { fontStyle: 'bold' }).setOrigin(0.5);
         const bw = label.width + 12;
-        const bx = x + w - 4 - bw / 2 - k * (bw + 4);
-        const by = y + drop - 2;
-        this.root.add(sc.add.rectangle(bx, by, bw, 22, 0x1a0e06, 0.9).setStrokeStyle(1, 0xf0c060));
-        this.root.add(label.setPosition(bx, by));
-      });
+        this.root.add(sc.add.rectangle(tail - bw / 2, y + drop + 11, bw, 20, 0x1a0e06, 0.92).setStrokeStyle(1, 0xf0c060));
+        this.root.add(label.setPosition(tail - bw / 2, y + drop + 11));
+        tail -= bw + 4;
+      }
       // 진행 막대: 출발에서 도착까지 온 만큼 (가장 앞선 유닛 기준)
       const done = Math.max(0, Math.min(1, 1 - playerDistance(s, p.id) / total));
       this.root.add(sc.add.rectangle(x + 10, y + drop + h - 5, w - 20, 4, 0x000000, 0.45).setOrigin(0));

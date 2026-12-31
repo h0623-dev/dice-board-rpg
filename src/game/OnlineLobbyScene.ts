@@ -76,9 +76,9 @@ export class OnlineLobbyScene extends Scene {
     this.asking = false;
     this.fresh = false;
     this.listBottom = H - FOOT_H;
-    if (serverUrl() && askPromise(this, () => this.scene.start('title'))) return;
     leather(this, 0, 0, W, H);
     sceneArt(this, 'screen-bg-online', 0x857a80);
+    if (serverUrl() && askPromise(this, () => this.scene.start('title'))) return;
     this.list = this.add.container(0, 0);
     // 목록 밖으로 밀린 방은 가림
     const shape = this.make.graphics({}, false).fillRect(0, LIST_TOP, W, this.listBottom - LIST_TOP);

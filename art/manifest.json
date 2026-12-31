@@ -19950,7 +19950,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/ring-woods.webp"
       ],
@@ -19965,7 +19965,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "A clearing in the ancient border forest at golden dusk: a giant oak with hanging lit lanterns behind on the right, a small ruined gothic chapel with broken pointed arches on the left, glimpses of a turquoise pond, wildflowers, god rays through the leaves, mossy trail stones on the ground. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use the supplied finished game map only for the distinctive linework, cel colors, light and material designs of oak, iron lamps and chapel. Recompose entirely at human eye height. No map view, no roads in loops, no tiles. Two amber lanterns at different heights, each with a clear continuous dark chain from a stout oak branch to the top ring. Keep chapel and lamps small in the far bank scenery at 25–40% height. Warm diagonal sunlight from upper left, cool blue shadows. Broad uninterrupted flat earthen clearing from 42% to bottom, shaded at bottom, mossy stones and flowers only at extreme edges. No animals, monsters, brands, signatures or existing IP. Avoid: people, creatures, text, numbers, logo, watermark, UI, frame.",
+      "tool": "image_gen"
     },
     {
       "id": "battle-bg-gate-corridor",
@@ -19974,7 +19977,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/gate-corridor.webp"
       ],
@@ -19989,7 +19992,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create an original 864x1536 portrait, 9:16. Image 1 is reference ONLY for the ink linework, cel shading, color, light and Gothic gate architecture, stone and iron materials. Completely new ground-level single-point perspective. The grand avenue of the ruined royal capital: towering shattered city gates one behind another receding into the distance, torn banners of the four knight orders, cracked paving stones, warm lantern light against a dusty orange sky. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536, full bleed; keep important shapes within the middle 70% of the width. Warm light from upper left, blue-violet shadows. Place exactly two gold glowing lanterns directly mounted on sturdy iron posts at the two gate piers. Plain torn cloth banners. Keep the bottom 38% very subdued with large shadowed flagstones, sparse seams. No map view, board paths, animals, monsters, figures, statues, logos, signatures, watermarks, branding or imitation of existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "battle-bg-spiral-fort",
@@ -19998,7 +20004,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/spiral-fort.webp"
       ],
@@ -20013,7 +20019,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "The inner courtyard of a mighty spiral mountain fortress of green-grey iron and stone: curving ramparts rising in a spiral behind, glowing green ward runes shaped as simple rings on the walls, heavy chains, braziers, cold misty night with stars. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use the attached map ONLY for the distinctive ink lines, cel colors, highlights and architecture (gold-trimmed jade domes, pointed gate and crenellations). Entirely new street-level view, no overhead map or paths. Warm upper-left illumination and cool blue shadows at night. Keep the fortress compact in the distance above the floor, winding up around the mountain. Floor fills lower 60 percent, large simple flagstones fading to deep blue shadow. Lanterns firmly mounted on pillar tops. No animals, monsters, figures, logos, signatures, watermark, borders or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "battle-bg-crimson-arena",
@@ -20022,7 +20031,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/crimson-arena.webp"
       ],
@@ -20037,7 +20046,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "The crimson duel arena at sunset: round sand floor, tall tiered stone stands with long crimson banners, iron braziers with roaring fire on both sides, drifting embers, dramatic red and gold sky. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use the supplied map only for its anime ink lines, cel colors, soft highlights and architecture. Entirely new ground-level view INSIDE the arena. Warm upper-left sunlight, cool blue-violet shadows. Confine the curved red seating, ivory Gothic arches, red tiled gables and crimson gold-edged laurel banners to the far side above the sand line at y=38%. Two iron fire bowls firmly seated on masonry pillars at x=23% and 77% near the back wall. No spectators, statues, animals, monsters, dummies, weapons, floor symbols, dice, logos, watermark, signature or borders. The lower 62% is uninterrupted sand, glowing across the battle strip then falling into broad quiet shadow in foreground. No overhead map view.\n\nEdit the portrait arena painting. Pull the camera BACK substantially and reframe upwards the entire architecture so the BASE of the stands is at 36% down from the top and BOTH braziers are closer to center at 23% and 77% across. Shrink architecture and sky to the upper third. Extend the empty illuminated flat sand upwards, making the lower TWO THIRDS of the canvas entirely empty ground. Preserve the colors, style, red seating, central banner and symmetry. Keep foreground dark. Remove hanging lanterns, keep the two fire bowls on pillars. No figures, no text. 9:16 portrait full bleed.",
+      "tool": "image_gen"
     },
     {
       "id": "battle-bg-mirror-garden",
@@ -20046,7 +20058,10 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Draw a completely new eye-level scene in the attached game's garden. Use the supplied map solely for ink weight, cel-painted colors, luminous highlights, Gothic marble architecture, mirror designs and garden materials. No overhead view, board, path or island composition. A moonlit mirror garden: perfectly still shallow reflecting pools, tall ornate standing mirrors and white marble arches, blue roses, floating pale petals, silver-blue light, a huge moon low behind the arches, elegant and mysterious. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Place the low moon framed by the central arch just below the quiet midnight sky. Cool blue shadows and tiny warm accents from post-mounted lanterns. Keep roses, mirrors and still pools at the far edge of the terrace behind the fighting area. Unobstructed pale marble paving across the entire width from mid-image down, fading to subdued indigo in the foreground. No animals, figures, statues, silhouettes of characters, detached props, logos, watermarks, signatures, borders or typography.",
+      "tool": "image_gen",
       "references": [
         "assets/images/maps/mirror-garden.webp"
       ],
@@ -20070,7 +20085,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/three-beacons.webp"
       ],
@@ -20085,7 +20100,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "A windswept high plain with three great stone beacon towers burning on the hills in the distance, tall golden grass bending in the wind, wagon ruts, storm clouds torn open by warm light. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use the supplied three-beacons.webp only for linework, cel rendering, color, lighting and architecture. Completely new ground-level view. Exactly three distinct squat square buttressed masonry towers, each with a blazing iron basket firmly seated on its parapet and a hanging cloth banner (crimson, blue, gold respectively) with simple gold lantern motif. Group on staggered ridges within central 60% of width around the horizon. Wind sweeps smoke and grasses toward the right. Warm upper-left sunlight, cool blue shadows. Broad uninterrupted sunlit earthen clearing across full width, faint wagon ruts at margins only. Keep bottom very quiet in cool shadow. No overhead map, board paths, animals, birds, figures, hands, floating objects, logos, signature, watermark, borders or existing IP.",
+      "tool": "image_gen"
     },
     {
       "id": "battle-bg-grand-march",
@@ -20094,7 +20112,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/maps/grand-march.webp"
       ],
@@ -20109,7 +20127,10 @@
         "UI",
         "frame"
       ],
-      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위"
+      "notes": "전투 무대 뒷배경 (세로). 가운데 띠에 인물 둘, 위에 점수, 아래에 주사위",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "The foot of the colossal First Lantern Tower in the long night: an enormous dark gothic tower rising in the center background into swirling violet shadow clouds, its unlit great lantern at the top, a broad stone causeway with rows of iron lantern posts, purple fog and soot curling at the edges, a line of dawn gold at the horizon. Battle stage background for a phone game, eye-level camera standing on the ground looking straight ahead, horizon at about 40% from the top. The middle band (35% to 60% from the top) is a wide, flat, empty open ground where two fighters will stand left and right, brightly lit by a pool of light. The top 25% is calm and slightly darker (score boards go there). The bottom 38% is simple, darker foreground ground with little detail (dice go there). Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use attached grand-march.webp only for ink linework, vivid cel color, soft highlights and the architecture of its upper right lantern tower and iron post lamps. Completely fresh ground-level perspective, no map, no paths or board elements. Tower crown is dark glass, unlit, silhouetted against restrained violet cloud swirls. Warm light from upper left on stone, cool blue shadows. All smaller lit lanterns securely seated directly atop posts, receding along both sides. Keep the lower 60% entirely level pavement with broad understated slabs and a bright warm pool across the middle fading into quiet indigo foreground. No faces or eyes in fog, humans, animals, monsters, signatures, logos, watermarks, borders or existing IP.\n\nEdit the supplied portrait battle background. Shift the entire scene UP by 15% of canvas height by removing empty sky at top and extending simple dark blue stone pavement at bottom. Keep tower finial visible just below top edge by shortening tower slightly. Critical: bottom stair and vanishing point at 38% from top, bright empty paving at 40-60%, bottom 40% dark quiet pavement. Preserve all other design, colors, unlit tower crown, lamps attached on posts, banners, anime ink lines, cel shading and dawn. No people, animals, creatures, text, UI, borders or marks. Portrait 864x1536 full bleed.",
+      "tool": "image_gen"
     },
     {
       "id": "screen-bg-collection",
@@ -20118,7 +20139,10 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create an original full-bleed 864x1536 portrait 9:16 game screen background. Use keyart.webp only for clean ink lines, cel shading, rich color and soft highlights, gate-corridor.webp for the same hand-drawn anime fantasy RPG finish, Gothic stonework, ironwork and lantern design. Completely new composition and viewpoint. No characters or dice, no map view.\nThe ember archive: a tall gothic library hall whose shelves hold hundreds of small glass jars with glowing embers in crimson, blue, green and gold instead of books, a spiral iron stair, hanging lanterns, warm dust in the light. View straight down the hall at eye level, one point perspective. The center is calm and softly darker because cards will cover it. Deep quiet blue-violet shadows on the distant stone arch and empty flagstone floor. Warm sunlight slants from upper left high tracery windows. Strong depth with foreground, midground and background layers, crisp readable shapes. Polished 2D anime fantasy mobile RPG background art with painterly light. A lantern kingdom at war with a shadow legion of fog and soot. Old stone rib vaults, small plain knight-order banners in crimson, blue, green and gold. Keep important shapes within the middle 70% of the width including the spiral staircase on the right and two beautiful golden iron lanterns high on either side of the aisle, each visibly suspended by a continuous iron chain attached directly to its top loop and anchored to a stone arch. No floating props. Preserve a generous quiet central area without bright focal points. No people, body parts, animals, creatures, statues, text, letters, numbers, logos, watermark, signature, UI, borders or frame.",
+      "tool": "image_gen",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/maps/gate-corridor.webp"
@@ -20143,7 +20167,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/ui/leather.webp"
@@ -20159,7 +20183,10 @@
         "UI",
         "frame"
       ],
-      "notes": "화면 뒷배경 (세로)"
+      "notes": "화면 뒷배경 (세로)",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "The ember storehouse shop: seen from the customer's side of a wide polished wooden counter that crosses the picture at about 40% from the top; behind it are shelves of glowing ember jars, brass scales, oil cans and lanterns hanging from beams; cozy amber light. Below the counter front there is only dark carved wood paneling, calm and simple. Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536 (9:16), full bleed; keep important shapes within the middle 70% of the width. Use image 1 for linework, cel shading, palette and soft highlights only, image 2 for rich dark brown material tones only. Entirely new composition. Warm upper-left light with cool blue-violet shadows. Confine all goods, shelves and two lanterns to upper 40%, each visibly linked by an unbroken iron chain and ring to a wooden beam. Wide empty counter edge at 40%, lower 55% uninterrupted dark panel face, subtle low-contrast relief, quiet center behind future buttons. No floor, animals, hands, characters, labels, signatures, brands or existing IP. Avoid: people, creatures, text, numbers, logo, watermark, UI, frame.",
+      "tool": "image_gen"
     },
     {
       "id": "screen-bg-journey",
@@ -20168,7 +20195,10 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Sketch-to-render. Paint directly over image 1 preserving the exact relative XY positions of all twelve flat dirt widenings and connecting segments. Images 2 and 3 are style and architecture samples only. A tall illustrated campaign map seen from a high three-quarter bird's-eye angle: one single light earthen road winds from the bottom to the top exactly along the brown band of the attached layout guide, with a small flat clearing at every dot. From bottom to top the road passes: the green border forest with a pond and a tiny ruined chapel; the ruined royal capital with broken gates; a spiral mountain fortress on the left; a round crimson duel arena; a blue moonlit mirror garden on the right with reflecting pools; golden plains with three burning beacons; a gate with four colored banners; and at the very top the colossal First Lantern Tower wrapped in violet shadow clouds. The light changes from warm day at the bottom through sunset to deep violet night at the top. Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Every lantern hangs from a bracket, hook or chain or sits on a post. No people, no creatures, no text, no letters, no numbers, no UI, no frame. Portrait 864x1536, full bleed; keep important shapes within the middle 70% of the width. Warm upper left highlights, cool shadows. No animals, brands, signature, dots, rings, tiles or graphic shapes. Natural seamless pale sandy clearings merging with the path, completely empty. Keep landmarks small beside road. Top-down waypoint centers in percentages from left and top: (52,15) (33,26) (42,36) (64,38) (73,48.5) (50,52) (26,57) (35,69) (54,73) (72,80) (52,86) (30,91). No other paths.\n\nEdit the illustrated map in image 1. Preserve its exact style, colors, tower, beacons, moon garden, chapel, pond, and twelve empty sandy clearings. Correct the order of landmarks. Replace the broken gate ruins on the middle LEFT with the miniature blue spiral ramp fortress. Move the broken gate ruins to the lower RIGHT where the spiral fortress used to be. Relocate the crimson arena to the grassy space just above the center clearing, left of the moon garden. Leave trees in the old arena location. Keep buildings fairly small and inset from the sides. Keep the light sandy road continuous, clearly visible and empty, passing through the four-banner gate at top. Image 2 is a precise registration template for the road. Align the path and all twelve clearing centers exactly with the guide especially the bottom five which need to move slightly down and right. Do not draw the diagram itself. Every lamp firmly attached to a post or bracket. No people, animals, creatures, text, UI, border or watermark. Full bleed portrait 1024x1536.\n\nPrecise local cleanup only. Keep the entire map and all twelve clearings in exactly the same positions. Remove the single yellow lantern floating in the middle of the right blue reflecting pool (x 851 y 694), replace with smooth blue water reflections. Remove all tiny yellow outdoor lamps around the LEFT spiral castle (x 60 to 275 y 570 to 675), restoring trees and stone under them. Leave the rest pixel-identical. No characters, text, symbols or borders.",
+      "tool": "image_gen",
       "references": [
         "art/refs/maps/journey-layout.png",
         "assets/images/maps/ring-woods.webp",
@@ -20194,7 +20224,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/title/keyart.webp"
       ],
@@ -20209,7 +20239,10 @@
         "UI",
         "frame"
       ],
-      "notes": "화면 뒷배경 (세로)"
+      "notes": "화면 뒷배경 (세로)",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Paint a completely new full-bleed 9:16 portrait 864x1536 mobile RPG screen background. Use attached keyart.webp only as a reference for clean anime ink lines, precise cel shading, rich colors, softly luminous highlights and materials. Entirely new scene and viewpoint. The common hall of a big traveler's inn at night in a lantern kingdom at war with a shadow legion of fog and soot. View from just above a foreground oak tabletop into a deep hall of old gothic stone and heavy timber. Long wooden tables with tankards, two little dice with round dot pips only resting on the near tabletop, lanterns mounted on short iron posts, empty chairs waiting. Roaring fireplace on the left in the far third, tall pointed windows with stars outside on the right. Exactly four knight order banners hung together on the high crossbeam: crimson with blade, blue with chalice, green with staff, gold with disk, simple embroidered motifs. Welcoming amber light from upper left, cool blue violet shadows, crisp readable layered shapes with soft painterly glow. Keep central area calm and softly darker for overlaid buttons, a quiet open aisle. Keep important subjects within middle 70% of width, outer edges expendable. Each lantern must visibly sit on a solid post or hang from a firmly connected hook and chain. Completely unoccupied. No people, hands, creatures, animals, monsters, portraits, floating objects, text, letters, numbers, logos, signature, watermark, UI, border or frame. Original 2D anime game art, no 3D.",
+      "tool": "image_gen"
     },
     {
       "id": "screen-bg-chronicle",
@@ -20218,7 +20251,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/ui/parchment.webp"
@@ -20234,7 +20267,10 @@
         "UI",
         "frame"
       ],
-      "notes": "화면 뒷배경 (세로)"
+      "notes": "화면 뒷배경 (세로)",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create a new original full-bleed portrait 9:16 (864x1536) mobile RPG screen background. Use keyart.webp only for clean confident ink lines, polished 2D anime cel shading, rich color and soft painterly highlights, parchment.webp for page material. Entirely new viewpoint and composition. A chronicler's desk beside a tall gothic stone window at night, seen from slightly above. Upper half and middle quiet, dark and low contrast for future buttons: deep blue-violet night mist beyond slender pointed arches, dim distant castle spires, bookshelves fading into shadow. A lantern kingdom at war with a shadow legion of fog and soot, hints of knight-order fabric in crimson, blue, green and gold. Lower foreground focal point: a huge open leather-bound book with softly glowing completely blank golden parchment pages at bottom center on a walnut desk. Quills in an inkpot, red wax seals, rolled maps tied with ribbon. One luminous brass lantern firmly mounted on a short solid pedestal with wide foot resting visibly on the desk behind the book to its left, casting warm upper-left light across the pages, cool blue shadows. Strong layered depth and crisp readable shapes, bright metal edges. Keep essential objects inside central 70% width for side cropping. Empty scene. No humans, hands, faces, animals, monsters, creatures, floating lanterns, writing, glyphs, text, letters, numbers, logos, watermark, signature, UI, border, frame, dice, weapons, existing IP or brands.\n\nEdit this illustration for mobile cropping. Zoom OUT significantly, show more dark shelving and wood on both sides, move the entire brass lantern inward so its center is at 32% image width, on the desk directly behind the upper left of the open book, its entire pedestal visible. Fit the entire open book between x=17% and x=83%, at bottom center. Move quills and maps near the book. Keep upper half dark, subdued moonlight. Preserve the same cel shaded anime finish, nighttime gothic window, warm lighting and blank pages. No figures, creatures, writing, letters, numbers, UI, borders, signature or logos. Portrait 9:16 full bleed.",
+      "tool": "image_gen"
     },
     {
       "id": "screen-bg-lobby",
@@ -20243,7 +20279,10 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Create a new original full bleed 9:16 portrait 864x1536 mobile RPG lobby background. Reference 1 keyart.webp only for polished 2D anime fantasy linework, cel shading, color and soft painterly highlights, reference 2 leather.webp only for warm brown leather material. Entirely new scene and camera. A commander's war tent at night, looking from just above a big round wooden strategy table in the lower middle through the open tent flap to a quiet camp lit by a small campfire under stars, distant gothic stone battlements in blue haze. A supple leather map with simple unlabelled river and mountain outlines, small plain wooden markers and two small dice with circular pips only rest near the table center. Crimson and blue cloth banners with simple gold edging on the sides. Two warm iron lanterns each clearly suspended by a continuous short chain through its top ring from a hooked iron bracket fixed to a tent pole. Show all connections. Warm light from upper left, cool blue shadows, rich restrained colors, confident ink outlines, crisp shapes, strong depth. Dark calm overall with subdued center for interface readability. Keep all important elements within the central 70% width for side cropping. Completely uninhabited. No people, hands, creatures, animals, monsters, floating props, text, letters, numerals, logo, watermark, signature, UI, frame or border.",
+      "tool": "image_gen",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/ui/leather.webp"
@@ -20268,7 +20307,10 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Draw a new full-bleed portrait 9:16, 864x1536, original fantasy RPG ending scene. Use keyart.webp for ink lines, cel shading, palette and glow only, grand-march.webp for the design of its lantern tower, medieval cottages, stonework, vegetation and rendering style only. Completely new cinematic hilltop vista, no board or map layout. The long night ends: seen from a grassy hill at dawn, the colossal First Lantern Tower stands in the distance with its giant lantern blazing brilliant gold at the top, violet shadow clouds tearing apart around it, beams of warm light sweeping over the continent, and hundreds of small lanterns lighting up one by one in the villages, forests and fortress below, tiny golden sparks rising like laughter. Emotional, hopeful, grand. The tower stands in the upper middle. Polished 2D anime fantasy mobile RPG background art: clean confident ink outlines, cel shading with soft painterly light, rich saturated color, strong depth with foreground, midground and background layers, crisp readable shapes. Warm sunlight from upper left, cool blue shadows. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order banners in crimson, blue, green and gold. Keep clouds abstract. Every lantern sits solidly atop a post or tower with clearly connected base. Only tiny flecks of light in air. Keep important shapes within the middle 70% of width and upper 75% of height. Quiet shadowed grass in bottom quarter for later overlay. No people, body parts, animals, birds, monsters, creatures, faces, dice, text, letters, numbers, logos, brands, watermark, signature, UI, borders or frame.",
+      "tool": "image_gen",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/maps/grand-march.webp"
@@ -20293,7 +20335,7 @@
       "style": "B",
       "size": "864x1536",
       "transparent": false,
-      "status": "requested",
+      "status": "generated",
       "references": [
         "assets/images/title/keyart.webp",
         "assets/images/ui/parchment.webp"
@@ -20309,7 +20351,10 @@
         "UI",
         "frame"
       ],
-      "notes": "원정길 결말 그림 (세로). 아래 380은 글 자리에 가려짐"
+      "notes": "원정길 결말 그림 (세로). 아래 380은 글 자리에 가려짐",
+      "generatedAt": "2026-12-31",
+      "finalPrompt": "Use case: illustration-story. Original full-bleed 864x1536 vertical 9:16 mobile RPG ending background. Reference 1 supplies only clean confident anime ink outlines, cel shading, luminous highlights, rich color and lighting. Reference 2 supplies warm blank parchment material. Entirely new composition. No figures.\nMorning light through a tall gothic window falls on a wooden desk where a huge leather-bound chronicle lies open at its last page: the parchment is blank and softly glowing, a feather quill rests in an ink pot beside it, one ivory die showing its plain faces lies on the page edge, and a small brass lantern with a lively little golden flame hangs from a hook beside the window. Clearly show the continuous physical connection from an iron wall bracket anchored in the stone to the curled hook passing through the lantern's top ring. Plain unmarked ivory cube with gently rounded edges. Both pages completely blank.\nQuiet, warm, tender ending mood. Polished 2D anime fantasy mobile RPG background art, soft painterly light from upper left, cool blue shadows, strong depth with foreground, midground and background layers, crisp readable shapes. World: a lantern kingdom at war with a shadow legion made of fog and soot, old gothic stone, iron lantern posts, knight-order colors crimson, blue, green and gold. View slightly down across the desk towards the window. Keep important objects within middle 70% width and above the bottom quarter. Place open book just below center. Bottom 25% quiet shaded wood for later overlay. No people, hands, animals, monsters, creatures, text, letters, numbers, logos, branding, watermark, signature, UI, frame, borders, 3D or existing IP.\n\nEdit this original RPG background for mobile crop safety. Preserve its polished 2D anime cel shading, light, colors and scene. Zoom OUT, showing more plain wall on both sides. Recompose so the open blank chronicle spans only the middle 58% of the image width, centered at 55% height. Place the ivory blank die near the center fold on the lower edge of the right page. Move the blue inkpot inward behind the book at 58% of image width, quill leaning LEFT over the window. Move the hanging brass lantern inward to 66% of image width, with its ring still clearly looped over a hook attached to a wall bracket. Keep all important shapes in the central 60%. Quiet shaded wood below. No text, letters, numbers, people, animals, creatures, UI, borders, watermark or signature. Full bleed tall portrait 9:16, 864x1536.",
+      "tool": "image_gen"
     }
   ]
 }
