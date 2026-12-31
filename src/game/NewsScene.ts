@@ -1,6 +1,6 @@
 import { GameObjects, Scene } from 'phaser';
 import { NEWS, markNewsSeen } from './news';
-import { COLOR, button, text } from './theme';
+import { COLOR, button, fitText, text } from './theme';
 import { onBack } from './backKey';
 import { Scroller } from './scroller';
 
@@ -47,11 +47,14 @@ export class NewsScene extends Scene {
     const n = NEWS[k];
     const date = n.id.slice(0, 10).replace(/-/g, '.');
     const items = n.items.map((it) => text(this, 52, 0, it, 18, COLOR.ink, { wordWrap: { width: W - 92, useAdvancedWrap: true } }));
-    const h = 62 + items.reduce((t, x) => t + x.height + 10, 0) + 6;
-    this.list.add(this.add.rectangle(12, y, W - 24, h, k === 0 ? 0x3a2a14 : COLOR.panelDark).setOrigin(0).setStrokeStyle(k === 0 ? 2 : 1, k === 0 ? COLOR.goldN : COLOR.line));
-    this.list.add(text(this, 28, y + 16, `${date}${k === 0 ? '  · 최신' : ''}`, 17, COLOR.muted, { fontStyle: 'bold' }));
-    this.list.add(text(this, W - 28, y + 14, n.title, 21, COLOR.gold, { fontStyle: '900' }).setOrigin(1, 0));
-    let iy = y + 56;
+    const h = 70 + items.reduce((t, x) => t + x.height + 10, 0) + 6;
+    const g = this.add.graphics();
+    g.fillStyle(k === 0 ? 0x4a3214 : 0x000000, k === 0 ? 0.9 : 0.3).fillRoundedRect(14, y, W - 28, h, 14);
+    g.lineStyle(k === 0 ? 3 : 1.5, k === 0 ? COLOR.goldN : COLOR.brass, k === 0 ? 1 : 0.55).strokeRoundedRect(14, y, W - 28, h, 14);
+    const day = text(this, W - 32, y + 32, date, 17, COLOR.muted).setOrigin(1, 0.5);
+    this.list.add([g, day, fitText(text(this, 32, y + 32, n.title, 25, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 96 - day.width)]);
+    if (k === 0) this.list.add(text(this, W - 32 - day.width - 14, y + 32, '새 소식', 17, '#ffffff', { fontStyle: 'bold', backgroundColor: '#b3372b', padding: { x: 9, y: 3 } }).setOrigin(1, 0.5));
+    let iy = y + 64;
     for (const t of items) {
       this.list.add(text(this, 32, iy, '•', 18, COLOR.gold, { fontStyle: 'bold' }));
       this.list.add(t.setY(iy));

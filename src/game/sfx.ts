@@ -211,6 +211,28 @@ export const sfx = {
     return sfx.enabled;
   },
 
+  /** 단추를 누르는 짧은 나무 소리. 큰 단추(strong)는 조금 더 낮고 묵직하게 */
+  tap(scene: Scene, strong = false): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const f = (strong ? 330 : 470) * (0.97 + Math.random() * 0.06);
+    burst(ctx, t, strong ? 1500 : 2200, 3, 0.018, strong ? 0.4 : 0.28);
+    tone(ctx, t, f, 'triangle', 0.06, strong ? 0.12 : 0.075);
+    tone(ctx, t, f * 2.7, 'sine', 0.03, 0.03);
+  },
+
+  /** 켬끔 단추: 켜면 올라가는 두 음, 끄면 내려가는 두 음 */
+  flip(scene: Scene, on: boolean): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const [a, b] = on ? [440, 660] : [520, 350];
+    tone(ctx, t, a, 'triangle', 0.05, 0.09);
+    tone(ctx, t + 0.055, b, 'triangle', 0.09, 0.09);
+    burst(ctx, t, 1900, 3, 0.015, 0.2);
+  },
+
   /** 주사위가 판에 닿는 딱 소리 (strength 0~1) */
   clack(scene: Scene, strength = 1): void {
     const ctx = context(scene);

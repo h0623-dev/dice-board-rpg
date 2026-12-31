@@ -17,7 +17,7 @@ import { LOBBY_KEY } from './LobbyScene';
 import { SFX_VOLUMES, sfx } from './sfx';
 import { loadBattleFast, loadSave, loadSpeed, storeBattleFast, storeSpeed, storeTipsSeen } from './save';
 import { Scroller } from './scroller';
-import { COLOR, button, fitText, text } from './theme';
+import { COLOR, button, fitText, text, toggle } from './theme';
 import { checkPanel } from './checkPanel';
 import { GAME_SITE, scanPanel } from './scanPanel';
 import { GAME_KEYS } from './storedKeys';
@@ -101,18 +101,35 @@ export class SettingsScene extends Scene {
     let y = TOP;
     // 구글 계정 [제안 2026-12-16]: 로그인하면 기록을 계정(서버)에 저장해 어느 기기에서나 이어 함
     if (cloudAvailable()) y = this.accountBlock(y);
+    /** 묶음 하나: 제목 아래 줄들이 한 상자에 담김. 상자는 줄이 늘 때마다 다시 그림 */
+    let box: { g: GameObjects.Graphics; top: number } | null = null;
+    const group = (title: string) => {
+      y += box ? 26 : 8;
+      c.add(text(this, 22, y + 12, title, 20, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
+      y += 32;
+      box = { g: this.add.graphics(), top: y };
+      c.add(box.g);
+    };
+    const ROW = 84;
     const row = (label: string, value: string, note: string, onTap: (() => void) | null) => {
-      c.add(this.add.rectangle(16, y, W - 32, 86, 0x000000, 0.22).setOrigin(0).setStrokeStyle(1, COLOR.line));
-      c.add(text(this, 34, y + 28, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-      c.add(fitText(text(this, 34, y + 60, note, 17, COLOR.muted).setOrigin(0, 0.5), W - 260));
-      if (onTap) c.add(button(this, W - 196, y + 17, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: value.endsWith('켬') ? COLOR.button : COLOR.subtle }));
-      const still = onTap ? null : text(this, W - 40, y + 43, value, 19, COLOR.muted).setOrigin(1, 0.5);
+      const at = y;
+      const first = box!.top === at;
+      y += ROW;
+      box!.g.clear().fillStyle(0x000000, 0.3).fillRoundedRect(14, box!.top, W - 28, y - box!.top, 14).lineStyle(1.5, COLOR.brass, 0.55).strokeRoundedRect(14, box!.top, W - 28, y - box!.top, 14);
+      if (!first) c.add(this.add.rectangle(32, at, W - 64, 1, COLOR.brass, 0.3).setOrigin(0));
+      // 크기를 고르는 줄은 꺼져 있어도 켬끔 단추가 아님
+      const isSwitch = onTap !== null && (value === '켬' || value === '끔') && !['효과음', '배경 음악', '돋보기'].includes(label);
+      if (isSwitch) c.add(toggle(this, W - 128, at + 19, value === '켬', onTap, { x: 14, y: at, w: W - 28, h: ROW }));
+      else if (onTap) c.add(button(this, W - 196, at + 16, value, onTap, { w: 164, h: 52, size: 19, align: 'center', color: COLOR.subtle }));
+      c.add(text(this, 34, at + 28, label, 21, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5));
+      c.add(fitText(text(this, 34, at + 58, note, 17, COLOR.muted).setOrigin(0, 0.5), W - (isSwitch ? 178 : 250)));
+      const still = onTap ? null : text(this, W - 34, at + ROW / 2, value, 19, COLOR.muted).setOrigin(1, 0.5);
       if (still) c.add(still);
-      y += 96;
       return still;
     };
+    group('소리와 손맛');
     // 효과음: 끔 → 아주 작게 → 작게 → 보통 (한 줄로 합침, 바꾸면 주사위 소리로 들려 줌)
-    row('효과음', sfx.enabled ? SFX_VOLUMES[sfx.volume].name : '끔', '주사위·전투·나팔 소리 · 누를 때마다 크기가 바뀜', () => {
+    row('효과음', sfx.enabled ? SFX_VOLUMES[sfx.volume].name : '끔', '주사위, 전투, 나팔 소리. 누를 때마다 크기가 바뀌어요', () => {
       if (!sfx.enabled) {
         sfx.toggle();
         while (sfx.volume !== 0) sfx.nextVolume();
@@ -122,19 +139,46 @@ export class SettingsScene extends Scene {
       this.draw();
     });
     // 배경 음악 [제안 2026-12-17]: 끔 → 작게 → 보통
-    row('배경 음악', MUSIC_VOLUMES[music.level].name, '맵과 전투마다 다른 곡 · 누를 때마다 크기가 바뀜', () => (music.nextLevel(), this.draw()));
-    row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례·굴리기·전투 판정·판 끝 (아이폰 사파리는 없음)', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
+    row('배경 음악', MUSIC_VOLUMES[music.level].name, '맵과 전투마다 다른 곡. 누를 때마다 크기가 바뀌어요', () => (music.nextLevel(), this.draw()));
+    row('진동', haptics.supported ? (haptics.enabled ? '켬' : '끔') : '지원 안 함', '내 차례, 굴리기, 전투 판정에 손에 느껴져요', haptics.supported ? () => (haptics.toggle(), this.draw()) : null);
     // 흔들어 굴리기 [제안 2026-12-29]: 처음에는 꺼져 있음
-    row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴림 · 단추도 그대로 씀', shake.supported ? () => void this.toggleShake() : null);
-    // 돋보기 [제안 2026-12-29]: 끔 → 오른쪽 → 왼쪽
+    row('흔들어 굴리기', shake.supported ? (shake.enabled ? '켬' : '끔') : '지원 안 함', '내 차례에 휴대폰을 흔들다 멈추면 굴러가요', shake.supported ? () => void this.toggleShake() : null);
+    group('판과 전투');
+    const speed = loadSpeed();
+    row('판 속도', speed === 3 ? '빠르게 ×3' : '보통 ×1', '말, 주사위, 전투가 움직이는 빠르기', () => (storeSpeed(speed === 3 ? 1 : 3), this.draw()));
+    // 전투 늘 빠르게 [제안 2026-12-19]
+    const fast = loadBattleFast();
+    row('전투 늘 빠르게', fast ? '켬' : '끔', '전투를 처음부터 세 배로 보여요', () => (storeBattleFast(!fast), this.draw()));
+    // 굴리기 단추 자리 [제안 2026-12-29]
     const left = loadThumbLeft();
-    row('굴리기 단추 자리', left ? '왼쪽 아래' : '오른쪽 아래', '왼손으로 쥐면 왼쪽이 편함 · 전체 지도와 자리를 맞바꿈', () => (storeThumbLeft(!left), this.draw()));
-    row('돋보기', LENS_NAMES[lensSide()], '화면 옆 손잡이를 누른 채 끌면 두 배로 보임 · 어느 화면에서나', () => {
+    row('굴리기 단추 자리', left ? '왼쪽 아래' : '오른쪽 아래', '왼손으로 쥐면 왼쪽이 편해요', () => (storeThumbLeft(!left), this.draw()));
+    // 긴 밤이 다가오는 판 [제안 2026-12-30]
+    const night = loadNight();
+    row('판에 드는 밤', night ? '켬' : '끔', '판이 길어질수록 노을이 지고 밤이 돼요', () => (storeNight(!night), this.draw()));
+    // 봇의 한마디 [제안 2026-12-29]
+    const chatty = loadBotTalk();
+    row('봇의 한마디', chatty ? '켬' : '끔', '봇이 싸움이나 도착 앞에서 가끔 말해요', () => (storeBotTalk(!chatty), this.draw()));
+    // 지난 기록과 달리기 [제안 2026-12-29]
+    const ghost = loadGhostOn();
+    row('지난 기록 잔상', ghost ? '켬' : '끔', '가장 빨랐던 내 판이 반투명하게 함께 달려요', () => (storeGhostOn(!ghost), this.draw()));
+    row('처음 하는 사람 도움말', '다시 켜기', '갈림길, 공격, 전투 카드 설명을 다시 보여 줘요', () => {
+      storeTipsSeen(new Set());
+      this.toast('도움말을 다시 켰어요');
+    });
+    group('화면과 배터리');
+    // 절전 · 움직임 줄이기 [제안 2026-12-29]
+    row('절전', saverOn() ? '켬' : '끔', '화면을 덜 자주 그려 배터리를 아껴요', () => (setSaver(!saverOn()), this.draw()));
+    row('움직임 줄이기', calm() ? '켬' : '끔', '흔들림, 번쩍임, 떠다니는 빛을 꺼요', () => (setCalm(!calm()), this.draw()));
+    // 돋보기 [제안 2026-12-29]: 끔 → 오른쪽 → 왼쪽
+    row('돋보기', LENS_NAMES[lensSide()], '화면 옆 손잡이를 끌면 두 배로 보여요', () => {
       setLensSide(nextLensSide(lensSide()));
       this.draw();
     });
+    // 휴대폰 점검 [제안 2026-12-30]
+    row('휴대폰 점검', '재 보기', '화면이 끊기는지 5초 만에 알아봐요', () => checkPanel(this, () => this.draw()));
+    group('알림과 설치');
     // 내 차례 알림 [제안 2026-12-16]: 온라인 판에서 다른 앱을 볼 때
-    row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '온라인 판에서 다른 앱을 볼 때 내 차례·판 시작을 알림', notify.supported ? () => {
+    row('내 차례 알림', notify.supported ? (notify.enabled ? '켬' : '끔') : '지원 안 함', '다른 앱을 볼 때 온라인 판의 내 차례를 알려요', notify.supported ? () => {
       if (notify.enabled) {
         notify.disable();
         this.draw();
@@ -146,27 +190,6 @@ export class SettingsScene extends Scene {
         else if (r === 'on') this.toast('내 차례 알림을 켰어요');
       });
     } : null);
-    const speed = loadSpeed();
-    row('판 속도', speed === 3 ? '빠르게 ×3' : '보통 ×1', '말 이동·주사위·전투 연출 빠르기', () => (storeSpeed(speed === 3 ? 1 : 3), this.draw()));
-    // 전투 늘 빠르게 [제안 2026-12-19]
-    const fast = loadBattleFast();
-    row('전투 늘 빠르게', fast ? '켬 ×3' : '끔', '켜면 전투를 처음부터 3배로 · 끄면 전투 창을 누를 때만', () => (storeBattleFast(!fast), this.draw()));
-    // 절전 · 움직임 줄이기 [제안 2026-12-29]
-    row('절전', saverOn() ? '켬' : '끔', '화면을 1초에 30번만 그려 배터리를 아낌 · 쉴 때는 12번', () => (setSaver(!saverOn()), this.draw()));
-    row('움직임 줄이기', calm() ? '켬' : '끔', '흔들림·번쩍임·떠다니는 빛을 끔 · 판이 미끄러지지 않음', () => (setCalm(!calm()), this.draw()));
-    // 긴 밤이 다가오는 판 [제안 2026-12-30]
-    const night = loadNight();
-    row('판에 드는 밤', night ? '켬' : '끔', '판이 길어질수록 노을이 지고 밤이 됨 · 칸과 말은 그대로 밝음', () => (storeNight(!night), this.draw()));
-    // 봇의 한마디 [제안 2026-12-29]
-    const chatty = loadBotTalk();
-    row('봇의 한마디', chatty ? '켬' : '끔', '봇이 싸움·감옥·도착 앞에서 가끔 한마디 · 승부에는 영향 없음', () => (storeBotTalk(!chatty), this.draw()));
-    // 지난 기록과 달리기 [제안 2026-12-29]
-    const ghost = loadGhostOn();
-    row('지난 기록 잔상', ghost ? '켬' : '끔', '이겨 본 맵에서 가장 빨랐던 내 판이 반투명하게 함께 달림', () => (storeGhostOn(!ghost), this.draw()));
-    row('처음 하는 사람 도움말', '다시 켜기', '갈림길·공격·전투 카드 설명을 처음부터 다시 보여 줌', () => {
-      storeTipsSeen(new Set());
-      this.toast('도움말을 다시 켰어요');
-    });
     // 홈 화면에 추가 [제안]: 앱처럼 전체 화면으로, 한 번 연 뒤에는 인터넷 없이도
     const inst = inAndroidApp() ? 'installed' : appInstall.state;
     const instNote = {
@@ -186,24 +209,24 @@ export class SettingsScene extends Scene {
             else this.toast(instNote);
           },
     );
-    // 기록을 다른 기기로 옮기기 [제안 2026-12-16]: 계정이 생기기 전까지 코드로
-    if (serverUrl()) {
-      row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 (24시간)', () => void this.sendMove());
-      row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿈', () => this.askMove());
-    }
-    // 게임 알려 주기 [제안 2026-12-30]: 카메라로 비추면 게임이 열리는 무늬
-    row('게임 알려 주기', '보여 주기', '옆 사람이 카메라로 비추면 게임이 열리는 무늬', () =>
-      scanPanel(this, { title: '게임 알려 주기', opens: '게임이 열려요', url: GAME_SITE, share: { title: '굴려라 기사단', body: '굴려라 기사단 — 등불 전쟁 연대기. 같이 한 판 해요!' } }),
-    );
-    // 휴대폰 점검 [제안 2026-12-30]
-    row('휴대폰 점검', '재 보기', '화면이 끊기는지, 어떤 기능이 되는지 5초 만에 확인', () => checkPanel(this, () => this.draw()));
     // 전투 그림 미리 받기 [제안 2026-12-30]: 평소에는 판에 나오는 체스맨 것만 받음 (battleArt.ts)
     if (canStoreArt()) {
       const a = this.art;
       const label = a.busy ? `${Math.round((a.done / Math.max(1, a.total)) * 100)}%` : a.left === null ? '확인 중' : a.left.length ? '모두 받기' : '받아 둠';
-      a.text = row('전투 그림 미리 받기', label, `모두 ${BATTLE_ART_MB}메가 · 인터넷 없이도 모든 체스맨의 동작이 보임`, a.left?.length && !a.busy ? () => void this.storeAllArt() : null);
+      a.text = row('전투 그림 미리 받기', label, `모두 ${BATTLE_ART_MB}메가. 인터넷 없이도 전투 그림이 나와요`, a.left?.length && !a.busy ? () => void this.storeAllArt() : null);
       if (a.left === null) void missingArt().then((left) => ((a.left = left), this.scene.isActive() && this.draw()), () => undefined);
     }
+    // 기록을 다른 기기로 옮기기 [제안 2026-12-16]: 계정이 생기기 전까지 코드로
+    if (serverUrl()) {
+      group('기록 옮기기');
+      row('다른 기기로 옮기기', '코드 받기', '이 기기의 기록을 8자 코드로 바꿔요 (24시간)', () => void this.sendMove());
+      row('다른 기기에서 가져오기', '코드 넣기', '받은 코드로 이 기기의 기록을 바꿔요', () => this.askMove());
+    }
+    group('함께 하기');
+    // 게임 알려 주기 [제안 2026-12-30]: 카메라로 비추면 게임이 열리는 무늬
+    row('게임 알려 주기', '보여 주기', '옆 사람이 카메라로 비추면 게임이 열려요', () =>
+      scanPanel(this, { title: '게임 알려 주기', opens: '게임이 열려요', url: GAME_SITE, share: { title: '굴려라 기사단', body: '굴려라 기사단 — 등불 전쟁 연대기. 같이 한 판 해요!' } }),
+    );
     y += 24;
     c.add(text(this, 20, y, '이 기기에 저장된 것', 19, COLOR.muted, { fontStyle: 'bold' }));
     y += 34;

@@ -33,7 +33,9 @@ import { BoardView } from './field/BoardView';
 import { TICKER_H } from './layout';
 import type { LobbyState } from './LobbyScene';
 import { mapTrialPanel, pasteMapPanel, renamePanel, sendMap } from './mapPanels';
-import { mapPreview } from './mapPreview';
+import { mapPreview, mapThumb } from './mapPreview';
+import { Scroller } from './scroller';
+import { sfx } from './sfx';
 import { MAX_MY_MAPS, addMyMap, followLobby, freshName, loadMyMaps, markWeekMapSeen, storeMyMaps } from './myMaps';
 import { loadSave } from './save';
 import { LOBBY_KEY } from './myTeam';
@@ -107,49 +109,66 @@ export class MapScene extends Scene {
   // ─── 목록 ─────────────────────────────────────────
 
   private drawList(): void {
-    const { width: W } = this.scale;
+    const { width: W, height: H } = this.scale;
     onBack(this, () => this.scene.start('lobby'));
-    this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0);
-    button(this, 10, 8, '◀ 대기방', () => this.scene.start('lobby'), { w: 124, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
-    text(this, 152, 32, '내 맵', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
-    text(this, W - 16, 32, `${this.list.length}/${MAX_MY_MAPS}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5);
-    let y = this.weekCard(74) + 10;
-    if (!this.list.length) {
-      text(this, W / 2, y + 30, '있는 맵의 칸을 바꿔 나만의 맵을 만들어 보세요', 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0.5);
-      text(this, W / 2, y + 62, '감옥으로 가득한 길도, 보물상자만 있는 길도 돼요', 18, COLOR.muted).setOrigin(0.5);
-      y += 92;
+    const list = this.add.container(0, 0);
+    this.add.rectangle(0, 0, W, 68, 0x1a1009, 0.97).setOrigin(0).setDepth(10);
+    this.add.rectangle(0, 66, W, 2, COLOR.brass).setOrigin(0).setDepth(10);
+    button(this, 10, 8, '◀ 대기방', () => this.scene.start('lobby'), { w: 124, h: 48, color: COLOR.subtle, align: 'center', size: 18 }).setDepth(11);
+    text(this, 152, 32, '내 맵', 30, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5).setDepth(11);
+    text(this, W - 16, 32, `${this.list.length}/${MAX_MY_MAPS}`, 20, COLOR.ink, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(11);
+    // 여기부터 그리는 것은 모두 밀어 보는 목록에 담음
+    const from = this.children.length;
+    let y = this.weekCard(84) + 26;
+    if (this.list.length) {
+      text(this, 18, y + 6, '내가 만든 맵', 20, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
+      y += 28;
     }
     for (const id of this.list) y = this.listRow(id, y) + 10;
+    if (this.list.length) y += 14;
     // 새로 만들기: 바탕이 될 맵을 고름
     const full = this.list.length >= MAX_MY_MAPS;
-    text(this, 18, y + 18, full ? `내 맵은 ${MAX_MY_MAPS}개까지예요. 새로 만들려면 하나를 지워 주세요` : '새로 만들기 · 바탕이 될 맵을 고르세요', 19, full ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5);
-    y += 40;
-    const w = (W - 24 - 10) / 2;
-    MAPS.forEach((m, i) => button(this, 12 + (i % 2) * (w + 10), y + Math.floor(i / 2) * 62, m.name, () => this.startNew(m), { w, h: 54, size: 18, align: 'center', disabled: full, color: 0x1f5a6a }));
-    button(this, 12 + w + 10, y + 3 * 62, '받은 맵 넣기', () => pasteMapPanel(this, (id) => this.received(id)), { w, h: 54, size: 18, align: 'center', color: 0x6a4a18 });
-    text(this, W / 2, y + 4 * 62 + 14, '직접 만든 맵은 등유·전적·칭호에 들어가지 않아요', 17, COLOR.muted).setOrigin(0.5);
+    text(this, 18, y + 6, full ? `내 맵은 ${MAX_MY_MAPS}개까지예요` : '새로 만들기', 20, full ? COLOR.muted : COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);
+    fitText(text(this, W - 18, y + 6, full ? '하나를 지우면 새로 만들 수 있어요' : '바탕이 될 맵을 누르고 칸을 바꿔 보세요', 18, COLOR.muted).setOrigin(1, 0.5), W - 190);
+    y += 30;
+    const w = (W - 24 - 14) / 2;
+    const h = 214;
+    MAPS.forEach((m, i) => {
+      const [x, cy] = [12 + (i % 2) * (w + 14), y + Math.floor(i / 2) * (h + 14)];
+      const parts = [...mapThumb(this, m, x + 2, cy + 2, w - 4, h - 50), this.add.rectangle(x, cy + h - 48, w, 48, 0x1c120a, 0.95).setOrigin(0).setStrokeStyle(2, COLOR.brass), fitText(text(this, x + w / 2, cy + h - 24, m.name, 20, COLOR.ink, { fontStyle: '900' }).setOrigin(0.5), w - 20)];
+      if (full) for (const o of parts) (o as unknown as { setAlpha(a: number): void }).setAlpha(0.4);
+      else onPress(this.add.rectangle(x, cy, w, h, 0, 0).setOrigin(0).setInteractive({ useHandCursor: true }), () => (sfx.tap(this, true), this.startNew(m)));
+    });
+    // 맵이 일곱이라 남는 한 칸은 받은 맵 넣기
+    const [lx, ly] = [12 + (MAPS.length % 2) * (w + 14), y + Math.floor(MAPS.length / 2) * (h + 14)];
+    text(this, lx + w / 2, ly + 48, '친구에게 받은 맵이 있나요?', 18, COLOR.muted).setOrigin(0.5);
+    button(this, lx, ly + 78, '받은 맵 넣기', () => pasteMapPanel(this, (id) => this.received(id)), { w, h: 66, size: 21, align: 'center', color: 0x6a4a18 });
+    y = ly + h + 26;
+    text(this, W / 2, y, '직접 만든 맵은 등유·전적·칭호에 들어가지 않아요', 17, COLOR.muted).setOrigin(0.5);
+    list.add(this.children.list.slice(from));
+    new Scroller(this, list, { top: 68, covered: (over) => !over.every((o) => o.parentContainer === list || o.parentContainer?.parentContainer === list) }).resize(y + 34 - H);
   }
 
   /** 이번 주의 맵 [제안 2026-12-30]: 매주 월요일에 바뀌는, 모두에게 같은 맵 */
   private weekCard(y: number): number {
     const W = this.scale.width;
-    const h = 136;
+    const h = 176;
     const now = new Date();
     const { id, theme } = weekMap(weekKey(now));
     const map = mapById(id);
     markWeekMapSeen(now);
     this.add.rectangle(12, y, W - 24, h, 0x3a2410, 0.96).setOrigin(0).setStrokeStyle(3, COLOR.goldN);
-    shapeOf(this, map, 22, y + 10, 132, 60);
+    mapThumb(this, map, 24, y + 12, 192, h - 24);
     const left = weekDaysLeft(now);
-    const till = text(this, W - 26, y + 26, left === 1 ? '내일 바뀌어요' : `${left}일 뒤 바뀜`, 17, COLOR.muted).setOrigin(1, 0.5);
-    fitText(text(this, 172, y + 26, `이번 주의 맵 · ${theme.name}`, 23, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 172 - 40 - till.width);
-    fitText(text(this, 172, y + 56, theme.line, 18, COLOR.ink).setOrigin(0, 0.5), W - 200);
-    const w = (W - 24 - 20 - 16) / 3;
-    const at = (i: number) => 22 + i * (w + 8);
-    const o = { w, h: 48, size: 18, align: 'center' } as const;
-    button(this, at(0), y + 78, '이 맵으로', () => this.play(id), o);
-    button(this, at(1), y + 78, '미리보기', () => mapPreview(this, map, mapRecordSummary(loadSave(), id) ?? undefined), { ...o, color: 0x1f5a6a });
-    button(this, at(2), y + 78, '베껴서 고치기', () => {
+    const till = text(this, W - 26, y + 34, left === 1 ? '내일 바뀌어요' : `${left}일 뒤 바뀜`, 17, COLOR.muted).setOrigin(1, 0.5);
+    fitText(text(this, 234, y + 34, `이번 주의 맵 · ${theme.name}`, 23, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 234 - 40 - till.width);
+    fitText(text(this, 234, y + 70, theme.line, 18, COLOR.ink).setOrigin(0, 0.5), W - 262);
+    const w = (W - 234 - 24 - 16) / 3;
+    const at = (i: number) => 234 + i * (w + 8);
+    const o = { w, h: 54, size: 18, align: 'center' } as const;
+    button(this, at(0), y + 106, '이 맵으로', () => this.play(id), o);
+    button(this, at(1), y + 106, '미리보기', () => mapPreview(this, map, mapRecordSummary(loadSave(), id) ?? undefined), { ...o, color: 0x1f5a6a });
+    button(this, at(2), y + 106, '베껴서 고치기', () => {
       const m = readMyMap(weekMapCopy(id))!;
       const copy = myMapId(m.base, m.edits, freshName(this.list, m.name));
       const next = addMyMap(this.list, copy);
@@ -162,19 +181,19 @@ export class MapScene extends Scene {
 
   private listRow(id: string, y: number): number {
     const W = this.scale.width;
-    const h = 132;
+    const h = 150;
     const m = readMyMap(id)!;
     this.add.rectangle(12, y, W - 24, h, COLOR.panelDark, 0.92).setOrigin(0).setStrokeStyle(2, COLOR.line);
-    shapeOf(this, mapById(id), 22, y + 8, 132, 60);
-    fitText(text(this, 172, y + 24, m.name, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 200);
-    fitText(text(this, 172, y + 54, `${m.base.name} · ${Object.keys(m.edits).length}칸 바꿈`, 17, COLOR.muted).setOrigin(0, 0.5), W - 200);
-    const w = (W - 24 - 20 - 24) / 4;
-    const at = (i: number) => 22 + i * (w + 8);
-    const o = { w, h: 48, size: 18, align: 'center' } as const;
-    button(this, at(0), y + 76, '이 맵으로', () => this.play(id), o);
-    button(this, at(1), y + 76, '고치기', () => this.scene.restart({ edit: id } satisfies MapSceneData), { ...o, color: 0x1f5a6a });
-    button(this, at(2), y + 76, '보내기', () => sendMap(this, id), { ...o, color: COLOR.subtle });
-    const del = button(this, at(3), y + 76, '지우기', () => {
+    mapThumb(this, mapById(id), 24, y + 12, 170, h - 24);
+    fitText(text(this, 212, y + 28, m.name, 24, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 240);
+    fitText(text(this, 212, y + 60, `${m.base.name} · ${Object.keys(m.edits).length}칸 바꿈`, 17, COLOR.muted).setOrigin(0, 0.5), W - 240);
+    const w = (W - 212 - 24 - 24) / 4;
+    const at = (i: number) => 212 + i * (w + 8);
+    const o = { w, h: 52, size: 18, align: 'center' } as const;
+    button(this, at(0), y + 86, '이 맵으로', () => this.play(id), o);
+    button(this, at(1), y + 86, '고치기', () => this.scene.restart({ edit: id } satisfies MapSceneData), { ...o, color: 0x1f5a6a });
+    button(this, at(2), y + 86, '보내기', () => sendMap(this, id), { ...o, color: COLOR.subtle });
+    const del = button(this, at(3), y + 86, '지우기', () => {
       if (this.asked !== id) {
         this.asked = id;
         (del.getAt(1) as GameObjects.Text).setText('정말요?');
@@ -352,23 +371,3 @@ export class MapScene extends Scene {
   }
 }
 
-/** 맵 모양 작은 그림: 길과 칸 색 */
-export function shapeOf(scene: Scene, map: MapDef, x: number, y: number, w: number, h: number): GameObjects.Graphics {
-  const xs = map.tiles.map((t) => t.pos[0]);
-  const ys = map.tiles.map((t) => t.pos[1]);
-  const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
-  const [sx, sy] = [Math.max(1, Math.max(...xs) - x0), Math.max(1, Math.max(...ys) - y0)];
-  const s = Math.min((w - 10) / sx, (h - 10) / sy);
-  const at = (t: { pos: [number, number] }) => ({ x: x + (w - sx * s) / 2 + (t.pos[0] - x0) * s, y: y + (h - sy * s) / 2 + (t.pos[1] - y0) * s });
-  const g = scene.add.graphics();
-  g.lineStyle(2, 0xe8dcc0, 0.4);
-  for (const t of map.tiles) for (const n of t.next) {
-    const [a, b] = [at(t), at(tile(map, n))];
-    g.lineBetween(a.x, a.y, b.x, b.y);
-  }
-  for (const t of map.tiles) {
-    const p = at(t);
-    g.fillStyle(TILE_STYLE[t.kind].color, 1).fillCircle(p.x, p.y, t.kind === 'goal' || t.kind === 'start' ? 5 : 3);
-  }
-  return g;
-}

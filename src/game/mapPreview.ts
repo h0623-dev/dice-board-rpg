@@ -2,10 +2,31 @@
 import type { GameObjects, Scene } from 'phaser';
 import { isWeekMap, keeper, mapOverview, readMyMap, type MapDef } from '../rules';
 import { assetId } from './assets';
+import { coverImage } from './portrait';
 import { statBox } from './fieldPanels';
 import { coverFit, fitWorldToImage, worldLayout } from './layout';
 import { COLOR, TILE_STYLE, fitText, text } from './theme';
 import { openWindow } from './window';
+
+/** 목록에 쓰는 작은 맵 그림: 네모를 꽉 채운 그림(길이 그려져 있음) 위에 효과가 있는 칸의 색점 */
+export function mapThumb(scene: Scene, map: MapDef, x: number, y: number, w: number, h: number, edge: number = COLOR.brass): GameObjects.GameObject[] {
+  const key = assetId.map(map.id);
+  const back = scene.add.rectangle(x - 2, y - 2, w + 4, h + 4, edge).setOrigin(0);
+  if (!scene.textures.exists(key)) return [back, scene.add.rectangle(x, y, w, h, 0x2e4a32).setOrigin(0)];
+  const img = coverImage(scene, key, x, y, w, h, 0.5);
+  const l = fitWorldToImage(worldLayout(map), img.width, img.height);
+  const f = coverFit(l.width, l.height, img.width, img.height);
+  const g = scene.add.graphics();
+  for (const t of map.tiles) {
+    if (t.kind === 'empty' || t.kind === 'deco') continue;
+    const px = img.x + ((l.pos[t.id].x - f.x) / f.scale) * img.scaleX;
+    const py = img.y + ((l.pos[t.id].y - f.y) / f.scale) * img.scaleY;
+    const r = t.kind === 'goal' || t.kind === 'start' ? 6 : 3.4;
+    if (px < x + r + 2 || px > x + w - r - 2 || py < y + r + 2 || py > y + h - r - 2) continue;
+    g.fillStyle(0x1a1009, 1).fillCircle(px, py, r + 1.6).fillStyle(t.kind === 'goal' ? COLOR.goldN : TILE_STYLE[t.kind].color, 1).fillCircle(px, py, r);
+  }
+  return [back, img, g];
+}
 
 /** 맵 그림 위의 길과 칸. 왼쪽 위가 x·y, 너비 w에 맞추고 실제 높이를 돌려줌 */
 function mapPicture(scene: Scene, map: MapDef, x: number, y: number, w: number): { items: GameObjects.GameObject[]; h: number } {

@@ -1,6 +1,7 @@
 import { GameObjects, Scene, type Input, type Types } from 'phaser';
 import type { Attribute, Slot, Stat, TileKind } from '../rules';
 import { FONT_FAMILY } from './fonts';
+import { sfx } from './sfx';
 
 export const FONT = FONT_FAMILY;
 
@@ -198,11 +199,40 @@ export function button(scene: Scene, x: number, y: number, label: string, onClic
     t.y = ly + 2;
     scene.time.delayedCall(110, up);
     late = !!o.onRelease || !!scrollerOf(hit);
-    if (!late) onClick();
+    if (late) return;
+    sfx.tap(scene, h >= 60);
+    onClick();
   });
-  onPress(hit, () => late && onClick());
+  onPress(hit, () => {
+    if (!late) return;
+    sfx.tap(scene, h >= 60);
+    onClick();
+  });
   hit.on('pointerout', up);
   return c;
+}
+
+/**
+ * 켬끔 단추: 알약 모양 홈 안에서 동그란 손잡이가 오른쪽(켬)·왼쪽(끔). 색만으로 나누지 않게 글자도 함께.
+ * area가 있으면 그 네모 어디를 눌러도 바뀜 (설정 한 줄 전체). x·y는 홈의 왼쪽 위 (92×46)
+ */
+export function toggle(scene: Scene, x: number, y: number, on: boolean, change: () => void, area?: { x: number; y: number; w: number; h: number }): GameObjects.Container {
+  const [w, h] = [92, 46];
+  const g = scene.add.graphics();
+  g.fillStyle(0x000000, 0.55).fillRoundedRect(-3, -3, w + 6, h + 6, h / 2 + 3);
+  g.fillStyle(on ? 0x2f9a62 : 0x4a3a2c, 1).fillRoundedRect(0, 0, w, h, h / 2);
+  g.fillStyle(0xffffff, on ? 0.2 : 0.08).fillRoundedRect(4, 3, w - 8, h * 0.42, h * 0.2);
+  const kx = on ? w - h / 2 : h / 2;
+  g.fillStyle(0x000000, 0.35).fillCircle(kx, h / 2 + 3, h / 2 - 4);
+  g.fillStyle(on ? 0xfff3cf : 0xc9b79c, 1).fillCircle(kx, h / 2, h / 2 - 4);
+  const t = text(scene, on ? (w - h) / 2 + 4 : w - (w - h) / 2 - 4, h / 2, on ? '켬' : '끔', 18, on ? '#ffffff' : '#d8c8b0', { fontStyle: '800' }).setOrigin(0.5);
+  const at = area ?? { x: x - 8, y: y - 8, w: w + 16, h: h + 16 };
+  const hit = scene.add.rectangle(at.x - x, at.y - y, at.w, at.h, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
+  onPress(hit, () => {
+    change();
+    sfx.flip(scene, !on);
+  });
+  return scene.add.container(x, y, [hit, g, t]);
 }
 
 /** 작은 주황 이름표 (굴리기 북 아래 등, 단추와 같은 느낌). 가운데 기준 [바탕, 글자] */
