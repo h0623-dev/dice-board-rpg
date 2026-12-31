@@ -92,7 +92,12 @@ const SHOTS = [
     await match(x, { seed: 21, players: 4, map: 'crimson-arena' });
     await x.g(() => window.game.scene.getScene('field').setAuto(true));
     await untilBattle(x);
-    await x.skip(3250, 50);
+    // 두 점수가 모두 나오고 이긴 쪽이 치는 순간까지
+    for (let t = 0; t < 400; t++) {
+      await x.skip(50, 50);
+      if (await x.g(() => { const o = window.game.scene.getScene('field').overlay; return !!o?.scores?.every((t) => t.text !== '00'); })) break;
+    }
+    await x.skip(3450, 50);
     return x.shot();
   } },
   { id: '2-board', title: '함정과 보물의 일곱 전장', sub: '갈림길을 고르고, 가장 먼저 성문에 닿으세요', async take(x) {

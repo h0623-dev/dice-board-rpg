@@ -196,7 +196,7 @@ export function stageSpots(room: number): StageSpots {
     chestY: floorY - heroH * 0.46,
     diceY: 276 + more * 0.12,
     cueY: -292 - more * 0.4,
-    sayY: 462 + more * 0.2,
+    sayY: 440 + more * 0.225,
     rollY: 492 + more * 0.36,
   };
 }
