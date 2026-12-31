@@ -194,7 +194,7 @@ import { QUICK_WORDS, mutePanel, talkMenu } from './talkPanel';
 import { textInput } from './textInput';
 import { ATTR_COLORS, COLOR, playerColor, playerSeat, usePlayerColors, STAT_NAMES, button, fitText, mix, personalName, pillLabel, text, onPress, onTop } from './theme';
 import { hardMove } from './hardBot';
-import { advice, branchText, choiceText, dangerLevel, dangerLines, peekText, postText, reachText } from './advice';
+import { advice, branchParts, choiceText, dangerLevel, dangerLines, peekText, postText, reachText } from './advice';
 import { onBack } from './backKey';
 import { music } from './music';
 import { fieldSong, type Track } from './songs';
@@ -2832,7 +2832,7 @@ export class FieldScene extends Scene {
         view.highlight = want?.type === 'branch' ? [want.tile] : p.options;
         view.tileChoice = (id) => p.options.includes(id) && (this.act({ type: 'branch', tile: id }), true);
         // 갈림길 미리보기 [제안]: 남은 걸음으로 그 길을 가면 어디서 멈추나
-        view.groups = [{ buttons: p.options.map((tile) => ({ label: branchText(s, tile), mark: want?.type === 'branch' && want.tile === tile, onClick: () => this.act({ type: 'branch', tile }) })) }];
+        view.groups = [{ buttons: p.options.map((tile) => { const b = branchParts(s, tile); return { label: b.title, sub: b.note, tiles: b.tiles, mark: want?.type === 'branch' && want.tile === tile, onClick: () => this.act({ type: 'branch', tile }) }; }) }];
         break;
       case 'attack':
         view.hint = '같은 칸에 상대가 있어요. 싸울까요? 막대의 초록은 이길 때, 주황·빨강은 질 때예요. (전투 카드는 빼고 셈)';

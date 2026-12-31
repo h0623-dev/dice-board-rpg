@@ -1,9 +1,10 @@
 import { GameObjects, Scene } from 'phaser';
-import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type ItemId, type UnitState } from '../../rules';
+import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type ItemId, type TileKind, type UnitState } from '../../rules';
 import { assetId } from '../assets';
 import { calm } from '../calm';
 import { DOCK_MAX, DOCK_MIN, type Rect } from '../layout';
-import { parchment } from '../chrome';
+import { leather } from '../chrome';
+import { tilePad } from '../fieldPanels';
 import { drawOdds, ODDS_H, type OddsBar } from '../oddsBar';
 import { pointer } from '../pointer';
 import { chessmanFace } from '../portrait';
@@ -15,6 +16,8 @@ export interface MenuButton {
   color?: number;
   /** 싸움 미리 셈 막대 (자리가 있을 때만) */
   odds?: OddsBar;
+  /** 단추 왼쪽에 그릴 발판 (갈림길: 첫 칸 → 멈출 칸) */
+  tiles?: readonly TileKind[];
   /** 단추 이름 아래 작은 글 (자리가 있을 때만) */
   sub?: string;
   /** 「배우기」에서 눌러 볼 단추 */
@@ -57,7 +60,9 @@ export type DockMode = 'wait' | 'turn' | 'choice' | 'hidden';
 
 /** 카드 때 색 (타이틀 단추처럼 밝게): 턴 초록, 전투 전 파랑, 전투 후 빨강 */
 const TIMING_COLOR = { turn: 0x2f8a4a, 'pre-battle': 0x2f6fd6, 'post-battle': 0xc8373a };
-const CARD = { w: 80, h: 108 };
+const CARD = { w: 92, h: 122 };
+/** 손패는 다섯 장까지: 빈자리도 옅은 틀로 보임 */
+const HAND_MAX = 5;
 /** 접힌 칸의 작은 손패 */
 const MINI_CARD = { w: 54, h: 74 };
 /** 칸이 오르내리는 시간 */
@@ -68,7 +73,7 @@ const TIMING_NAME = { turn: '턴', 'pre-battle': '전투 전', 'post-battle': '�
 
 /**
  * 세로 화면 아래 (엄지가 닿는 곳). 고를 것이 없으면 내 체스맨과 손패가 한 줄로 접히고, 고를 것이 생기면 필요한 만큼만 올라옴.
- * 단추는 높이 50 이상, 글자 15px 이상. 테마 A안: 바랜 양피지 바탕 위 초상 액자, 가죽 띠 단추
+ * 단추는 높이 50 이상, 글자 17px 이상. 창(panel.ts)과 같은 가죽 바탕에 금테, 그 위에 초상과 손패
  */
 export class Dock {
   private root: GameObjects.Container;
@@ -89,7 +94,7 @@ export class Dock {
     for (let i = 0; i < 6; i++) shadow.fillStyle(0x000000, 0.09).fillRect(0, -3 * (i + 1), w, 3 * (i + 1));
     const back = scene.add.rectangle(0, 0, w, DOCK_MAX + 40, 0x000000, 0.001).setOrigin(0).setInteractive();
     this.body = scene.add.container(0, 0);
-    this.root = scene.add.container(rect.x, this.top, [shadow, back, parchment(scene, 0, 0, w, DOCK_MAX + 40), scene.add.rectangle(0, 0, w, 4, COLOR.brass).setOrigin(0), scene.add.rectangle(0, 4, w, 2, COLOR.outline, 0.5).setOrigin(0), this.body]);
+    this.root = scene.add.container(rect.x, this.top, [shadow, back, leather(scene, 0, 0, w, DOCK_MAX + 40), scene.add.rectangle(0, 0, w, DOCK_MAX + 40, 0x140a04, 0.42).setOrigin(0), scene.add.rectangle(0, 0, w, 4, 0xe9bf62).setOrigin(0), scene.add.rectangle(0, 4, w, 2, COLOR.outline, 0.8).setOrigin(0), scene.add.rectangle(0, 8, w, 1, 0xe9bf62, 0.35).setOrigin(0), this.body]);
     // 전투 무대(200) 위, 판 단추(300) 아래
     this.root.setDepth(250);
   }
@@ -135,7 +140,7 @@ export class Dock {
     const right = m.hint ? 330 : hand.length * step;
     const uw = Math.min(236, (w - 16 - right - 6 * units.length) / Math.max(1, units.length));
     units.forEach((u, i) => this.renderUnit(m.state, u, 8 + i * (uw + 6), 12, uw, () => m.onUnit(u.id)));
-    if (m.hint) this.add(text(this.scene, w - 322, DOCK_MIN / 2 + 2, m.hint, 18, COLOR.paperAccent, { fontStyle: 'bold', wordWrap: { width: 312, useAdvancedWrap: true } }).setOrigin(0, 0.5));
+    if (m.hint) this.add(text(this.scene, w - 322, DOCK_MIN / 2 + 2, m.hint, 18, '#ffd98a', { fontStyle: 'bold', wordWrap: { width: 312, useAdvancedWrap: true } }).setOrigin(0, 0.5));
     else hand.forEach((id, i) => this.renderCard(id, w - 8 - (hand.length - i) * step + 5, 11, false, () => m.onCard(id, false), MINI_CARD));
   }
 
@@ -149,17 +154,23 @@ export class Dock {
     units.forEach((u, i) => {
       const can = many && !!m.rollable?.has(u.id);
       const tap = () => (can && u.id !== m.roller ? m.onRoller?.(u.id) : m.onUnit(u.id));
-      this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), 12 + Math.floor(i / 2) * 76, uw, tap, can ? (u.id === m.roller ? 'on' : 'off') : undefined);
+      this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), 16 + Math.floor(i / 2) * 80, uw, tap, can ? (u.id === m.roller ? 'on' : 'off') : undefined);
     });
-    let y = 12 + Math.max(1, Math.ceil(units.length / 2)) * 76;
+    let y = 16 + Math.max(1, Math.ceil(units.length / 2)) * 80;
     const hand = s.players[m.viewer].hand;
-    const handW = hand.length * (CARD.w + 6);
+    const handW = HAND_MAX * (CARD.w + 6);
     // 안내: 말이 홀수면 그 옆 빈자리, 아니면 손패 옆
     const beside = units.length % 2 === 1;
     const hx = beside ? uw + 26 : handW + 18;
-    const hint = text(this.scene, hx, beside ? y - 74 : y + 4, m.hint, 18, COLOR.paperAccent, { fontStyle: 'bold', wordWrap: { width: w - hx - 12, useAdvancedWrap: true } });
+    const hint = text(this.scene, hx, beside ? y - 72 : y + 8, m.hint, 19, '#ffd98a', { fontStyle: 'bold', wordWrap: { width: w - hx - 12, useAdvancedWrap: true } });
     this.add(hint);
     let mark: Rect | null = null;
+    // 빈 손패 자리
+    if (hand.length) {
+      const g = this.scene.add.graphics();
+      for (let i = hand.length; i < HAND_MAX; i++) g.fillStyle(0x000000, 0.28).fillRoundedRect(8 + i * (CARD.w + 6), y + 2, CARD.w, CARD.h, 12).lineStyle(1.5, COLOR.brass, 0.35).strokeRoundedRect(8 + i * (CARD.w + 6), y + 2, CARD.w, CARD.h, 12);
+      this.add(g);
+    }
     hand.forEach((id, i) => this.renderCard(id, 8 + i * (CARD.w + 6), y + 2, m.playable.has(id), () => m.onCard(id, m.playable.has(id))));
     const at = m.markCard ? hand.indexOf(m.markCard) : -1;
     if (at >= 0) mark = { x: 8 + at * (CARD.w + 6), y: y + 2, w: CARD.w, h: CARD.h };
@@ -172,7 +183,7 @@ export class Dock {
   private renderChoice(m: DockModel): number {
     const w = this.rect.w;
     if (!m.hint) return this.renderButtons(m.groups, 14, null);
-    const hint = text(this.scene, w / 2, 14, m.hint, 20, COLOR.paperAccent, { fontStyle: 'bold', align: 'center', wordWrap: { width: w - 32, useAdvancedWrap: true } }).setOrigin(0.5, 0);
+    const hint = text(this.scene, w / 2, 14, m.hint, 20, '#ffd98a', { fontStyle: 'bold', align: 'center', wordWrap: { width: w - 32, useAdvancedWrap: true } }).setOrigin(0.5, 0);
     this.add(hint);
     return this.renderButtons(m.groups, 14 + hint.height + 10, null);
   }
@@ -215,6 +226,18 @@ export class Dock {
             const x = 8 + col * (bw + 6);
             const extra = h > 60 && (b.odds || b.sub);
             const c = button(this.scene, x, y, b.label, b.onClick, { w: bw, h, color: b.color, size: cols === 2 ? 20 : 22, align: cols === 2 ? 'center' : 'left', labelY: extra ? (h < SUB_H ? 21 : 23) : undefined });
+            // 발판 그림: 넓으면 첫 칸과 멈출 칸, 좁으면 멈출 칸만
+            const pads = cols === 1 ? (b.tiles ?? []) : (b.tiles ?? []).slice(-1);
+            if (pads.length) {
+              const left = pads.length > 1 ? 178 : 92;
+              if (pads.length > 1) c.add([tilePad(this.scene, pads[0], 40, h / 2 - 2, 25), text(this.scene, 83, h / 2 - 1, '▶', 18, '#ffffff', { stroke: '#1a1009', strokeThickness: 4 }).setOrigin(0.5)]);
+              c.add(tilePad(this.scene, pads[pads.length - 1], left - 50, h / 2 - 2, 33));
+              fitText((c.getAt(1) as GameObjects.Text).setOrigin(0, 0.5).setX(left), bw - left - 12);
+              if (h > 60 && b.sub) c.add(fitText(text(this.scene, left, h - 22, b.sub, 18, '#ffffff', { fontStyle: '700', stroke: '#1a1009', strokeThickness: 3 }).setOrigin(0, 0.5), bw - left - 12, 15));
+              this.add(c);
+              if (b.mark) mark = { x, y, w: bw, h };
+              return;
+            }
             if (h > 60 && b.odds) c.add(drawOdds(this.scene, b.odds, 14, 42, bw - 28));
             else if (h > 60 && b.sub) c.add(fitText(text(this.scene, cols === 2 ? bw / 2 : 18, h - 22, b.sub, 18, '#ffffff', { fontStyle: '700', stroke: '#1a1009', strokeThickness: 3 }).setOrigin(cols === 2 ? 0.5 : 0, 0.5), bw - 28, 15));
             this.add(c);
@@ -231,23 +254,27 @@ export class Dock {
   /** 말 칩: 초상, 이름, 서 있는 칸, 팀원별 게이지. pick = 북이 굴릴 말로 골랐는지 (고를 수 있을 때만) */
   private renderUnit(s: GameState, u: UnitState, x: number, y: number, w: number, onTap: () => void, pick?: 'on' | 'off'): void {
     const sc = this.scene;
-    const h = 70;
+    const h = 72;
     const color = playerColor(u.owner);
-    if (pick === 'on') this.add(sc.add.rectangle(x - 4, y - 4, w + 8, h + 8, COLOR.goldN).setOrigin(0).setStrokeStyle(2, COLOR.outline));
-    const bg = sc.add.rectangle(x, y, w, h, pick === 'on' ? 0xfff0c4 : COLOR.paperDark).setOrigin(0).setStrokeStyle(2, COLOR.brass).setInteractive({ useHandCursor: true });
+    const g = sc.add.graphics();
+    if (pick === 'on') g.fillStyle(COLOR.goldN, 0.35).fillRoundedRect(x - 5, y - 5, w + 10, h + 10, 16);
+    g.fillStyle(pick === 'on' ? 0x5a3a16 : 0x000000, pick === 'on' ? 1 : 0.42).fillRoundedRect(x, y, w, h, 12);
+    g.lineStyle(pick === 'on' ? 3 : 1.5, pick === 'on' ? COLOR.goldN : COLOR.brass, pick === 'on' ? 1 : 0.6).strokeRoundedRect(x, y, w, h, 12);
+    const bg = sc.add.rectangle(x, y, w, h, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
     bg.on('pointerdown', onTap);
+    this.add(g);
     this.add(bg);
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
-    for (const o of chessmanFace(sc, lead.chessman, x + 5, y + 5, 60, color)) this.add(o);
+    for (const o of chessmanFace(sc, lead.chessman, x + 6, y + 6, 60, color)) this.add(o);
     const status = [u.jail > 0 ? `감옥${u.jail}` : '', u.luck === 'high' ? '행운' : u.luck === 'low' ? '불운' : '', u.effects.length ? `효과${u.effects.length}` : ''].filter(Boolean).join('·');
     const name = `${personalName(chessman(lead.chessman).name)}${u.members.length > 1 ? ' 팀' : ''}`;
     const place = `${tilePlace(s, u.tile)}${status ? ` ${status}` : ''}`;
     // 좁은 칩은 이름 대신 서 있는 칸만 (얼굴로 알아봄)
     if (w >= 300) {
-      this.add(fitText(text(sc, x + 72, y + 4, name, 20, COLOR.paperInk, { fontStyle: 'bold' }), w - 180, 17));
+      this.add(fitText(text(sc, x + 72, y + 4, name, 20, COLOR.ink, { fontStyle: 'bold' }), w - 180, 17));
       const tail = pick === 'on' ? '굴릴 말' : pick === 'off' ? '눌러서 고르기' : `${place} ▸`;
-      this.add(fitText(text(sc, x + w - 8, y + 6, tail, 17, pick === 'on' ? '#a03a10' : COLOR.paperMuted, { fontStyle: pick ? 'bold' : 'normal' }).setOrigin(1, 0), 110, 14));
-    } else this.add(fitText(text(sc, x + 72, y + 5, w >= 200 ? `${name} · ${place}` : place, 18, COLOR.paperInk, { fontStyle: 'bold' }), w - 80, 14));
+      this.add(fitText(text(sc, x + w - 8, y + 6, tail, 17, pick === 'on' ? COLOR.gold : COLOR.muted, { fontStyle: pick ? 'bold' : 'normal' }).setOrigin(1, 0), 110, 14));
+    } else this.add(fitText(text(sc, x + 72, y + 5, w >= 200 ? `${name} · ${place}` : place, 18, COLOR.ink, { fontStyle: 'bold' }), w - 80, 14));
     // 팀원별 게이지. 넓으면 자리 이름과 함께 나란히, 좁으면 가는 막대로 쌓음
     const n = u.members.length;
     const wide = w >= 300;
@@ -256,9 +283,15 @@ export class Dock {
       const full = m.gauge >= GAUGE_FULL;
       const tone = full ? COLOR.goldN : 0xe0893a;
       const [gx, gy, bar, bh] = wide ? [x + 94 + i * slotW, y + 43, slotW - 30, 14] : [x + 72, y + 33 + i * 11, w - 82, 8];
-      if (wide) this.add(text(sc, gx - 22, y + 37, SLOT_SHORT[m.slot], 18, COLOR.paperMuted, { fontStyle: 'bold' }));
-      this.add(sc.add.rectangle(gx, gy, bar, bh, 0x3a2414).setOrigin(0).setStrokeStyle(1, COLOR.outline));
-      this.add(sc.add.rectangle(gx, gy, (bar * m.gauge) / GAUGE_FULL, bh, tone).setOrigin(0));
+      if (wide) this.add(text(sc, gx - 22, y + 37, SLOT_SHORT[m.slot], 18, COLOR.muted, { fontStyle: 'bold' }));
+      const g = sc.add.graphics();
+      g.fillStyle(0x000000, 0.75).fillRoundedRect(gx - 2, gy - 2, bar + 4, bh + 4, bh / 2 + 2);
+      const fill = (bar * Math.min(GAUGE_FULL, m.gauge)) / GAUGE_FULL;
+      if (fill > 0) {
+        g.fillStyle(tone, 1).fillRoundedRect(gx, gy, Math.max(bh, fill), bh, bh / 2);
+        g.fillStyle(0xffffff, 0.3).fillRoundedRect(gx + 3, gy + 2, Math.max(2, Math.max(bh, fill) - 6), Math.max(2, bh * 0.3), 2);
+      }
+      this.add(g);
     });
   }
 
@@ -298,7 +331,7 @@ export class Dock {
     }
     // 아래 띠: 그림이 있으면 이름, 없으면 때
     const label = sc.textures.exists(key) ? def.name : TIMING_NAME[def.timing];
-    if (!tiny) parts.push(fitText(text(sc, cw / 2, ch - 13, label, 15, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 3 }).setOrigin(0.5), cw - 8, 12));
+    if (!tiny) parts.push(fitText(text(sc, cw / 2, ch - 14, label, 17, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 3 }).setOrigin(0.5), cw - 8, 12));
     const hit = sc.add.rectangle(0, 0, cw, ch, 0x000000, 0).setOrigin(0);
     parts.push(hit);
     const c = sc.add.container(x, y, parts).setAlpha(playable ? 1 : tiny ? 0.92 : 0.7);

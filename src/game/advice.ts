@@ -1,6 +1,6 @@
 // 봇에게 물어보기 [제안] (2026-12-17): 보통 실력 봇이라면 지금 무엇을 할지 한 줄로.
 // 판 메뉴에서 내 차례일 때만. 행동은 대신 내지 않음.
-import { TILE_NAMES, allied, botAction, branchPreview, chessman, itemName, josa, keeperAt, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitById, unitLabel, unitsAt, type Action, type Danger, type GameState, type PostForecast, type Reach, type Side, type TileId } from '../rules';
+import { TILE_NAMES, allied, botAction, branchPreview, chessman, itemName, josa, keeperAt, keeperLabel, kindAt, reachPercent, tileLabel, tilePlace, unitById, unitLabel, unitsAt, type Action, type Danger, type GameState, type PostForecast, type Reach, type Side, type TileId, type TileKind } from '../rules';
 
 /** 행동 하나를 한국어 한 줄로 */
 export function actionText(s: GameState, a: Action): string {
@@ -106,6 +106,16 @@ export function branchText(s: GameState, tile: TileId): string {
     default:
       return `${first} → ${n} ${TILE_NAMES[kindAt(s, pv.tile)]}에 멈춤 · ${tilePlace(s, pv.tile)}`;
   }
+}
+
+/** 갈림길 단추 [제안 2026-12-31]: 첫 칸과 멈출 칸의 종류(그림으로 보임), 굵은 글과 작은 글 */
+export function branchParts(s: GameState, tile: TileId): { tiles: TileKind[]; title: string; note: string } {
+  const first = kindAt(s, tile);
+  const pv = branchPreview(s, tile);
+  if (!pv) return { tiles: [first], title: `${TILE_NAMES[first]} 쪽으로`, note: tileLabel(s, tile) };
+  const stop = kindAt(s, pv.tile);
+  const title = { goal: '도착!', keeper: '수문장과 전투', fork: '또 갈림길', raid: '상대를 만나 멈춤' }[pv.stop as string] ?? `${TILE_NAMES[stop]}에 멈춤`;
+  return { tiles: pv.steps > 1 ? [first, stop] : [stop], title, note: `${TILE_NAMES[first]} 쪽으로 ${pv.steps}칸${pv.stop === 'goal' ? '' : ` · ${tilePlace(s, pv.tile)}`}` };
 }
 
 /** 여러 수를 나란히 견줄 때의 글. 갈림길은 칸 이름이 같을 수 있어 어디서 멈추는지까지, 칸에 놓는 카드는 놓을 자리까지 */
