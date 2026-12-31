@@ -11,6 +11,13 @@ export interface NewsEntry {
 /** 새 것이 맨 앞 */
 export const NEWS: readonly NewsEntry[] = [
   {
+    id: '2026-12-31-93',
+    title: '훨씬 가볍고 부드럽게',
+    items: [
+      '모든 화면이 훨씬 가벼워졌어요. 오래된 휴대폰에서도 도감을 밀거나 판을 볼 때 부드럽게 움직이고, 덜 뜨거워져요.',
+    ],
+  },
+  {
     id: '2026-12-31-92',
     title: '안드로이드 앱에서도 모두',
     items: [
