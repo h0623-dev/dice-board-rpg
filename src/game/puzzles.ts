@@ -1,8 +1,11 @@
 import { GameObjects, Scene } from 'phaser';
-import { legalActions, puzzleResult, puzzleRight, puzzleScore, replayStateAt, type Action, type GameState, type Puzzle } from '../rules';
+import { legalActions, mapById, puzzleResult, puzzleRight, puzzleScore, replayStateAt, type Action, type GameState, type Puzzle } from '../rules';
 import { loadPuzzles, loadSave } from './save';
-import { COLOR, button, fitText, text } from './theme';
+import { COLOR, button, fitText, onPress, text } from './theme';
+import { portraitCut } from './fieldPanels';
+import { mapThumb } from './mapPreview';
 import { panel } from './panel';
+import { openWindow } from './window';
 
 /** 문제 하나 + 손으로 쓴 풀이 */
 export interface PuzzleItem extends Puzzle {
@@ -27,37 +30,42 @@ export function startPuzzle(scene: Scene, list: readonly PuzzleItem[], index: nu
 
 const LEFT = 40;
 
-/** 문제 목록 창 [제안 2026-12-28]: 번호를 눌러 풂. 처음에 맞혔으면 초록, 틀렸으면 붉은색 */
+/** 문제 목록 창 [제안 2026-12-28, 그림 칸 2026-12-31]: 문제마다 그 판의 맵과 내가 맡은 사람. 처음에 맞혔으면 초록, 틀렸으면 붉은색 */
 export function puzzleListPanel(scene: Scene, list: readonly PuzzleItem[], onClose: () => void): GameObjects.Container {
-  const { width: W, height: H } = scene.scale;
-  const inner = W - LEFT * 2;
   const save = loadPuzzles();
-  const cols = 4;
-  const cw = Math.floor((inner - 10 * (cols - 1)) / cols);
-  const rows = Math.ceil(list.length / cols);
-  const h = 292 + rows * 82;
-  const top = Math.max(16, (H - h) / 2);
-  const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.65).setOrigin(0).setInteractive();
-  const c = scene.add.container(0, 0, [shade, panel(scene, W / 2, top + h / 2, W - 32, h)]).setDepth(290);
-  const close = () => {
-    c.destroy();
-    onClose();
-  };
-  shade.on('pointerdown', close);
-  c.add(text(scene, LEFT, top + 38, '한 수 문제', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5));
-  c.add(button(scene, W - 136, top + 12, '닫기', close, { w: 100, h: 48, size: 19, align: 'center', color: COLOR.subtle }));
-  c.add(text(scene, LEFT, top + 76, '실제 판의 한 장면이에요. 1위를 하려면 어떤 수가 가장 좋을까요? 고르면 수마다 1위 확률을 알려 줘요.', 18, COLOR.ink, { wordWrap: { width: inner, useAdvancedWrap: true }, lineSpacing: 6 }));
   const score = puzzleScore(save, list);
-  c.add(text(scene, LEFT, top + 164, score.tried ? `${score.total}문제 중 ${score.tried}개 풂 · ${score.right}개 맞힘` : `모두 ${score.total}문제`, 20, COLOR.gold, { fontStyle: 'bold' }).setOrigin(0, 0.5));
-  list.forEach((p, i) => {
-    const got = puzzleResult(save, p);
-    const x = LEFT + (i % cols) * (cw + 10);
-    const y = top + 192 + Math.floor(i / cols) * 82;
-    c.add(button(scene, x, y, `${i + 1}번${got === null ? '' : got ? ' ✔' : ' ✘'}`, () => startPuzzle(scene, list, i), { w: cw, h: 70, size: 22, align: 'center', color: got === null ? COLOR.subtle : got ? 0x2f7d5a : 0x8a3a2a }));
-  });
   const next = list.findIndex((p) => puzzleResult(save, p) === null);
-  c.add(button(scene, LEFT, top + h - 82, next < 0 ? '처음부터 다시 보기' : `${next + 1}번 문제 풀기 ▶`, () => startPuzzle(scene, list, Math.max(0, next)), { w: inner, h: 62, size: 22, align: 'center' }));
-  return c;
+  return openWindow(scene, {
+    title: '한 수 문제',
+    note: score.tried ? `${score.total}문제 중 ${score.tried}개 풂 · ${score.right}개 맞힘` : '실제 판의 한 장면. 어떤 수가 가장 좋을까요?',
+    depth: 290,
+    build: (put, w) => {
+      const cols = 4;
+      const gap = 12;
+      const cw = Math.floor((w - gap * (cols - 1)) / cols);
+      const [mapH, ch] = [96, 150];
+      list.forEach((p, i) => {
+        const got = puzzleResult(save, p);
+        const x = (i % cols) * (cw + gap) + 3;
+        const y = Math.floor(i / cols) * (ch + 14) + 5;
+        const w0 = cw - 6;
+        const edge = i === next ? COLOR.goldN : got === null ? COLOR.brass : got ? 0x5cc07a : 0xd05a4a;
+        const back = scene.add.rectangle(x - 3, y - 3, w0 + 6, ch, edge).setOrigin(0);
+        put(back);
+        put(mapThumb(scene, mapById(p.record.mapId), x, y, w0, mapH, edge));
+        put(scene.add.rectangle(x, y + mapH, w0, ch - mapH - 6, got === null ? 0x2a1a10 : got ? 0x1f5a3e : 0x6a2a1e).setOrigin(0));
+        const hero = p.record.players[p.seat].units[0].members[0].chessman;
+        put(portraitCut(scene, hero, x + w0 - 62, y + mapH - 34, 56, 72, edge));
+        put(scene.add.circle(x + 22, y + 22, 19, 0x1a0e08, 0.9).setStrokeStyle(2, edge));
+        put(text(scene, x + 22, y + 22, `${i + 1}`, 20, COLOR.gold, { fontStyle: '900' }).setOrigin(0.5));
+        put(fitText(text(scene, x + 8, y + mapH + 24, got === null ? (i === next ? '이 문제' : '새 문제') : got ? '맞힘 ○' : '틀림 ×', 18, got === null ? COLOR.ink : '#ffffff', { fontStyle: '800' }).setOrigin(0, 0.5), w0 - 78, 14));
+        onPress(back.setInteractive({ useHandCursor: true }), () => startPuzzle(scene, list, i));
+      });
+      return Math.ceil(list.length / cols) * (ch + 14) + 4;
+    },
+    foot: [{ label: next < 0 ? '처음부터 다시 보기' : `${next + 1}번 문제 풀기 ▶`, run: () => startPuzzle(scene, list, Math.max(0, next)) }],
+    onClose,
+  }).root;
 }
 
 /** 고른 뒤의 답 창: 수마다 1위 확률, 풀이 */

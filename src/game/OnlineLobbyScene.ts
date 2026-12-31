@@ -149,7 +149,9 @@ export class OnlineLobbyScene extends Scene {
   /** 바뀌지 않는 것: 머리 줄, 단추, 채팅 입력 */
   private drawStatic(): void {
     const { width: W, height: H } = this.scale;
-    this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0).setDepth(-1);
+    // 그림 위에서도 글이 읽히게: 머리 줄과 채팅 자리는 어둡게
+    this.add.rectangle(0, 0, W, 64, 0x1a0e08, 0.82).setOrigin(0).setDepth(-1);
+    this.add.rectangle(0, this.listBottom, W, H - this.listBottom, 0x1a0e08, 0.82).setOrigin(0).setDepth(-1);
     onBack(this, () => this.leave());
     button(this, 10, 8, '◀ 처음', () => this.leave(), { w: 110, h: 48, color: COLOR.subtle, align: 'center', size: 18 });
     text(this, 136, 32, '온라인 대기실', 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5);

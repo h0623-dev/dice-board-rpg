@@ -1,6 +1,7 @@
 import type { GameObjects, Scene } from 'phaser';
 import { assetId } from './assets';
 import { calm } from './calm';
+import { lateImage } from './chrome';
 import { embers, glow } from './field/BattleBackdrop';
 import { TOP_H, type ResultSpots } from './layout';
 import { fitText, mix, text } from './theme';
@@ -32,18 +33,31 @@ const STEPS = [
   { x: 226, r: 98, pillar: 40, hero: 0.62 },
 ] as const;
 const SQUASH = 0.36;
+/** 싸움터 그림에서 땅이 시작되는 높이 */
+const GROUND = 0.47;
 
 /**
  * 결과 화면의 그림 부분 [제안 2026-12-31]: 화면 전체를 덮는 배경과 빛줄기, 크게 박히는 글, 시상대.
  * 좌표는 화면 그대로. 돌려주는 것은 아래에서 위 순서 (글과 단추는 부르는 쪽이 그 위에 얹음)
  */
-export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: string, tone: ResultTone, winners: Winner[]): GameObjects.GameObject[] {
+export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: string, tone: ResultTone, winners: Winner[], view?: string): GameObjects.GameObject[] {
   const { width: W, height: H } = scene.scale;
   const look = TONES[tone];
   const out: GameObjects.GameObject[] = [];
   const cx = W / 2;
   out.push(scene.add.rectangle(0, TOP_H, W, H - TOP_H, look.veil, 0.9).setOrigin(0).setInteractive());
   const mid = at.stage + (at.floor - at.stage) * 0.5;
+  // 그 판의 싸움터 풍경 [제안 2026-12-31]: 땅이 시상대 높이에 오게. 이기면 환하게, 지면 저녁빛으로
+  const land = view
+    ? lateImage(scene, view, (img) => {
+        const line = at.floor - 215;
+        const k = Math.max(W / img.width, (line - TOP_H) / (img.height * GROUND));
+        img.setOrigin(0.5, GROUND).setPosition(cx, line).setScale(k).setTint({ win: 0xf2e6d6, lose: 0x6c78a6, timeout: 0x5a5660 }[tone]);
+        const top = img.height * GROUND - (line - TOP_H) / k;
+        img.setCrop(0, top, img.width, img.height - top);
+      })
+    : null;
+  if (land) out.push(land);
 
   // 뒤에서 퍼지는 빛줄기: 아주 천천히 돎
   if (tone !== 'timeout') {

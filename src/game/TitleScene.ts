@@ -3,11 +3,11 @@ import { Scene, type GameObjects } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, FIRST_LOOK, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
-import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, dailyConfig, dayKey, mapById, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
+import { DEFAULT_ROOM, JOURNEY, MAPS, STORY_MAPS, chessman, dailyConfig, dayKey, mapById, ownedIds, prevDay, totalStars, resumeState, weekKey, type ReplayRecord, type UnitConfig } from '../rules';
 import { loadLessonDone, loadOngoing, loadSave, storeOngoing } from './save';
 import { loadFonts } from './fonts';
 import { yearToOffer } from './lookBackPanel';
-import { COLOR, FONT, button, fitText, text } from './theme';
+import { COLOR, FONT, button, fitText, personalName, text } from './theme';
 import { RoomSession, getSharedReplay, loadRejoin, online, serverUrl, takeInvite, takeMap, takeTeam, takeWatch } from './net';
 import { receivedPanel } from './formationShare';
 import { duelRecord, sentScore, type DuelScore } from './challenge';
@@ -20,8 +20,10 @@ import { onLateNote, takeLateNotes } from './dailyWait';
 import { fetchMeets, isNow, onMeetTime, titleLine } from './meet';
 import { GO_H, NAV_H, PAIR_H, TIP_H, titleSpots } from './layout';
 import { calm } from './calm';
+import { openWindow } from './window';
+import { mapThumb } from './mapPreview';
+import { portraitCut, statBox } from './fieldPanels';
 import { embers, glow } from './field/BattleBackdrop';
-import { frame } from './formationFrame';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
@@ -99,7 +101,7 @@ export class TitleScene extends Scene {
     super('title');
   }
 
-  create(data?: { puzzles?: boolean; lesson?: boolean; guess?: boolean }): void {
+  create(data?: { puzzles?: boolean; lesson?: boolean; guess?: boolean; daily?: boolean }): void {
     const { width, height } = this.scale;
     // 처음 실행: 프롤로그와 이름 적기부터
     if (!loadSave().prologueSeen) {
@@ -134,6 +136,10 @@ export class TitleScene extends Scene {
         void this.openPuzzles();
       }
       // 오늘의 승부를 끝까지 보고 돌아왔으면 결과와 기록을 보여 줌
+      if (data?.daily) {
+        data.daily = false;
+        this.openDaily(dayKey(new Date()));
+      }
       if (data?.guess) {
         data.guess = false;
         this.openDayMatch();
@@ -322,20 +328,41 @@ export class TitleScene extends Scene {
 
   /** 오늘의 도전 창: 오늘 맵과 내 기록, 도전하기와 순위 */
   private openDaily(day: string): void {
+    // 맵과 얼굴 그림이 있어야 하므로 받은 뒤 처음 화면을 새로 그리고 엶
+    if (!this.registry.get(ASSETS_READY)) return this.afterAssets(() => this.scene.restart({ daily: true }));
     const save = loadSave();
     const rec = save.daily?.day === day ? save.daily : null;
     const alive = !rec && save.daily?.day === prevDay(day) ? (save.daily.streak ?? 1) + 1 : 0;
-    const map = MAPS.find((m) => m.id === dailyConfig(day).config.map.id);
-    const h = 380;
-    const { c, top, close } = frame(this, h, '오늘의 도전', () => undefined);
-    const line = (y: number, s: string, size: number, color: string) => c.add(fitText(text(this, 40, top + y, s, size, color, { fontStyle: '700' }), 640));
-    line(84, map?.name ?? '', 32, '#ffffff');
-    line(134, '오늘은 모두가 같은 편성과 같은 주사위로 겨룹니다', 21, '#e8d6b4');
-    line(178, rec ? `오늘 최고 ${rec.bestRank}위 · ${rec.tries}번 함` : '아직 도전하지 않았어요', 24, rec ? '#9be37a' : '#ffd98a');
-    line(216, rec ? `연속 ${rec.streak ?? 1}일째` : alive ? `오늘 하면 연속 ${alive}일째!` : '날마다 이어 하면 연속 기록이 쌓여요', 21, '#e8d6b4');
+    const today = dailyConfig(day).config;
+    const map = MAPS.find((m) => m.id === today.map.id);
     const board = !!serverUrl();
-    c.add(button(this, 40, top + h - 108, rec ? '다시 도전' : '도전하기', () => (close(), this.afterAssets(() => this.startDaily(day))), { w: board ? 420 : 640, h: 80, size: 30, align: 'center', color: 0xd9861c, onRelease: true }));
-    if (board) c.add(button(this, 476, top + h - 108, '순위 보기', () => (close(), showDailyBoard(this, day)), { w: 204, h: 80, size: 24, align: 'center', color: COLOR.subtle, onRelease: true }));
+    openWindow(this, {
+      title: '오늘의 도전',
+      note: '모두가 같은 편성과 같은 주사위로 겨뤄요',
+      build: (put, w) => {
+        // 오늘의 맵
+        if (map) put(mapThumb(this, map, 2, 2, w - 4, 236));
+        put(this.add.rectangle(2, 170, w - 4, 68, 0x120a06, 0.72).setOrigin(0));
+        put(fitText(text(this, 22, 204, map?.name ?? '', 32, '#ffffff', { fontStyle: '900', stroke: '#1a0e06', strokeThickness: 5 }).setOrigin(0, 0.5), w - 44));
+        // 오늘 내가 이끄는 편성
+        put(text(this, 2, 258, '오늘의 내 편성', 20, COLOR.gold, { fontStyle: '800' }));
+        const mine = today.players[0].units.flatMap((u) => u.members.map((m) => m.chessman));
+        const cw = Math.min(136, (w - 12 * (mine.length - 1)) / mine.length);
+        mine.forEach((id, k) => {
+          const x = (w - (cw * mine.length + 12 * (mine.length - 1))) / 2 + k * (cw + 12);
+          put(portraitCut(this, id, x, 296, cw, 150, COLOR.brass));
+          put(this.add.rectangle(x, 414, cw, 32, 0x120a06, 0.78).setOrigin(0));
+          put(fitText(text(this, x + cw / 2, 430, personalName(chessman(id).name), 19, '#ffffff', { fontStyle: '800' }).setOrigin(0.5), cw - 8));
+        });
+        // 내 기록
+        const half = (w - 12) / 2;
+        put(statBox(this, 0, 468, half, 84, '오늘 가장 좋은 순위', rec ? `${rec.bestRank}위` : '아직', rec ? '#9be37a' : COLOR.ink));
+        put(statBox(this, half + 12, 468, half, 84, rec ? '이어서 도전한 날' : alive ? '오늘 하면' : '이어서 도전한 날', rec ? `${rec.streak ?? 1}일째` : alive ? `${alive}일째` : '0일', rec || alive ? COLOR.gold : COLOR.ink));
+        put(button(this, 0, 572, rec ? `다시 도전 (${rec.tries}번 함)` : '도전하기 ▶', () => this.afterAssets(() => this.startDaily(day)), { w: board ? w - 196 : w, h: 84, size: 30, align: 'center', color: 0xd9861c, onRelease: true }));
+        if (board) put(button(this, w - 184, 572, '순위 보기', () => showDailyBoard(this, day), { w: 184, h: 84, size: 24, align: 'center', color: COLOR.subtle, onRelease: true }));
+        return 660;
+      },
+    });
   }
 
   /** 온라인 대전 단추. 모임 시간이 있으면 아래에 작은 글로 [제안 2026-12-30] */

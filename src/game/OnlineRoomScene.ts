@@ -465,6 +465,7 @@ export class OnlineRoomScene extends Scene {
     // 혼자 기다리는 중이면 채팅 위에 「기다리며 봇과 두기」 한 줄
     const alone = s.status === 'open' && waitingAlone(v);
     const chatTop = (watchers.length ? top + 30 : top) + seriesH + (alone ? 66 : 0);
+    this.body.add(this.add.graphics().fillStyle(0x120a06, 0.6).fillRoundedRect(8, at.chat.y - 6, W - 16, at.chat.h + 8, 12));
     if (alone) this.drawWarm(v, chatTop - 66);
     if (watchers.length) this.body.add(fitText(text(this, 18, top + seriesH, `구경 ${watchers.length}명 · ${watchers.join(', ')}`, 17, '#b8d4ff', { fontStyle: 'bold' }), W - 36));
     const fit = Math.max(1, Math.floor((at.chat.y + at.chat.h - chatTop) / lineH));
@@ -481,8 +482,8 @@ export class OnlineRoomScene extends Scene {
     if (s.amHost()) {
       const waiting = v.seats.filter((x) => x.kind === 'human' && !x.host && !x.ready).map((x) => x.name);
       const humans = v.seats.filter((x) => x.kind !== 'empty').length;
-      const why = myProblems[0] ?? (humans < 2 ? '2명 이상이어야 합니다 (봇을 넣어도 됨)' : waiting.length ? `준비를 기다리는 중: ${waiting.join(', ')}` : '');
-      this.body.add(button(this, 20, at.start, why ? `시작 못 함 — ${why}` : '전투 시작!', () => s.send({ t: 'start' }), { w: W - 40, h: 84, size: why ? 20 : 34, align: 'center', disabled: !!why }));
+      const why = myProblems[0] ?? (humans < 2 ? '2명부터 시작할 수 있어요 (봇도 좋아요)' : waiting.length ? `준비를 기다리는 중: ${waiting.join(', ')}` : '');
+      this.body.add(button(this, 20, at.start, why || '전투 시작!', () => s.send({ t: 'start' }), { w: W - 40, h: 84, size: why ? 20 : 34, align: 'center', disabled: !!why }));
     } else if (mine) {
       const why = myProblems[0] ?? '';
       this.body.add(

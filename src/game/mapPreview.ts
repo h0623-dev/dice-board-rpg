@@ -21,9 +21,9 @@ export function mapThumb(scene: Scene, map: MapDef, x: number, y: number, w: num
     if (t.kind === 'empty' || t.kind === 'deco') continue;
     const px = img.x + ((l.pos[t.id].x - f.x) / f.scale) * img.scaleX;
     const py = img.y + ((l.pos[t.id].y - f.y) / f.scale) * img.scaleY;
-    const r = t.kind === 'goal' || t.kind === 'start' ? 6 : 3.4;
+    const r = (t.kind === 'goal' || t.kind === 'start' ? 6 : 3.4) * Math.min(1, w / 260);
     if (px < x + r + 2 || px > x + w - r - 2 || py < y + r + 2 || py > y + h - r - 2) continue;
-    g.fillStyle(0x1a1009, 1).fillCircle(px, py, r + 1.6).fillStyle(t.kind === 'goal' ? COLOR.goldN : TILE_STYLE[t.kind].color, 1).fillCircle(px, py, r);
+    g.fillStyle(0x1a1009, 1).fillCircle(px, py, r * 1.45).fillStyle(t.kind === 'goal' ? COLOR.goldN : TILE_STYLE[t.kind].color, 1).fillCircle(px, py, r);
   }
   return [back, img, g];
 }
