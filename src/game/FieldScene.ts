@@ -141,7 +141,7 @@ import { abilityText } from './chessmanInfo';
 import { BATTLE_BOOST, BattleStage, type AttackStyle, type Fighter } from './field/BattleStage';
 import { BoardView } from './field/BoardView';
 import { DieView } from './field/Dice';
-import { Dock, type MenuButton, type MenuGroup } from './field/Dock';
+import { Dock, type DockMode, type MenuButton, type MenuGroup } from './field/Dock';
 import { PlayerBar } from './field/PlayerBar';
 import { CasterBox } from './field/CasterBox';
 import { chatBubble } from './field/ChatBubble';
@@ -149,7 +149,7 @@ import { loadFriends, toggleFriend } from './friends';
 import { theirCardPanel } from './nameCard';
 import { fieldMenuPanel, type FieldMenu, type MenuAct, type MenuSwitch } from './fieldMenu';
 import { LENS_NAMES, lensSide, nextLensSide, setLensSide } from './lens';
-import { portraitLayout, thumbLayout, type PortraitLayout, type Rect } from './layout';
+import { portraitLayout, thumbLayout, TOP_H, type PortraitLayout, type Rect } from './layout';
 import { loadThumbLeft, storeThumbLeft } from './thumb';
 import { chessmanFace } from './portrait';
 import { loadBattleFast, loadReachOn, loadReplays, loadSave, loadSpeed, loadTipsSeen, loadPuzzles, storeBattleFast, storeOngoing, storePuzzles, storeReachOn, storeReplays, storeSave, storeSpeed, storeTipsSeen } from './save';
@@ -268,6 +268,9 @@ const EVENT_COLOR: Partial<Record<GameEvent['type'], string>> = {
   over: '#e9c46a',
 };
 
+/** 「자동 진행 중」 단추 너비 */
+const AUTO_W = 280;
+
 /**
  * 필드 화면: 규칙 엔진 상태를 그리고, 사람은 버튼·칸·카드를 눌러서, 봇은 자동으로 진행.
  * 그림은 manifest에 파일이 있으면 쓰고, 없으면 코드로 그린 단색 도형.
@@ -323,6 +326,7 @@ export class FieldScene extends Scene {
   private logFilter: LogFilter = 'all';
   private ticker!: GameObjects.Text;
   private tickerMore!: GameObjects.Text;
+  private tickerBox!: GameObjects.Container;
   private turnPill!: GameObjects.Container;
   private tip!: GameObjects.Text;
   private popup: GameObjects.Container | null = null;
@@ -568,7 +572,7 @@ export class FieldScene extends Scene {
     this.artMs = had ? 0 : null;
     const meter = this.pace;
     void fetchBattleArt(this, art, true).then(() => !had && this.pace === meter && (this.artMs = performance.now() - asked));
-    this.board = new BoardView(this, state.map, this.BOARD);
+    this.board = new BoardView(this, state.map, this.BOARD, this.scale.height);
     this.board.shade = this.shadeSeat();
     this.board.onTileClick = (id) => {
       if (this.tileChoice?.(id)) return;
@@ -587,8 +591,9 @@ export class FieldScene extends Scene {
     this.drawClock();
     this.playerBar = new PlayerBar(this, this.L.players, this.L.playerCols);
     this.playerBar.onPick = (pid) => this.showPlayer(pid);
-    this.dock = new Dock(this, this.L.dock);
-    this.overlay = new BattleStage(this, this.board);
+    this.dock = new Dock(this, this.L.dock, () => this.placeHud());
+    this.overlay = new BattleStage(this);
+    this.overlay.onClose = () => this.syncStage();
     this.overlay.onBoost = (on) => this.setBoost(on);
     // 전투 도중 문제는 앞의 굴림을 빠르게, 굴리기 단추도 저절로 (이어서 두면 내 설정으로)
     const hurry = this.answering && this.lead.length > 0;
@@ -614,7 +619,7 @@ export class FieldScene extends Scene {
         if (hi) this.bubbleAt(hi.player, hi.say);
       });
     // 중계 [제안 2026-12-30]: 손대지 않고 보기만 하는 판에서
-    this.casterBox = new CasterBox(this, this.BOARD);
+    this.casterBox = new CasterBox(this, () => this.hudRect());
     this.caster = replay || (this.humans.size === 0 && !practice) ? new Caster((id) => personalName(chessman(id).name)) : null;
     if (this.caster && loadCaster()) {
       const hi = this.caster.opening(state);
@@ -833,6 +838,7 @@ export class FieldScene extends Scene {
       caption: () => `${this.state.map.name} · ${this.state.turn.number}턴`,
       body: () => this.photoWords(),
       onChange: () => this.onClip(),
+      floor: () => this.dock.top,
       // 찍는 동안 차례 이름판 자리에 「그만 찍기」 단추
       cover: (on) => this.turnPill.setVisible(!on),
       toast: (msg) => this.toast(msg, 3200),
@@ -1252,30 +1258,60 @@ export class FieldScene extends Scene {
    * 유닛이 여럿이면 아래 단추 목록에서 고를 수도 있음
    */
   private drawRollButton(): void {
-    const spot = thumbLayout(this.BOARD, loadThumbLeft()).drum;
+    const spot = thumbLayout(this.hudRect(), loadThumbLeft()).drum;
     const [x, y] = [spot.x + spot.w / 2, spot.y + spot.h / 2];
     // 전쟁 북: 북 위에 흰 주사위, 아래에 「굴리기」
-    const ring = this.add.circle(0, 0, 60, 0xffd166, 0.3);
-    const { parts, hit: disc } = drum(this, 48);
-    const die = new DieView(this, 0, -14, 32, 6, this.myDice?.skin);
+    const ring = this.add.circle(0, 0, 72, 0xffd166, 0.35);
+    const { parts, hit: disc } = drum(this, 58);
+    const die = new DieView(this, 0, -17, 40, 6, this.myDice?.skin);
     this.add.existing(die);
-    const label = pillLabel(this, 0, 52, '굴리기', 18);
-    const who = text(this, 0, -78, '', 16, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
+    const label = pillLabel(this, 0, 60, '굴리기', 23);
+    const who = text(this, 0, -92, '', 18, '#ffffff', { fontStyle: 'bold', backgroundColor: '#1c120acc', padding: { x: 6, y: 2 } }).setOrigin(0.5);
     this.rollBtn = this.add.container(x, y, [ring, ...parts, die, ...label, who]).setDepth(310).setVisible(false);
     this.rollDisc = disc.setInteractive(drumPress(disc));
     onPress(disc, () => this.pressDrum());
     if (!calm()) this.tweens.add({ targets: ring, scale: 1.18, alpha: 0, duration: 900, repeat: -1 });
-    this.rollMark = pointer(this, x - 56, y - 56, 112, 112, 56).setDepth(311).setVisible(false);
+    this.rollMark = pointer(this, x - 66, y - 66, 132, 132, 66).setDepth(311).setVisible(false);
+  }
+
+  /** 지금 판이 보이는 자리: 아래 칸 위쪽 끝까지 */
+  private hudRect(): Rect {
+    const bottom = this.dock && !this.overlay?.open ? this.dock.top : this.BOARD.y + this.BOARD.h;
+    return { ...this.BOARD, h: bottom - this.BOARD.y };
+  }
+
+  /** 아래 칸이 오르내리면 판, 굴리기 북, 한 줄 알림, 보기 단추가 함께 움직임 [제안 2026-12-31]. 전투 중이면 무대가 남은 자리에 맞춤 */
+  private placeHud(): void {
+    if (this.overlay.open) {
+      const top = this.tipBox ? this.tipBox.getBounds().bottom : TOP_H;
+      this.autoTag?.setPosition(10, this.dock.top - 62);
+      return this.overlay.fit({ x: 0, y: top, w: this.scale.width, h: this.dock.top - top });
+    }
+    const hud = this.hudRect();
+    const { drum: d, reach, next } = thumbLayout(hud, loadThumbLeft());
+    this.board.setBottom(hud.y + hud.h);
+    this.tickerBox.setY(hud.y + hud.h);
+    this.rollBtn.setPosition(d.x + d.w / 2, d.y + d.h / 2);
+    this.rollMark.setPosition(this.rollBtn.x, this.rollBtn.y);
+    this.reachBtn.setPosition(reach.x, reach.y);
+    this.nextBtn?.setPosition(next.x, next.y);
+    this.autoTag?.setPosition(loadThumbLeft() ? d.x : d.x + d.w - AUTO_W, d.y + d.h - 48);
+  }
+
+  /** 전투 무대가 열리고 닫힐 때: 판 위의 것들을 숨기고 되살림 */
+  private syncStage(): void {
+    const open = this.overlay.open;
+    this.board.frozen = open;
+    this.board.setMinimapVisible(!open);
+    this.tickerBox.setVisible(!open);
+    this.placeHud();
   }
 
   /** 굴리기 자리 바꾸기 [제안 2026-12-29]: 북과 전체 지도·보기 단추가 좌우를 맞바꿈 (판 도중에도 바로) */
   private swapThumb(): void {
     storeThumbLeft(!loadThumbLeft());
-    const { drum: d, reach } = thumbLayout(this.BOARD, loadThumbLeft());
-    this.rollBtn.setPosition(d.x + d.w / 2, d.y + d.h / 2);
-    this.rollMark.setPosition(this.rollBtn.x, this.rollBtn.y);
-    this.reachBtn.setPosition(reach.x, reach.y);
     this.board.redrawMinimap(this.state, !this.overlay.open);
+    this.placeHud();
     this.syncGhost();
     if (!this.busy) this.syncReach();
     this.toast(loadThumbLeft() ? '굴리기 단추를 왼쪽으로 옮겼어요' : '굴리기 단추를 오른쪽으로 옮겼어요');
@@ -1296,7 +1332,6 @@ export class FieldScene extends Scene {
    */
   private listenShake(): void {
     this.shakeOn = shake.enabled;
-    this.overlay.shakeHint = this.shakeOn;
     const target = () => this.overlay.shakeTarget() ?? (this.rollAction && !this.busy && onTop(this, this.rollDisc) ? { box: this.rollBtn, press: this.pressDrum } : null);
     const off = shake.listen({
       rattle: () => {
@@ -1320,7 +1355,7 @@ export class FieldScene extends Scene {
 
   /** 「전체 보기」 옆 단추: 굴리기 전에 멈출 수 있는 칸과 확률을 켜고 끔 [제안 2026-12-28] */
   private drawReachButton(): void {
-    const { x, y, w, h } = thumbLayout(this.BOARD, loadThumbLeft()).reach;
+    const { x, y, w, h } = thumbLayout(this.hudRect(), loadThumbLeft()).reach;
     this.reachOn = loadReachOn();
     this.reachZoom = null;
     this.pickZoom = null;
@@ -1370,7 +1405,7 @@ export class FieldScene extends Scene {
           this.rollPick = next.unit;
           this.refresh();
         };
-        const at = thumbLayout(this.BOARD, loadThumbLeft()).next;
+        const at = thumbLayout(this.hudRect(), loadThumbLeft()).next;
         this.nextBtn = button(this, at.x, at.y, `${this.shortUnit(unitById(this.state, next.unit))} 보기`, pick, { w: at.w, h: at.h, size: 16, align: 'center', color: COLOR.subtle }).setDepth(300);
       }
     }
@@ -1531,11 +1566,12 @@ export class FieldScene extends Scene {
   private drawTicker(): void {
     // 가죽 띠 위에 연대기 한 줄
     // 띠를 누르면 진행 기록 창
-    const strip = this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 38, COLOR.panelDark, 0.9).setOrigin(0).setDepth(400);
+    const { x, w } = this.BOARD;
+    const strip = this.add.rectangle(x, -38, w, 38, COLOR.panelDark, 0.9).setOrigin(0);
     onPress(strip.setInteractive({ useHandCursor: true }), () => (this.caught.length ? this.showRecap() : this.showLog()));
-    this.tickerMore = text(this, this.BOARD.x + this.BOARD.w - 12, this.BOARD.y + this.BOARD.h - 19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5).setDepth(401);
-    this.add.rectangle(this.BOARD.x + 2, this.BOARD.y + this.BOARD.h - 38, this.BOARD.w - 4, 2, COLOR.brass).setOrigin(0).setDepth(400);
-    this.ticker = text(this, this.BOARD.x + 14, this.BOARD.y + this.BOARD.h - 19, '', 19).setOrigin(0, 0.5).setDepth(401);
+    this.tickerMore = text(this, x + w - 12, -19, '기록 ▸', 17, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5);
+    this.ticker = text(this, x + 14, -19, '', 19).setOrigin(0, 0.5);
+    this.tickerBox = this.add.container(0, this.BOARD.y + this.BOARD.h, [strip, this.add.rectangle(x, -38, w, 2, COLOR.brass).setOrigin(0), this.tickerMore, this.ticker]).setDepth(240);
   }
 
   /** 내 차례가 막 왔으면 판 아래 한 줄에 그동안 있었던 가장 큰 일을, 누르면 모두. 자리를 비웠다 돌아온 참이면 저절로 펼침 */
@@ -2075,9 +2111,9 @@ export class FieldScene extends Scene {
       this.toastText.destroy();
     }
     // 위쪽 설명 상자가 떠 있으면 그 아래에
-    // 판 왼쪽 위의 방 소식·자동 진행 단추도 가리지 않게
-    const tags = [this.watchTag, this.autoTag].flatMap((c) => (c?.scene ? [c.y + 58] : []));
-    const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : Math.max(this.BOARD.y + 24, ...tags);
+    // 판 왼쪽 위의 방 소식도, 전투 중에는 점수도 가리지 않게
+    const tags = this.watchTag?.scene ? [this.watchTag.y + 58] : [];
+    const y = this.tipBox ? this.tipBox.getBounds().bottom + 12 : this.overlay.open ? TOP_H + (this.scale.height - TOP_H) * 0.24 : Math.max(this.BOARD.y + 24, ...tags);
     const t = text(this, this.BOARD.x + this.BOARD.w / 2, y, value, 18, color, { backgroundColor: '#1c120a', padding: { x: 12, y: 8 }, align: 'center', wordWrap: { width: 560 } })
       .setOrigin(0.5, 0)
       .setDepth(950);
@@ -2157,7 +2193,6 @@ export class FieldScene extends Scene {
     this.tileChoice = view.tileChoice;
     this.focusPending();
     this.syncRecap(ready);
-    if (this.overlay.open && human && s.pending.kind === 'battle-card') this.overlay.say('카드를 고르세요 (아래)');
 
     if (ready && this.auto) this.queueAuto();
     else if (ready) this.startClock();
@@ -2200,7 +2235,7 @@ export class FieldScene extends Scene {
     return !this.data0.replay && !this.answering && !this.inLesson() && !this.auto && pd.kind !== 'over' && this.humans.has(pd.player);
   }
 
-  /** 자동 진행 켜기·끄기: 판 왼쪽 위에 「자동 진행 중 · 누르면 멈춤」 */
+  /** 자동 진행 켜기·끄기: 북이 있던 자리에 「자동 진행 중 · 눌러서 멈추기」 (전투 중에는 왼쪽 아래) */
   private setAuto(on: boolean): void {
     this.auto = on;
     this.overlay.setAutoPress(on);
@@ -2208,7 +2243,8 @@ export class FieldScene extends Scene {
     this.autoTag = null;
     if (on) {
       this.closeTip();
-      this.autoTag = button(this, this.BOARD.x + 10, this.watch ? this.watchTop() + 56 : this.BOARD.y + 10, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: 300, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
+      this.autoTag = button(this, 0, 0, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: AUTO_W, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
+      this.placeHud();
       this.toast('내 차례를 봇이 대신 둡니다');
     } else this.toast('자동 진행을 멈췄어요');
     this.refresh();
@@ -2545,8 +2581,17 @@ export class FieldScene extends Scene {
   }
 
   private renderPanel(view: MenuView, state: GameState = this.state): void {
+    const roller = view.mode === 'turn' ? this.pickedRoll()?.unit : undefined;
     this.dock.render({
       state,
+      // 전투 중에는 고를 카드가 있을 때만 올라옴
+      mode: this.overlay.open && view.mode !== 'choice' ? 'hidden' : view.mode,
+      roller,
+      rollable: new Set(this.rolls().map((a) => a.unit)),
+      onRoller: (id) => {
+        this.rollPick = id;
+        this.refresh();
+      },
       viewer: this.lastViewer,
       hint: view.hint,
       groups: view.groups,
@@ -2558,7 +2603,6 @@ export class FieldScene extends Scene {
       },
       onUnit: (id) => this.showUnit(id),
       markCard: view.markCard,
-      picking: view.picking,
     });
   }
 
@@ -2661,7 +2705,9 @@ export class FieldScene extends Scene {
             const rival = bond?.bond.title;
             const line = battleLine(before.turn.number, atk.name, def.name, e.text?.includes('무조건'));
             // 관계 짝이면 제목줄이 길어지지 않게 「제목」 · 등불 전쟁 ○년 (이름은 양쪽 이름표에 있음)
-            this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.battleSpot(before, e.target));
+            this.overlay.show(atk, def, rival ? `「${rival}」 · 등불 전쟁 ${before.turn.number}년` : line, this.board.ground(this.battleTile(before, e.target)));
+            this.syncStage();
+            this.renderPanel(this.waitingMenu(null), before);
             // 무대 발판 위에 같은 캐릭터가 서므로 맵 위 말은 잠시 숨김
             this.board.hideUnits(e.target.kind === 'unit' ? [e.unit, e.target.id] : [e.unit]);
             const clash = this.rerun ? null : this.caster?.clash({ before, after }, e);
@@ -2708,10 +2754,9 @@ export class FieldScene extends Scene {
     if (!this.overlay.open) this.board.hideUnits([]);
   }
 
-  /** 싸우는 칸의 월드 좌표 (방어 쪽이 서 있는 칸) */
-  private battleSpot(before: GameState, t: Target): { x: number; y: number } {
-    const tile = t.kind === 'unit' ? unitById(before, t.id).tile : before.keepers.find((k) => k.id === t.id)!.tile;
-    return this.board.worldPos(tile);
+  /** 싸우는 칸 (방어 쪽이 서 있는 칸) */
+  private battleTile(before: GameState, t: Target): TileId {
+    return t.kind === 'unit' ? unitById(before, t.id).tile : before.keepers.find((k) => k.id === t.id)!.tile;
   }
 
   private fighterForUnit(before: GameState, after: GameState, unitId: string, side: 'attacker' | 'defender'): Fighter {
@@ -2756,15 +2801,14 @@ export class FieldScene extends Scene {
   // ─── 사람 차례의 버튼 ──────────────────────────────
 
   private waitingMenu(who: number | null): MenuView {
-    const name = who === null ? '' : this.state.players[who].name;
     const paused = this.data0.replay && this.replayPaused && !this.busy;
-    return { hint: who === null ? '게임이 끝났습니다' : paused ? '다시보기 멈춤 — 「한 수 ▶」·「◀ 한 수」로 한 수씩 볼 수 있어요' : this.busy ? '진행 중…' : `${name} 생각 중…`, groups: [], cards: new Map(), highlight: [], tileChoice: null };
+    return { mode: 'wait', hint: who === null ? '게임이 끝났습니다' : paused ? '다시보기 멈춤 — 「한 수 ▶」·「◀ 한 수」로 한 수씩 볼 수 있어요' : '', groups: [], cards: new Map(), highlight: [], tileChoice: null };
   }
 
   private humanMenu(): MenuView {
     const s = this.state;
     const p = s.pending;
-    const view: MenuView = { hint: '', groups: [], cards: new Map(), highlight: [], tileChoice: null };
+    const view: MenuView = { mode: 'choice', hint: '', groups: [], cards: new Map(), highlight: [], tileChoice: null };
     if (this.submenu) {
       const cancel: MenuButton = { label: '취소', color: COLOR.subtle, onClick: () => this.cancelSubmenu() };
       const pick = this.submenu.picking;
@@ -2773,7 +2817,6 @@ export class FieldScene extends Scene {
         // 말이 여럿이면 다른 말로 바꿔 보는 단추를 「취소」 옆에
         const [grid, others] = this.submenu.groups;
         view.groups = [grid, { pair: true, buttons: [cancel, ...(others?.buttons ?? [])] }];
-        view.picking = pick.unit;
         view.tileChoice = (id) => pick.tiles.has(id) && (this.act(pick.tiles.get(id)!.action), true);
       } else view.groups = [...this.submenu.groups, { buttons: [cancel] }];
       return view;
@@ -2784,13 +2827,8 @@ export class FieldScene extends Scene {
     if (want?.type === 'item') view.markCard = want.item;
     switch (p.kind) {
       case 'turn': {
-        view.hint = this.reachHint() ?? `주사위를 굴리세요${this.shakeOn ? ' (흔들어도 돼요)' : ''}. 그 전에 카드(노란 테두리)나 어빌리티를 쓸 수 있어요.`;
+        view.mode = 'turn';
         const buttons: MenuButton[] = [];
-        for (const a of acts) {
-          if (a.type !== 'roll') continue;
-          const u = unitById(s, a.unit);
-          buttons.push({ label: `🎲 ${this.shortUnit(u)}${u.jail ? ' 탈출 시도' : ' 굴리기'}`, onClick: () => this.act(a) });
-        }
         for (const [, list] of groupBy(acts.filter((a) => a.type === 'ability'), (a) => `${a.unit}|${a.chessman}`)) {
           const a = list[0] as Extract<Action, { type: 'ability' }>;
           const def = chessman(a.chessman);
@@ -2805,6 +2843,9 @@ export class FieldScene extends Scene {
         for (const [id, list] of groupBy(acts.filter((a) => a.type === 'item'), (a) => a.item)) {
           view.cards.set(id as ItemId, () => this.openSubmenu(`「${itemName(id as ItemId)}」 ${item(id as ItemId).summary}`, list));
         }
+        // 굴리기는 판 위의 북 하나로 (같은 일을 하는 단추를 두 곳에 두지 않음)
+        const extra = view.cards.size > 0 || buttons.length > 0;
+        view.hint = this.reachHint() ?? `북을 눌러 굴리세요${this.shakeOn ? ' (흔들어도 돼요)' : ''}${extra ? '. 그 전에 빛나는 카드나 어빌리티를 쓸 수 있어요' : ''}`;
         view.groups = [{ buttons }];
         break;
       }
@@ -3122,6 +3163,7 @@ export class FieldScene extends Scene {
       // 저장했다는 알림(950)보다는 뒤에
       depth: 945,
       hide: this.overlay.open ? this.overlay.controls : [],
+      stage: this.overlay.open ? this.overlay.layer : null,
     });
   }
 
@@ -3421,6 +3463,8 @@ const TIPS: Record<string, string> = {
 };
 
 interface MenuView {
+  /** 아래 칸 모양 (Dock) */
+  mode: DockMode;
   hint: string;
   groups: MenuGroup[];
   /** 지금 낼 수 있는 손패 → 눌렀을 때 */
@@ -3429,8 +3473,6 @@ interface MenuView {
   markCard?: ItemId;
   highlight: TileId[];
   tileChoice: ((id: TileId) => boolean) | null;
-  /** 칸을 고르는 중인 유닛 */
-  picking?: string;
 }
 
 /** 플레이어에게 걸린 효과 이름 (아이템 카드 이름) */

@@ -155,6 +155,9 @@ export interface SpriteOpts {
 }
 
 export class BattleFx {
+  /** 무대의 제 크기 (화면에 맞춰 줄인 배율). 당겨졌다 돌아올 자리 */
+  base = 1;
+
   constructor(
     private scene: Scene,
     private root: GameObjects.Container,
@@ -184,14 +187,14 @@ export class BattleFx {
    */
   impactFrame(x: number, y: number, power: number, speed: number): void {
     if (calm()) return;
-    const w = 1400;
+    const w = 1600;
     const flash = this.scene.add.rectangle(0, 0, w, w * 1.6, 0xffffff, Math.min(0.32, 0.12 + power * 0.1));
     const g = this.scene.add.graphics({ x, y });
     const n = 26 + Math.round(power * 10);
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2 + (k % 3) * 0.05;
-      const r0 = 130 + ((k * 37) % 60);
-      const r1 = 560;
+      const r0 = 230 + ((k * 37) % 90);
+      const r1 = 1100;
       const half = 0.012 + ((k * 13) % 5) * 0.004;
       g.fillStyle(0x0b0604, 0.85).fillTriangle(Math.cos(a) * r0, Math.sin(a) * r0, Math.cos(a - half) * r1, Math.sin(a - half) * r1, Math.cos(a + half) * r1, Math.sin(a + half) * r1);
     }
@@ -214,8 +217,7 @@ export class BattleFx {
   /** 화면이 맞은 쪽으로 살짝 당겨졌다 돌아옴 */
   punch(power: number, speed: number): void {
     if (calm()) return;
-    const base = this.root.scaleX;
-    this.scene.tweens.add({ targets: this.root, scale: base * (1 + 0.035 * power), duration: 60 / speed, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.root.setScale(base) });
+    this.scene.tweens.add({ targets: this.root, scale: this.base * (1 + 0.035 * power), duration: 60 / speed, yoyo: true, ease: 'Quad.easeOut', onComplete: () => this.root.setScale(this.base) });
   }
 
   /** 효과음 글자: 크게 찍혔다가 흔들리며 사라짐 */
@@ -226,7 +228,7 @@ export class BattleFx {
       o = this.scene.add.image(x, y, def.id);
       o.setScale(size / o.width);
     } else {
-      o = text(this.scene, x, y, def.text, Math.round(size / (def.text.length * 0.9)), def.fill, { fontStyle: 'bold italic', stroke: def.stroke, strokeThickness: 12 }).setOrigin(0.5);
+      o = text(this.scene, x, y, def.text, Math.round(size / (def.text.length * 0.9)), def.fill, { fontStyle: 'bold italic', stroke: def.stroke, strokeThickness: 16 }).setOrigin(0.5);
       o.setShadow(5, 6, '#000000', 0, true, true);
     }
     const s = o.scaleX;
@@ -235,6 +237,6 @@ export class BattleFx {
     const tw = this.scene.tweens;
     tw.add({ targets: o, scale: s, alpha: 1, duration: 120 / speed, ease: 'Back.easeOut' });
     if (!calm()) tw.add({ targets: o, x: x + 4, duration: 40 / speed, delay: 120 / speed, yoyo: true, repeat: 2 });
-    tw.add({ targets: o, y: y - 26, alpha: 0, scale: s * 1.12, delay: 520 / speed, duration: 260 / speed, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
+    tw.add({ targets: o, y: y - 44, alpha: 0, scale: s * 1.12, delay: 520 / speed, duration: 260 / speed, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
   }
 }

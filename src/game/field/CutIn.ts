@@ -6,7 +6,7 @@ import { text } from '../theme';
 /**
  * 전투 컷인 (사용자 결정 2026-12-13, 시안 1 「컷인 필살기」 + 3인 팀은 띠를 세 칸으로):
  * 비스듬한 띠가 화면을 가로지르며 팀원들의 눈매가 지나감. 가운데 넓은 칸 = 주사위를 굴리는 팀원, 양옆 좁은 칸 = 나머지 팀원.
- * 평소엔 짧게(약 0.6초), 영웅이 싸우거나 큰 점수 차로 이길 때는 길게(약 1.5초, 이름 표시).
+ * 평소엔 짧게(약 0.6초), 영웅이 싸우거나 큰 점수 차로 이길 때는 길게(약 1.1초, 이름 표시).
  * 얼굴은 체스맨 카드 일러스트에서 눈 둘레를 잘라 씀 (새 그림 없음).
  */
 
@@ -79,7 +79,7 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
   const ms = (n: number) => n / o.speed;
   const dir = o.side === 0 ? 1 : -1;
   const W = o.width;
-  const bh = o.long ? 236 : 156;
+  const bh = o.long ? 330 : 236;
   const bw = W * 1.5;
   const band = scene.add.container(-dir * W * 1.4, o.y).setAngle(o.side === 0 ? -9 : 9);
 
@@ -113,7 +113,7 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
     band.add(img);
     imgs.push(img);
     if (o.long) {
-      const label = text(scene, x + sw / 2, slotH / 2 - 6, f.name, k === (faces.length === 3 ? 1 : 0) ? 22 : 17, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 5 }).setOrigin(0.5, 1);
+      const label = text(scene, x + sw / 2, slotH / 2 - 6, f.name, k === (faces.length === 3 ? 1 : 0) ? 34 : 24, '#ffffff', { fontStyle: 'bold', stroke: '#1a0e06', strokeThickness: 8 }).setOrigin(0.5, 1);
       band.add(label);
     }
     x += sw;
@@ -142,7 +142,7 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
   for (let k = 0; k < 9; k++) {
     const ly = -bh / 2 + 12 + ((k * 37) % (bh - 24));
     const lx = -W / 2 + ((k * 151) % W);
-    lines.lineStyle(k % 3 ? 2 : 4, 0xffffff, 0.7).lineBetween(lx, ly, lx + 90 + (k % 4) * 40, ly);
+    lines.lineStyle(k % 3 ? 3 : 6, 0xffffff, 0.7).lineBetween(lx, ly, lx + 90 + (k % 4) * 40, ly);
   }
   band.add(lines);
   // 움직임 줄이기: 흰 번쩍임 없이
@@ -152,7 +152,7 @@ export function playCutIn(scene: Scene, parent: GameObjects.Container, o: CutInO
   const dim = scene.add.rectangle(0, 0, W * 3, W * 4, 0x000000, 0).setOrigin(0.5);
   parent.add([dim, band]);
 
-  const hold = o.long ? 1050 : 380;
+  const hold = o.long ? 760 : 380;
   sfx.whoosh(scene);
   scene.tweens.add({ targets: dim, fillAlpha: o.long ? 0.5 : 0.3, duration: ms(120) });
   scene.tweens.add({ targets: lines, x: -dir * 260, duration: ms(hold + 300) });

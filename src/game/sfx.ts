@@ -67,6 +67,38 @@ function burst(ctx: AudioContext, at: number, freq: number, q: number, dur: numb
   src.start(at, Math.random() * 0.4, dur + 0.02);
 }
 
+/** 오르는 다섯 음 (반음 수) */
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+
+/** 맑은 음 하나 */
+function tone(ctx: AudioContext, at: number, freq: number, type: OscillatorType, dur: number, gain: number): void {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.value = freq;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g).connect(out(ctx));
+  osc.start(at);
+  osc.stop(at + dur + 0.02);
+}
+
+/** 낮게 떨어지는 울림 (심장·북·땅 울림) */
+function thump(ctx: AudioContext, at: number, freq: number, gain: number): void {
+  const osc = ctx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, at);
+  osc.frequency.exponentialRampToValueAtTime(freq * 0.45, at + 0.2);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+  osc.connect(g).connect(out(ctx));
+  osc.start(at);
+  osc.stop(at + 0.28);
+}
+
 export const sfx = {
   enabled: (() => {
     try {
@@ -114,6 +146,41 @@ export const sfx = {
     const t = ctx.currentTime;
     burst(ctx, t, 2600 + Math.random() * 1400, 6, 0.045, 0.35 * strength);
     burst(ctx, t, 900 + Math.random() * 300, 3, 0.03, 0.18 * strength);
+  },
+
+  /** 주사위가 멈추는 딱 + 맑은 울림. step이 오를수록 높아짐 (한 개씩 멈출 때마다 쌓이는 느낌) */
+  dieStop(scene: Scene, step = 0): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    burst(ctx, t, 2400 + Math.random() * 600, 5, 0.05, 0.42);
+    burst(ctx, t, 420, 1.6, 0.06, 0.3);
+    const freq = 523 * Math.pow(2, SCALE[Math.min(step, SCALE.length - 1)] / 12);
+    tone(ctx, t, freq, 'triangle', 0.16, 0.13);
+    tone(ctx, t, freq * 2, 'sine', 0.22, 0.05);
+  },
+
+  /** 승부를 가르는 주사위: 심장 소리 두근두근 (ms 동안) */
+  heart(scene: Scene, ms: number): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const n = Math.max(1, Math.round(ms / 420));
+    for (let i = 0; i < n; i++) {
+      const at = ctx.currentTime + (i * ms) / n / 1000;
+      thump(ctx, at, 78, 0.55);
+      thump(ctx, at + 0.13, 62, 0.4);
+    }
+  },
+
+  /** 점수가 꽂히는 쾅. power 0~1 */
+  slam(scene: Scene, power = 0.6): void {
+    const ctx = context(scene);
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    thump(ctx, t, 130 + power * 40, 0.5 + power * 0.35);
+    burst(ctx, t, 1400, 0.8, 0.09, 0.22 + power * 0.2);
+    tone(ctx, t, 784, 'triangle', 0.3, 0.08);
+    tone(ctx, t, 1175, 'sine', 0.36, 0.05);
   },
 
   /** 굴러가는 동안 달그락 (몇 번 연달아) */
@@ -186,11 +253,13 @@ export const sfx = {
     burst(ctx, t, 180, 0.8, 0.09, 0.45);
   },
 
-  /** 말이 발판에 내려앉는 톡 + 등불 켜지는 작은 화륵 */
-  step(scene: Scene): void {
+  /** 말이 발판에 내려앉는 톡 + 등불 켜지는 작은 화륵. n이 있으면 걸음마다 음이 오름, last면 묵직하게 */
+  step(scene: Scene, n?: number, last = false): void {
     const ctx = context(scene);
     if (!ctx) return;
     const t = ctx.currentTime;
+    if (n !== undefined) tone(ctx, t, 330 * Math.pow(2, SCALE[Math.min(n, SCALE.length - 1)] / 12), 'triangle', last ? 0.32 : 0.12, last ? 0.12 : 0.07);
+    if (last) thump(ctx, t, 120, 0.42);
     burst(ctx, t, 700 + Math.random() * 200, 2, 0.05, 0.16);
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer(ctx);

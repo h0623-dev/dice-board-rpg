@@ -1,7 +1,8 @@
 import { GameObjects, Scene } from 'phaser';
 import { GAUGE_FULL, chessman, item, tilePlace, unitsOf, type GameState, type ItemId, type UnitState } from '../../rules';
 import { assetId } from '../assets';
-import type { Rect } from '../layout';
+import { calm } from '../calm';
+import { DOCK_MAX, DOCK_MIN, type Rect } from '../layout';
 import { parchment } from '../chrome';
 import { drawOdds, ODDS_H, type OddsBar } from '../oddsBar';
 import { pointer } from '../pointer';
@@ -41,77 +42,148 @@ export interface DockModel {
   /** 「배우기」에서 눌러 볼 카드 */
   markCard?: ItemId;
   onUnit: (unitId: string) => void;
-  /** 칸을 고르는 중: 이 유닛만 보이고 손패 대신 단추에 자리를 줌 */
-  picking?: string;
+  /**
+   * 아래 칸 모양 [제안 2026-12-31]. wait: 한 줄로 접힘 · turn: 내 차례 시작 (말, 손패, 쓸 수 있는 능력) ·
+   * choice: 지금 고를 것만 · hidden: 전투 중이라 화면 밖으로
+   */
+  mode: DockMode;
+  /** 북이 굴릴 말. 굴릴 수 있는 말이 여럿이면 칩을 눌러 바꿈 */
+  roller?: string;
+  rollable?: ReadonlySet<string>;
+  onRoller?: (unitId: string) => void;
 }
+
+export type DockMode = 'wait' | 'turn' | 'choice' | 'hidden';
 
 /** 카드 때 색 (타이틀 단추처럼 밝게): 턴 초록, 전투 전 파랑, 전투 후 빨강 */
 const TIMING_COLOR = { turn: 0x2f8a4a, 'pre-battle': 0x2f6fd6, 'post-battle': 0xc8373a };
 const CARD = { w: 80, h: 108 };
+/** 접힌 칸의 작은 손패 */
+const MINI_CARD = { w: 54, h: 74 };
+/** 칸이 오르내리는 시간 */
+const SLIDE_MS = 190;
 /** 작은 글이 붙은 단추 높이 */
 const SUB_H = 74;
 const TIMING_NAME = { turn: '턴', 'pre-battle': '전투 전', 'post-battle': '전투 후' };
 
 /**
- * 세로 화면 아래 (엄지가 닿는 곳): 내 체스맨(누르면 상세) → 손패 → 안내 → 행동 단추.
- * 단추는 높이 52 이상, 글자 15px 이상. 테마 A안: 바랜 양피지 바탕 위 초상 액자, 가죽 띠 단추
+ * 세로 화면 아래 (엄지가 닿는 곳). 고를 것이 없으면 내 체스맨과 손패가 한 줄로 접히고, 고를 것이 생기면 필요한 만큼만 올라옴.
+ * 단추는 높이 50 이상, 글자 15px 이상. 테마 A안: 바랜 양피지 바탕 위 초상 액자, 가죽 띠 단추
  */
 export class Dock {
   private root: GameObjects.Container;
+  private body: GameObjects.Container;
+  /** 지금 화면에 보이는 높이와 가는 중인 높이 */
+  private shown = DOCK_MIN;
+  private goal = DOCK_MIN;
+  private slide: Phaser.Tweens.Tween | null = null;
 
+  /** onMove: 칸 위쪽 끝이 움직일 때마다 (판과 단추들이 따라 움직임) */
   constructor(
     private scene: Scene,
     private rect: Rect,
+    private onMove: (top: number) => void,
   ) {
-    parchment(scene, rect.x, rect.y, rect.w, rect.h);
-    scene.add.rectangle(rect.x, rect.y, rect.w, 4, COLOR.brass).setOrigin(0);
-    scene.add.rectangle(rect.x, rect.y + 4, rect.w, 2, COLOR.outline, 0.5).setOrigin(0);
-    this.root = scene.add.container(rect.x, rect.y);
+    const w = rect.w;
+    const shadow = scene.add.graphics();
+    for (let i = 0; i < 6; i++) shadow.fillStyle(0x000000, 0.09).fillRect(0, -3 * (i + 1), w, 3 * (i + 1));
+    const back = scene.add.rectangle(0, 0, w, DOCK_MAX + 40, 0x000000, 0.001).setOrigin(0).setInteractive();
+    this.body = scene.add.container(0, 0);
+    this.root = scene.add.container(rect.x, this.top, [shadow, back, parchment(scene, 0, 0, w, DOCK_MAX + 40), scene.add.rectangle(0, 0, w, 4, COLOR.brass).setOrigin(0), scene.add.rectangle(0, 4, w, 2, COLOR.outline, 0.5).setOrigin(0), this.body]);
+    // 전투 무대(200) 위, 판 단추(300) 아래
+    this.root.setDepth(250);
+  }
+
+  /** 칸 위쪽 끝의 화면 높이 */
+  get top(): number {
+    return this.rect.y + this.rect.h - this.shown;
+  }
+
+  private setHeight(h: number): void {
+    if (h === this.goal && !this.slide) return;
+    this.goal = h;
+    this.slide?.remove();
+    this.slide = null;
+    const put = (v: number) => {
+      this.shown = v;
+      this.root.setY(this.top);
+      this.onMove(this.top);
+    };
+    if (calm() || h === this.shown) return put(h);
+    const from = this.shown;
+    this.slide = this.scene.tweens.addCounter({ from: 0, to: 1, duration: SLIDE_MS, ease: 'Cubic.easeOut', onUpdate: (t) => put(Math.round(from + (h - from) * (t.getValue() ?? 1))), onComplete: () => ((this.slide = null), put(h)) });
   }
 
   render(m: DockModel): void {
-    this.root.removeAll(true);
-    const s = m.state;
-    // 표시는 다른 것에 가리지 않게 마지막에 얹음
-    let mark: Rect | null = null;
-    const w = this.rect.w;
-    let y = 10;
-
-    // 내 체스맨: 두 개씩 한 줄
-    const units = unitsOf(s, m.viewer).filter((u) => !m.picking || u.id === m.picking);
-    const uw = (w - 24) / 2;
-    units.forEach((u, i) => this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), y + Math.floor(i / 2) * 76, uw, () => m.onUnit(u.id)));
-    y += Math.max(1, Math.ceil(units.length / 2)) * 76 + 2;
-
-    if (m.picking) {
-      // 안내는 유닛 오른쪽 빈자리에
-      const x = uw + 26;
-      const hint = text(this.scene, x, 12, m.hint, 18, COLOR.paperAccent, { wordWrap: { width: w - x - 10, useAdvancedWrap: true } });
-      this.add(hint);
-      return this.renderButtons(m.groups, Math.max(y + 4, 12 + hint.height + 8), null);
+    this.body.removeAll(true);
+    if (m.mode === 'hidden') return this.setHeight(0);
+    if (m.mode === 'wait') {
+      this.renderSlim(m);
+      return this.setHeight(DOCK_MIN);
     }
-
-    // 손패 (최대 5장) + 오른쪽에 안내
-    const viewer = s.players[m.viewer];
-    viewer.hand.forEach((id, i) => this.renderCard(id, 8 + i * (CARD.w + 6), y, m.playable.has(id), () => m.onCard(id, m.playable.has(id))));
-    const at = m.markCard ? viewer.hand.indexOf(m.markCard) : -1;
-    if (at >= 0) mark = { x: 8 + at * (CARD.w + 6), y, w: CARD.w, h: CARD.h };
-    const handW = viewer.hand.length ? viewer.hand.length * (CARD.w + 6) + 6 : 0;
-    if (!viewer.hand.length) this.add(text(this.scene, 12, y + 4, '손패 없음', 18, COLOR.paperMuted));
-    const hintX = Math.max(handW + 8, viewer.hand.length ? 0 : 110);
-    const hintW = w - hintX - 12;
-    const hint = text(this.scene, hintX, y + 2, m.hint, 19, COLOR.paperAccent, { wordWrap: { width: hintW, useAdvancedWrap: true } });
-    this.add(hint);
-    y += Math.max(viewer.hand.length ? CARD.h : 30, hint.height) + 10;
-    this.renderButtons(m.groups, y, mark);
+    const end = m.mode === 'turn' ? this.renderTurn(m) : this.renderChoice(m);
+    this.setHeight(Math.min(DOCK_MAX, Math.max(DOCK_MIN, Math.ceil(end) + 8)));
   }
 
-  /** 행동 단추 */
-  private renderButtons(groups: readonly MenuGroup[], top: number, mark: Rect | null): void {
+  /** 접힌 한 줄: 내 말 칩과 작은 손패 (누르면 정보) */
+  private renderSlim(m: DockModel): void {
+    const w = this.rect.w;
+    const units = unitsOf(m.state, m.viewer);
+    const hand = m.state.players[m.viewer].hand;
+    const step = MINI_CARD.w + 5;
+    // 알릴 말이 있으면 손패 자리에
+    const right = m.hint ? 330 : hand.length * step;
+    const uw = Math.min(236, (w - 16 - right - 6 * units.length) / Math.max(1, units.length));
+    units.forEach((u, i) => this.renderUnit(m.state, u, 8 + i * (uw + 6), 12, uw, () => m.onUnit(u.id)));
+    if (m.hint) this.add(text(this.scene, w - 322, DOCK_MIN / 2 + 2, m.hint, 18, COLOR.paperAccent, { fontStyle: 'bold', wordWrap: { width: 312, useAdvancedWrap: true } }).setOrigin(0, 0.5));
+    else hand.forEach((id, i) => this.renderCard(id, w - 8 - (hand.length - i) * step + 5, 11, false, () => m.onCard(id, false), MINI_CARD));
+  }
+
+  /** 내 차례 시작: 말 칩 → 손패 → 쓸 수 있는 능력. 굴리기는 판 위의 북 하나로만 */
+  private renderTurn(m: DockModel): number {
+    const s = m.state;
+    const w = this.rect.w;
+    const uw = (w - 24) / 2;
+    const units = unitsOf(s, m.viewer);
+    const many = (m.rollable?.size ?? 0) > 1;
+    units.forEach((u, i) => {
+      const can = many && !!m.rollable?.has(u.id);
+      const tap = () => (can && u.id !== m.roller ? m.onRoller?.(u.id) : m.onUnit(u.id));
+      this.renderUnit(s, u, 8 + (i % 2) * (uw + 8), 12 + Math.floor(i / 2) * 76, uw, tap, can ? (u.id === m.roller ? 'on' : 'off') : undefined);
+    });
+    let y = 12 + Math.max(1, Math.ceil(units.length / 2)) * 76;
+    const hand = s.players[m.viewer].hand;
+    const handW = hand.length * (CARD.w + 6);
+    // 안내: 말이 홀수면 그 옆 빈자리, 아니면 손패 옆
+    const beside = units.length % 2 === 1;
+    const hx = beside ? uw + 26 : handW + 18;
+    const hint = text(this.scene, hx, beside ? y - 74 : y + 4, m.hint, 18, COLOR.paperAccent, { fontStyle: 'bold', wordWrap: { width: w - hx - 12, useAdvancedWrap: true } });
+    this.add(hint);
+    let mark: Rect | null = null;
+    hand.forEach((id, i) => this.renderCard(id, 8 + i * (CARD.w + 6), y + 2, m.playable.has(id), () => m.onCard(id, m.playable.has(id))));
+    const at = m.markCard ? hand.indexOf(m.markCard) : -1;
+    if (at >= 0) mark = { x: 8 + at * (CARD.w + 6), y: y + 2, w: CARD.w, h: CARD.h };
+    if (hand.length) y += CARD.h + 14;
+    y = Math.max(y, m.hint ? hint.y + hint.height + 8 : 0);
+    return this.renderButtons(m.groups, y, mark);
+  }
+
+  /** 지금 고를 것만: 안내 한두 줄과 단추 */
+  private renderChoice(m: DockModel): number {
+    const w = this.rect.w;
+    if (!m.hint) return this.renderButtons(m.groups, 14, null);
+    const hint = text(this.scene, w / 2, 14, m.hint, 20, COLOR.paperAccent, { fontStyle: 'bold', align: 'center', wordWrap: { width: w - 32, useAdvancedWrap: true } }).setOrigin(0.5, 0);
+    this.add(hint);
+    return this.renderButtons(m.groups, 14 + hint.height + 10, null);
+  }
+
+  /** 행동 단추. 다 그린 아래쪽 끝을 돌려줌 */
+  private renderButtons(groups: readonly MenuGroup[], top: number, mark: Rect | null): number {
     const w = this.rect.w;
     let y = top;
-    const bottom = this.rect.h - 10;
+    const bottom = DOCK_MAX - 8;
     for (const g of groups) {
+      if (g.buttons.length === 0) continue;
       if (g.grid) {
         // 뒤에 올 단추 한 줄(취소)을 남기고 높이를 맞춤
         const cols = g.buttons.length > 16 ? 5 : 4;
@@ -127,7 +199,8 @@ export class Dock {
       } else {
         // 넓은 단추. 자리가 모자라거나 3개 이상이면 두 칸씩
         const room = Math.max(1, Math.floor((bottom - y + 6) / 66));
-        const cols = g.pair || g.buttons.length > room || g.buttons.length >= 3 ? 2 : 1;
+        const plain = g.buttons.length === 2 && g.buttons.every((b) => !b.odds && b.label.length <= 18);
+        const cols = g.pair || plain || g.buttons.length > room || g.buttons.length >= 3 ? 2 : 1;
         const bw = cols === 2 ? (w - 22) / 2 : w - 16;
         const rows = Array.from({ length: Math.ceil(g.buttons.length / cols) }, (_, r) => g.buttons.slice(r * cols, (r + 1) * cols));
         // 미리 셈이 붙은 줄은 단추를 높임. 다 넣을 자리가 없으면 모두 원래 높이로 (이름만)
@@ -152,31 +225,40 @@ export class Dock {
       }
     }
     if (mark) this.add(pointer(this.scene, mark.x, mark.y, mark.w, mark.h));
+    return y;
   }
 
-  private renderUnit(s: GameState, u: UnitState, x: number, y: number, w: number, onTap: () => void): void {
+  /** 말 칩: 초상, 이름, 서 있는 칸, 팀원별 게이지. pick = 북이 굴릴 말로 골랐는지 (고를 수 있을 때만) */
+  private renderUnit(s: GameState, u: UnitState, x: number, y: number, w: number, onTap: () => void, pick?: 'on' | 'off'): void {
     const sc = this.scene;
     const h = 70;
     const color = playerColor(u.owner);
-    const bg = sc.add.rectangle(x, y, w, h, COLOR.paperDark).setOrigin(0).setStrokeStyle(2, COLOR.brass).setInteractive({ useHandCursor: true });
+    if (pick === 'on') this.add(sc.add.rectangle(x - 4, y - 4, w + 8, h + 8, COLOR.goldN).setOrigin(0).setStrokeStyle(2, COLOR.outline));
+    const bg = sc.add.rectangle(x, y, w, h, pick === 'on' ? 0xfff0c4 : COLOR.paperDark).setOrigin(0).setStrokeStyle(2, COLOR.brass).setInteractive({ useHandCursor: true });
     bg.on('pointerdown', onTap);
     this.add(bg);
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
     for (const o of chessmanFace(sc, lead.chessman, x + 5, y + 5, 60, color)) this.add(o);
     const status = [u.jail > 0 ? `감옥${u.jail}` : '', u.luck === 'high' ? '행운' : u.luck === 'low' ? '불운' : '', u.effects.length ? `효과${u.effects.length}` : ''].filter(Boolean).join('·');
     const name = `${personalName(chessman(lead.chessman).name)}${u.members.length > 1 ? ' 팀' : ''}`;
-    this.add(fitText(text(sc, x + 72, y + 4, name, 20, COLOR.paperInk, { fontStyle: 'bold' }), w - 170, 17));
-    this.add(fitText(text(sc, x + w - 8, y + 6, `${tilePlace(s, u.tile)}${status ? ` ${status}` : ''} ▸`, 17, COLOR.paperMuted).setOrigin(1, 0), 100, 14));
-    // 팀원별 게이지 (3명이면 좁게)
+    const place = `${tilePlace(s, u.tile)}${status ? ` ${status}` : ''}`;
+    // 좁은 칩은 이름 대신 서 있는 칸만 (얼굴로 알아봄)
+    if (w >= 300) {
+      this.add(fitText(text(sc, x + 72, y + 4, name, 20, COLOR.paperInk, { fontStyle: 'bold' }), w - 180, 17));
+      const tail = pick === 'on' ? '굴릴 말' : pick === 'off' ? '눌러서 고르기' : `${place} ▸`;
+      this.add(fitText(text(sc, x + w - 8, y + 6, tail, 17, pick === 'on' ? '#a03a10' : COLOR.paperMuted, { fontStyle: pick ? 'bold' : 'normal' }).setOrigin(1, 0), 110, 14));
+    } else this.add(fitText(text(sc, x + 72, y + 5, w >= 200 ? `${name} · ${place}` : place, 18, COLOR.paperInk, { fontStyle: 'bold' }), w - 80, 14));
+    // 팀원별 게이지. 넓으면 자리 이름과 함께 나란히, 좁으면 가는 막대로 쌓음
     const n = u.members.length;
+    const wide = w >= 300;
     const slotW = (w - 78) / n;
     u.members.forEach((m, i) => {
-      const gx = x + 72 + i * slotW;
-      const bar = slotW - 30;
       const full = m.gauge >= GAUGE_FULL;
-      this.add(text(sc, gx, y + 37, SLOT_SHORT[m.slot], 18, COLOR.paperMuted, { fontStyle: 'bold' }));
-      this.add(sc.add.rectangle(gx + 22, y + 43, bar, 14, 0x3a2414).setOrigin(0).setStrokeStyle(1, COLOR.outline));
-      this.add(sc.add.rectangle(gx + 22, y + 43, (bar * m.gauge) / GAUGE_FULL, 14, full ? COLOR.goldN : 0xe0893a).setOrigin(0));
+      const tone = full ? COLOR.goldN : 0xe0893a;
+      const [gx, gy, bar, bh] = wide ? [x + 94 + i * slotW, y + 43, slotW - 30, 14] : [x + 72, y + 33 + i * 11, w - 82, 8];
+      if (wide) this.add(text(sc, gx - 22, y + 37, SLOT_SHORT[m.slot], 18, COLOR.paperMuted, { fontStyle: 'bold' }));
+      this.add(sc.add.rectangle(gx, gy, bar, bh, 0x3a2414).setOrigin(0).setStrokeStyle(1, COLOR.outline));
+      this.add(sc.add.rectangle(gx, gy, (bar * m.gauge) / GAUGE_FULL, bh, tone).setOrigin(0));
     });
   }
 
@@ -184,10 +266,11 @@ export class Dock {
    * 손패 카드 (단추와 같은 둥근 게임 느낌): 때(턴·전투 전·전투 후) 색 테두리, 위쪽 밝은 띠,
    * 가운데 그림 창(그림이 없으면 이름), 아래 때 이름표. 지금 쓸 수 있으면 금빛 테두리로 빛남
    */
-  private renderCard(id: ItemId, x: number, y: number, playable: boolean, onTap: () => void): void {
+  private renderCard(id: ItemId, x: number, y: number, playable: boolean, onTap: () => void, size: { w: number; h: number } = CARD): void {
     const sc = this.scene;
     const def = item(id);
-    const { w: cw, h: ch } = CARD;
+    const { w: cw, h: ch } = size;
+    const tiny = size !== CARD;
     const base = TIMING_COLOR[def.timing];
     const edge = mix(base, 0x000000, 0.6);
     const parts: GameObjects.GameObject[] = [];
@@ -198,7 +281,7 @@ export class Dock {
     g.fillStyle(base, 1).fillRoundedRect(1, 1, cw - 2, ch - 2, 11);
     g.fillStyle(mix(base, 0xffffff, 0.3), 1).fillRoundedRect(3, 3, cw - 6, 22, { tl: 9, tr: 9, bl: 4, br: 4 });
     // 그림 창
-    const win = { x: 6, y: 8, w: cw - 12, h: ch - 36 };
+    const win = tiny ? { x: 5, y: 6, w: cw - 10, h: ch - 11 } : { x: 6, y: 8, w: cw - 12, h: ch - 36 };
     g.fillStyle(mix(base, 0x000000, 0.45), 1).fillRoundedRect(win.x - 1, win.y - 1, win.w + 2, win.h + 2, 7);
     parts.push(g);
     const key = assetId.item(id);
@@ -211,14 +294,14 @@ export class Dock {
       img.y = win.y - cropY * scale;
       parts.push(img);
     } else {
-      parts.push(text(sc, cw / 2, win.y + win.h / 2, def.name, 17, '#ffffff', { fontStyle: '800', align: 'center', stroke: hex(edge), strokeThickness: 3, wordWrap: { width: win.w - 2, useAdvancedWrap: true } }).setOrigin(0.5));
+      parts.push(text(sc, cw / 2, win.y + win.h / 2, def.name, tiny ? 14 : 17, '#ffffff', { fontStyle: '800', align: 'center', stroke: hex(edge), strokeThickness: 3, wordWrap: { width: win.w - 2, useAdvancedWrap: true } }).setOrigin(0.5));
     }
     // 아래 띠: 그림이 있으면 이름, 없으면 때
     const label = sc.textures.exists(key) ? def.name : TIMING_NAME[def.timing];
-    parts.push(fitText(text(sc, cw / 2, ch - 13, label, 15, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 3 }).setOrigin(0.5), cw - 8, 12));
+    if (!tiny) parts.push(fitText(text(sc, cw / 2, ch - 13, label, 15, '#ffffff', { fontStyle: '800', stroke: hex(edge), strokeThickness: 3 }).setOrigin(0.5), cw - 8, 12));
     const hit = sc.add.rectangle(0, 0, cw, ch, 0x000000, 0).setOrigin(0);
     parts.push(hit);
-    const c = sc.add.container(x, y, parts).setAlpha(playable ? 1 : 0.7);
+    const c = sc.add.container(x, y, parts).setAlpha(playable ? 1 : tiny ? 0.92 : 0.7);
     hit.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
       c.y = y + 2;
       sc.time.delayedCall(110, () => (c.y = y));
@@ -228,6 +311,6 @@ export class Dock {
   }
 
   private add(o: GameObjects.GameObject): void {
-    this.root.add(o);
+    this.body.add(o);
   }
 }

@@ -63,9 +63,9 @@ let made = 0;
 
 /**
  * 찍기 시작. 게임이 한 장면을 그릴 때마다 area만 보이지 않는 그림판에 옮겨 담음.
- * 다른 앱에 가 있는 동안은 멈췄다가 돌아오면 이어서 찍음.
+ * 다른 앱에 가 있는 동안은 멈췄다가 돌아오면 이어서 찍음. floor = 아래 칸 위쪽 끝 (그 아래는 가림)
  */
-export function startClip(scene: Scene, area: Rect, caption: () => string): { seconds: () => number; stop: () => Promise<Clip>; cancel: () => void } | null {
+export function startClip(scene: Scene, area: Rect, caption: () => string, floor: () => number): { seconds: () => number; stop: () => Promise<Clip>; cancel: () => void } | null {
   const mime = bestType();
   const { game, textures } = scene;
   const key = `clip-${++made}`;
@@ -112,6 +112,12 @@ export function startClip(scene: Scene, area: Rect, caption: () => string): { se
     const words = caption();
     if (words !== said) paintHead(words);
     g.drawImage(game.canvas, area.x, area.y, area.w, area.h, 0, CLIP_HEAD, area.w, area.h);
+    // 올라온 아래 칸(내 손패)은 담지 않음
+    const cut = Math.max(0, area.y + area.h - Math.round(floor()));
+    if (cut > 0) {
+      g.fillStyle = '#24170e';
+      g.fillRect(0, bottom - cut, area.w, cut);
+    }
   };
   paintHead(caption());
   paintFoot();

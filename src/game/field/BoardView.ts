@@ -8,6 +8,7 @@ import { faceTexture } from '../portrait';
 import { DieView } from './Dice';
 import { bannerChip } from '../chrome';
 import { sfx } from '../sfx';
+import { haptics } from '../device';
 import { CloudShadows, ensureFxTextures, gateSwirl, lightMotes, vignette } from './MapFx';
 import { NightSky } from './NightSky';
 import { drawSeatShape } from '../seatMark';
@@ -53,8 +54,8 @@ export class BoardView {
   readonly layout: WorldLayout;
   /** 맵 전체 (화면 영역으로 잘라 보임) */
   readonly world: GameObjects.Container;
-  /** 전투 무대를 올리는 층 (말 위) */
-  readonly stageLayer: GameObjects.Container;
+  /** 이동 주사위와 말 위 효과를 올리는 층 */
+  private readonly stageLayer: GameObjects.Container;
   /** 「내 그림자」 자리: 말을 어둡게 그림 */
   shade: number | null = null;
   onTileClick: ((id: TileId) => void) | null = null;
@@ -79,7 +80,11 @@ export class BoardView {
   private camTarget: { x: number; y: number } | null = null;
   private follow: GameObjects.Container | null = null;
   private drag = { down: false, moved: false, px: 0, py: 0, sx: 0, sy: 0 };
-  private mini!: { dots: GameObjects.Graphics; ghost: GameObjects.Graphics; frame: GameObjects.Rectangle; parts: GameObjects.GameObject[]; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
+  private mini!: { box: GameObjects.Container; dots: GameObjects.Graphics; ghost: GameObjects.Graphics; frame: GameObjects.Rectangle; s: number; x: number; y: number; zoomBtn: GameObjects.Container };
+  /** 맵 그림이 화면보다 작을 때 둘레를 채우는 어두운 그림 */
+  private around: GameObjects.Image | null = null;
+  /** 전투 무대가 덮은 동안: 판을 끌거나 벌리지 않음 */
+  frozen = false;
   private clouds!: CloudShadows;
   /** 긴 밤이 다가오는 판: 바닥 그림만 저물고 발판·말은 그대로 */
   private night: NightSky;
@@ -92,21 +97,32 @@ export class BoardView {
   private active = new Set<string>();
   /** 전투 무대가 열린 동안 숨기는 유닛 (무대 위 발판에 같은 캐릭터가 서므로 두 번 보이지 않게) */
   private hidden = new Set<string>();
+  /** 말이 보는 쪽 (참이면 오른쪽). 마지막으로 움직인 쪽을 그대로 봄 */
+  private facing = new Map<string, boolean>();
   /** 두 손가락 벌리기·오므리기 */
   private pinch: { d: number; zoom: number } | null = null;
 
   constructor(
     private scene: Scene,
     private map: MapDef,
-    readonly area: Rect,
+    /** 판이 보이는 자리 (아래 한 줄 알림 포함). 아래 칸이 오르내리면 setBottom으로 바뀜 */
+    private area: Rect,
+    /** 맵 그림을 그리는 맨 아래 (아래 칸 뒤까지 이어 그려 두면 칸이 접힐 때 비지 않음) */
+    floor = area.y + area.h,
   ) {
     this.view = { ...area, h: area.h - TICKER_H };
     // 지형 그림이 있으면 맵을 그림 비율로 넓혀 섬 전체(가장자리 절벽·구름)가 보이게
     const bg = scene.textures.exists(assetId.map(map.id)) ? scene.textures.get(assetId.map(map.id)).getSourceImage() : null;
     this.layout = bg ? fitWorldToImage(worldLayout(map), bg.width, bg.height) : worldLayout(map);
     this.world = scene.add.container(area.x, area.y);
-    const maskShape = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(area.x, area.y, area.w, area.h);
-    this.world.setMask(maskShape.createGeometryMask());
+    const full = floor - area.y;
+    const mask = scene.make.graphics({}, false).fillStyle(0xffffff).fillRect(area.x, area.y, area.w, full).createGeometryMask();
+    this.world.setMask(mask);
+    if (bg) {
+      const f = coverFit(area.w * 1.3, full * 1.3, bg.width, bg.height);
+      this.around = scene.add.image(area.x + area.w / 2, area.y + full / 2, assetId.map(map.id)).setScale(f.scale).setTint(0x4a4658).setMask(mask);
+      scene.children.moveBelow(this.around, this.world);
+    }
     ensureFxTextures(scene);
     this.drawGround();
     this.drawPaths();
@@ -125,10 +141,8 @@ export class BoardView {
     const motes = calm() ? [] : [lightMotes(scene, this.layout.width, this.layout.height)];
     this.world.add([this.night.layer, this.tileLayer, this.reachPads, this.fxLayer, this.markLayer, this.ghostLayer, this.pieceLayer, ...motes, this.reachLayer, this.stageLayer]);
     this.drawHitZones();
-    // 전투 무대는 칸 누르는 자리보다 위 (전투 중 굴리기 단추가 눌리고, 아래 칸은 눌리지 않게)
     this.world.bringToTop(this.stageLayer);
-    vignette(scene, this.view.x, this.view.y, this.view.w, this.view.h).setDepth(4);
-    scene.add.rectangle(area.x, area.y, area.w, area.h).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(5);
+    vignette(scene, area.x, area.y, area.w, full).setDepth(4);
     this.drawMinimap();
     this.setupInput();
     const start = this.layout.pos[map.start];
@@ -143,7 +157,7 @@ export class BoardView {
     return { x: this.area.x - this.scroll.x + p.x * this.zoom, y: this.area.y - this.scroll.y + p.y * this.zoom };
   }
 
-  /** 지금 world 배율 (전투 무대는 이 값의 역수로 줄여 화면 크기 그대로) */
+  /** 지금 world 배율 */
   get zoomLevel(): number {
     return this.zoom;
   }
@@ -160,8 +174,18 @@ export class BoardView {
     return this.view;
   }
 
-  /** 지금 보이는 판을 k배 촘촘하게 그림판 왼쪽 위에 그림. 닿는 칸 표시와 hide에 준 것(전투 무대의 단추·안내)은 빠짐 */
-  drawPhoto(rt: GameObjects.RenderTexture, k: number, hide: readonly (GameObjects.Text | GameObjects.Container)[] = []): void {
+  /** 지금 보이는 판(전투 중이면 무대)을 k배 촘촘하게 그림판 왼쪽 위에 그림. 닿는 칸 표시와 hide에 준 것(전투 무대의 단추·안내)은 빠짐 */
+  drawPhoto(rt: GameObjects.RenderTexture, k: number, hide: readonly (GameObjects.Text | GameObjects.Container)[] = [], stage: GameObjects.Container | null = null): void {
+    if (stage) {
+      // 전투 중이면 화면을 덮은 무대를 담음
+      const seen = hide.map((o) => o.visible);
+      hide.forEach((o) => o.setVisible(false));
+      stage.setScale(k);
+      rt.fill(0x24170e).draw(stage, -this.view.x * k, -this.view.y * k);
+      stage.setScale(1);
+      hide.forEach((o, i) => o.setVisible(seen[i]));
+      return;
+    }
     const w = this.world;
     const { x, y, scale, mask } = w;
     const extras = [this.reachPads, this.reachLayer, ...hide];
@@ -181,8 +205,29 @@ export class BoardView {
   private setScroll(s: { x: number; y: number }): void {
     this.scroll = s;
     this.world.setPosition(Math.round(this.area.x - s.x), Math.round(this.area.y - s.y)).setScale(this.zoom);
+    this.around?.setVisible(this.layout.width * this.zoom < this.view.w + 4 || this.layout.height * this.zoom < this.view.h + 4);
+    this.placeFrame();
+  }
+
+  /** 전체 지도의 흰 네모: 지금 보이는 자리 (지도 상자 밖으로는 나가지 않게) */
+  private placeFrame(): void {
     const m = this.mini;
-    if (m) m.frame.setPosition(m.x + (s.x / this.zoom) * m.s, m.y + (s.y / this.zoom) * m.s).setSize((this.view.w / this.zoom) * m.s, (this.view.h / this.zoom) * m.s);
+    if (!m) return;
+    const k = m.s / this.zoom;
+    const [x0, y0] = [Math.max(0, this.scroll.x), Math.max(0, this.scroll.y)];
+    const [x1, y1] = [Math.min(this.layout.width * this.zoom, this.scroll.x + this.view.w), Math.min(this.layout.height * this.zoom, this.scroll.y + this.view.h)];
+    m.frame.setPosition(m.x + x0 * k, m.y + y0 * k).setSize((x1 - x0) * k, (y1 - y0) * k);
+  }
+
+  /** 아래 칸이 오르내리면 판이 보이는 맨 아래를 옮김. 보던 가운데가 그대로 가운데에 오게 하고 전체 지도도 따라감 */
+  setBottom(y: number): void {
+    const h = y - this.area.y;
+    if (h === this.area.h) return;
+    const gone = this.area.h - h;
+    this.area = { ...this.area, h };
+    this.view = { ...this.view, h: h - TICKER_H };
+    this.mini.box.y -= gone;
+    this.setScroll(this.clampS(this.scroll.x, this.scroll.y + gone / 2));
   }
 
   /** 배율이 들어간 맵 크기 안에서 scroll을 묶음 (맵 밖은 안 보이게) */
@@ -214,7 +259,7 @@ export class BoardView {
     // 위로는 서 있는 말의 키만큼 더
     const [y0, y1] = [Math.min(...at.map((p) => p.y)) - u * 1.4, Math.max(...at.map((p) => p.y)) + u * 0.8];
     // 아래쪽 단추 줄과 전체 지도에 가리는 만큼은 비움
-    const covered = this.view.y + this.view.h - this.mini.zoomBtn.y;
+    const covered = this.view.y + this.view.h - this.mini.zoomBtn.y - this.mini.box.y;
     const z = Math.max(MIN_ZOOM, Math.min(this.zoom, this.view.w / (x1 - x0), (this.view.h - covered - top) / (y1 - y0)));
     if (z < this.zoom) this.setZoom(z);
     this.focusWorld((x0 + x1) / 2, (y0 + y1) / 2 + (covered - top) / 2 / this.zoom);
@@ -232,10 +277,14 @@ export class BoardView {
     this.focusWorld(p.x, p.y - this.layout.unit * 0.4, instant);
   }
 
-  /** 맵 밖이 보이지 않는 범위에서 이 점에 가장 가까운 화면 가운데 (전투 무대 위치) */
-  stageCenter(x: number, y: number): { x: number; y: number } {
-    const s = this.centerScroll(x, y);
-    return { x: (s.x + this.view.w / 2) / this.zoom, y: (s.y + this.view.h / 2) / this.zoom };
+  /** 전투 뒤에 펼칠 풍경: 이 칸 둘레의 지형 그림 */
+  ground(id: TileId): { key: string; u: number; v: number } | null {
+    const key = assetId.map(this.map.id);
+    if (!this.scene.textures.exists(key)) return null;
+    const p = this.layout.pos[id];
+    const img = this.scene.textures.get(key).getSourceImage();
+    const f = coverFit(this.layout.width, this.layout.height, img.width, img.height);
+    return { key, u: (p.x - f.x) / (img.width * f.scale), v: (p.y - f.y) / (img.height * f.scale) };
   }
 
   private update(time: number, delta: number): void {
@@ -312,12 +361,12 @@ export class BoardView {
 
   private inView(p: Input.Pointer): boolean {
     const v = this.view;
-    return p.x >= v.x && p.x <= v.x + v.w && p.y >= v.y && p.y <= v.y + v.h;
+    return !this.frozen && p.x >= v.x && p.x <= v.x + v.w && p.y >= v.y && p.y <= v.y + v.h;
   }
 
   private inMini(p: Input.Pointer): boolean {
-    const m = this.mini;
-    return p.x >= m.x - MINI.pad && p.x <= m.x - MINI.pad + MINI.w && p.y >= m.y - MINI.pad && p.y <= m.y - MINI.pad + MINI.h;
+    const { mini } = thumbLayout(this.area, loadThumbLeft());
+    return p.x >= mini.x && p.x <= mini.x + mini.w && p.y >= mini.y && p.y <= mini.y + mini.h;
   }
 
   /** 판을 끌면 둘러보기 (10px 넘게 움직여야 끌기로 봄, 아니면 칸 누르기) */
@@ -421,8 +470,8 @@ export class BoardView {
     const [bx, by] = [mini.x, mini.y];
     const x = bx + MINI.pad + (MINI.w - MINI.pad * 2 - width * s) / 2;
     const y = by + MINI.pad + (MINI.h - MINI.pad * 2 - height * s) / 2;
-    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setDepth(300).setInteractive();
-    const g = this.scene.add.graphics().setDepth(300);
+    const bg = this.scene.add.rectangle(bx, by, MINI.w, MINI.h, 0x1a1009, 0.78).setOrigin(0).setStrokeStyle(2, COLOR.line).setInteractive();
+    const g = this.scene.add.graphics();
     g.lineStyle(3, 0xe8dcc0, 0.8);
     for (const t of this.map.tiles) {
       for (const n of t.next) {
@@ -434,13 +483,12 @@ export class BoardView {
     for (const t of goal) g.fillStyle(COLOR.goldN, 1).fillCircle(x + this.layout.pos[t.id].x * s, y + this.layout.pos[t.id].y * s, 5);
     const start = this.layout.pos[this.map.start];
     g.fillStyle(0x5fa8d3, 1).fillCircle(x + start.x * s, y + start.y * s, 4);
-    const dots = this.scene.add.graphics().setDepth(301);
-    const ghost = this.scene.add.graphics().setDepth(301);
+    const dots = this.scene.add.graphics();
+    const ghost = this.scene.add.graphics();
     const frame = this.scene.add
       .rectangle(x, y, this.view.w * s, this.view.h * s)
       .setOrigin(0)
-      .setStrokeStyle(2, 0xffffff, 0.9)
-      .setDepth(302);
+      .setStrokeStyle(2, 0xffffff, 0.9);
     // 가까이 ↔ 전체 보기 (전체 지도 바로 위)
     const zoomBtn = button(this.scene, zoom.x, zoom.y, this.zoom > 1 ? '전체 보기' : '가까이', () => this.setZoom(this.zoom > 1.05 ? 1 : NEAR_ZOOM), {
       w: zoom.w,
@@ -448,23 +496,24 @@ export class BoardView {
       size: 16,
       align: 'center',
       color: COLOR.subtle,
-    }).setDepth(300);
-    this.mini = { dots, ghost, frame, parts: [bg, g, ghost, dots, frame, zoomBtn], s, x, y, zoomBtn };
-    bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - y) / s));
+    });
+    const box = this.scene.add.container(0, 0, [bg, g, ghost, dots, frame, zoomBtn]).setDepth(150);
+    this.mini = { box, dots, ghost, frame, s, x, y, zoomBtn };
+    bg.on('pointerdown', (p: Input.Pointer) => this.focusWorld((p.x - x) / s, (p.y - box.y - y) / s));
   }
 
   /** 굴리기 자리를 바꾼 뒤 전체 지도와 보기 단추를 반대쪽에 다시 그림 (잔상 점은 setGhost가 다시) */
   redrawMinimap(s: GameState, visible: boolean): void {
-    for (const p of this.mini.parts) p.destroy();
+    this.mini.box.destroy();
     this.drawMinimap();
     this.setScroll(this.scroll);
     this.drawMiniUnits(s);
     this.setMinimapVisible(visible);
   }
 
-  /** 전투 무대가 열려 있는 동안은 전체 지도를 숨김 (주사위를 가리지 않게) */
+  /** 전투 무대가 열려 있는 동안은 전체 지도를 숨김 */
   setMinimapVisible(v: boolean): void {
-    for (const p of this.mini.parts) (p as GameObjects.Container).setVisible(v);
+    this.mini.box.setVisible(v);
   }
 
   private drawMiniUnits(s: GameState): void {
@@ -682,6 +731,7 @@ export class BoardView {
     const lead = u.members.find((m) => m.slot === 'attack') ?? u.members[0];
     if (lead) {
       const body = this.figure(lead.chessman, 0, 0, unit * 1.3, color);
+      for (const o of body) if (o instanceof GameObjects.Image) o.setFlipX(this.facing.get(u.id) ?? false);
       if (u.owner === this.shade) for (const o of body) if (o instanceof GameObjects.Image) o.setTint(SHADE);
       parts.push(...body);
     }
@@ -702,7 +752,7 @@ export class BoardView {
   private figure(id: string, x: number, y: number, h: number, color: number): GameObjects.GameObject[] {
     const key = assetId.piece(id);
     if (this.scene.textures.exists(key)) {
-      const img = this.scene.add.image(x, y + 2, key).setOrigin(0.5, 0.92);
+      const img = this.scene.add.image(x, y + 2, key).setOrigin(0.5, 0.92).setData('chessman', id);
       img.setScale(h / img.height);
       return [img];
     }
@@ -725,7 +775,9 @@ export class BoardView {
     this.follow = tok.c;
     this.drag.moved = false;
     const u = this.layout.unit;
-    for (const id of path) {
+    const body = tok.c.list.filter((o): o is GameObjects.Image => o instanceof GameObjects.Image && !!o.getData('chessman'));
+    let step = 0;
+    for (const [i, id] of path.entries()) {
       const p = this.layout.pos[id];
       const [x0, y0] = [tok.c.x, tok.c.y];
       if (Math.hypot(x0 - p.x, y0 - p.y) > u * 2.2) {
@@ -734,28 +786,68 @@ export class BoardView {
         await this.tween({ targets: tok.c, alpha: 1, scaleY: 1, duration: 200 / speed, delay: 260 / speed });
         continue;
       }
-      const hop = u * 0.32;
+      // 가는 쪽을 보고, 동작 그림이 있으면 달리다가 마지막 칸에는 크게 뛰어오름
+      const last = i === path.length - 1;
+      if (Math.abs(p.x - x0) > 4) this.facing.set(unitId, p.x > x0);
+      for (const o of body) this.pose(o, last && path.length > 1 ? 'jump' : 'run').setFlipX(this.facing.get(unitId) ?? false);
+      const hop = u * (last ? 0.62 : 0.36);
+      const shadow = this.scene.add.ellipse(x0, y0, u * 0.6, u * 0.6 * this.layout.squash, 0x000000, 0.3);
+      this.pieceLayer.addAt(shadow, Math.max(0, this.pieceLayer.getIndex(tok.c)));
       await new Promise<void>((resolve) =>
         this.scene.tweens.addCounter({
           from: 0,
           to: 1,
-          duration: 210 / speed,
+          duration: (last ? 270 : 190) / speed,
           onUpdate: (tw) => {
             const k = tw.getValue() ?? 0;
-            tok.c.setPosition(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k - Math.sin(Math.PI * k) * hop);
+            const up = Math.sin(Math.PI * k);
+            tok.c.setPosition(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k - up * hop).setScale(1 - 0.07 * up, 1 + 0.1 * up);
+            shadow.setPosition(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k).setScale(1 - 0.35 * up);
           },
           onComplete: () => resolve(),
         }),
       );
+      shadow.destroy();
       tok.c.setPosition(p.x, p.y);
-      sfx.step(this.scene);
+      sfx.step(this.scene, step++, last);
       this.stepGlow(p.x, p.y);
+      // 내려앉으며 납작해졌다 돌아옴. 마지막 칸은 묵직하게: 흙먼지 고리와 떨림
+      tok.c.setScale(last ? 1.24 : 1.12, last ? 0.76 : 0.88);
+      this.scene.tweens.add({ targets: tok.c, scaleX: 1, scaleY: 1, duration: (last ? 240 : 110) / speed, ease: 'Back.easeOut' });
+      if (last) {
+        for (const o of body) this.pose(o, null);
+        this.landDust(p.x, p.y);
+        haptics.buzz(22);
+      }
       this.pieceLayer.sort('y');
       this.pieceLayer.bringToTop(tok.c);
+      if (last) await this.pause(170 / speed);
     }
     tok.tile = to;
     this.follow = null;
     this.camTarget = { x: tok.c.x, y: tok.c.y - u * 0.4 };
+  }
+
+  /** 말 그림을 동작 그림으로 (null = 서 있는 그림). 아직 받지 못했으면 그대로 */
+  private pose(o: GameObjects.Image, name: 'run' | 'jump' | null): GameObjects.Image {
+    const id = o.getData('chessman') as string;
+    const key = name ? `chessman-pose-${id}-${name}` : assetId.piece(id);
+    return this.scene.textures.exists(key) ? o.setTexture(key) : o;
+  }
+
+  /** 마지막 칸에 내려앉을 때 퍼지는 고리와 흙먼지 */
+  private landDust(x: number, y: number): void {
+    if (calm()) return;
+    const u = this.layout.unit;
+    const ring = this.scene.add.ellipse(x, y, u, u * this.layout.squash).setStrokeStyle(5, 0xfff1c2, 0.95).setScale(0.5);
+    this.tileLayer.add(ring);
+    this.scene.tweens.add({ targets: ring, scale: 1.7, alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      const puff = this.scene.add.ellipse(x + Math.cos(a) * u * 0.3, y + Math.sin(a) * u * 0.18, u * 0.24, u * 0.17, 0xe6d5b0, 0.85);
+      this.tileLayer.add(puff);
+      this.scene.tweens.add({ targets: puff, x: x + Math.cos(a) * u * 0.78, y: y + Math.sin(a) * u * 0.42 - u * 0.1, scale: 1.7, alpha: 0, duration: 360 + (i % 3) * 60, ease: 'Quad.easeOut', onComplete: () => puff.destroy() });
+    }
   }
 
   private findPath(unitId: string, from: TileId, to: TileId, before: GameState, after: GameState): TileId[] {
@@ -783,10 +875,10 @@ export class BoardView {
     const tok = this.tokens.get(unitId);
     if (!tok || dice.length === 0) return;
     const u = this.layout.unit;
-    const S = u * 0.5;
-    const gap = S * 1.25;
-    const x0 = tok.c.x + u * 0.62 + S / 2;
-    const y0 = tok.c.y - S * 0.35;
+    const S = u * 0.7;
+    const gap = S * 1.22;
+    const x0 = tok.c.x + u * 0.5 + S / 2;
+    const y0 = tok.c.y - S * 0.2;
     const views = dice.map((_, i) => {
       const d = new DieView(this.scene, x0 + i * gap, y0 + (i % 2) * S * 0.3, S, sides, skin).setScale(0);
       this.stageLayer.add(d);
@@ -794,8 +886,9 @@ export class BoardView {
       return d;
     });
     await this.pause(240 / speed);
-    await Promise.all(views.map((d, i) => this.pause((i * 90) / speed).then(() => d.tumble(dice[i], 620 / speed, S * 1.1))));
-    await this.pause(520 / speed);
+    await Promise.all(views.map((d, i) => this.pause((i * 90) / speed).then(() => d.tumble(dice[i], 680 / speed, S * 1.25, i === 0, { pitch: i * 2 }))));
+    haptics.buzz(18);
+    await this.pause(420 / speed);
     this.scene.tweens.add({ targets: views, alpha: 0, duration: 380 / speed, delay: 300 / speed, onComplete: () => views.forEach((p) => p.destroy()) });
   }
 

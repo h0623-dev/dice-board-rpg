@@ -19,7 +19,7 @@ export interface ClipControl {
  * 판 영상 찍기 [제안 2026-12-30]: 찍는 동안 화면 맨 위 가운데에 「그만 찍기 · 0:12」 단추.
  * 저절로 멈췄을 때(판 끝 · 3분)는 두던 손을 막지 않게 창 대신 「찍은 영상 보기」 단추로 바뀜.
  */
-export function clipControl(scene: Scene, o: { layout: Pick<PortraitLayout, 'top' | 'board'>; caption: () => string; body: () => string; /** 찍기 시작·끝 (판의 단추를 숨기고 되살림) */ onChange: () => void; cover: (on: boolean) => void; toast: (msg: string) => void; depth: number }): ClipControl | null {
+export function clipControl(scene: Scene, o: { layout: Pick<PortraitLayout, 'top' | 'board'>; caption: () => string; body: () => string; /** 아래 칸 위쪽 끝 (그 아래는 담지 않음) */ floor: () => number; /** 찍기 시작·끝 (판의 단추를 숨기고 되살림) */ onChange: () => void; cover: (on: boolean) => void; toast: (msg: string) => void; depth: number }): ClipControl | null {
   if (!canClip()) return null;
   const W = scene.scale.width;
   let rec: ReturnType<typeof startClip> = null;
@@ -86,7 +86,7 @@ export function clipControl(scene: Scene, o: { layout: Pick<PortraitLayout, 'top
       if (rec) return;
       clear();
       sfx.clack(scene, 0.8);
-      rec = startClip(scene, clipArea(o.layout), o.caption);
+      rec = startClip(scene, clipArea(o.layout), o.caption, o.floor);
       if (!rec) return o.toast('이 브라우저에서는 영상을 찍을 수 없어요');
       endAt = CLIP_LIMIT;
       o.cover(true);

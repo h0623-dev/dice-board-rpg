@@ -32,11 +32,11 @@ function drawBand(scene: Scene, w: number, h: number, info: PhotoInfo): GameObje
 }
 
 /** 찍은 사진을 미리 보여 주고 보내기·저장하는 창. 판은 지금 화면에 보이는 만큼, 단추와 글 없이 담김 */
-export function photoPanel(scene: Scene, board: BoardView, info: PhotoInfo, o: { body: string; toast: (msg: string) => void; depth: number; hide: readonly (GameObjects.Text | GameObjects.Container)[] }): GameObjects.Container {
+export function photoPanel(scene: Scene, board: BoardView, info: PhotoInfo, o: { body: string; toast: (msg: string) => void; depth: number; hide: readonly (GameObjects.Text | GameObjects.Container)[]; stage: GameObjects.Container | null }): GameObjects.Container {
   const { width: W, height: H } = scene.scale;
   const [pw, ph] = [board.photoArea.w, board.photoArea.h + photoBand(info.players.length)];
   const rt = scene.add.renderTexture(0, 0, pw * PHOTO_SCALE, ph * PHOTO_SCALE).setOrigin(0);
-  board.drawPhoto(rt, PHOTO_SCALE, o.hide);
+  board.drawPhoto(rt, PHOTO_SCALE, o.hide, o.stage);
   const band = drawBand(scene, pw, ph, info).setScale(PHOTO_SCALE);
   rt.draw(band);
   band.destroy();

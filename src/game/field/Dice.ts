@@ -1,7 +1,9 @@
 import { GameObjects, type Scene } from 'phaser';
 import { DICE_SKINS, type DiceSkin } from '../../rules';
+import { calm } from '../calm';
+import { CORNERS, cubeFaces, DOT, ROUND, spin, unitVec, type Vec } from '../cube';
 import { sfx } from '../sfx';
-import { text } from '../theme';
+import { mix, text } from '../theme';
 
 /** 6면체 눈 위치 (-1~1) */
 const PIPS6: Record<number, [number, number][]> = {
@@ -40,12 +42,14 @@ function mapTri(from: Tri, to: Tri, x: number, y: number): [number, number] {
 
 /**
  * 주사위 하나 (6면체 정육면체, 4면체 삼각뿔). 흰 바탕 검은 눈, 1은 크고 빨간 눈.
- * 멈춰 있을 때는 정면 한 면, 굴러갈 때는 두 면이 비스듬히 보이며 돌고 튀어 오르다 멈춤 (docs/reference-analysis.md 2-1절).
- * 모양은 코드로 그린 도형 (그림 파일 없음). 내 주사위는 고른 빛깔로 (src/rules/data/dice-skins.ts).
+ * 멈춰 있을 때는 정면 한 면, 굴러갈 때는 세 면까지 비스듬히 보이며 튀어 오르다 멈춤 (docs/reference-analysis.md 2-1절).
+ * 모양은 코드로 그린 도형 (그림 파일도 3D 모델도 없음). 내 주사위는 고른 빛깔로 (src/rules/data/dice-skins.ts).
  */
 export class DieView extends GameObjects.Container {
   private g: GameObjects.Graphics;
   private num: GameObjects.Text | null = null;
+  /** 구르는 동안 땅에 남는 그림자 */
+  private shadow: GameObjects.Ellipse | null = null;
   value = 1;
 
   constructor(
@@ -139,83 +143,108 @@ export class DieView extends GameObjects.Container {
     g.fillStyle(color, 1).fillEllipse(x, y, r * 2 * Math.min(1, sx + 0.3), r * 2);
   }
 
-  /** 정육면체가 세로축으로 돌아 두 면(a 밝음, b 그늘)이 보이는 모습. phase 0~1 */
-  private drawCube(phase: number, fa: number, fb: number): void {
+  /**
+   * 구르는 정육면체 [2026-12-31 다시 그림]: 여섯 면의 눈이 실제 주사위처럼 이어져 돌아가고(마주 보는 면의 합은 7), 보이는 세 면까지 그림.
+   * 3D 모델이 아니라 면마다 네모와 눈을 기울여 그린 그림. turn = 앞으로 남은 회전 (0이면 value가 정면)
+   */
+  private drawCube(value: number, turn: number, axis: Vec): void {
     const g = this.g.clear();
-    const S = this.size;
-    const a = phase * (Math.PI / 2);
-    const [wa, wb] = [S * Math.cos(a), S * Math.sin(a)];
-    const x0 = -(wa + wb) / 2;
-    const top = S * 0.16;
-    g.fillStyle(0x000000, 0.25).fillRect(x0 + 4, -S / 2 + 8, wa + wb, S);
-    // 윗면 띠 (밝은 회색)
-    g.fillStyle(this.skin.top, 1).fillPoints(
-      [
-        { x: x0 + top * 0.6, y: -S / 2 - top },
-        { x: x0 + wa + wb + top * 0.6, y: -S / 2 - top },
-        { x: x0 + wa + wb, y: -S / 2 },
-        { x: x0, y: -S / 2 },
-      ],
-      true,
-    );
-    g.fillStyle(this.skin.body, 1).fillRect(x0, -S / 2, wa, S);
-    g.fillStyle(this.skin.shade, 1).fillRect(x0 + wa, -S / 2, wb, S);
-    g.lineStyle(2, this.skin.edge, 1).strokeRect(x0, -S / 2, wa + wb, S).lineBetween(x0 + wa, -S / 2, x0 + wa, S / 2);
-    if (wa > S * 0.18) this.pips6(g, x0 + wa / 2, wa, fa, wa / S);
-    if (wb > S * 0.18) this.pips6(g, x0 + wa + wb / 2, wb, fb, wb / S);
+    const h = this.size / 2;
+    const skin = this.skin;
+    const faces = cubeFaces(value).map((f) => ({ v: f.v, n: spin(f.n, axis, turn), r: spin(f.r, axis, turn), d: spin(f.d, axis, turn) })).filter((f) => f.n[2] > 0.02).sort((p, q) => p.n[2] - q.n[2]);
+    const at = (f: (typeof faces)[number], u: number, v: number) => ({ x: (f.n[0] + f.r[0] * u + f.d[0] * v) * h, y: (f.n[1] + f.r[1] * u + f.d[1] * v) * h });
+    // 바탕: 모서리 색으로 면을 조금 크게 깔아 둥근 모서리 사이가 비지 않게
+    for (const f of faces) g.fillStyle(skin.edge, 1).fillPoints(CORNERS.map(([u, v]) => at(f, u * 1.05, v * 1.05)), true);
+    for (const f of faces) {
+      // 빛은 왼쪽 위 앞에서: 면이 향한 쪽에 따라 밝기가 다름
+      const light = Math.max(0, Math.min(1, 0.42 + f.n[2] * 0.42 - f.n[1] * 0.3 - f.n[0] * 0.14));
+      const color = light > 0.72 ? mix(skin.body, 0xffffff, (light - 0.72) * 0.8) : mix(skin.shade, skin.body, light / 0.72);
+      g.fillStyle(color, 1).fillPoints(ROUND.map(([u, v]) => at(f, u * 0.97, v * 0.97)), true);
+      if (f.v > 6 || f.v < 1) continue;
+      for (const [px, py] of PIPS6[f.v]) {
+        const r = f.v === 1 ? 0.32 : 0.19;
+        g.fillStyle(f.v === 1 ? skin.one : skin.ink, 1).fillPoints(DOT.map(([u, v]) => at(f, px * 0.54 + u * r, py * 0.54 + v * r)), true);
+      }
+    }
   }
 
   /**
-   * 그 자리에서 튀어 오르며 굴러 value로 멈춤. ms = 굴러가는 시간 (속도 반영해서 넘김).
-   * 두 번 튀고, 한 바퀴 돌고, 면이 바뀌다가 마지막에 정면으로 멈추며 살짝 눌림 + 딱 소리.
-   * sound = false면 굴러가는 달그락 소리를 내지 않음 (여러 개를 함께 굴릴 때 하나만 소리 내게). 멈출 때 딱 소리는 항상
+   * 던져져 튀며 굴러 value로 멈춤. ms = 굴러가는 시간 (속도 반영해서 넘김).
+   * 크게 한 번, 작게 두 번 튀고, 회전이 잦아들며 value가 정면으로 오고, 내려앉는 순간 납작해졌다 돌아옴 + 땅에 퍼지는 고리 + 딱 소리.
+   * sound = false면 굴러가는 달그락 소리를 내지 않음 (여러 개를 함께 굴릴 때 하나만 소리 내게). 멈출 때 딱 소리는 항상.
+   * pitch = 멈출 때 소리 높이 (0, 1, 2 …로 넘기면 한 개씩 멈출 때마다 높아짐). drift = 구르며 오는 거리
    */
-  tumble(value: number, ms: number, hop = this.size * 0.9, sound = true): Promise<void> {
-    const baseY = this.y;
-    const spin = Math.random() < 0.5 ? -1 : 1;
+  tumble(value: number, ms: number, hop = this.size * 0.9, sound = true, o: { pitch?: number; drift?: { x: number; y: number } } = {}): Promise<void> {
+    const [baseX, baseY] = [this.x, this.y];
+    const from = o.drift ?? { x: 0, y: 0 };
+    const side = Math.random() < 0.5 ? -1 : 1;
+    // 비스듬한 축으로 돌아야 세 면이 고루 보임
+    const axis = unitVec([0.85 + Math.random() * 0.3, side * (0.5 + Math.random() * 0.35), side * 0.18]);
+    const total = Math.PI * 2 * Math.max(1.5, ms / 330) + Math.random() * 0.6;
     const turns = Math.max(6, Math.round(ms / 110));
     let seg = -1;
     let fa = rand(this.sides);
     let fb = rand(this.sides);
-    let landed = false;
+    let bounces = 0;
     this.setAlpha(1);
     this.num?.destroy();
     this.num = null;
+    this.shadow ??= this.scene.add.ellipse(0, 0, this.size, this.size * 0.4, 0x000000, 0.32);
+    this.addAt(this.shadow, 0);
     if (sound) sfx.rattle(this.scene, ms * 0.75);
+    const show = (t: number) => {
+      // 튀는 높이: 던져 올림(0~0.46) → 작게(0.46~0.76) → 아주 작게(0.76~0.94) → 멈춤
+      const [k, amp] = t < 0.46 ? [t / 0.46, 1] : t < 0.76 ? [(t - 0.46) / 0.3, 0.38] : t < 0.94 ? [(t - 0.76) / 0.18, 0.12] : [0, 0];
+      const up = 4 * k * (1 - k) * amp * hop;
+      const left = Math.pow(1 - t, 1.7);
+      this.setPosition(baseX - from.x * left, baseY - from.y * left - up);
+      this.shadow?.setPosition(0, this.size * 0.5 + up).setScale(Math.max(0.35, 1 - (up / hop) * 0.45)).setAlpha(1 - (up / hop) * 0.6);
+      const hit = t >= 0.94 ? 3 : t >= 0.76 ? 2 : t >= 0.46 ? 1 : 0;
+      if (hit > bounces) {
+        bounces = hit;
+        if (hit < 3 && (sound || hit === 1)) sfx.clack(this.scene, hit === 1 ? 0.7 : 0.4);
+      }
+      if (this.sides === 4) {
+        this.g.rotation = side * Math.PI * 2 * (1 - Math.pow(1 - t, 3));
+        if (t >= 0.84) return void this.face(value);
+        const n = Math.floor(t * turns);
+        if (n !== seg) {
+          seg = n;
+          fa = fb;
+          fb = rand(this.sides);
+        }
+        this.drawTetra(this.g.clear(), (t * turns) % 1, fa, fb, seg % 2 ? -1 : 1);
+      } else this.drawCube(value, total * Math.pow(1 - Math.min(1, t / 0.94), 1.9), axis);
+    };
+    show(0);
     return new Promise((resolve) => {
       this.scene.tweens.addCounter({
         from: 0,
         to: 1,
         duration: ms,
-        onUpdate: (tw) => {
-          const t = tw.getValue() ?? 0;
-          this.y = baseY - hop * Math.abs(Math.sin(Math.PI * 2 * t)) * (1 - t);
-          this.rotation = spin * Math.PI * 2 * (1 - Math.pow(1 - t, 3));
-          if (sound && !landed && t > 0.5) {
-            landed = true;
-            sfx.clack(this.scene, 0.6);
-          }
-          if (t < 0.84) {
-            const k = Math.floor(t * turns);
-            if (k !== seg) {
-              seg = k;
-              fa = fb;
-              fb = rand(this.sides);
-            }
-            const phase = (t * turns) % 1;
-            if (this.sides === 4) this.drawTetra(this.g.clear(), phase, fa, fb, seg % 2 ? -1 : 1);
-            else this.drawCube(phase, fb, fa);
-          } else this.face(value);
-        },
+        onUpdate: (tw) => this.active && show(tw.getValue() ?? 0),
         onComplete: () => {
-          this.y = baseY;
-          this.rotation = 0;
+          if (!this.active) return resolve();
+          this.setPosition(baseX, baseY);
+          this.g.rotation = 0;
+          this.shadow?.destroy();
+          this.shadow = null;
           this.face(value);
-          sfx.clack(this.scene, 1);
-          this.setScale(1.14, 0.84);
-          this.scene.tweens.add({ targets: this, scaleX: 1, scaleY: 1, duration: 140, ease: 'Back.easeOut', onComplete: () => resolve() });
+          sfx.dieStop(this.scene, o.pitch ?? 0);
+          this.landRing();
+          this.setScale(1.26, 0.74);
+          this.scene.tweens.add({ targets: this, scaleX: 1, scaleY: 1, duration: 220, ease: 'Back.easeOut', easeParams: [3], onComplete: () => resolve() });
         },
       });
     });
+  }
+
+  /** 멈춘 자리에서 납작하게 퍼지는 고리와 흙먼지 */
+  private landRing(): void {
+    if (calm() || !this.parentContainer) return;
+    const S = this.size;
+    const ring = this.scene.add.ellipse(this.x, this.y + S * 0.48, S, S * 0.42).setStrokeStyle(Math.max(3, S * 0.07), 0xffffff, 0.85);
+    this.parentContainer.addAt(ring, Math.max(0, this.parentContainer.getIndex(this)));
+    this.scene.tweens.add({ targets: ring, scale: 2, alpha: 0, duration: 300, ease: 'Quad.easeOut', onComplete: () => ring.destroy() });
   }
 }

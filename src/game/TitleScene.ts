@@ -1,5 +1,5 @@
 import { hasNewNews } from './news';
-import { Scene } from 'phaser';
+import { Scene, type GameObjects } from 'phaser';
 import { ASSETS_PROGRESS, ASSETS_READY, assetId } from './assets';
 import type { FieldData } from './FieldScene';
 import { leather } from './chrome';
@@ -18,6 +18,10 @@ import { startLesson } from './lesson';
 import { showDailyBoard } from './dailyBoard';
 import { onLateNote, takeLateNotes } from './dailyWait';
 import { fetchMeets, isNow, onMeetTime, titleLine } from './meet';
+import { GO_H, NAV_H, PAIR_H, TIP_H, titleSpots } from './layout';
+import { calm } from './calm';
+import { embers, glow } from './field/BattleBackdrop';
+import { frame } from './formationFrame';
 import { cloudHead, signedIn, syncOnStart } from './cloud';
 import { askWhichRecord } from './cloudDialog';
 import { onUpdateReady, updateReady } from './update';
@@ -30,13 +34,49 @@ let cloudChecked = false;
 const TITLE = '굴려라 기사단';
 const SUBTITLE = '등불 전쟁 연대기';
 
-/** 타이틀 단추 이름 (사용자 선택 2026-12-11: 모바일 게임 안) */
 /** 처음 화면 도움말 차례: 처음엔 아무 데서나, 들어올 때마다 다음 */
 let tipIndex = Math.floor(Math.random() * TIPS.length);
 /** 내 기록 도움말을 이번에 켠 뒤 처음 보여 줬나 */
 let personalShown = false;
 
-const MENU = { labels: ['대기방', '빠른 시작', '구경하기', '도감'], subs: ['맵·인원·체스맨 편성하고 시작', '봇 3명과 바로', '봇끼리', '체스맨'] };
+type NavIcon = 'book' | 'road' | 'sun' | 'eye' | 'die';
+
+/** 아래 줄 그림표: 단순한 도형으로 그림 (가운데 0,0, 반지름 약 20) */
+function navIcon(g: GameObjects.Graphics, icon: NavIcon): void {
+  const [gold, dark] = [0xffd98a, 0x2a1709];
+  g.fillStyle(gold, 1).lineStyle(4, gold, 1);
+  if (icon === 'book') {
+    g.fillRoundedRect(-21, -16, 20, 32, 4).fillRoundedRect(1, -16, 20, 32, 4);
+    g.lineStyle(3, dark, 1);
+    for (const y of [-7, 1, 9]) g.lineBetween(-16, y, -6, y).lineBetween(6, y, 16, y);
+  } else if (icon === 'road') {
+    g.lineBetween(-14, 14, -2, 2).lineBetween(-2, 2, 6, 6).lineBetween(6, 6, 15, -10);
+    for (const [x, y] of [[-15, 15], [-2, 1], [7, 7]]) g.fillCircle(x, y, 5.5);
+    g.fillTriangle(14, -22, 14, -8, 27, -15).fillRect(12, -22, 3, 20);
+  } else if (icon === 'sun') {
+    g.fillCircle(0, 0, 11);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      g.lineBetween(Math.cos(a) * 16, Math.sin(a) * 16, Math.cos(a) * 22, Math.sin(a) * 22);
+    }
+  } else if (icon === 'eye') {
+    g.fillEllipse(0, 0, 46, 27);
+    g.fillStyle(dark, 1).fillCircle(0, 0, 10);
+    g.fillStyle(gold, 1).fillCircle(3, -3, 3.5);
+  } else {
+    g.fillRoundedRect(-18, -18, 36, 36, 8);
+    g.fillStyle(dark, 1);
+    for (const [x, y] of [[-9, -9], [9, -9], [0, 0], [-9, 9], [9, 9]]) g.fillCircle(x, y, 3.8);
+  }
+}
+
+/** 「시작하기」 아래 둘은 같은 색 (금빛 큰 단추만 튀게) */
+const PAIR_COLOR = 0x35528f;
+
+/** 단추 이름 아래 작은 글 */
+function pairLabel(scene: Scene, c: GameObjects.Container, s: string, color = '#dfe8ff'): void {
+  c.addAt(fitText(text(scene, 147, 60, s, 18, color, { fontStyle: '700' }).setOrigin(0.5), 274), 2);
+}
 
 /** 둥근 게임 단추 바탕: 진한 테두리, 아래 그림자, 위쪽 밝은 띠 */
 function pill(scene: Scene, x: number, y: number, w: number, h: number, base: number, light: number, r = 30): void {
@@ -69,8 +109,13 @@ export class TitleScene extends Scene {
     leather(this, 0, 0, width, height);
     if (this.textures.exists(assetId.keyArt)) {
       const img = this.add.image(width / 2, height / 2, assetId.keyArt);
-      img.setScale(Math.max(width / img.width, height / img.height));
+      const s = Math.max(width / img.width, height / img.height);
+      img.setScale(s);
+      if (!calm()) this.tweens.add({ targets: img, scale: s * 1.045, duration: 7000, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
     }
+    // 두 검이 부딪치는 자리에서 불티가 피어오르고, 단추가 놓이는 아래쪽은 어둡게
+    if (!calm()) embers(this, 0, width, height * 0.35, height);
+    this.add.graphics().fillGradientStyle(0x140a18, 0x140a18, 0x140a18, 0x140a18, 0, 0, 0.92, 0.92).fillRect(0, titleSpots(height).strip - 130, width, height - titleSpots(height).strip + 130);
     // 글꼴을 받은 뒤 그림 (받기 전에 그리면 기본 글꼴로 굳음)
     void loadFonts().then(() => {
       if (!this.scene.isActive()) return;
@@ -114,15 +159,6 @@ export class TitleScene extends Scene {
     });
   }
 
-  private modes(): (() => void)[] {
-    return [
-      () => this.afterAssets(() => this.scene.start('lobby')),
-      () => this.afterAssets(() => this.scene.start('field', { humans: [0] } satisfies FieldData)),
-      () => this.openDayMatch(),
-      () => this.afterAssets(() => this.scene.start('collection')),
-    ];
-  }
-
   /** 게임 로고: 글자마다 금빛 위아래 색 + 굵은 테두리 + 그림자 */
   private logo(y: number, size: number): void {
     const { width } = this.scale;
@@ -135,21 +171,21 @@ export class TitleScene extends Scene {
     g.addColorStop(0.5, '#ffd25a');
     g.addColorStop(1, '#d9861c');
     t.setFill(g);
+    if (calm()) return;
+    // 들어올 때 위에서 쿵 내려앉음
+    t.setScale(1.5).setAlpha(0);
+    this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 420, ease: 'Back.easeOut' });
   }
 
-  /** 굵은 금빛 로고, 큰 시작 단추 + 아래 네모 단추 3개 */
+  /** 금빛 로고, 큰 「시작하기」 하나, 그 아래 둘, 맨 아래 줄 다섯 [제안 2026-12-31] */
   private menu(): void {
     const { width, height } = this.scale;
-    const m = MENU;
+    const at = titleSpots(height);
+    const strip = { w: 600, h: 62, size: 22, align: 'center' as const };
     const top = Math.round(height * 0.1);
     this.logo(top + 20, 100);
     text(this, width / 2, top + 100, SUBTITLE, 28, '#ffffff', { fontStyle: '700', stroke: '#2a1206', strokeThickness: 6 }).setOrigin(0.5);
-    const go = this.modes();
-    const by = height - 400;
-    pill(this, 100, by, 520, 120, 0xf0a020, 0xffd257);
-    text(this, width / 2, by + 50, m.labels[0], 50, '#ffffff', { fontStyle: '900', stroke: '#6a2c00', strokeThickness: 8 }).setOrigin(0.5);
-    text(this, width / 2, by + 95, m.subs[0], 20, '#5a2600', { fontStyle: '600' }).setOrigin(0.5);
-    this.hit(100, by, 520, 120, go[0]);
+    this.goButton(at.go);
     // 하다 만 판이 있으면 시작 단추 위에 이어 하기
     // 규칙에 안 맞는 기록(버전이 바뀌는 등)이면 지움
     // 처음 화면으로 왔으면 열어 둔 방도 나온 것 (모르는 사이에 방이 남아 있지 않게)
@@ -162,34 +198,31 @@ export class TitleScene extends Scene {
     }
     if (ongoing) {
       const map = mapById(ongoing.record.mapId);
-      button(this, 100, by - 160, `↻ 하다 만 판 이어 하기 · ${map.name}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
-        w: 520,
-        h: 64,
-        size: 21,
-        align: 'center',
+      button(this, 60, at.strip, `↻ 하다 만 판 이어 하기 · ${map.name}`, () => this.scene.start('field', { humans: ongoing.humans, resume: ongoing } satisfies FieldData), {
+        ...strip,
         color: 0x8a5a1c,
       });
     }
     // 배우기 [제안 2026-12-28]: 아직 배우지 않았고 판을 몇 번 안 한 사람에게만 (규칙 안내에서는 언제나)
     else if (!loadLessonDone() && loadSave().games < 3)
-      button(this, 100, by - 160, '처음이세요? 배우기 · 3분', () => this.openLesson(), { w: 520, h: 64, size: 23, align: 'center', color: 0x2f8a4a });
+      button(this, 60, at.strip, '처음이세요? 배우기 · 3분', () => this.openLesson(), { ...strip, color: 0x2f8a4a });
     else {
       // 한 해가 끝날 무렵 한 번: 돌아보기 [제안 2026-12-30]
       const offer = yearToOffer();
-      if (offer) button(this, 100, by - 160, `${offer.year}년 돌아보기 · ${offer.games}판의 이야기`, () => this.afterAssets(() => this.scene.start('chronicle', { lookBack: offer.year })), { w: 520, h: 64, size: 22, align: 'center', color: 0x7a3b1c });
+      if (offer) button(this, 60, at.strip, `${offer.year}년 돌아보기 · ${offer.games}판의 이야기`, () => this.afterAssets(() => this.scene.start('chronicle', { lookBack: offer.year })), { ...strip, color: 0x7a3b1c });
     }
+    const pair = { w: 294, h: PAIR_H, align: 'center' as const };
+    pairLabel(this, button(this, 60, at.pair, '빠른 시작', () => this.afterAssets(() => this.scene.start('field', { humans: [0] } satisfies FieldData)), { ...pair, size: 27, labelY: 30, color: PAIR_COLOR }), '봇 3명과 바로');
     // 온라인 대전: 대기실 (방 목록·채팅)
     // 하던 온라인 판이 있으면 그 판으로 돌아가기 (자리는 판이 끝날 때까지 서버에 남음)
     const rejoin = serverUrl() ? loadRejoin() : null;
     if (rejoin)
-      button(this, 100, by - 84, '⚔ 하던 온라인 판으로', () => this.afterAssets(() => {
+      button(this, 366, at.pair, '⚔ 하던 온라인 판으로', () => this.afterAssets(() => {
         online.room?.close();
         online.room = new RoomSession(rejoin.roomId, rejoin.name || loadSave().name || '손님');
         this.scene.start('online-room');
-      }), { w: 255, h: 64, size: 21, align: 'center', color: 0x8a3a2a });
-    else this.onlineButton(100, by - 84);
-    // 원정길 [제안 2026-12-29]: 혼자 차례로 지나는 열두 구간
-    button(this, 365, by - 84, `원정길 · ★ ${totalStars(loadSave().journey)}/${JOURNEY.length * 3}`, () => this.afterAssets(() => this.scene.start('journey')), { w: 255, h: 64, size: 22, align: 'center', color: 0x8a4a1c });
+      }), { ...pair, size: 23, color: 0x8a3a2a });
+    else this.onlineButton(366, at.pair);
     // 판 다시보기 주소(?watch=…)로 열었으면 그 판을 받아 바로 다시보기 [제안]
     const watch = serverUrl() ? takeWatch() : null;
     if (watch) {
@@ -239,52 +272,84 @@ export class TitleScene extends Scene {
       this.received = null;
       receivedPanel(this, got, { owned: ownedIds(loadSave()), room: DEFAULT_ROOM, onClose: () => undefined });
     }
-    const colors: [number, number][] = [
-      [0x2f6fd6, 0x5aa0ff],
-      [0x7b4bb5, 0xa98ae0],
-      [0x2f8a4a, 0x5cc07a],
-    ];
-    [1, 2, 3].forEach((k, i) => {
-      const x = 100 + i * 180;
-      const y = by + 150;
-      pill(this, x, y, 160, 120, colors[i][0], colors[i][1], 22);
-      text(this, x + 80, y + 48, m.labels[k], 30, '#ffffff', { fontStyle: '700', stroke: '#1a1030', strokeThickness: 6 }).setOrigin(0.5);
-      text(this, x + 80, y + 88, k === 2 ? dayMatchLine(dayKey(new Date())) : m.subs[k], 17, '#ffffffdd', { fontStyle: '600' }).setOrigin(0.5);
-      this.hit(x, y, 160, 120, go[k]);
-    });
-    // 오늘의 도전: 날짜마다 정해진 한 판
+    this.navBar(at.nav);
+    this.tipLine(at.tip);
+  }
+
+  /** 가장 큰 단추: 대기방으로. 천천히 숨 쉬듯 빛나 눈이 먼저 감 */
+  private goButton(y: number): void {
+    const { width } = this.scale;
+    if (!calm()) {
+      const halo = glow(this, width / 2, y + GO_H / 2, 760, GO_H * 2.1, 0xffb640, 0.55);
+      this.tweens.add({ targets: halo, alpha: 0.22, duration: 1100, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    }
+    pill(this, 60, y, 600, GO_H, 0xf0a020, 0xffd257);
+    text(this, width / 2, y + 53, '시작하기', 54, '#ffffff', { fontStyle: '900', stroke: '#6a2c00', strokeThickness: 9 }).setOrigin(0.5);
+    text(this, width / 2, y + 102, '대기방에서 맵·인원·편성 고르기', 21, '#5a2600', { fontStyle: '700' }).setOrigin(0.5);
+    this.hit(60, y, 600, GO_H, () => this.afterAssets(() => this.scene.start('lobby')));
+  }
+
+  /** 맨 아래 줄: 그림표와 이름, 그 아래 지금 상태 한마디 */
+  private navBar(y: number): void {
+    const { width } = this.scale;
+    const save = loadSave();
     const day = dayKey(new Date());
+    const rec = save.daily?.day === day ? save.daily : null;
+    const alive = !rec && save.daily?.day === prevDay(day) ? (save.daily.streak ?? 1) + 1 : 0;
+    const guess = dayMatchLine(day);
+    const items: { icon: NavIcon; name: string; note: string; fresh?: boolean; go: () => void }[] = [
+      { icon: 'book', name: '도감', note: '체스맨', go: () => this.afterAssets(() => this.scene.start('collection')) },
+      { icon: 'road', name: '원정길', note: `★ ${totalStars(save.journey)}/${JOURNEY.length * 3}`, go: () => this.afterAssets(() => this.scene.start('journey')) },
+      { icon: 'sun', name: '오늘의 도전', note: rec ? `최고 ${rec.bestRank}위` : alive ? `연속 ${alive}일째` : '새 판', fresh: !rec, go: () => this.openDaily(day) },
+      { icon: 'eye', name: '구경하기', note: guess.replace('● ', ''), fresh: guess.startsWith('●'), go: () => this.openDayMatch() },
+      { icon: 'die', name: '한 수 문제', note: '혼자 풀기', go: () => (this.registry.get(ASSETS_READY) ? void this.openPuzzles() : this.afterAssets(() => this.scene.restart({ puzzles: true }))) },
+    ];
+    this.add.rectangle(0, y, width, NAV_H, 0x1a0e08, 0.9).setOrigin(0);
+    this.add.rectangle(0, y, width, 3, COLOR.goldN, 0.8).setOrigin(0);
+    const w = width / items.length;
+    items.forEach((it, i) => {
+      const cx = w * (i + 0.5);
+      if (i) this.add.rectangle(w * i, y + 24, 2, NAV_H - 48, 0xc9a24a, 0.22).setOrigin(0.5, 0);
+      const g = this.add.graphics().setPosition(cx, y + 36);
+      navIcon(g, it.icon);
+      if (it.fresh) this.add.circle(cx + 30, y + 18, 7, 0xff5a3c).setStrokeStyle(2, 0x1a0e08);
+      fitText(text(this, cx, y + 76, it.name, 21, '#ffffff', { fontStyle: '800' }).setOrigin(0.5), w - 12);
+      fitText(text(this, cx, y + 103, it.note, 17, '#e8c98a', { fontStyle: '600' }).setOrigin(0.5), w - 12);
+      this.hit(w * i, y, w, NAV_H, it.go);
+    });
+  }
+
+  /** 오늘의 도전 창: 오늘 맵과 내 기록, 도전하기와 순위 */
+  private openDaily(day: string): void {
     const save = loadSave();
     const rec = save.daily?.day === day ? save.daily : null;
-    const map = MAPS.find((mm) => mm.id === dailyConfig(day).config.map.id);
-    // 연속 도전 [제안]: 오늘 했으면 며칠째인지, 어제까지 이어 왔으면 오늘 하면 며칠째가 되는지
-    const streak = rec?.streak ?? 1;
     const alive = !rec && save.daily?.day === prevDay(day) ? (save.daily.streak ?? 1) + 1 : 0;
-    const label = rec
-      ? `오늘의 도전 · 최고 ${rec.bestRank}위${streak > 1 ? ` · 연속 ${streak}일` : ` (${rec.tries}번 함)`}`
-      : alive
-        ? `오늘의 도전 · 하면 연속 ${alive}일!`
-        : `오늘의 도전 · ${map?.name ?? ''}`;
-    button(this, 40, by + 286, `☀ ${label}`, () => this.afterAssets(() => this.startDaily(day)), { w: serverUrl() ? 372 : 492, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
-    // 순위표 (온라인 서버가 있을 때) [제안]
-    if (serverUrl()) button(this, 420, by + 286, '순위 ▶', () => showDailyBoard(this, day), { w: 112, h: 60, size: 20, align: 'center', color: 0x6a4a18 });
-    // 한 수 문제 [제안 2026-12-28]
-    button(this, 540, by + 286, '한 수 문제', () => (this.registry.get(ASSETS_READY) ? void this.openPuzzles() : this.afterAssets(() => this.scene.restart({ puzzles: true }))), { w: 140, h: 60, size: 20, align: 'center', color: 0x1f5a6a });
-    this.tipLine(by - 268);
+    const map = MAPS.find((m) => m.id === dailyConfig(day).config.map.id);
+    const h = 380;
+    const { c, top, close } = frame(this, h, '오늘의 도전', () => undefined);
+    const line = (y: number, s: string, size: number, color: string) => c.add(fitText(text(this, 40, top + y, s, size, color, { fontStyle: '700' }), 640));
+    line(84, map?.name ?? '', 32, '#ffffff');
+    line(134, '오늘은 모두가 같은 편성과 같은 주사위로 겨룹니다', 21, '#e8d6b4');
+    line(178, rec ? `오늘 최고 ${rec.bestRank}위 · ${rec.tries}번 함` : '아직 도전하지 않았어요', 24, rec ? '#9be37a' : '#ffd98a');
+    line(216, rec ? `연속 ${rec.streak ?? 1}일째` : alive ? `오늘 하면 연속 ${alive}일째!` : '날마다 이어 하면 연속 기록이 쌓여요', 21, '#e8d6b4');
+    const board = !!serverUrl();
+    c.add(button(this, 40, top + h - 108, rec ? '다시 도전' : '도전하기', () => (close(), this.afterAssets(() => this.startDaily(day))), { w: board ? 420 : 640, h: 80, size: 30, align: 'center', color: 0xd9861c, onRelease: true }));
+    if (board) c.add(button(this, 476, top + h - 108, '순위 보기', () => (close(), showDailyBoard(this, day)), { w: 204, h: 80, size: 24, align: 'center', color: COLOR.subtle, onRelease: true }));
   }
 
   /** 온라인 대전 단추. 모임 시간이 있으면 아래에 작은 글로 [제안 2026-12-30] */
   private onlineButton(x: number, y: number): void {
     const go = () => this.afterAssets(() => this.scene.start('online'));
-    const plain = button(this, x, y, '⚔ 온라인 대전', go, { w: 255, h: 64, size: 22, align: 'center', color: 0x1f5a6a });
+    const o = { w: 294, h: PAIR_H, size: 27, align: 'center' as const, labelY: 30 };
+    const plain = button(this, x, y, '온라인 대전', go, { ...o, color: PAIR_COLOR });
+    pairLabel(this, plain, '사람들과 겨루기');
     void fetchMeets().then((meets) => {
       const now = Date.now();
       const line = titleLine(meets, now);
       if (!line || !plain.active || !this.scene.isActive()) return;
       const live = meets.some((m) => isNow(m, now));
       plain.destroy();
-      const c = button(this, x, y, '⚔ 온라인 대전', go, { w: 255, h: 64, size: 21, align: 'center', color: live ? 0x2f8a4a : 0x1f5a6a, labelY: 22 });
-      c.addAt(fitText(text(this, 127, 47, line, 17, '#ffe08a', { fontStyle: 'bold' }).setOrigin(0.5), 239), 2);
+      pairLabel(this, button(this, x, y, '온라인 대전', go, { ...o, color: live ? 0x2f8a4a : PAIR_COLOR }), line, '#ffe08a');
     });
   }
 
@@ -321,15 +386,14 @@ export class TitleScene extends Scene {
   /** 알아 두면 좋은 것 [제안]: 들어올 때마다 다음 줄, 누르면 또 다음 줄 */
   private tipLine(y: number): void {
     const { width } = this.scale;
-    const box = this.add.rectangle(100, y, 520, 84, 0x1c120a, 0.78).setOrigin(0).setStrokeStyle(2, 0xc9a24a, 0.7).setInteractive({ useHandCursor: true });
-    text(this, 116, y + 8, '알아 두면 좋은 것 · 누르면 다음 ▸', 16, '#e8c470', { fontStyle: '700' });
+    const box = this.add.rectangle(0, y, width, TIP_H, 0x000000, 0).setOrigin(0).setInteractive({ useHandCursor: true });
     // 내 기록에서 나온 줄이 있으면 처음 들어올 때 그것부터, 그 뒤로 일반 도움말과 함께 돌아감
     const mine = personalTips(loadSave(), STORY_MAPS.map((m) => m.id), weekKey(new Date()));
     const list = [...mine, ...TIPS];
     if (mine.length && !personalShown) tipIndex = 0;
     personalShown = true;
     const at = (i: number) => list[((i % list.length) + list.length) % list.length];
-    const t = text(this, width / 2, y + 54, at(tipIndex), 18, '#ffffff', { fontStyle: '600', align: 'center', wordWrap: { width: 490, useAdvancedWrap: true } }).setOrigin(0.5);
+    const t = text(this, width / 2, y + TIP_H / 2, at(tipIndex), 19, '#f3e2c0', { fontStyle: '600', align: 'center', stroke: '#140a18', strokeThickness: 4, wordWrap: { width: 640, useAdvancedWrap: true } }).setOrigin(0.5);
     box.on('pointerdown', () => t.setText(at(++tipIndex)));
     tipIndex++;
   }
@@ -353,12 +417,13 @@ export class TitleScene extends Scene {
   /** 왼쪽 위: 내 연대기 (등유 지갑) */
   private chronicleButton(): void {
     const save = loadSave();
-    button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { w: 280, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
-    button(this, 306, 16, '규칙', () => this.scene.start('guide'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
-    button(this, 426, 16, '설정', () => this.scene.start('settings'), { w: 110, h: 52, size: 19, align: 'center', color: COLOR.subtle }).setDepth(10);
-    // 업데이트 소식 [제안]: 부제 오른쪽, 안 본 소식이 있으면 ●
     const fresh = hasNewNews();
-    button(this, this.scale.width - 146, this.under(86), fresh ? '● 새 소식' : '소식', () => this.scene.start('news'), { w: 130, h: 44, size: 18, align: 'center', color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
+    const top = { h: 52, size: 19, align: 'center' as const };
+    button(this, 16, 16, `내 연대기 · 등유 ${save.oil}`, () => this.scene.start('chronicle'), { ...top, w: 240, color: COLOR.subtle }).setDepth(10);
+    // 업데이트 소식 [제안]: 안 본 소식이 있으면 ●
+    button(this, 264, 16, fresh ? '● 소식' : '소식', () => this.scene.start('news'), { ...top, w: 104, color: fresh ? 0x8a3a1c : COLOR.subtle }).setDepth(10);
+    button(this, 376, 16, '규칙', () => this.scene.start('guide'), { ...top, w: 104, color: COLOR.subtle }).setDepth(10);
+    button(this, 488, 16, '설정', () => this.scene.start('settings'), { ...top, w: 104, color: COLOR.subtle }).setDepth(10);
   }
 
   /** 새 버전 알림 [제안]: 새로 배포된 것이 있으면 부제 아래 단추, 누르면 새로 불러옴 (판 중에는 띄우지 않음) */
@@ -388,8 +453,8 @@ export class TitleScene extends Scene {
     // 안드로이드 등에서 주소창 없이 꽉 차게 (아이폰 사파리는 '홈 화면에 추가'로)
     if (!this.scale.fullscreen.available || inAndroidApp()) return; // 앱은 처음부터 전체 화면
     const { width } = this.scale;
-    const fs = button(this, width - 156, 16, '전체 화면', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), {
-      w: 140,
+    const fs = button(this, width - 120, 16, '전체 화면', () => (this.scale.isFullscreen ? this.scale.stopFullscreen() : this.scale.startFullscreen()), {
+      w: 104,
       h: 52,
       size: 19,
       align: 'center',
@@ -398,12 +463,13 @@ export class TitleScene extends Scene {
     fs.setDepth(10);
   }
 
-  /** 그림을 뒤에서 받는 동안만 맨 아래에 진행률 */
+  /** 그림을 뒤에서 받는 동안만 도움말 자리에 진행률 */
   private loadingLine(): void {
     const { width, height } = this.scale;
     if (this.registry.get(ASSETS_READY)) return;
-    const bg = this.add.rectangle(0, height - 56, width, 56, 0x1a1009, 0.7).setOrigin(0);
-    const t = text(this, width / 2, height - 28, '', 18, COLOR.muted, { fontStyle: '600' }).setOrigin(0.5);
+    const { tip } = titleSpots(height);
+    const bg = this.add.rectangle(0, tip, width, TIP_H, 0x1a1009, 0.94).setOrigin(0);
+    const t = text(this, width / 2, tip + TIP_H / 2, '', 18, COLOR.muted, { fontStyle: '600' }).setOrigin(0.5);
     this.watchAssets(
       (p) => t.setText(`그림 받는 중… ${Math.round(p * 100)}%`),
       () => {

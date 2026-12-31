@@ -1,6 +1,6 @@
 import type { GameObjects, Scene } from 'phaser';
 import type { Call } from '../caster';
-import { thumbLayout, TICKER_H, type Rect } from '../layout';
+import { thumbLayout, type Rect } from '../layout';
 import { COLOR, fitText, playerColor, text } from '../theme';
 
 /** 자막을 읽을 시간: 기본에 글자마다 조금씩 */
@@ -20,15 +20,16 @@ export class CasterBox {
 
   constructor(
     private scene: Scene,
-    private board: Rect,
+    /** 지금 판이 보이는 자리 (아래 칸이 오르내리면 바뀜) */
+    private board: () => Rect,
   ) {}
 
-  /** 싸움이 시작될 때: 주사위와 결과 글을 가리지 않게 전투 무대 맨 아래 한 줄로 */
+  /** 싸움이 시작될 때: 주사위와 결과 글을 가리지 않게 화면 맨 아래 한 줄로 */
   clash(call: Call): void {
     this.clear();
-    const [w, h] = [this.board.w - 16, 42];
+    const [w, h] = [this.scene.scale.width - 16, 46];
     const say = fitText(text(this.scene, 26, h / 2, call.say, 20, '#ffffff', { fontStyle: 'bold' }).setOrigin(0, 0.5), w - 40);
-    this.put(call, [say], this.board.x + 8, this.board.y + this.board.h - TICKER_H - h - 3, w, h);
+    this.put(call, [say], 8, this.scene.scale.height - h - 8, w, h);
   }
 
   /** left: 굴리기 단추가 왼쪽이면 전체 지도가 오른쪽이라 자막은 왼쪽 */
@@ -36,12 +37,14 @@ export class CasterBox {
     const now = this.scene.time.now;
     if (this.box && call.weight < this.weight && now - this.since < HOLD_MS) return;
     this.clear();
-    const { mini } = thumbLayout(this.board, left);
-    const w = this.board.w - mini.w - 24;
+    const board = this.board();
+    const { mini, drum } = thumbLayout(board, left);
+    // 굴리기 북 자리는 비워 둠
+    const w = board.w - mini.w - drum.w - 40;
     const head = text(this.scene, 24, 10, '중계', 17, COLOR.gold, { fontStyle: 'bold' });
     const say = text(this.scene, 24, 34, call.say, 20, call.weight >= 4 ? '#ffe08a' : '#ffffff', { fontStyle: 'bold', lineSpacing: 4, wordWrap: { width: w - 40, useAdvancedWrap: true } });
     const h = 34 + say.height + 12;
-    this.put(call, [head, say], left ? this.board.x + 8 : mini.x + mini.w + 8, mini.y + mini.h - h, w, h);
+    this.put(call, [head, say], left ? drum.x + drum.w + 8 : mini.x + mini.w + 8, mini.y + mini.h - h, w, h);
   }
 
   private put(call: Call, words: GameObjects.GameObject[], x: number, y: number, w: number, h: number): void {

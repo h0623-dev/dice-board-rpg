@@ -95,9 +95,9 @@ export interface PortraitLayout {
   top: Rect;
   /** 플레이어 진행도 칩 (4명이면 한 줄, 5명 이상이면 두 줄) */
   players: Rect;
-  /** 맵 판 (아래 한 줄 알림 포함) */
+  /** 맵 판: 아래 칸이 접혔을 때 보이는 자리 (아래 한 줄 알림 포함). 창과 이름표는 여기에 맞춤 */
   board: Rect;
-  /** 엄지가 닿는 아래: 내 체스맨, 손패, 안내, 행동 단추 */
+  /** 엄지가 닿는 아래: 접힌 칸 (내 체스맨, 손패) */
   dock: Rect;
   /** 플레이어 칩 한 줄에 놓는 수 */
   playerCols: number;
@@ -105,7 +105,9 @@ export interface PortraitLayout {
 
 export const TOP_H = 64;
 export const PLAYER_ROW_H = 66;
-export const DOCK_H = 440;
+/** 아래 칸: 고를 것이 없으면 이 한 줄로 접히고, 고를 것이 생기면 필요한 만큼만 올라옴 [제안 2026-12-31] */
+export const DOCK_MIN = 92;
+export const DOCK_MAX = 520;
 
 /** 세로 화면을 위에서부터 나눔. 남는 높이는 모두 판에 */
 export function portraitLayout(height: number, players: number, width = GAME_W): PortraitLayout {
@@ -114,7 +116,7 @@ export function portraitLayout(height: number, players: number, width = GAME_W):
   const playerCols = Math.ceil(players / rows);
   const top: Rect = { x: 0, y: 0, w: width, h: TOP_H };
   const pl: Rect = { x: m, y: TOP_H, w: width - m * 2, h: rows * PLAYER_ROW_H };
-  const dock: Rect = { x: 0, y: height - DOCK_H, w: width, h: DOCK_H };
+  const dock: Rect = { x: 0, y: height - DOCK_MIN, w: width, h: DOCK_MIN };
   const boardY = pl.y + pl.h + 4;
   const board: Rect = { x: 0, y: boardY, w: width, h: dock.y - boardY };
   return { top, players: pl, board, dock, playerCols };
@@ -143,10 +145,86 @@ export function thumbLayout(board: Rect, left: boolean): ThumbLayout {
   const at = (x: number, y: number, w: number, h: number): Rect => ({ x: left ? board.x + board.w - x - w : board.x + x, y, w, h });
   const miniY = bottom - MINI_H - 8;
   return {
-    drum: at(board.w - 74 - 60, bottom - 70 - 60, 120, 120),
+    drum: at(board.w - 84 - 70, bottom - 84 - 70, 140, 140),
     mini: at(8, miniY, MINI_W, MINI_H),
     zoom: at(8, miniY - 52, 112, 44),
     reach: at(128, miniY - 52, 136, 44),
     next: at(272, miniY - 52, 136, 44),
   };
+}
+
+/**
+ * 무대 자리 (가로 720, 가운데가 0,0). 위에서부터: 제목 띠 → 양쪽 점수 → 발판 위 인물 → 이름표 → 주사위 → 굴리기 북.
+ * 무대 높이는 STAGE_MIN ~ STAGE_MAX: 길쭉한 휴대폰이면 인물이 커지고 사이가 벌어짐. 화면이 더 낮으면 통째로 줄여 넣음
+ */
+export const STAGE_MIN = 1160;
+export const STAGE_MAX = 1480;
+
+export interface StageSpots {
+  h: number;
+  titleY: number;
+  scoreY: number;
+  /** 발판 윗면 가운데 = 인물 발 */
+  floorY: number;
+  /** 대표 인물의 키 (그림 칸 높이). 방향 문서의 합격 기준: 전투 화면 높이의 25% 이상 */
+  heroH: number;
+  mateH: number;
+  /** 인물 가슴 높이 (맞는 자리) */
+  chestY: number;
+  diceY: number;
+  /** 안내 글과 결과 글: 주사위 두 줄 바로 아래 */
+  sayY: number;
+  /** 굴리기 북: 엄지가 닿는 맨 아래 가운데 */
+  rollY: number;
+}
+
+/** 무대가 들어갈 높이에 맞춘 자리 */
+export function stageSpots(room: number): StageSpots {
+  const h = Math.max(STAGE_MIN, Math.min(STAGE_MAX, room));
+  const more = h - STAGE_MIN;
+  const heroH = 384 + more * 0.24;
+  const floorY = 70 + more * 0.08;
+  return {
+    h,
+    titleY: -532 - more * 0.48,
+    scoreY: -416 - more * 0.4,
+    floorY,
+    heroH,
+    mateH: heroH * 0.68,
+    chestY: floorY - heroH * 0.46,
+    diceY: 276 + more * 0.12,
+    sayY: 462 + more * 0.2,
+    rollY: 492 + more * 0.36,
+  };
+}
+
+/** 한 줄에 주사위 3개 (팬 리메이크 영상과 같은 배치) */
+export const PER_ROW = 3;
+/** 주사위 크기: 여섯 개까지는 크게, 더 많으면 세 줄이 들어가게 */
+export const dieSize = (n: number): number => (n > PER_ROW * 2 ? 66 : 92);
+
+/**
+ * 처음 화면 자리 [제안 2026-12-31]: 큰 단추는 「시작하기」 하나. 그 아래 나란한 단추 둘, 맨 아래 줄에 나머지 다섯.
+ * 가운데 그림을 가리지 않게 모두 아래쪽에 모음 (엄지 자리)
+ */
+export const NAV_H = 126;
+export const TIP_H = 62;
+export const PAIR_H = 82;
+export const GO_H = 128;
+
+export interface TitleSpots {
+  nav: number;
+  tip: number;
+  pair: number;
+  go: number;
+  /** 때에 따라 나오는 한 줄 (이어 하기 · 배우기 · 돌아보기) */
+  strip: number;
+}
+
+export function titleSpots(height: number): TitleSpots {
+  const nav = height - NAV_H;
+  const tip = nav - TIP_H;
+  const pair = tip - PAIR_H - 8;
+  const go = pair - GO_H - 22;
+  return { nav, tip, pair, go, strip: go - 80 };
 }
