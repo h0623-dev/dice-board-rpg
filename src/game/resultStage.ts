@@ -69,7 +69,9 @@ export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: st
 
   // 시상대: 2·3위부터 그리고 1위를 맨 앞에
   const tall = Math.min(520, at.floor - at.stage - STEPS[0].pillar + 34);
-  [...winners.slice(0, STEPS.length).entries()].reverse().forEach(([i, w]) => out.push(pedestal(scene, w, STEPS[i], cx, at.floor, tall, i)));
+  // 둘만 서면 (두 명 판, 2:2 팀전) 둘이 함께 가운데에 오게 오른쪽으로 조금 옮김
+  const shift = winners.length === 2 ? 96 : 0;
+  [...winners.slice(0, STEPS.length).entries()].reverse().forEach(([i, w]) => out.push(pedestal(scene, w, STEPS[i], cx + shift, at.floor, tall, i, tone !== 'timeout')));
 
   const title = fitText(scene.add.existing(text(scene, cx, at.head, head, 92, '#ffffff', { fontStyle: '900', stroke: look.edge, strokeThickness: 14 }).setOrigin(0.5)), W - 40);
   const g = title.context.createLinearGradient(0, 0, 0, title.height / 2);
@@ -95,8 +97,8 @@ export function resultStage(scene: Scene, at: ResultSpots, head: string, sub: st
   return out;
 }
 
-/** 육각 기둥 하나와 그 위에 선 사람 */
-function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: number, floor: number, tall: number, order: number): GameObjects.Container {
+/** 육각 기둥 하나와 그 위에 선 사람. cheer면 1위가 뛰어오르고, 아무도 도착하지 못했으면 그냥 서 있음 */
+function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: number, floor: number, tall: number, order: number, cheer: boolean): GameObjects.Container {
   const { r, pillar } = step;
   const c = scene.add.container(cx + step.x, floor);
   const g = scene.add.graphics();
@@ -114,13 +116,13 @@ function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: num
   c.add(text(scene, 0, face, `${w.place}위`, Math.min(44, pillar * 0.52), medal, { fontStyle: '900', stroke: '#1c120a', strokeThickness: 7 }).setOrigin(0.5));
 
   const id = w.chessman;
-  const keys = !id ? [] : order === 0 ? [`chessman-pose-${id}-jump`, assetId.piece(id)] : [assetId.piece(id)];
+  const keys = !id ? [] : order === 0 && cheer ? [`chessman-pose-${id}-jump`, assetId.piece(id)] : [assetId.piece(id)];
   const key = keys.find((k) => scene.textures.exists(k));
   if (key) {
     const img = scene.add.image(0, -pillar + 8, key).setOrigin(0.5, order === 0 && key.includes('-jump') ? 1 : 0.94);
     const size = (tall * step.hero) / img.height;
     img.setScale(size);
-    if (order > 0) img.setTint(0xc9c2d6);
+    if (order > 0 || !cheer) img.setTint(0xc9c2d6);
     c.add(img);
     const y = img.y;
     img.setY(y - 60).setAlpha(0);
@@ -133,7 +135,7 @@ function pedestal(scene: Scene, w: Winner, step: (typeof STEPS)[number], cx: num
       ease: 'Quad.easeIn',
       onComplete: () => {
         scene.tweens.add({ targets: img, scaleX: size * 1.06, scaleY: size * 0.93, duration: 80, yoyo: true });
-        if (order === 0 && !calm()) scene.tweens.add({ targets: img, y: y - 12, duration: 950, delay: 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        if (order === 0 && cheer && !calm()) scene.tweens.add({ targets: img, y: y - 12, duration: 950, delay: 200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       },
     });
   }

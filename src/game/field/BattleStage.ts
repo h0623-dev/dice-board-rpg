@@ -196,7 +196,7 @@ export class BattleStage {
     this.crews.forEach((c, i) => !calm() && sc.tweens.add({ targets: c, scaleY: 1.014, duration: 1150 + i * 170, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
 
     this.rollBtn = this.makeRollButton();
-    this.message = text(sc, 0, this.at.sayY, '', 26, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#1c120ae6', padding: { x: 16, y: 9 }, wordWrap: { width: 560, useAdvancedWrap: true } }).setOrigin(0.5, 0).setVisible(false);
+    this.message = text(sc, 0, this.at.cueY, '', 26, '#ffffff', { fontStyle: 'bold', align: 'center', backgroundColor: '#1c120ae6', padding: { x: 16, y: 9 }, wordWrap: { width: 560, useAdvancedWrap: true } }).setOrigin(0.5, 0).setVisible(false);
     this.result = text(sc, 0, this.at.sayY, '', 32, '#fff3d6', { fontStyle: '900', align: 'center', stroke: '#1a0e06', strokeThickness: 7, backgroundColor: '#1c120ae6', padding: { x: 18, y: 12 }, wordWrap: { width: 660, useAdvancedWrap: true } }).setOrigin(0.5, 0);
     this.result.setVisible(false);
     this.root.add([this.message, this.result]);

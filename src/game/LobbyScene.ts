@@ -567,13 +567,12 @@ export class LobbyScene extends Scene {
     parts.push(this.add.rectangle(0, 0, W, 64, 0x000000, 0.25).setOrigin(0));
     parts.push(seatStrip(this, 10, 10, 22, 44, this.seatNo(seat, this.editing)));
     parts.push(fitText(text(this, 38, 32, `${seat.name}의 편성`, 28, COLOR.gold, { fontStyle: '900' }).setOrigin(0, 0.5), W - 220));
-    parts.push(button(this, W - 150, 8, '완료', () => this.closeEditor(), { w: 138, h: 48, size: 21, align: 'center' }));
     if (seat.kind === 'human' && !this.editOnly) {
       parts.push(
-        button(this, W - 300, 8, '불씨 보관소', () => {
+        button(this, W - 162, 8, '불씨 보관소', () => {
           this.commit();
           this.scene.start('shop', { back: 'lobby' });
-        }, { w: 140, h: 48, size: 19, align: 'center', color: 0x6a4a18 }),
+        }, { w: 150, h: 48, size: 19, align: 'center', color: 0x6a4a18 }),
       );
     }
     parts.push(
@@ -682,9 +681,9 @@ export class LobbyScene extends Scene {
         parts.push(button(this, x + sw - 64, sy, '저장', save, { ...side, disabled: units.length === 0 }));
       }
     });
-    // 아래 단추 넷
-    const fw = Math.floor((W - 32 - 3 * 8) / 4);
-    const foot = (n: number, label: string, go: () => void, color?: number, disabled = false) => parts.push(button(this, 16 + n * (fw + 8), H - 92, label, go, { w: fw, h: 72, size: 21, align: 'center', color, disabled }));
+    // 아래 단추 넷: 「완료」만 넓게
+    const fw = 146;
+    const foot = (n: number, label: string, go: () => void, color?: number, disabled = false) => parts.push(button(this, 16 + n * (fw + 8), H - 92, label, go, { w: n === 3 ? W - 32 - n * (fw + 8) : fw, h: 72, size: n === 3 ? 26 : 20, align: 'center', color, disabled }));
     foot(0, '자동 편성', () => load(autoFormation(new Rng(Date.now() % 1_000_000_000), cap, this.allowedFor(seat))), 0x2f6fd6);
     foot(1, '모두 비우기', () => load([]), COLOR.subtle, units.length === 0);
     foot(2, '↶ 되돌리기', () => this.stepBack(), COLOR.subtle, this.past.length === 0);

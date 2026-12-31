@@ -172,7 +172,9 @@ export interface StageSpots {
   /** 인물 가슴 높이 (맞는 자리) */
   chestY: number;
   diceY: number;
-  /** 안내 글과 결과 글: 주사위 두 줄 바로 아래 */
+  /** 카드를 썼다는 알림 글: 점수 바로 아래 가운데 (주사위와 굴리기 북을 가리지 않게) */
+  cueY: number;
+  /** 결과 글: 주사위 두 줄 바로 아래 */
   sayY: number;
   /** 굴리기 북: 엄지가 닿는 맨 아래 가운데 */
   rollY: number;
@@ -193,6 +195,7 @@ export function stageSpots(room: number): StageSpots {
     mateH: heroH * 0.68,
     chestY: floorY - heroH * 0.46,
     diceY: 276 + more * 0.12,
+    cueY: -292 - more * 0.4,
     sayY: 462 + more * 0.2,
     rollY: 492 + more * 0.36,
   };

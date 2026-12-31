@@ -71,8 +71,11 @@ describe('전투 무대 자리 (docs/direction.md 합격 기준)', () => {
       const at = stageSpots(room);
       expect(at.h).toBeGreaterThanOrEqual(STAGE_MIN);
       expect(at.h).toBeLessThanOrEqual(STAGE_MAX);
-      const rows = [at.titleY, at.scoreY, at.chestY, at.floorY, at.diceY, at.sayY, at.rollY];
+      const rows = [at.titleY, at.scoreY, at.cueY, at.chestY, at.floorY, at.diceY, at.sayY, at.rollY];
       expect([...rows].sort((a, b) => a - b)).toEqual(rows);
+      // 알림 글이 점수판(반 높이 86)에도, 북(반지름 60)에도 닿지 않음
+      expect(at.cueY - at.scoreY).toBeGreaterThan(86 + 26);
+      expect(at.rollY - 60 - at.cueY).toBeGreaterThan(400);
       expect(at.titleY - 40).toBeGreaterThanOrEqual(-at.h / 2);
       expect(at.rollY + 80).toBeLessThanOrEqual(at.h / 2);
       // 주사위가 많아도 양쪽이 서로 넘어가지 않음 (한 줄 3개, 한쪽 너비 360)
