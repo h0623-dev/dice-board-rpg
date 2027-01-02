@@ -15,8 +15,9 @@ import { dailySeed, dayKey, parseDaily, type DailyRecord } from './daily';
 import { parseGuess, type GuessRecord } from './day-match';
 import { gameResult } from './game/result';
 import { parseCards, parseMarket, parseWish, starterCards, weekKey, type Market } from './shop';
-import type { GameState } from './game/state';
-import type { UnitConfig } from './game/setup';
+import { applyAction } from './game/engine';
+import { createGame, type GameConfig, type UnitConfig } from './game/setup';
+import type { Action, GameState } from './game/state';
 import type { ReplaySave } from './replay';
 
 export interface ChronicleRow {
@@ -44,6 +45,8 @@ export interface ChronicleEntry {
   chessmen?: string[];
   /** 너무 빨리 끝나 등유를 받지 못함 (예전 기록은 시간, 2027-01-02부터는 차례 수로 잼) */
   short?: boolean;
+  /** 내 차례를 절반 넘게 자동으로 둬서 등유를 절반만 받음 (사용자 결정 2027-01-02) */
+  half?: boolean;
   /** 바퀴 제한으로 끝나 아무도 이기지 못하고 등유 몰수 [원작] */
   forfeit?: boolean;
   /** 온라인 대전 판 */
@@ -65,6 +68,35 @@ export const MIN_TURNS_EACH = 2;
 /** 모두가 MIN_TURNS_EACH 차례씩 마치기 전에 끝난 판인가 */
 export function endedEarly(s: GameState): boolean {
   return s.turn.round <= MIN_TURNS_EACH;
+}
+
+/**
+ * 사람의 차례 가운데 절반 넘게 자동으로 둔 판인가 (사용자 결정 2027-01-02 「자동 판은 절반만」).
+ * 한 차례에 하나라도 직접 골랐으면 직접 둔 차례. auto가 참인 수는 자동 진행이나 시간 넘김으로 대신 둔 수
+ */
+export function mostlyAuto(config: GameConfig, actions: readonly Action[], humans: readonly number[], auto: (index: number) => boolean): boolean {
+  // 차례 번호 → 그 차례에 직접 고른 것이 있나
+  const turns = new Map<number, boolean>();
+  let s = createGame(config).state;
+  actions.forEach((a, i) => {
+    const p = s.pending;
+    if (p.kind !== 'over' && humans.includes(p.player) && s.order[s.turn.index] === p.player) turns.set(s.turn.number, (turns.get(s.turn.number) ?? false) || !auto(i));
+    s = applyAction(s, a).state;
+  });
+  const left = [...turns.values()].filter((mine) => !mine).length;
+  return left * 2 > turns.size;
+}
+
+/** 자동으로 둔 판의 몫 (나머지는 올림) */
+export function halfOil(gp: number): number {
+  return Math.ceil(gp / 2);
+}
+
+/** 등유를 절반만 받는 기록으로. 본디 받을 것이 없던 판은 그대로 */
+export function withHalfOil(e: ChronicleEntry): ChronicleEntry {
+  if (!e.oil) return e;
+  const rows = e.rows.map((r) => (r.human ? { ...r, gp: halfOil(r.gp) } : r));
+  return { ...e, rows, oil: rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0), half: true };
 }
 
 export interface ChronicleSave {

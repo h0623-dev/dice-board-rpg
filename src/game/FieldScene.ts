@@ -84,6 +84,9 @@ import {
   diceSkin,
   chronicleEntry,
   MIN_TURNS_EACH,
+  halfOil,
+  mostlyAuto,
+  withHalfOil,
   markChapterSeen,
   gameResult,
   matchGp,
@@ -717,13 +720,19 @@ export class FieldScene extends Scene {
   }
 
   /** 끝난 판을 내 연대기에 적고 등유를 지갑에 넣음. 사람이 없는 구경 판은 적지 않음 */
-  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null; run: string | null } | null {
+  private recordGame(): { oil: number; wallet: number; daily: DailyRecord | null; short: boolean; half: boolean; feats: string[]; dice: string[]; wishes: string[]; near: string | null; record: string | null; trail: { stars: number; line: string | null } | null; bond: string | null; run: string | null } | null {
     if (this.humans.size === 0 || this.data0.replay || this.data0.practice) return null;
     storeOngoing(null);
     const before = loadSave();
     // 온라인: 다른 기기의 사람 상대 (상대 전적) [제안]
     const others = this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? [];
-    const base = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), !!this.net, others, this.data0.botLevel);
+    let base = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), !!this.net, others, this.data0.botLevel);
+    // 내 차례를 절반 넘게 자동으로 둔 판은 등유 절반 (사용자 결정 2027-01-02)
+    try {
+      if (mostlyAuto(this.config, this.actions, [...this.humans], (i) => this.notMine.has(i))) base = withHalfOil(base);
+    } catch {
+      // 기록을 다시 돌리지 못하면 줄이지 않음
+    }
     // 내 주사위 운 (판 요약 「운」과 같음) [제안]
     let luck: number | null = null;
     try {
@@ -795,7 +804,7 @@ export class FieldScene extends Scene {
     const near = n ? `다음 칭호 「${n.name}」 ${n.now}/${n.goal} · ${n.how}` : null;
     // 찜한 카드 중 이번 판 등유로 살 수 있게 된 카드 [제안]
     const wishes = newlyAffordable(before, after, marketFor(after, weekKey(new Date()))).map((id) => chessman(id).name);
-    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, feats, dice, wishes, near, record, trail, bond, run };
+    return { oil: entry.oil, wallet: after.oil, daily: day ? after.daily : null, short: !!entry.short, half: !!entry.half, feats, dice, wishes, near, record, trail, bond, run };
   }
 
   // ─── 화면 틀 ──────────────────────────────────────
@@ -1151,7 +1160,10 @@ export class FieldScene extends Scene {
       this.netWait = false;
       this.closeSubmenu();
       this.closePopup();
-      if (n.auto.has(at)) this.log({ type: 'setup', text: '⏳ 시간 초과 · 자동으로 진행' });
+      if (n.auto.has(at)) {
+        this.notMine.add(this.actions.length);
+        this.log({ type: 'setup', text: '⏳ 시간 초과 · 자동으로 진행' });
+      }
       void this.step(n.actions[at]);
       return;
     }
@@ -2194,7 +2206,8 @@ export class FieldScene extends Scene {
       this.closeTip();
       this.autoTag = button(this, 0, 0, '자동 진행 중 · 눌러서 멈추기', () => this.setAuto(false), { w: AUTO_W, h: 48, size: 18, align: 'center', color: 0x2f6fd6 }).setDepth(930);
       this.placeHud();
-      this.toast('내 차례를 봇이 대신 둡니다');
+      const oil = !this.data0.practice && (!isMyMap(this.state.map.id) || isWeekMap(this.state.map.id, new Date()));
+      this.toast(oil ? '봇이 대신 둬요 · 절반 넘게 맡기면 등유도 절반이에요' : '내 차례를 봇이 대신 둡니다', oil ? 3000 : undefined);
     } else this.toast('자동 진행을 멈췄어요');
     this.refresh();
   }
@@ -3249,10 +3262,10 @@ export class FieldScene extends Scene {
       if (other) friendBtns.push([y, r.name]);
       row.push(text(this, col.dist, y, r.distance === 0 ? '도착' : `${r.distance}칸 남음`, 20, r.distance === 0 ? COLOR.gold : COLOR.ink).setOrigin(0.5));
       row.push(text(this, col.wins, y, `전투 ${r.battleWins}승`, 20).setOrigin(0.5));
-      row.push(text(this, col.gp, y, was ? (was.has(r.player) ? `그때 ${was.get(r.player)}위` : '-') : lesson || own || guess ? '' : got?.short ? '등유 0' : `등유 +${r.gp}`, 21, was || got?.short ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
+      row.push(text(this, col.gp, y, was ? (was.has(r.player) ? `그때 ${was.get(r.player)}위` : '-') : lesson || own || guess ? '' : got?.short ? '등유 0' : `등유 +${mine && got?.half ? halfOil(r.gp) : r.gp}`, 21, was || got?.short ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, cx, at.note, guess ? '내일 또 새 판이 나와요' : lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `너무 일찍 끝났어요. 등유는 모두가 ${MIN_TURNS_EACH}차례씩 둔 판부터 받아요` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, cx, at.note, guess ? '내일 또 새 판이 나와요' : lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `너무 일찍 끝났어요. 등유는 모두가 ${MIN_TURNS_EACH}차례씩 둔 판부터 받아요` : got ? `${got.half ? '절반 넘게 자동으로 둬서 절반만 · ' : ''}등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));

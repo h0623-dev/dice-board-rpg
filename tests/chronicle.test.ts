@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, luckAverage, mapStats, markChapterSeen, MIN_TURNS_EACH, endedEarly, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { applyAction, botAction, createGame, mostlyAuto, withHalfOil, CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, luckAverage, mapStats, markChapterSeen, MIN_TURNS_EACH, endedEarly, parseSave, sampleConfig, simulate, MAX_ENTRIES , type Action } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -41,6 +41,53 @@ describe('내 연대기 · 등유 지갑', () => {
     const save = addGame(emptySave(), fast);
     expect(save.oil).toBe(0);
     expect(save.games).toBe(1);
+  });
+
+  it('내 차례를 절반 넘게 자동으로 둔 판은 등유 절반 (사용자 결정 2027-01-02)', () => {
+    const config = sampleConfig(2, 4);
+    const actions: Action[] = [];
+    // 사람(0번)이 자기 차례에 고른 수의 번호를 차례마다 모음
+    const turns: number[][] = [];
+    const others: number[] = [];
+    let s = createGame(config).state;
+    for (let last = -1; s.pending.kind !== 'over'; ) {
+      if (s.pending.player === 0) {
+        if (s.order[s.turn.index] !== 0) others.push(actions.length);
+        else {
+          if (s.turn.number !== last) turns.push([]);
+          last = s.turn.number;
+          turns[turns.length - 1].push(actions.length);
+        }
+      }
+      const a = botAction(s);
+      actions.push(a);
+      s = applyAction(s, a).state;
+    }
+    expect(turns.length).toBeGreaterThan(3);
+    const auto = (n: number) => new Set(turns.slice(0, n).flat());
+    const check = (set: Set<number>) => mostlyAuto(config, actions, [0], (i) => set.has(i));
+    const limit = Math.floor(turns.length / 2);
+    expect(check(new Set())).toBe(false);
+    expect(check(auto(limit))).toBe(false);
+    expect(check(auto(limit + 1))).toBe(true);
+    expect(check(auto(turns.length))).toBe(true);
+    // 차례마다 하나라도 직접 골랐으면 직접 둔 판, 남의 차례에 고른 것은 세지 않음
+    const long = turns.filter((x) => x.length > 1);
+    if (long.length > turns.length / 2) expect(check(new Set(turns.flatMap((x) => x.slice(1))))).toBe(false);
+    expect(check(new Set(others))).toBe(false);
+
+    const full = chronicleEntry(s, [0], 't');
+    const half = withHalfOil(full);
+    expect(half.oil).toBe(Math.ceil(full.oil / 2));
+    expect(half.half).toBe(true);
+    expect(half.rows.find((r) => r.human)!.gp).toBe(half.oil);
+    expect(half.rows.filter((r) => !r.human)).toEqual(full.rows.filter((r) => !r.human));
+    const save = addGame(emptySave(), half);
+    expect(save.oil).toBe(half.oil);
+    expect(parseSave(JSON.stringify(save))).toEqual(save);
+    // 본디 받을 것이 없던 판은 그대로
+    const none = { ...full, oil: 0, short: true };
+    expect(withHalfOil(none)).toBe(none);
   });
 
   it('보통으로 둔 판은 거의 모두 등유를 받음: 맵마다 네 명 판', () => {

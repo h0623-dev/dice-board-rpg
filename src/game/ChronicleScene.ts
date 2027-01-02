@@ -452,7 +452,7 @@ export class ChronicleScene extends Scene {
     this.list.add(fitText(text(this, 32, y + 58, `「${chronicleLine(e, SIDE_NAMES)}」`, 19, COLOR.ink, { fontStyle: 'bold' }).setOrigin(0, 0.5), W - (findReplay(this.replays, e.at) ? 176 : 64)));
     const mine = me.map((r) => `${r.name} ${r.rank}위`).join(' · ');
     const rec = findReplay(this.replays, e.at);
-    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${ownGame(e) ? '내 맵 판 (등유 없음)' : e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 450 : W - 64));
+    this.list.add(fitText(text(this, 32, y + 90, `${mine}${typeof e.luck === 'number' ? ` · 운 ${e.luck}` : ''}   ${ownGame(e) ? '내 맵 판 (등유 없음)' : e.forfeit ? '등유 몰수 (시간 초과)' : e.short ? '등유 없음 (빨리 끝남)' : `등유 +${e.oil}${e.half ? ' (자동 · 절반)' : ''}`}`, 17, COLOR.muted).setOrigin(0, 0.5), rec ? W - 450 : W - 64));
     // 연대기 글귀 줄을 누르면 판 이야기 [제안 2026-12-29]
     if (rec) {
       this.list.add(text(this, W - 32, y + 58, '이야기 ▶', 18, COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
