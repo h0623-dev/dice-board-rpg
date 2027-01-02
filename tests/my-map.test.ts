@@ -148,7 +148,7 @@ describe('내 맵', () => {
     expect(end.map.name).toBe('물음표 숲');
 
     // 기록에는 남지만 등유·전적·칭호에는 들어가지 않음
-    const e = chronicleEntry(s, [0, 1, 2, 3], '2026-12-30T00:00:00.000Z', 3_600_000);
+    const e = chronicleEntry(s, [0, 1, 2, 3], '2026-12-30T00:00:00.000Z');
     expect(e.oil).toBe(0);
     const before = emptySave();
     const after = addGame(before, e);

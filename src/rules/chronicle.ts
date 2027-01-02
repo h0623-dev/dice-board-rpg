@@ -42,7 +42,7 @@ export interface ChronicleEntry {
   oil: number;
   /** 사람이 낸 체스맨 (예전 기록엔 없음) */
   chessmen?: string[];
-  /** 최소 진행 시간보다 빨리 끝나 등유를 받지 못함 [원작] */
+  /** 너무 빨리 끝나 등유를 받지 못함 (예전 기록은 시간, 2027-01-02부터는 차례 수로 잼) */
   short?: boolean;
   /** 바퀴 제한으로 끝나 아무도 이기지 못하고 등유 몰수 [원작] */
   forfeit?: boolean;
@@ -56,11 +56,15 @@ export interface ChronicleEntry {
   luck?: number;
 }
 
-/** 등유 지급 조건: 인원 1명당 1분 30초 이상 진행된 판 [원작] */
-export const MIN_PLAY_SECONDS_PER_PLAYER = 90;
+/**
+ * 등유 지급 조건: 모두가 이만큼씩 차례를 마친 판 (사용자 결정 2027-01-02).
+ * 원작은 인원 1명당 1분 30초였지만, 차례가 빨리 도는 이 게임에서는 제대로 둔 판도 등유가 없어 차례 수로 바꿈
+ */
+export const MIN_TURNS_EACH = 2;
 
-export function minPlaySeconds(players: number): number {
-  return MIN_PLAY_SECONDS_PER_PLAYER * players;
+/** 모두가 MIN_TURNS_EACH 차례씩 마치기 전에 끝난 판인가 */
+export function endedEarly(s: GameState): boolean {
+  return s.turn.round <= MIN_TURNS_EACH;
 }
 
 export interface ChronicleSave {
@@ -257,9 +261,8 @@ function parseStats(v: unknown): Record<string, ChessmanStat> {
 }
 
 /** 끝난 판 → 연대기 한 줄 */
-/** playedMs: 이 판을 실제로 진행한 시간 (주면 최소 진행 시간 검사) */
 /** rivals: 온라인 판에서 다른 기기의 사람 플레이어 번호 */
-export function chronicleEntry(s: GameState, humans: readonly number[], at: string, playedMs?: number, online = false, rivals: readonly number[] = [], bot?: string): ChronicleEntry {
+export function chronicleEntry(s: GameState, humans: readonly number[], at: string, online = false, rivals: readonly number[] = [], bot?: string): ChronicleEntry {
   const team = new Set(s.players.map((p) => p.alliance)).size < s.players.length;
   const rows: ChronicleRow[] = gameResult(s).map((r) => ({
     name: r.name,
@@ -271,7 +274,7 @@ export function chronicleEntry(s: GameState, humans: readonly number[], at: stri
     gp: r.gp,
   }));
   const chessmen = [...new Set(s.units.filter((u) => humans.includes(u.owner)).flatMap((u) => u.members.map((m) => m.chessman)))];
-  const short = playedMs !== undefined && playedMs < minPlaySeconds(s.players.length) * 1000;
+  const short = endedEarly(s);
   const oil = short || (isMyMap(s.map.id) && !isWeekMap(s.map.id, at)) ? 0 : rows.filter((r) => r.human).reduce((t, r) => t + r.gp, 0);
   const mySides = new Set(humans.map((i) => s.players[i]?.alliance));
   const names = rivals.filter((i) => !humans.includes(i) && s.players[i] && !mySides.has(s.players[i].alliance)).map((i) => s.players[i].name);

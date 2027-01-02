@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addGame, chronicleEntry, emptySave, rankTrend, sampleConfig, simulate, trendWins, type ChronicleEntry } from '../src/rules';
 
-const base = chronicleEntry(simulate(sampleConfig(2, 4)).state, [0], '2026-12-17T00:00:00Z', 10 ** 7);
+const base = chronicleEntry(simulate(sampleConfig(2, 4)).state, [0], '2026-12-17T00:00:00Z');
 /** 사람이 rank 등인 4인 판 */
 const game = (rank: number, forfeit = false): ChronicleEntry => ({
   ...base,

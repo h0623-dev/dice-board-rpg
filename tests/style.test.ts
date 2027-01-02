@@ -107,7 +107,7 @@ describe('내 그림자', () => {
     expect(g.config.players[1].units).toEqual(units);
     expect(isShadowName('아린')).toBe(false);
     const { end, actions } = play(g.config, 1, (s) => shadowBotAction(s, g.shadow));
-    const e = chronicleEntry(end, [0], at(0), 600_000, false, []);
+    const e = chronicleEntry(end, [0], at(0), false, []);
     const rec = packReplay(g.config, actions, e.at);
     expect(mySeat([e], rec)).toBe(0);
     expect(mySeat([], rec)).toBeNull();

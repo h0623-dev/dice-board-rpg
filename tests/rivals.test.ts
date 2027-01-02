@@ -7,12 +7,12 @@ describe('자주 만난 상대 (온라인 상대 전적) [제안]', () => {
   it('온라인 판의 다른 사람만 적고, 내 순위가 앞이면 이김', () => {
     const s = done(3);
     const [first, second] = s.ranking!;
-    const e = chronicleEntry(s, [first], 'a', undefined, true, [first, second]);
+    const e = chronicleEntry(s, [first], 'a', true, [first, second]);
     expect(e.rivals).toEqual([s.players[second].name]);
     let save = addGame(emptySave(), e);
     expect(save.rivals![s.players[second].name]).toEqual({ games: 1, wins: 1 });
     // 같은 상대에게 진 판
-    save = addGame(save, chronicleEntry(s, [second], 'b', undefined, true, [first]));
+    save = addGame(save, chronicleEntry(s, [second], 'b', true, [first]));
     expect(save.rivals![s.players[first].name]).toEqual({ games: 1, wins: 0 });
     expect(rivalRanking(save)).toHaveLength(2);
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, luckAverage, mapStats, markChapterSeen, minPlaySeconds, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
+import { CHAPTERS, MAPS, achievements, addGame, chessmanRanking, chronicleEntry, chronicleLine, emptySave, humanWon, luckAverage, mapStats, markChapterSeen, MIN_TURNS_EACH, endedEarly, parseSave, sampleConfig, simulate, MAX_ENTRIES } from '../src/rules';
 
 const done = (seed: number) => simulate(sampleConfig(seed, 4)).state;
 
@@ -28,18 +28,27 @@ describe('내 연대기 · 등유 지갑', () => {
     expect(watched).toBe(save);
   });
 
-  it('1명당 1분 30초보다 빨리 끝난 판은 등유 없음, 판 수·승리는 셈 [원작]', () => {
+  it('모두가 두 차례씩 두기 전에 끝난 판은 등유 없음, 판 수·승리는 셈 (사용자 결정 2027-01-02)', () => {
     const s = done(2);
-    expect(minPlaySeconds(4)).toBe(360);
-    const fast = chronicleEntry(s, [0], 't', 359_999);
+    const at = (round: number) => ({ ...s, turn: { ...s.turn, round } });
+    expect(MIN_TURNS_EACH).toBe(2);
+    const fast = chronicleEntry(at(2), [0], 't');
     expect(fast.oil).toBe(0);
     expect(fast.short).toBe(true);
-    const ok = chronicleEntry(s, [0], 't', 360_000);
+    const ok = chronicleEntry(at(3), [0], 't');
     expect(ok.oil).toBeGreaterThan(0);
     expect(ok.short).toBeUndefined();
     const save = addGame(emptySave(), fast);
     expect(save.oil).toBe(0);
     expect(save.games).toBe(1);
+  });
+
+  it('보통으로 둔 판은 거의 모두 등유를 받음: 맵마다 네 명 판', () => {
+    for (const m of MAPS) {
+      let early = 0;
+      for (let seed = 1; seed <= 12; seed++) if (endedEarly(simulate({ ...sampleConfig(seed, 4), map: m }).state)) early++;
+      expect(early, m.name).toBeLessThanOrEqual(2);
+    }
   });
 
   it('기록은 최근 50판까지만, 판 수·승리 수는 계속 셈', () => {
@@ -188,7 +197,7 @@ describe('칭호', () => {
   it('온라인 판은 기록에 표시되고, 이기면 「먼 곳의 등불」 업적', () => {
     const s = simulate(sampleConfig(3, 4)).state;
     const winner = s.players.findIndex((_, i) => chronicleEntry(s, [i], 'x').rows[0].human);
-    const e = chronicleEntry(s, [winner], '2026-12-15T00:00:00Z', undefined, true);
+    const e = chronicleEntry(s, [winner], '2026-12-15T00:00:00Z', true);
     expect(e.online).toBe(true);
     expect(chronicleEntry(s, [winner], 'y').online).toBeUndefined();
     const save = parseSave(JSON.stringify(addGame(emptySave(), e)));
@@ -201,15 +210,15 @@ describe('칭호', () => {
     const winner = s.players.findIndex((_, i) => chronicleEntry(s, [i], 'x').rows[0].human);
     const loser = (winner + 1) % 4;
     const ids = MAPS.map((m) => m.id);
-    const hard = chronicleEntry(s, [winner], 'a', undefined, false, [], 'hard');
+    const hard = chronicleEntry(s, [winner], 'a', false, [], 'hard');
     expect(hard.bot).toBe('hard');
-    expect(chronicleEntry(s, [winner], 'a', undefined, false, [], 'normal').bot).toBeUndefined();
-    expect(chronicleEntry(s, [winner], 'a', undefined, true, [], 'hard').bot).toBeUndefined();
-    expect(chronicleEntry(s, [0, 1, 2, 3], 'a', undefined, false, [], 'hard').bot).toBeUndefined();
+    expect(chronicleEntry(s, [winner], 'a', false, [], 'normal').bot).toBeUndefined();
+    expect(chronicleEntry(s, [winner], 'a', true, [], 'hard').bot).toBeUndefined();
+    expect(chronicleEntry(s, [0, 1, 2, 3], 'a', false, [], 'hard').bot).toBeUndefined();
     const slay = (e: ReturnType<typeof chronicleEntry>) => achievements(parseSave(JSON.stringify(addGame(emptySave(), e))), ids).find((a) => a.id === 'giant-slayer')!.now;
     expect(slay(hard)).toBe(1);
-    expect(slay(chronicleEntry(s, [loser], 'a', undefined, false, [], 'hard'))).toBe(0);
-    expect(slay(chronicleEntry(s, [winner], 'a', undefined, false, [], 'easy'))).toBe(0);
+    expect(slay(chronicleEntry(s, [loser], 'a', false, [], 'hard'))).toBe(0);
+    expect(slay(chronicleEntry(s, [winner], 'a', false, [], 'easy'))).toBe(0);
   });
 
   it('새로 이룬 칭호만 알림, 오늘의 도전 7일 연속', async () => {
@@ -232,7 +241,7 @@ describe('칭호', () => {
 
 describe('주사위 운 평균', () => {
   it('운이 적힌 판만 평균내고, 없으면 null', () => {
-    const e = chronicleEntry(done(3), [0], '2026-12-17T00:00:00Z', 10 ** 7);
+    const e = chronicleEntry(done(3), [0], '2026-12-17T00:00:00Z');
     expect(luckAverage(addGame(emptySave(), e))).toBeNull();
     let save = addGame(emptySave(), { ...e, luck: 70 });
     save = addGame(save, { ...e, luck: 41 });

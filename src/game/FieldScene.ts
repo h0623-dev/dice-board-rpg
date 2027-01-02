@@ -83,7 +83,7 @@ import {
   diceOfFeat,
   diceSkin,
   chronicleEntry,
-  minPlaySeconds,
+  MIN_TURNS_EACH,
   markChapterSeen,
   gameResult,
   matchGp,
@@ -299,7 +299,6 @@ export class FieldScene extends Scene {
   /** 이 판을 연대기에 적은 시각 (다시보기 보관에 씀) */
   private recordedAt = '';
   /** 이 판을 진행한 시간 (화면이 돌아가는 동안만, 이어 하기면 이어서) */
-  private playedMs = 0;
   private replayAt = 0;
   /** 소환사가 고른 기사단 (내 연대기). 없으면 자리 번호대로 */
   private myOrder: { pid: number; order: number } | null = null;
@@ -452,7 +451,6 @@ export class FieldScene extends Scene {
       ? { humans: r.humans, seed: r.record.seed, config: replayConfig(r.record), turnTime: r.turnTime, botLevel: r.botLevel, daily: r.daily, journey: r.journey, shadow: r.shadow, series: r.series }
       : { humans: data.replay ? [] : (data.humans ?? [0]), players: data.players ?? 4, seed: data.seed ?? Date.now() % 1_000_000_000, config: data.config, turnTime: data.replay ? null : (data.turnTime ?? null), replay: data.replay, replayHome: data.replayHome, replayFrom: data.replayFrom, replayReview: data.replayReview, guess: data.replay ? data.guess : undefined, botLevel: data.botLevel, daily: data.daily, journey: data.replay ? undefined : data.journey, shadow: data.replay ? undefined : data.shadow, series: data.replay ? undefined : data.series, practice: data.practice };
     this.startedAt = new Date().toISOString();
-    this.playedMs = r?.playedMs ?? 0;
     this.speed = loadSpeed();
     this.actions = [];
     this.sharedUrl = undefined;
@@ -686,13 +684,10 @@ export class FieldScene extends Scene {
     });
   }
 
-  update(_time: number, delta: number): void {
+  update(): void {
     this.pace.tick(performance.now());
     // 절전: 사람이 고르기를 기다릴 때와 판이 끝난 뒤에만 쉼
     if (this.state && !this.gameOver && !this.waitingForTouch()) stayAwake();
-    if (!this.state || this.data0.replay || this.state.pending.kind === 'over') return;
-    // 판이 끝나기 전, 화면이 돌아가는 동안만 셈 (다른 앱에 가 있던 시간은 1초까지만)
-    this.playedMs += Math.min(delta, 1000);
   }
 
   /** 사람이 무언가 누르기를 기다리는 중인가 (저절로 진행되는 것이 없음) */
@@ -717,7 +712,6 @@ export class FieldScene extends Scene {
       ...(this.data0.journey ? { journey: this.data0.journey } : {}),
       ...(this.data0.shadow ? { shadow: this.data0.shadow } : {}),
       ...(this.notMine.size ? { auto: [...this.notMine] } : {}),
-      playedMs: Math.round(this.playedMs),
       ...(this.data0.series ? { series: this.data0.series } : {}),
     });
   }
@@ -729,7 +723,7 @@ export class FieldScene extends Scene {
     const before = loadSave();
     // 온라인: 다른 기기의 사람 상대 (상대 전적) [제안]
     const others = this.net?.game?.humans.filter((i) => !this.humans.has(i)) ?? [];
-    const base = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), this.playedMs, !!this.net, others, this.data0.botLevel);
+    const base = chronicleEntry(this.state, [...this.humans], new Date().toISOString(), !!this.net, others, this.data0.botLevel);
     // 내 주사위 운 (판 요약 「운」과 같음) [제안]
     let luck: number | null = null;
     try {
@@ -3258,7 +3252,7 @@ export class FieldScene extends Scene {
       row.push(text(this, col.gp, y, was ? (was.has(r.player) ? `그때 ${was.get(r.player)}위` : '-') : lesson || own || guess ? '' : got?.short ? '등유 0' : `등유 +${r.gp}`, 21, was || got?.short ? COLOR.muted : COLOR.gold, { fontStyle: 'bold' }).setOrigin(1, 0.5));
     });
     parts.push(
-      fitText(text(this, cx, at.note, guess ? '내일 또 새 판이 나와요' : lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `일찍 끝난 판이에요. 등유는 ${Math.round(minPlaySeconds(s.players.length) / 60 * 10) / 10}분이 넘는 판부터 받아요 (1명당 1분 30초)` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
+      fitText(text(this, cx, at.note, guess ? '내일 또 새 판이 나와요' : lesson ? (this.humans.has(rows[0]?.player) ? '이겼어요! 이제 진짜 판을 해 보세요' : '아깝네요! 그래도 배울 것은 다 배웠어요') : duel && sent && mineNow ? compareDuel(sent, mineNow, duel.from).line : was ? practiceLine(was.get(this.data0.humans[0]), rows.find((x) => x.player === this.data0.humans[0])?.rank ?? rows.length) : own && got ? (s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못했어요` : (mapRecordSummary(loadSave(), s.map.id) ?? '')) : s.forfeit ? `${ROUND_LIMIT}바퀴 안에 아무도 도착하지 못해 등유를 모두 몰수 (원작 규칙)` : got?.short ? `너무 일찍 끝났어요. 등유는 모두가 ${MIN_TURNS_EACH}차례씩 둔 판부터 받아요` : got ? `등유 +${got.oil} 지갑에 넣음 · 지갑 ${got.wallet}${got.daily ? ` · 오늘의 도전 최고 ${got.daily.bestRank}위 (${got.daily.tries}번째)${(got.daily.streak ?? 1) > 1 ? ` · 연속 ${got.daily.streak}일` : ''}` : ''}` : this.data0.replay ? '다시보기 — 연대기에 다시 적지 않음' : '구경 판은 연대기에 적지 않음', 19, got || practice ? COLOR.gold : COLOR.muted, { fontStyle: 'bold' }).setOrigin(0.5), bw - 32),
     );
     if (series) {
       const table = seriesStandings(series, s.players.map((p) => p.name));

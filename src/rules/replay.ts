@@ -157,8 +157,6 @@ export interface OngoingGame {
   shadow?: ShadowSeat;
   /** 내가 고르지 않은 내 행동 번호 (자동 진행·시간 넘김). 내 버릇 셈에서 뺌 */
   auto?: number[];
-  /** 지금까지 진행한 시간 (밀리초, 등유 지급 조건) */
-  playedMs?: number;
   /** 연전 중이면 지난 판까지의 순위 */
   series?: Series;
 }
@@ -182,7 +180,6 @@ export function parseOngoing(raw: string | null): OngoingGame | null {
       ...(journeyStage(v.journey) ? { journey: v.journey } : {}),
       ...(parseShadow(v.shadow) ? { shadow: parseShadow(v.shadow)! } : {}),
       ...(Array.isArray(v.auto) && v.auto.length ? { auto: v.auto.filter((i) => Number.isInteger(i) && i >= 0) } : {}),
-      ...(typeof v.playedMs === 'number' && v.playedMs >= 0 ? { playedMs: v.playedMs } : {}),
       ...(parseSeries(v.series) ? { series: parseSeries(v.series)! } : {}),
     };
   } catch {
